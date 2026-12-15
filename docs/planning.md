@@ -857,3 +857,20 @@ bitstudy/
 3. GitHub PR 建議修改流程、Issue 回報。
 4. Durable Objects：即時在線人數／即時按讚。
 5. 《Python 進階》補到 12 章；其餘 11 方向的書。
+
+### 11.5 使用者第二輪回饋（2026-12-15 晚；commit `dd6cd5f` 已修，其餘待做）
+
+**已修**
+- 小測／大測最初就顯示正確答案（checkbox `defaultChecked`）→ 初始化時全部設為 unchecked，「再試一次」亦清空。
+- 字體怪：zh-Hant 標題跌落 PMingLiU（舊點陣明體）、程式碼跌落宋體 → `--font-*` 重整＋`html[lang]` 分語系字型（zh-Hant 用 Noto Serif TC → Songti TC → Microsoft JhengHei；zh-Hans 用 Noto Serif SC／Songti SC／SimSun／Microsoft YaHei；ja 用 Noto Serif JP／Hiragino Mincho／Yu Mincho）；`--font-mono` 把 Consolas／Cascadia 排前（唔再讓 `ui-monospace` 搶先）、加 CJK fallback、關掉連字。
+- 書脊 hover（translateY(-9px)）被 `.shelf { overflow-x: auto }` 裁切／出滾動條 → `.shelf` 加 `padding-top:14px; overflow-y:hidden`。
+- 學習路徑不能點 → `paths.ts` 加 `track`、step 可選 `book`；路徑頁：有 `book` 的步驟變成連到書本頁的連結、加「看這個方向的書 →」連到方向頁；首頁路徑卡名連到 `/paths/#id`；「後端與資料庫」路徑加入《Python 進階》。
+- **安全性**：移除 `AUTH_DEV_MODE`（原本會把驗證碼直接回傳前端 → 任何人可用别人的 email 登入）。未設 `RESEND_API_KEY` 時 `/api/auth/request-code` 回 503 `email_not_configured`，帳號頁顯示「登入功能尚未開放：站長還沒有設定寄信服務。」
+- 動效：跨頁 view transition fade（`@view-transition`，支援瀏覽器先 fade）、scroll reveal（IntersectionObserver，`.section, .book-hero, .page-head, .account-card`）、quiz 選項 transition。
+
+**待做（下一個 AI 接手）**
+1. **免登入反饋**：章節頁的「建議修改／這頁有問題」目前是 GitHub edit／issues 連結（要 GitHub 登入）。改成匿名 feedback 表單：POST `/api/feedback` → 新 D1 表 `feedback`（id、chapter path、message、contact 可選、ip_hash、created_at、status），唔使登入；有基本限流（例如同 IP 每日 N 次）；UI 用 dialog／inline form。
+2. **伺服器錯誤要顯示出嚟**：API 失敗（429 rate limited、500 server_error、503 email_not_configured、network）→ 全站 toast／banner 顯示（例如「伺服器繁忙，請稍後再試」）；目前同步失敗係 silent（catch 後冇提示）。可加 `window.BitStudyToast` 或讀 response.error 對應四語訊息。
+3. **免費額度／備援 hosting**：Cloudflare 免費方案額度（Workers 10 萬 requests／日；D1 每日 500 萬 rows read／10 萬 rows written；Static Assets 免費）用爆要有 plan B：建議 GitHub Pages 靜態 mirror（build 時 `base: '/bitstudy/'`，冇 API／登入，只做閱讀；用 GitHub Actions 或手動 push `gh-pages` branch）；或者第二個 hosting provider 的 static 部署。文件要寫低額度同切換方法。
+4. **學習順序要由易到難**：使用者話「第一次學比較難的，第二次學反而簡單」——未確認係指乜：（a）《Python 入門》已經去到 L4（asyncio、CPython、直譯器），跟住《Python 進階》由 L2（模組／venv）開始，跨書難度倒退；或者（b）某個列表／路徑排序。可能做法：學習路徑／首頁用「依等級（L1→L4）合併兩本書」的推薦順序；或者調整 `level`／書的定位；先問清楚。
+5. **保持輕量**：唔好加重的依賴／唔好要求高設備（避免外部字體 CDN、重型框架；純 CSS＋小 JS）。

@@ -254,6 +254,10 @@ summary: 一句話說明
 5. Pagefind 搜尋、推薦系統。
 6. 內容：《Python 進階》補到 12 章；其他方向的書（`docs/learning-map.md`）。
 
+**使用者第二輪回饋（2026-12-15 晚，詳見 docs/planning.md §11.5）**
+- 已修（dd6cd5f）：小測預設顯示答案；字體（PMingLiU／宋體／mono 順序、`html[lang]` 分語系字型）；書脊 hover 被裁切；學習路徑可點（`paths.ts` 加 `track`／`book`）；移除 `AUTH_DEV_MODE`（未設 `RESEND_API_KEY` 時登入停用，回 503 `email_not_configured`）；加咗 view transition／scroll reveal／quiz transition。
+- 未做：① 免登入的匿名 feedback（`POST /api/feedback` → D1 `feedback` 表）② API 錯誤要顯示（toast，例如伺服器繁忙）③ 免費額度用爆的備援 hosting（GitHub Pages 靜態 mirror）④ 「學習順序要先易後難」——待確認意思（入門書有 L4 但進階書由 L2 開始？）⑤ 保持輕量、唔好要求高設備。
+
 **做這些時要記得**
 - 規劃文件要更新（`docs/planning.md` 增段落／版本）。
 - 使用者的偏好：先做 MVP、分段交付；不要叫他打指令——你直接幫他做並上傳。
