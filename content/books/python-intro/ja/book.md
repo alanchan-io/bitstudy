@@ -1,13 +1,13 @@
 ---
 kind: book
 title: Python 入門
-subtitle: 最初の一行から CPython の内部まで
-summary: 'print("Hello") から始めて、データ構造・クラス・非同期・CPython の内部まで。最後は小さなインタプリタを自分で作ります。全 12 章：L1 入門 → L4 専門。'
+subtitle: 最初のプログラムからモジュール・ファイル・例外処理まで
+summary: 'print("Hello") の最初の一歩から、変数、入出力、条件分岐、ループ、関数、データ構造、モジュール、ファイル、例外処理へと順に学びます。全 10 章：L1 入門 → L2 基礎。'
 track: programming
 level: 1
 order: 1
-minutes: 306
-tags: [Python, プログラミング, L1–L4]
+minutes: 212
+tags: [Python, プログラミング, L1–L2]
 cover: /covers/python-intro.svg
 prereq: []
 status: published

@@ -28,6 +28,16 @@
 | GET | `/api/me` | 目前登入者（沒登入回 `user: null`） |
 | GET | `/api/sync` | 讀取 `{likes, favorites, progress, updatedAt}`（需登入） |
 | PUT | `/api/sync` | 寫入 `{likes, favorites, progress}`（需登入） |
+| POST | `/api/feedback` | 匿名回饋（免登入）：`{chapter, kind, message, contact?}`；`kind` 為 `edit`／`issue`／`other` |
+
+### 匿名回饋（`POST /api/feedback`，2026-12-15 新增）
+
+- 資料表：`feedback`（`migrations/0002_feedback.sql`，或直接執行已包含該表的 `migrations/0001_init.sql`）。
+- 欄位限制：`chapter` 必填且須為站內章節路徑（最多 300 字元）；`message` 5–4000 字元；`contact` 選填（最多 200 字元）。
+- 限流：同一個 IP 雜湊 24 小時內最多 10 則，超過回 `429 {"ok":false,"error":"rate_limited"}`。
+- 只儲存 IP 雜湊（`SHA-256(IP:pepper)`），不儲存原始 IP。
+- 章節頁的「建議修改／回報問題」按鈕會開啟回饋對話框；成功回傳 `{ok:true,id}`。
+- 錯誤碼：`invalid_chapter`、`message_too_short`、`message_too_long`（400）、`rate_limited`（429）、`bad_json`、`bad_content_type`、`payload_too_large`、伺服器錯誤 `server_error`（500）。
 
 - Email 正規化：小寫、去掉 `+別名`；Gmail 另外去掉點號並把 `googlemail.com` 視為 `gmail.com`。
 - 只存 `email_hash`（SHA-256）與 `email_hint`（`a***@example.com`），不存原始 email。
@@ -63,8 +73,9 @@
 # 1) 建 D1（會印出 database_id，填進 wrangler.jsonc 的 d1_databases[0].database_id）
 npx wrangler d1 create bitstudy-db
 
-# 2) 建表（遠端）
+# 2) 建表（遠端；0001 已包含 feedback 表，舊資料庫可單獨執行 0002）
 npx wrangler d1 execute bitstudy-db --remote --file=migrations/0001_init.sql
+npx wrangler d1 execute bitstudy-db --remote --file=migrations/0002_feedback.sql
 
 # 3) 建置靜態網站
 npm run build
@@ -80,8 +91,11 @@ npx wrangler deploy --temporary   # 會建立／重用 temporary account，印�
 
 ```bash
 npx wrangler d1 execute bitstudy-db --local --file=migrations/0001_init.sql
+npx wrangler d1 execute bitstudy-db --local --file=migrations/0002_feedback.sql
 npx wrangler dev            # http://localhost:8787 （未設 RESEND_API_KEY 時 /api/auth/request-code 會回 503）
 ```
+
+> GitHub Pages 靜態鏡像（`npm run build:mirror`）沒有 Worker API：登入、同步與匿名回饋均停用；詳見 `docs/hosting-fallback.md`。
 
 ## 前端行為
 

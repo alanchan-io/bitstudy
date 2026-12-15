@@ -1,13 +1,13 @@
 ---
 kind: book
 title: Python Advanced
-subtitle: 'From modules to performance: writing maintainable Python projects'
-summary: 'Your next stop after Python from Scratch: modules and virtual environments, exceptions and logging, files and JSON, type hints, testing, concurrency and performance — ending with a command-line project.'
+subtitle: 'From classes and iterators to concurrency, performance and CPython internals'
+summary: 'The advanced course after Python from Scratch: classes and objects, iterators and generators, type hints and dataclasses, testing, CPython internals, concurrent programming, asyncio, performance engineering, and finally a small interpreter and a command-line project. 10 chapters, L3 to L4.'
 track: programming
-level: 2
+level: 3
 order: 2
-minutes: 184
-tags: [Python, advanced, L2–L4]
+minutes: 278
+tags: [Python, advanced, L3–L4]
 cover: /covers/python-advanced.svg
 prereq: [python-intro]
 status: published

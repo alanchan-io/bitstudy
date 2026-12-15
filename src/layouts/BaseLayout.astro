@@ -3,6 +3,7 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { LOCALES, LOCALE_META, t, type Locale } from '../i18n/ui';
+import { withBase, API_ENABLED } from '../config';
 
 interface Props {
   lang: Locale;
@@ -30,6 +31,14 @@ const uiConfig = {
   quizUnanswered: tr.quizUnanswered,
   themeToLight: tr.themeToLight,
   themeToDark: tr.themeToDark,
+  toastDismiss: tr.toastDismiss,
+  toastServerError: tr.toastServerError,
+  toastNetworkError: tr.toastNetworkError,
+  toastRateLimited: tr.toastRateLimited,
+  toastUnauthorized: tr.toastUnauthorized,
+  toastSyncFailed: tr.toastSyncFailed,
+  apiBase: withBase('/api'),
+  apiEnabled: API_ENABLED,
 };
 ---
 
@@ -40,7 +49,7 @@ const uiConfig = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={descriptionText} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
     <link rel="canonical" href={canonical} />
     {
       alternates.map((a) => (
@@ -77,6 +86,7 @@ const uiConfig = {
       <slot />
     </main>
     <Footer lang={lang} />
+    <div class="toast" id="bs-toast" role="status" aria-live="polite" hidden></div>
 
     <script>
       // ────────────────────────────────────────────────────────────────
@@ -262,6 +272,54 @@ const uiConfig = {
       }
       initQuizzes();
 
+      /* ---------- 3b) global toast（伺服器／網路錯誤提示） ---------- */
+      const toastEl = document.getElementById('bs-toast');
+      let toastTimer = 0;
+      let hideTimer = 0;
+      let lastToast = { text: '', at: 0 };
+
+      function hideToast() {
+        if (!toastEl) return;
+        toastEl.classList.remove('is-visible');
+        window.clearTimeout(hideTimer);
+        hideTimer = window.setTimeout(() => {
+          toastEl.hidden = true;
+        }, 220);
+      }
+
+      function showToast(text) {
+        if (!toastEl || !text) return;
+        const now = Date.now();
+        if (lastToast.text === text && now - lastToast.at < 8000) return;
+        lastToast = { text, at: now };
+        window.clearTimeout(toastTimer);
+        window.clearTimeout(hideTimer);
+        toastEl.textContent = '';
+        const msg = document.createElement('span');
+        msg.className = 'toast__text';
+        msg.textContent = text;
+        const close = document.createElement('button');
+        close.type = 'button';
+        close.className = 'toast__close';
+        close.setAttribute('aria-label', cfg.toastDismiss || 'Dismiss');
+        close.textContent = '×';
+        close.addEventListener('click', hideToast);
+        toastEl.append(msg, close);
+        toastEl.hidden = false;
+        window.requestAnimationFrame(() => toastEl.classList.add('is-visible'));
+        toastTimer = window.setTimeout(hideToast, 6000);
+      }
+
+      window.BitStudyToast = showToast;
+
+      function apiErrorText(res, fallbackKey) {
+        if (!res) return cfg.toastNetworkError || '';
+        if (res.status === 401) return cfg.toastUnauthorized || cfg[fallbackKey] || '';
+        if (res.status === 429) return cfg.toastRateLimited || '';
+        if (res.status >= 500) return cfg.toastServerError || '';
+        return cfg[fallbackKey] || cfg.toastServerError || '';
+      }
+
       /* ---------- 4) like + favorite (local only until Phase 2 API) ---------- */
       function initToggles() {
         document.querySelectorAll('[data-like-book]').forEach((btn) => {
@@ -352,6 +410,7 @@ const uiConfig = {
       /* ---------- 6) optional login sync (Cloudflare D1) ---------- */
       const AUTH_KEY = 'bitstudy:auth';
       let syncTimer = 0;
+      const apiBase = cfg.apiBase || '/api';
 
       function getAuthUser() {
         return store.get(AUTH_KEY, null);
@@ -379,25 +438,35 @@ const uiConfig = {
       }
 
       async function pushState(state) {
-        if (!getAuthUser()) return false;
+        if (!cfg.apiEnabled || !getAuthUser()) return false;
         try {
-          const res = await fetch('/api/sync', {
+          const res = await fetch(`${apiBase}/sync`, {
             method: 'PUT',
             credentials: 'same-origin',
             headers: { 'content-type': 'application/json' },
             body: JSON.stringify(state),
           });
-          return res.ok;
+          if (!res.ok) {
+            showToast(apiErrorText(res, 'toastSyncFailed'));
+            if (res.status === 401) store.set(AUTH_KEY, null);
+            return false;
+          }
+          return true;
         } catch (e) {
+          showToast(cfg.toastNetworkError || '');
           return false;
         }
       }
 
       async function pullAndMerge() {
-        if (!getAuthUser()) return false;
+        if (!cfg.apiEnabled || !getAuthUser()) return false;
         try {
-          const res = await fetch('/api/sync', { credentials: 'same-origin' });
-          if (!res.ok) return false;
+          const res = await fetch(`${apiBase}/sync`, { credentials: 'same-origin' });
+          if (!res.ok) {
+            showToast(apiErrorText(res, 'toastSyncFailed'));
+            if (res.status === 401) store.set(AUTH_KEY, null);
+            return false;
+          }
           const data = await res.json();
           const merged = mergeState(collectLocal(), data);
           store.set('bitstudy:likes', merged.likes);
@@ -406,6 +475,7 @@ const uiConfig = {
           await pushState(merged);
           return true;
         } catch (e) {
+          showToast(cfg.toastNetworkError || '');
           return false;
         }
       }

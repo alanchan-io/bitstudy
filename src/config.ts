@@ -9,5 +9,21 @@ export const SITE = {
   licenseCode: 'MIT',
 } as const;
 
-/** GitHub 上內容資料夾的路徑（給「建議修改」連結用） */
+/** GitHub 上內容資料夾的路徑 */
 export const CONTENT_DIR = 'content/books';
+
+/**
+ * 網站部署的基底路徑。一般部署（Cloudflare Workers／網域根目錄）為 ''；
+ * GitHub Pages 靜態鏡像（MIRROR=1 建置，base: '/bitstudy/'）為 '/bitstudy'。
+ */
+export const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+/** 靜態鏡像（MIRROR=1）沒有 Worker API：登入、同步與匿名回饋均停用。 */
+export const API_ENABLED = import.meta.env.PUBLIC_NO_API !== '1';
+
+/** 將站內絕對路徑加上部署基底路徑。 */
+export function withBase(path: string): string {
+  if (/^(https?:|mailto:|tel:|#)/.test(path)) return path;
+  const clean = path.startsWith('/') ? path : `/${path}`;
+  return `${BASE}${clean}`;
+}

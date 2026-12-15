@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { LOCALES, altLinks, t, type Locale } from '../../i18n/ui';
+import { withBase, API_ENABLED } from '../../config';
 
 export async function getStaticPaths() {
   return LOCALES.map((lang) => ({ params: { lang } }));
@@ -20,7 +21,11 @@ const tr = t(lang);
     <section
       class="account-card"
       data-account-app
+      data-api-enabled={API_ENABLED ? '1' : '0'}
+      data-api-base={withBase('/api')}
       data-msg-error={tr.accountError}
+      data-msg-network-error={tr.accountNetworkError}
+      data-msg-server-error={tr.toastServerError}
       data-msg-bad-code={tr.accountBadCode}
       data-msg-rate-limited={tr.accountRateLimited}
       data-msg-code-sent={tr.accountCodeSent}
@@ -29,67 +34,75 @@ const tr = t(lang);
       data-msg-sync-done={tr.accountSyncDone}
       data-msg-email-not-configured={tr.accountEmailNotConfigured}
     >
-      <p class="account-status" data-account-status role="status" aria-live="polite"></p>
+      {
+        API_ENABLED ? (
+          <>
+            <p class="account-status" data-account-status role="status" aria-live="polite" />
 
-      <form class="account-form" data-account-guest novalidate>
-        <label class="account-field">
-          <span>{tr.accountEmailLabel}</span>
-          <input
-            type="email"
-            name="email"
-            autocomplete="email"
-            required
-            placeholder="you@example.com"
-            data-account-email
-          />
-        </label>
+            <form class="account-form" data-account-guest novalidate>
+              <label class="account-field">
+                <span>{tr.accountEmailLabel}</span>
+                <input
+                  type="email"
+                  name="email"
+                  autocomplete="email"
+                  required
+                  placeholder="you@example.com"
+                  data-account-email
+                />
+              </label>
 
-        <div class="account-actions">
-          <button class="btn btn--primary" type="button" data-account-send>
-            {tr.accountSendCode}
-          </button>
-        </div>
+              <div class="account-actions">
+                <button class="btn btn--primary" type="button" data-account-send>
+                  {tr.accountSendCode}
+                </button>
+              </div>
 
-        <label class="account-field" data-account-code-field hidden>
-          <span>{tr.accountCodeLabel}</span>
-          <input
-            type="text"
-            name="code"
-            inputmode="numeric"
-            autocomplete="one-time-code"
-            maxlength="6"
-            data-account-code
-          />
-        </label>
+              <label class="account-field" data-account-code-field hidden>
+                <span>{tr.accountCodeLabel}</span>
+                <input
+                  type="text"
+                  name="code"
+                  inputmode="numeric"
+                  autocomplete="one-time-code"
+                  maxlength="6"
+                  data-account-code
+                />
+              </label>
 
-        <div class="account-actions" data-account-verify-actions hidden>
-          <button class="btn btn--primary" type="submit">{tr.accountVerify}</button>
-        </div>
-      </form>
+              <div class="account-actions" data-account-verify-actions hidden>
+                <button class="btn btn--primary" type="submit">{tr.accountVerify}</button>
+              </div>
+            </form>
 
-      <div class="account-user" data-account-user hidden>
-        <p class="account-userline">
-          <span class="account-muted">{tr.accountLoggedInAs}</span>
-          <strong data-account-name></strong>
-          <span class="account-muted" data-account-hint></span>
-        </p>
-        <p class="account-muted">{tr.accountAutoSync}</p>
-        <div class="account-actions">
-          <button class="btn btn--primary" type="button" data-account-sync>
-            {tr.accountSyncNow}
-          </button>
-          <button class="btn btn--ghost" type="button" data-account-logout>
-            {tr.accountLogout}
-          </button>
-        </div>
-      </div>
+            <div class="account-user" data-account-user hidden>
+              <p class="account-userline">
+                <span class="account-muted">{tr.accountLoggedInAs}</span>
+                <strong data-account-name />
+                <span class="account-muted" data-account-hint />
+              </p>
+              <p class="account-muted">{tr.accountAutoSync}</p>
+              <div class="account-actions">
+                <button class="btn btn--primary" type="button" data-account-sync>
+                  {tr.accountSyncNow}
+                </button>
+                <button class="btn btn--ghost" type="button" data-account-logout>
+                  {tr.accountLogout}
+                </button>
+              </div>
+            </div>
+          </>
+        ) : (
+          <p class="account-status">{tr.mirrorReadOnly}</p>
+        )
+      }
     </section>
   </div>
 </BaseLayout>
 
 <script>
   const app = document.querySelector('[data-account-app]');
-  if (app) {
+  if (app && app.getAttribute('data-api-enabled') === '1') {
     const q = (sel) => app.querySelector(sel);
     const statusEl = q('[data-account-status]');
     const guestEl = q('[data-account-guest]');
@@ -103,9 +116,13 @@ const tr = t(lang);
     const hintEl = q('[data-account-hint]');
     const syncBtn = q('[data-account-sync]');
     const logoutBtn = q('[data-account-logout]');
+    const apiBase = app.getAttribute('data-api-base') || '/api';
 
     const msg = (key) => app.getAttribute('data-msg-' + key) || '';
     const sync = () => window.BitStudySync || {};
+    const toast = (text) => {
+      if (typeof window.BitStudyToast === 'function') window.BitStudyToast(text);
+    };
 
     function setStatus(text) {
       if (statusEl) statusEl.textContent = text || '';
@@ -124,9 +141,9 @@ const tr = t(lang);
       }
     }
 
-    async function postJson(url, body) {
+    async function postJson(path, body) {
       try {
-        const res = await fetch(url, {
+        const res = await fetch(apiBase + path, {
           method: 'POST',
           credentials: 'same-origin',
           headers: { 'content-type': 'application/json' },
@@ -141,8 +158,12 @@ const tr = t(lang);
 
     async function refreshMe() {
       try {
-        const res = await fetch('/api/me', { credentials: 'same-origin' });
-        if (!res.ok) return;
+        const res = await fetch(apiBase + '/me', { credentials: 'same-origin' });
+        if (!res.ok) {
+          if (res.status >= 500) toast(msg('server-error'));
+          else if (res.status === 429) toast(msg('rate-limited'));
+          return;
+        }
         const data = await res.json();
         if (data.user) {
           if (sync().setUser) sync().setUser(data.user);
@@ -165,7 +186,7 @@ const tr = t(lang);
         }
         sendBtn.disabled = true;
         setStatus(msg('sending'));
-        const { data } = await postJson('/api/auth/request-code', { email });
+        const { status, data } = await postJson('/auth/request-code', { email });
         sendBtn.disabled = false;
         if (data.ok) {
           if (codeField) codeField.hidden = false;
@@ -179,8 +200,15 @@ const tr = t(lang);
           if (codeInput) codeInput.focus();
         } else if (data.error === 'email_not_configured') {
           setStatus(msg('email-not-configured'));
-        } else if (data.error === 'rate_limited') {
+        } else if (data.error === 'rate_limited' || status === 429) {
           setStatus(msg('rate-limited'));
+          toast(msg('rate-limited'));
+        } else if (status === 0) {
+          setStatus(msg('network-error'));
+          toast(msg('network-error'));
+        } else if (status >= 500) {
+          setStatus(msg('server-error'));
+          toast(msg('server-error'));
         } else {
           setStatus(msg('error'));
         }
@@ -193,14 +221,23 @@ const tr = t(lang);
         const email = ((emailInput && emailInput.value) || '').trim();
         const code = ((codeInput && codeInput.value) || '').trim();
         if (!email || !code) return;
-        const { data } = await postJson('/api/auth/verify', { email, code });
+        const { status, data } = await postJson('/auth/verify', { email, code });
         if (data.ok && data.user) {
           if (sync().setUser) sync().setUser(data.user);
           showUser(data.user);
           setStatus('');
           if (sync().pull) await sync().pull();
-        } else if (data.error === 'bad_code' || data.error === 'expired' || data.error === 'too_many_attempts') {
+        } else if (data.error === 'too_many_attempts' || status === 429) {
+          setStatus(msg('rate-limited'));
+          toast(msg('rate-limited'));
+        } else if (data.error === 'bad_code' || data.error === 'expired') {
           setStatus(msg('bad-code'));
+        } else if (status === 0) {
+          setStatus(msg('network-error'));
+          toast(msg('network-error'));
+        } else if (status >= 500) {
+          setStatus(msg('server-error'));
+          toast(msg('server-error'));
         } else {
           setStatus(msg('error'));
         }
@@ -210,14 +247,16 @@ const tr = t(lang);
     if (syncBtn) {
       syncBtn.addEventListener('click', async () => {
         if (!sync().pull) return;
-        await sync().pull();
-        setStatus(msg('sync-done'));
+        const ok = await sync().pull();
+        setStatus(ok ? msg('sync-done') : msg('server-error'));
       });
     }
 
     if (logoutBtn) {
       logoutBtn.addEventListener('click', async () => {
-        await postJson('/api/auth/logout', {});
+        const { status } = await postJson('/auth/logout', {});
+        if (status === 0) toast(msg('network-error'));
+        else if (status >= 500) toast(msg('server-error'));
         if (sync().clear) sync().clear();
         showUser(null);
         setStatus('');

@@ -18,7 +18,7 @@ summary: 讓程式「同時做很多事」：行程與執行緒的差別、GIL �
 | --- | --- | --- |
 | 記憶體 | 各自獨立 | 共享同一個行程的記憶體 |
 | 建立成本 | 較高 | 較低 |
-| 溝通方式 | Queue、Pipe、檔案 | 直接共用變數（要小心！） |
+| 溝通方式 | Queue、Pipe、檔案 | 直接共用變數（須謹慎處理） |
 | 適合 | CPU 密集 | I/O 密集 |
 
 - **行程（process）**：一個正在執行的程式。每個行程有自己的記憶體空間。
@@ -26,7 +26,7 @@ summary: 讓程式「同時做很多事」：行程與執行緒的差別、GIL �
 
 ### 複習 GIL
 
-第 11 章說過：CPython 有 **GIL（全域解譯器鎖）**，同一時間只能有一個執行緒執行 Python 位元組碼。
+第 5 章說過：CPython 有 **GIL（全域解譯器鎖）**，同一時間只能有一個執行緒執行 Python 位元組碼。
 
 所以：
 
@@ -147,7 +147,7 @@ for t in threads: t.join()
 print(counter)      # 可能小於 200000！
 ```
 
-`counter += 1` 其實是「讀取 → 加 1 → 寫回」三步。兩個執行緒交錯執行時，會互相蓋掉結果。
+`counter += 1` 事實上是「讀取 → 加 1 → 寫回」三步。兩個執行緒交錯執行時，會互相蓋掉結果。
 
 ### Lock：一次只讓一個人進來
 
@@ -374,7 +374,7 @@ if __name__ == "__main__":
 :::
 
 :::try[🧪 試試看]
-用 `multiprocessing.cpu_count()` 看看你的電腦有幾個核心，再用 `Pool(cpu_count())` 計算 1 到 100000 的總和。
+用 `multiprocessing.cpu_count()` 查看電腦的核心數，再用 `Pool(cpu_count())` 計算 1 到 100000 的總和。
 :::
 
 :::quiz[🧠 小測 6-3]
@@ -438,7 +438,7 @@ with ThreadPoolExecutor(max_workers=3) as ex:
 
 - `submit(函式, 參數)` 回傳一個 **Future**：代表「未來會有結果」的物件。
 - `f.result()` 會等到有結果（或拋出錯誤）。
-- `as_completed(futures)` 依完成順序走訪——適合「先做完的先處理」。
+- `as_completed(futures)` 依完成順序走訪——適合「先完成的先處理」。
 
 ### 錯誤處理與逾時
 
@@ -474,7 +474,7 @@ with ThreadPoolExecutor(max_workers=2) as ex:
 | --- | --- |
 | I/O 密集、程式碼是阻塞式的 | `ThreadPoolExecutor` |
 | CPU 密集 | `ProcessPoolExecutor` |
-| 大量連線（成千上萬） | `asyncio`（第 10 章） |
+| 大量連線（成千上萬） | `asyncio`（第 7 章） |
 | 要跨機器分散 | 多程序、任務佇列（Celery 等） |
 
 :::tip[💡 小技巧]
@@ -482,7 +482,7 @@ with ThreadPoolExecutor(max_workers=2) as ex:
 :::
 
 :::warning[⚠️ 常見錯誤]
-`f.result()` 若不放在 `try` 裡，任務內的例外會在呼叫 `result()` 時才被拋出。記得處理。
+`f.result()` 若不放在 `try` 裡，任務內的例外會在呼叫 `result()` 時才被拋出。請記得處理。
 :::
 
 :::example[📝 例題 1：用 submit 並收集結果]

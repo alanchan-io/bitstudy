@@ -1,4 +1,5 @@
 ---
+import { withBase } from '../../../../config';
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import LevelBadge from '../../../../components/LevelBadge.astro';
 import { LOCALES, LEVEL_NAMES, t, type Locale } from '../../../../i18n/ui';
@@ -37,7 +38,7 @@ const altLinks = LOCALES.map((l) => ({ lang: l, href: `/${l}/books/${bookSlug}/`
     <header class="book-hero">
       <img
         class="book-cover"
-        src={book.cover ?? '/covers/python-intro.svg'}
+        src={withBase(book.cover ?? '/covers/python-intro.svg')}
         alt={book.title}
         width="600"
         height="800"
@@ -69,7 +70,7 @@ const altLinks = LOCALES.map((l) => ({ lang: l, href: `/${l}/books/${bookSlug}/`
         <div class="book-actions">
           {
             first && (
-              <a class="btn btn--primary" href={`/${lang}/books/${bookSlug}/${chapterSlug(first)}/`}>
+              <a class="btn btn--primary" href={withBase(`/${lang}/books/${bookSlug}/${chapterSlug(first)}/`)}>
                 {tr.bookStart}
               </a>
             )
@@ -113,7 +114,7 @@ const altLinks = LOCALES.map((l) => ({ lang: l, href: `/${l}/books/${bookSlug}/`
           {
             chapters.map((c, i) => (
               <li>
-                <a href={`/${lang}/books/${bookSlug}/${chapterSlug(c)}/`}>
+                <a href={withBase(`/${lang}/books/${bookSlug}/${chapterSlug(c)}/`)}>
                   <span class="toc-list__num">{String(i + 1).padStart(2, '0')}</span>
                   <span class="toc-list__title">{c.data.title}</span>
                   <LevelBadge

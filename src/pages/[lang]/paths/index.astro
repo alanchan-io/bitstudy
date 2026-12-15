@@ -1,4 +1,5 @@
 ---
+import { withBase } from '../../../config';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { LOCALES, altLinks, t, type Locale } from '../../../i18n/ui';
 import { paths } from '../../../data/paths';
@@ -36,7 +37,7 @@ const tr = t(lang);
               {p.steps.map((s) => (
                 <li>
                   {s.book ? (
-                    <a href={`/${lang}/books/${s.book}/`}>{s.title[lang]}</a>
+                    <a href={withBase(`/${lang}/books/${s.book}/`)}>{s.title[lang]}</a>
                   ) : (
                     <span class="path-step--soon" title={tr.comingSoon}>
                       {s.title[lang]}
@@ -48,7 +49,7 @@ const tr = t(lang);
             <p class="path-card__soon">
               {p.steps.length} {tr.pathsStepCount} · {tr.pathsComing}
             </p>
-            <a class="path-card__track" href={`/${lang}/tracks/${p.track}/`}>
+            <a class="path-card__track" href={withBase(`/${lang}/tracks/${p.track}/`)}>
               {tr.pathsSeeTrack} <span aria-hidden="true">→</span>
             </a>
           </li>

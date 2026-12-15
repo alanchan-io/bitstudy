@@ -41,7 +41,7 @@ greet("小美")     # 你好，小美！
 
 ### return：把結果送回去
 
-`print` 只是把東西印在螢幕上；**`return`** 才是把結果交回給呼叫的人：
+`print` 只是把內容輸出至螢幕；**`return`** 才是把結果交回給呼叫的人：
 
 ```python
 def add(a, b):
@@ -52,7 +52,7 @@ print(result)        # 7
 print(add(10, 20))   # 30
 ```
 
-沒有寫 `return` 的函式，其實會回傳 `None`（代表「沒有東西」）。
+沒有寫 `return` 的函式，事實上會回傳 `None`（代表「空值」）。
 
 ### print 和 return 的差別
 
@@ -79,7 +79,7 @@ low, high = min_max([3, 7, 2, 9])
 print(low, high)     # 2 9
 ```
 
-Python 其實是回傳一個 **tuple（元組）**，再被「拆」成兩個變數。
+Python 事實上是回傳一個 **tuple（元組）**，再被「拆」成兩個變數。
 
 :::tip[💡 小技巧]
 函式名稱用「動詞 + 名詞」取名（例如 `calculate_area`、`get_average`），讀程式的人一看就知道它在做什麼。
@@ -366,7 +366,7 @@ print(my_scores)     # [80, 90, 100]
 如果不想改到原本的，可以先複製一份：`scores = scores.copy()`。
 
 :::tip[💡 小技巧]
-函式盡量不要偷偷修改外面傳進來的資料。需要改時，複製一份再改，或把新結果 `return` 回去。
+函式盡量不要擅自修改外面傳進來的資料。需要改時，複製一份再改，或把新結果 `return` 回去。
 :::
 
 :::warning[⚠️ 常見錯誤]

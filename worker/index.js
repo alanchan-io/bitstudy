@@ -171,7 +171,7 @@ async function handleApi(request, env, url) {
   const method = request.method;
 
   if (path === '/api/health' && method === 'GET') {
-    return json({ ok: true, time: new Date().toISOString(), version: '0.2.0' });
+    return json({ ok: true, time: new Date().toISOString(), version: '0.3.0' });
   }
 
   if (path === '/api/auth/request-code' && method === 'POST') return requestCode(request, env);
@@ -182,7 +182,68 @@ async function handleApi(request, env, url) {
   if (path === '/api/sync' && method === 'GET') return syncGet(request, env);
   if (path === '/api/sync' && method === 'PUT') return syncPut(request, env);
 
+  // 匿名回饋：不需要登入；同一個 IP 24 小時內最多 10 則。
+  if (path === '/api/feedback' && method === 'POST') return feedbackPost(request, env);
+
   return json({ ok: false, error: 'not_found' }, 404);
+}
+
+/* ───────────────────────── anonymous feedback ───────────────────────── */
+
+const FEEDBACK_DAILY_LIMIT = 10;
+const FEEDBACK_MESSAGE_MIN = 5;
+const FEEDBACK_MESSAGE_MAX = 4000;
+const FEEDBACK_CONTACT_MAX = 200;
+const FEEDBACK_CHAPTER_MAX = 300;
+const FEEDBACK_KINDS = new Set(['edit', 'issue', 'other']);
+
+function cleanText(value, max) {
+  return String(value ?? '')
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '')
+    .trim()
+    .slice(0, max);
+}
+
+async function feedbackPost(request, env) {
+  const body = await readJsonBody(request);
+
+  const chapter = cleanText(body.chapter, FEEDBACK_CHAPTER_MAX);
+  if (!chapter || !chapter.startsWith('/') || !chapter.includes('/books/')) {
+    return json({ ok: false, error: 'invalid_chapter' }, 400);
+  }
+
+  const kind = FEEDBACK_KINDS.has(body.kind) ? body.kind : 'other';
+  const message = cleanText(body.message, FEEDBACK_MESSAGE_MAX + 1);
+  if (message.length < FEEDBACK_MESSAGE_MIN) {
+    return json({ ok: false, error: 'message_too_short' }, 400);
+  }
+  if (message.length > FEEDBACK_MESSAGE_MAX) {
+    return json({ ok: false, error: 'message_too_long' }, 400);
+  }
+  const contact = cleanText(body.contact, FEEDBACK_CONTACT_MAX);
+
+  const ipHash = await ipHashOf(request, env);
+  const now = Date.now();
+  const nowIso = new Date(now).toISOString();
+  if (ipHash) {
+    const dayAgo = new Date(now - 24 * 60 * 60 * 1000).toISOString();
+    const recent = await env.DB.prepare(
+      'SELECT COUNT(*) AS n FROM feedback WHERE ip_hash = ? AND created_at > ?'
+    )
+      .bind(ipHash, dayAgo)
+      .first();
+    if ((recent?.n || 0) >= FEEDBACK_DAILY_LIMIT) {
+      return json({ ok: false, error: 'rate_limited' }, 429);
+    }
+  }
+
+  const result = await env.DB.prepare(
+    'INSERT INTO feedback (chapter, kind, message, contact, ip_hash, created_at) VALUES (?, ?, ?, ?, ?, ?)'
+  )
+    .bind(chapter, kind, message, contact, ipHash, nowIso)
+    .run();
+
+  return json({ ok: true, id: result?.meta?.last_row_id ?? null });
 }
 
 /* ───────────────────────── auth: request code ───────────────────────── */
@@ -192,8 +253,8 @@ async function requestCode(request, env) {
   const email = normalizeEmail(body.email);
   if (!email) return json({ ok: false, error: 'invalid_email' }, 400);
 
-  // 冇設定寄信服務（RESEND_API_KEY）→ 登入功能停用。
-  // （以前有個 AUTH_DEV_MODE 捷徑會把驗證碼直接回傳前端，等於任何人都可以用別人的 email 登入，已移除。）
+  // 尚未設定寄信服務（RESEND_API_KEY）時，登入功能停用。
+  // （過去的 AUTH_DEV_MODE 會將驗證碼直接回傳前端，任何人都能以他人的電子郵件登入，現已移除。）
   if (!env.RESEND_API_KEY) {
     return json({ ok: false, error: 'email_not_configured' }, 503);
   }
@@ -258,7 +319,7 @@ async function requestCode(request, env) {
     if (!resp.ok) console.error('resend error', resp.status, await resp.text());
   }
 
-  // 寄信失敗就回報失敗（唔好靜靜雞當成功）
+  // 寄信失敗時回報失敗，不可靜默視為成功。
   if (!sent) {
     return json({ ok: false, error: 'send_failed' }, 502);
   }

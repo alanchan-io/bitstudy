@@ -3,7 +3,7 @@
 > 開放的電腦知識電子書庫：12 個方向、4 個等級（L1 入門 → L4 專業）、4 種語言（繁中／簡中／英文／日文）。
 > 內容 CC BY-SA 4.0・程式碼 MIT。
 
-目前是 **v3.2 內容版**：Astro 靜態網站 + 《Python 入門》12 章完整版（四語）+ 《Python 進階》8 章（四語）＋ Cloudflare Worker 的可選登入（Email OTP）與 D1 同步。線上測試站：<https://bitstudy.friendly-stretch-f9e.workers.dev>
+目前是 **v3.3 內容版**：Astro 靜態網站 + 《Python 入門》10 章（L1–L2，四語）+ 《Python 進階》10 章（L3–L4，四語）＋ Cloudflare Worker 的可選登入（Email OTP）、D1 同步與匿名回饋＋全站錯誤提示＋GitHub Pages 靜態鏡像。主站：<https://bitstudy.friendly-stretch-f9e.workers.dev>；鏡像：<https://alanchan20121201-prog.github.io/bitstudy/>
 
 > 預覽圖：`docs/preview-home-desktop.png`、`docs/preview-home-mobile.png`、`docs/preview-chapter-quiz.png`
 
@@ -15,17 +15,19 @@
 
 ```bash
 npm install
-npm run dev        # 本機開發： http://localhost:4321
-npm run build      # 產出靜態網站到 dist/
-npm run preview    # 預覽 build 結果
+npm run dev          # 本機開發： http://localhost:4321
+npm run build        # 產出靜態網站到 dist/（157 頁）
+npm run build:mirror # GitHub Pages 靜態鏡像（base=/bitstudy/，停用 API）
+npm run preview      # 預覽 build 結果
 ```
 
-建置成功會產出 `dist/`（約 157 頁）。
+建置成功會產出 `dist/`（157 頁）。
 
 ```bash
-python3 scripts/validate-content.py        # 內容結構檢查
-python3 scripts/validate-translations.py   # 譯文與原文結構一致
-npx wrangler d1 execute bitstudy-db --local --file=migrations/0001_init.sql  # 本機 D1 建表
+python scripts/validate-content.py        # 內容結構檢查
+python scripts/validate-translations.py   # 譯文與原文結構一致
+npx wrangler d1 execute bitstudy-db --local --file=migrations/0001_init.sql  # 本機 D1 建表（含 feedback）
+npx wrangler d1 execute bitstudy-db --local --file=migrations/0002_feedback.sql  # 舊資料庫升級
 npx wrangler dev                           # Worker＋D1＋靜態網站（http://localhost:8787）
 ```
 
@@ -36,39 +38,42 @@ npx wrangler dev                           # Worker＋D1＋靜態網站（http:/
 ```
 bitstudy/
 ├─ content/books/
-│  ├─ python-intro/                 # 《Python 入門》12 章
-│  │  ├─ zh-hant/  book.md + 01…12 .md
+│  ├─ python-intro/                 # 《Python 入門》10 章（L1–L2）
+│  │  ├─ zh-hant/  book.md + 01…10 .md
 │  │  ├─ zh-hans/  …
 │  │  ├─ en/       …
 │  │  └─ ja/       …
-│  └─ python-advanced/              # 《Python 進階》8 章
-│     ├─ zh-hant/  book.md + 01…08 .md
+│  └─ python-advanced/              # 《Python 進階》10 章（L3–L4）
+│     ├─ zh-hant/  book.md + 01…10 .md
 │     └─ …（zh-hans / en / ja）
+├─ .github/workflows/pages-mirror.yml  # GitHub Pages 鏡像部署
 ├─ public/
 │  ├─ favicon.svg
+│  ├─ .nojekyll                     # GitHub Pages 停用 Jekyll
 │  ├─ _redirects                    # 舊章節網址 301
 │  └─ covers/python-intro.svg, python-advanced.svg
-├─ worker/index.js                  # Cloudflare Worker：/api/*（可選登入＋同步）
-├─ migrations/0001_init.sql         # D1 schema
-├─ scripts/validate-content.py, validate-translations.py
+├─ worker/index.js                  # Cloudflare Worker：/api/*（可選登入＋同步＋匿名回饋）
+├─ migrations/0001_init.sql, 0002_feedback.sql  # D1 schema
+├─ scripts/validate-content.py, validate-translations.py, build-mirror.mjs
 ├─ src/
+│  ├─ config.ts                     # SITE、BASE／withBase()、API_ENABLED
 │  ├─ pages/[lang]/…                # 4 語系路由
 │  │  ├─ index.astro                # 首頁
 │  │  ├─ tracks/[track].astro       # 方向頁
 │  │  ├─ books/[book]/index.astro   # 書本頁
-│  │  ├─ books/[book]/[chapter].astro # 閱讀頁
+│  │  ├─ books/[book]/[chapter].astro # 閱讀頁（含匿名回饋 dialog）
 │  │  ├─ paths/index.astro          # 學習路徑
 │  │  ├─ library.astro              # 我的收藏（本機）
 │  │  ├─ account.astro              # 我的帳號（可選登入）
 │  │  └─ about.astro
 │  ├─ components/  Header / Footer / LevelBadge
-│  ├─ layouts/BaseLayout.astro      # head、hreflang、全站 script
+│  ├─ layouts/BaseLayout.astro      # head、hreflang、全站 script（測驗、toast、同步）
 │  ├─ data/tracks.ts, paths.ts      # 12 方向、7 路徑（四語）
 │  ├─ i18n/ui.ts                    # 介面字串（四語）
 │  ├─ plugins/remark-callouts.mjs   # :::tip / :::quiz … 外掛
 │  ├─ lib/content.ts                # 內容查詢工具
 │  └─ styles/global.css             # 設計系統
-├─ docs/planning.md, learning-map.md, optional-login.md
+├─ docs/planning.md, learning-map.md, optional-login.md, hosting-fallback.md
 ├─ astro.config.mjs
 ├─ wrangler.jsonc                   # Workers：main + assets + D1 binding
 └─ package.json
@@ -157,16 +162,21 @@ summary: 一句話說明
 ## 目前有什麼
 
 - 4 語系首頁（含「所有書本」）、方向頁（12 方向皆有）、書本頁、章節閱讀頁、學習路徑頁、我的收藏頁、帳號頁、關於頁。
-- 《Python 入門》12 章 × 4 語（48 篇）：L1 3 章、L2 4 章、L3 2 章、L4 3 章。
-- 《Python 進階》8 章 × 4 語（32 篇）：L2 3 章、L3 2 章、L4 3 章。
+- 《Python 入門》10 章 × 4 語（40 篇）：L1 3 章、L2 7 章，依官方 Python 教學順序（第一程式 → 變數 → I/O → 控制流程 → 資料結構 → 模組 → 檔案 → 例外）。
+- 《Python 進階》10 章 × 4 語（40 篇）：L3 4 章、L4 6 章（類別 → 迭代器 → 型別 → 測試 → CPython → 並行 → 非同步 → 效能 → 直譯器 → CLI 專案）。
+- 難度順序：入門 L1–L2 → 進階 L3–L4，書內與跨書皆由易到難。
 - 每章：例題（每節至少 2 個）、小技巧、常見錯誤、試試看、挑戰題、名詞卡、互動小測、大測（12 題）。
+- 全站文案採標準書面語（繁中／簡中）。
 - 深色模式、語言切換（記住選擇）、閱讀進度條、閱讀進度紀錄、讚／收藏（存 localStorage）。
 - **可選登入**（Email 6 位數驗證碼）＋ Cloudflare D1 同步：讚、收藏、閱讀進度可跨裝置；不登入仍可看全部內容。
+- **匿名回饋**（免登入）：章節頁「建議修改／回報問題」→ `POST /api/feedback` → D1 `feedback` 表（同 IP 每日 10 則）。
+- **全站錯誤 toast**：同步、登入、回饋的 429／5xx／網路錯誤會顯示四語提示。
+- **GitHub Pages 靜態鏡像**：`npm run build:mirror`（無 API，閱讀、測驗、收藏、進度可用）；詳見 `docs/hosting-fallback.md`。
 - 響應式手機／平板／電腦版面；SEO 基礎：`hreflang`、canonical、meta。
 
 ### 還沒有（下一階段）
 
-站長 admin 後台 + 直接編輯書、GitHub PR 修改建議、Issue 回報、Durable Objects（在線人數／即時按讚）、Pagefind 搜尋、推薦系統、Turnstile／OAuth、Resend 寄信設定、《Python 進階》擴充到 12 章、其他方向的書。詳見 `docs/planning.md` 第 10–11 節與 `docs/optional-login.md`。
+站長 admin 後台 + 直接編輯書、GitHub PR 修改建議流程、Issue 回報、Durable Objects（在線人數／即時按讚）、Pagefind 搜尋、推薦系統、Turnstile／OAuth、Resend 寄信設定、其他方向的書。詳見 `docs/planning.md` 第 12 節與 `docs/optional-login.md`。
 
 ---
 
@@ -174,11 +184,13 @@ summary: 一句話說明
 
 ```bash
 npm run build
-npx wrangler d1 execute bitstudy-db --remote --file=migrations/0001_init.sql   # 第一次
+npx wrangler d1 execute bitstudy-db --remote --file=migrations/0001_init.sql   # 第一次（含 feedback）
+npx wrangler d1 execute bitstudy-db --remote --file=migrations/0002_feedback.sql  # 舊資料庫升級
 npx wrangler deploy
 ```
 
 - `wrangler.jsonc`：`main: worker/index.js`、`assets.directory: ./dist`、D1 binding `DB`、`vars.MAIL_FROM`；寄信需 `wrangler secret put RESEND_API_KEY`（未設定時登入功能停用）。
+- 靜態鏡像：推送到 `main` 會觸發 `.github/workflows/pages-mirror.yml` 部署 GitHub Pages（需在 repo Settings → Pages → Source 選 GitHub Actions）；詳見 `docs/hosting-fallback.md`。
 - 沒有 Cloudflare 登入時可用 `npx wrangler deploy --temporary`（temporary account，60 分鐘內以 claim URL 認領）。
 - 可選登入的設定、API、環境變數詳見 `docs/optional-login.md`。
 - 上線前記得改 `astro.config.mjs` 的 `site` 與 `src/config.ts` 的 `SITE.github`。

@@ -26,7 +26,7 @@ A computer has many cores, but your program often uses only one. This chapter sh
 
 ### Recapping the GIL
 
-Chapter 11 said: CPython has a **GIL (Global Interpreter Lock)** — only one thread can execute Python bytecode at a time.
+Chapter 5 said: CPython has a **GIL (Global Interpreter Lock)** — only one thread can execute Python bytecode at a time.
 
 So:
 
@@ -474,7 +474,7 @@ with ThreadPoolExecutor(max_workers=2) as ex:
 | --- | --- |
 | I/O-bound, blocking code | `ThreadPoolExecutor` |
 | CPU-bound | `ProcessPoolExecutor` |
-| Huge numbers of connections (thousands) | `asyncio` (Chapter 10) |
+| Huge numbers of connections (thousands) | `asyncio` (Chapter 7) |
 | Spread across machines | multiple processes, task queues (Celery etc.) |
 
 :::tip[💡 Tip]

@@ -1,4 +1,5 @@
 ---
+import { withBase } from '../../../config';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import LevelBadge from '../../../components/LevelBadge.astro';
 import { LOCALES, t, type Locale } from '../../../i18n/ui';
@@ -37,7 +38,7 @@ const altLinks = LOCALES.map((l) => ({ lang: l, href: `/${l}/tracks/${trackId}/`
   <div class="wrap">
     <header class="page-head">
       <p class="chapter-kicker">
-        <a href={`/${lang}/#tracks`}>← {tr.navTracks}</a>
+        <a href={withBase(`/${lang}/#tracks`)}>← {tr.navTracks}</a>
       </p>
       <h1 class="page-title">
         <span aria-hidden="true">{track.icon} </span>{track.name[lang]}
@@ -65,7 +66,7 @@ const altLinks = LOCALES.map((l) => ({ lang: l, href: `/${l}/tracks/${trackId}/`
                 </span>
                 <LevelBadge level={range[0]} rangeEnd={range[1]} />
                 <h3 class="path-card__name">
-                  <a href={`/${lang}/books/${slug}/`}>{entry.data.title}</a>
+                  <a href={withBase(`/${lang}/books/${slug}/`)}>{entry.data.title}</a>
                 </h3>
                 <p class="path-card__desc">{entry.data.summary}</p>
                 <p class="path-card__soon">

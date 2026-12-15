@@ -1,13 +1,13 @@
 ---
 kind: book
 title: Python 進階
-subtitle: 從模組到效能：寫出可維護的 Python 專案
-summary: '學完《Python 入門》之後的下一站：模組與虛擬環境、例外與日誌、檔案與 JSON、型別註記、測試、並行程式設計與效能工程，最後完成一個命令列專案。'
+subtitle: 從類別、迭代器到並行、效能與 CPython 內部
+summary: '《Python 入門》之後的進階課程：類別與物件、迭代器與生成器、型別註記與 dataclass、測試、CPython 內部、並行程式設計、非同步、效能工程，最後完成小直譯器與命令列專案。全書 10 章：L3 進階 → L4 專業。'
 track: programming
-level: 2
+level: 3
 order: 2
-minutes: 184
-tags: [Python, 進階, L2–L4]
+minutes: 278
+tags: [Python, 進階, L3–L4]
 cover: /covers/python-advanced.svg
 prereq: [python-intro]
 status: published

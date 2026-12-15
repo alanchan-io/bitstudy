@@ -1,13 +1,13 @@
 ---
 kind: book
 title: Python 応用
-subtitle: モジュールから性能まで：保守しやすい Python プロジェクトを作る
-summary: '『Python 入門』の次のステップ：モジュールと仮想環境、例外とログ、ファイルと JSON、型ヒント、テスト、並行プログラミング、性能改善、最後にコマンドラインツールを完成させます。'
+subtitle: クラスとイテレータから並行処理・性能・CPython の内部まで
+summary: '『Python 入門』の次のステップ：クラスとオブジェクト、イテレータとジェネレータ、型ヒントと dataclass、テスト、CPython の内部、並行プログラミング、非同期、性能改善、最後に小さなインタプリタとコマンドラインツールを作ります。全 10 章：L3 上級 → L4 専門。'
 track: programming
-level: 2
+level: 3
 order: 2
-minutes: 184
-tags: [Python, 応用, L2–L4]
+minutes: 278
+tags: [Python, 応用, L3–L4]
 cover: /covers/python-advanced.svg
 prereq: [python-intro]
 status: published

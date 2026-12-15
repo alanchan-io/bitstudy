@@ -3,7 +3,7 @@ import { render } from 'astro:content';
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import LevelBadge from '../../../../components/LevelBadge.astro';
 import { LOCALES, LEVEL_NAMES, t, type Locale } from '../../../../i18n/ui';
-import { SITE, CONTENT_DIR } from '../../../../config';
+import { withBase, API_ENABLED } from '../../../../config';
 import {
   allEntries,
   splitId,
@@ -47,19 +47,16 @@ const chapterLevel = entry.data.level ?? 1;
 
 const altLinks = LOCALES.map((l) => ({
   lang: l,
-  href: `/${l}/books/${bookSlug}/${chapterFile}/`,
+  href: withBase(`/${l}/books/${bookSlug}/${chapterFile}/`),
 }));
 
-const editUrl = `${SITE.github}/edit/main/${CONTENT_DIR}/${bookSlug}/${lang}/${chapterFile}.md`;
-const issueUrl = `${SITE.github}/issues/new?title=${encodeURIComponent(
-  `[${bookTitle}] ${chapterTitle}`
-)}&body=${encodeURIComponent(Astro.url.pathname)}`;
+const chapterPath = `/${lang}/books/${bookSlug}/${chapterFile}/`;
 
 const progressMeta = {
   key: `${lang}/${bookSlug}/${chapterFile}`,
   title: chapterTitle,
   book: bookTitle,
-  url: `/${lang}/books/${bookSlug}/${chapterFile}/`,
+  url: withBase(chapterPath),
 };
 
 const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
@@ -73,7 +70,7 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 
   <div class="wrap reader">
     <aside class="reader__sidebar">
-      <a class="sidebar-book" href={`/${lang}/books/${bookSlug}/`}>
+      <a class="sidebar-book" href={withBase(`/${lang}/books/${bookSlug}/`)}>
         <span class="sidebar-book__label">← {tr.backToBook}</span>
         <span class="sidebar-book__title">{bookTitle}</span>
       </a>
@@ -83,7 +80,7 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
             chapters.map((c, i) => (
               <li>
                 <a
-                  href={`/${lang}/books/${bookSlug}/${chapterSlug(c)}/`}
+                  href={withBase(`/${lang}/books/${bookSlug}/${chapterSlug(c)}/`)}
                   aria-current={splitId(c.id).file === chapterFile ? 'page' : undefined}
                 >
                   <span class="sidebar-toc__num">{String(i + 1).padStart(2, '0')}</span>
@@ -104,7 +101,7 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
             chapters.map((c, i) => (
               <li>
                 <a
-                  href={`/${lang}/books/${bookSlug}/${chapterSlug(c)}/`}
+                  href={withBase(`/${lang}/books/${bookSlug}/${chapterSlug(c)}/`)}
                   aria-current={splitId(c.id).file === chapterFile ? 'page' : undefined}
                 >
                   <span class="sidebar-toc__num">{String(i + 1).padStart(2, '0')}</span>
@@ -118,7 +115,7 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 
       <header class="chapter-head">
         <p class="chapter-kicker">
-          <a href={`/${lang}/books/${bookSlug}/`}>{bookTitle}</a>
+          <a href={withBase(`/${lang}/books/${bookSlug}/`)}>{bookTitle}</a>
           <span aria-hidden="true">/</span>
           <span>{tr.levelLabel} L{chapterLevel}</span>
           {entry.data.minutes && (
@@ -168,7 +165,7 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
             prev ? (
               <a
                 class="chapter-nav__link"
-                href={`/${lang}/books/${bookSlug}/${chapterSlug(prev)}/`}
+                href={withBase(`/${lang}/books/${bookSlug}/${chapterSlug(prev)}/`)}
               >
                 <span class="chapter-nav__label">← {tr.prevChapter}</span>
                 <span class="chapter-nav__title">{prev.data.title}</span>
@@ -181,7 +178,7 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
             next ? (
               <a
                 class="chapter-nav__link chapter-nav__link--next"
-                href={`/${lang}/books/${bookSlug}/${chapterSlug(next)}/`}
+                href={withBase(`/${lang}/books/${bookSlug}/${chapterSlug(next)}/`)}
               >
                 <span class="chapter-nav__label">{tr.nextChapter} →</span>
                 <span class="chapter-nav__title">{next.data.title}</span>
@@ -193,11 +190,210 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
         </nav>
 
         <div class="chapter-help">
-          <a href={editUrl} rel="noopener">{tr.suggestEdit}</a>
-          <a href={issueUrl} rel="noopener">{tr.reportIssue}</a>
+          {
+            API_ENABLED ? (
+              <>
+                <button type="button" class="link-btn" data-feedback-open="edit">
+                  {tr.suggestEdit}
+                </button>
+                <button type="button" class="link-btn" data-feedback-open="issue">
+                  {tr.reportIssue}
+                </button>
+              </>
+            ) : (
+              <span>{tr.mirrorReadOnly}</span>
+            )
+          }
           <span class="muted">{bookTitle}</span>
         </div>
       </footer>
     </div>
   </div>
+
+  {
+    API_ENABLED && (
+      <dialog
+        class="feedback-dialog"
+        data-feedback-dialog
+        aria-labelledby="feedback-title"
+        data-chapter={chapterPath}
+        data-api-base={withBase('/api')}
+        data-msg-sent={tr.feedbackSent}
+        data-msg-sending={tr.feedbackSending}
+        data-msg-required={tr.feedbackRequired}
+        data-msg-too-long={tr.feedbackTooLong}
+        data-msg-ratelimited={tr.feedbackRateLimited}
+        data-msg-unavailable={tr.feedbackUnavailable}
+        data-msg-server={tr.toastServerError}
+        data-msg-network={tr.toastNetworkError}
+      >
+        <form class="feedback-form" data-feedback-form novalidate>
+          <div class="feedback-head">
+            <h2 class="feedback-title" id="feedback-title">{tr.feedbackTitle}</h2>
+            <button
+              type="button"
+              class="feedback-close"
+              data-feedback-close
+              aria-label={tr.feedbackClose}
+            >
+              ×
+            </button>
+          </div>
+          <p class="feedback-intro">{tr.feedbackIntro}</p>
+
+          <fieldset class="feedback-types">
+            <legend>{tr.feedbackTypeLabel}</legend>
+            <label>
+              <input type="radio" name="kind" value="edit" /> {tr.feedbackTypeEdit}
+            </label>
+            <label>
+              <input type="radio" name="kind" value="issue" /> {tr.feedbackTypeIssue}
+            </label>
+            <label>
+              <input type="radio" name="kind" value="other" checked /> {tr.feedbackTypeOther}
+            </label>
+          </fieldset>
+
+          <label class="feedback-field">
+            <span>{tr.feedbackMessageLabel}</span>
+            <textarea
+              name="message"
+              rows="5"
+              maxlength="4000"
+              required
+              data-feedback-message
+              placeholder={tr.feedbackMessagePlaceholder}
+            />
+          </label>
+
+          <label class="feedback-field">
+            <span>{tr.feedbackContactLabel}</span>
+            <input
+              type="text"
+              name="contact"
+              maxlength="200"
+              autocomplete="email"
+              data-feedback-contact
+              placeholder={tr.feedbackContactPlaceholder}
+            />
+          </label>
+
+          <p class="feedback-status" data-feedback-status role="status" aria-live="polite"></p>
+
+          <div class="feedback-actions">
+            <button type="button" class="btn btn--ghost btn--small" data-feedback-close>
+              {tr.feedbackClose}
+            </button>
+            <button type="submit" class="btn btn--primary btn--small" data-feedback-submit>
+              {tr.feedbackSubmit}
+            </button>
+          </div>
+        </form>
+      </dialog>
+    )
+  }
 </BaseLayout>
+
+<script>
+  const dialog = document.querySelector('[data-feedback-dialog]');
+  if (dialog) {
+    const form = dialog.querySelector('[data-feedback-form]');
+    const messageEl = dialog.querySelector('[data-feedback-message]');
+    const contactEl = dialog.querySelector('[data-feedback-contact]');
+    const statusEl = dialog.querySelector('[data-feedback-status]');
+    const submitBtn = dialog.querySelector('[data-feedback-submit]');
+    const attr = (key) => dialog.getAttribute('data-msg-' + key) || '';
+    const toast = (text) => {
+      if (typeof window.BitStudyToast === 'function') window.BitStudyToast(text);
+    };
+
+    const setStatus = (text, state) => {
+      if (!statusEl) return;
+      statusEl.textContent = text || '';
+      if (state) statusEl.dataset.state = state;
+      else statusEl.removeAttribute('data-state');
+    };
+
+    const openDialog = (kind) => {
+      const radio = dialog.querySelector(`input[name="kind"][value="${kind}"]`);
+      if (radio) radio.checked = true;
+      setStatus('');
+      if (typeof dialog.showModal === 'function') {
+        if (!dialog.open) dialog.showModal();
+      } else {
+        dialog.setAttribute('open', '');
+      }
+      if (messageEl) messageEl.focus();
+    };
+
+    const closeDialog = () => {
+      if (typeof dialog.close === 'function' && dialog.open) dialog.close();
+      else dialog.removeAttribute('open');
+    };
+
+    document.querySelectorAll('[data-feedback-open]').forEach((btn) => {
+      btn.addEventListener('click', () => openDialog(btn.getAttribute('data-feedback-open') || 'other'));
+    });
+    dialog.querySelectorAll('[data-feedback-close]').forEach((btn) => {
+      btn.addEventListener('click', closeDialog);
+    });
+    dialog.addEventListener('click', (ev) => {
+      if (ev.target === dialog) closeDialog();
+    });
+
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const message = (messageEl.value || '').trim();
+      const contact = (contactEl.value || '').trim();
+      const checked = dialog.querySelector('input[name="kind"]:checked');
+      const kind = checked ? checked.value : 'other';
+
+      if (message.length < 5) {
+        setStatus(attr('required'), 'error');
+        messageEl.focus();
+        return;
+      }
+      if (message.length > 4000) {
+        setStatus(attr('too-long'), 'error');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      setStatus(attr('sending'));
+      try {
+        const res = await fetch((dialog.getAttribute('data-api-base') || '/api') + '/feedback', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            chapter: dialog.getAttribute('data-chapter') || '',
+            kind,
+            message,
+            contact,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.ok) {
+          form.reset();
+          setStatus(attr('sent'), 'ok');
+          toast(attr('sent'));
+          window.setTimeout(closeDialog, 1500);
+        } else if (res.status === 429 || data.error === 'rate_limited') {
+          setStatus(attr('ratelimited'), 'error');
+        } else if (res.status >= 500) {
+          setStatus(attr('server'), 'error');
+          toast(attr('server'));
+        } else if (data.error === 'message_too_long' || data.error === 'message_too_short' || data.error === 'invalid_chapter') {
+          setStatus(attr('unavailable'), 'error');
+        } else {
+          setStatus(attr('unavailable'), 'error');
+        }
+      } catch (err) {
+        setStatus(attr('network'), 'error');
+        toast(attr('network'));
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  }
+</script>

@@ -88,7 +88,7 @@ Windows 上如果輸入 `python` 沒反應，試試 `py --version`。`py` 是 Wi
 print("Hello, world!")
 ```
 
-接著存檔，檔名取做 `hello.py`。**記得存成 `.py`，不是 `.txt`。**
+接著存檔，檔名取做 `hello.py`。**請記得存成 `.py`，不是 `.txt`。**
 
 然後在終端機進入檔案所在的資料夾，執行：
 
@@ -111,7 +111,7 @@ Hello, world!
 - 括號和引號都要用**英文半形**符號。
 
 :::tip[💡 小技巧]
-別急著複製貼上——**自己親手打一遍**。`print` 的括號和引號是新手最常打錯的地方，打久了手指自然會記住。
+請勿急於複製貼上——**親自輸入一遍**。`print` 的括號和引號是新手最常輸入錯誤的地方，反覆練習便能熟練。
 :::
 
 :::warning[⚠️ 常見錯誤]
@@ -208,7 +208,7 @@ python C:\Users\小明\Desktop\hello.py
 :::
 
 :::warning[⚠️ 常見錯誤]
-出現 `python: can't open file 'hello.py': [Errno 2] No such file or directory`，表示**終端機目前不在檔案所在的資料夾**，或檔名打錯。先用 `dir`（Windows）或 `ls`（macOS）確認檔案在不在，再 `cd` 過去。
+出現 `python: can't open file 'hello.py': [Errno 2] No such file or directory`，表示**終端機目前不在檔案所在的資料夾**，或檔名輸入錯誤。先用 `dir`（Windows）或 `ls`（macOS）確認檔案在不在，再 `cd` 過去。
 :::
 
 :::example[📝 例題 1：到桌面執行程式]
@@ -233,10 +233,10 @@ python hello.py
 **步驟**：
 
 1. 檢查目前資料夾：Windows 打 `dir`、macOS 打 `ls`。
-2. 看看 `hello.py` 是否在清單中。
+2. 查看 `hello.py` 是否在清單中。
 3. 不在 → 用 `cd` 切到正確的資料夾；在 → 檢查檔名是否拼錯。
 
-**解答**：最常見是沒有 `cd` 到檔案所在的資料夾，其次是檔名打錯（例如打成 `helo.py`）。
+**解答**：最常見是沒有 `cd` 到檔案所在的資料夾，其次是檔名輸入錯誤（例如打成 `helo.py`）。
 :::
 
 :::quiz[🧠 小測 1-3]
@@ -258,7 +258,7 @@ python hello.py
 
 ## 1-4 讀懂錯誤訊息
 
-程式寫錯是正常的。Python 的錯誤訊息看起來很嚇人，但其實只要看**最後一行**：
+程式寫錯是正常的。Python 的錯誤訊息看起來很嚇人，但事實上只要看**最後一行**：
 
 ```text
 Traceback (most recent call last):
@@ -275,7 +275,7 @@ SyntaxError: '(' was never closed
 
 | 錯誤 | 常見原因 | 例子 |
 | --- | --- | --- |
-| `SyntaxError` | 語法打錯：少了括號、引號、冒號；用到中文符號 | `print("Hello"` |
+| `SyntaxError` | 語法輸入錯誤：少了括號、引號、冒號；用到中文符號 | `print("Hello"` |
 | `NameError` | 用到沒定義過的變數（多半是拼錯） | `print(hello)` |
 | `IndentationError` | 縮排不對 | 多打了空格 |
 
@@ -290,7 +290,7 @@ print(“Hello”)        # ❌ 中文引號 → SyntaxError
 :::
 
 :::warning[⚠️ 常見錯誤]
-看到錯誤訊息不要慌，也不要亂改。把最後一行貼到搜尋引擎也可以——幾乎所有新手錯誤都有人問過。
+看到錯誤訊息請勿驚慌，也不要任意修改。把最後一行貼到搜尋引擎也可以——幾乎所有新手錯誤都有人問過。
 :::
 
 :::example[📝 例題 1：找出錯誤]
@@ -340,7 +340,7 @@ print("Hello"
 :::
 
 :::try[🧪 試試看]
-故意把 `print("Hello")` 的右括號刪掉，執行看看錯誤訊息長什麼樣子，再把它修好。
+故意把 `print("Hello")` 的右括號刪掉，執行並觀察錯誤訊息的樣貌，再將其修正。
 :::
 
 :::challenge[🔥 挑戰題]
@@ -355,7 +355,7 @@ print("Hello"
 - **IDLE**（安裝 Python 就附帶）：最簡單，第一天先用它。
 - **Thonny**（免費）：專為初學者設計的編輯器，會一步一步顯示程式怎麼執行。
 - **VS Code**（免費、跨平台）＋ Python 擴充套件：推薦長期使用，寫小專案都靠它。
-- **Google Colab**（免費、線上）：不想安裝任何東西時，用瀏覽器就能跑 Python。
+- **Google Colab**（免費、線上）：不想安裝任何事物時，用瀏覽器就能跑 Python。
 - **PyCharm Community**（免費）：功能完整的 IDE，寫大一點的專案時可選用。
 
 **怎麼選**：第一天先用 IDLE 或 Thonny；熟悉之後換 VS Code。

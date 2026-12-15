@@ -9,9 +9,14 @@
 
 **位元書房（BitStudy）**：開放的電腦知識電子書庫。
 - 12 個方向（Track）、4 個等級（L1 入門 → L4 專業）、4 種語言（繁中 `zh-hant`／簡中 `zh-hans`／English `en`／日本語 `ja`）。
-- 第一本書《Python 入門》：12 章完整版（L1→L4）× 4 語。
-- 第二本書《Python 進階》：8 章（L2→L4）× 4 語。
-- 免登入可看全部內容；讚／收藏／進度存 localStorage。**可選登入（Email OTP）＋ Cloudflare D1 雲端同步已實作**（`worker/index.js`、`/[lang]/account/`）。尚未實作：admin 後台、GitHub PR 修改建議、Durable Objects 即時人數。
+- 《Python 入門》`python-intro`：**10 章 × 4 語，只含 L1–L2**（依官方 Python 教學順序：第一行程式 → 變數 → 輸出輸入 → 條件 → 迴圈 → 函式 → 資料結構 → 模組套件 → 檔案與資料 → 例外除錯）。
+- 《Python 進階》`python-advanced`：**10 章 × 4 語，只含 L3–L4**（類別 → 迭代器／生成器 → 型別註記 → 測試 → CPython 內部 → 並行 → 非同步 → 效能 → 直譯器 → CLI 專案）。
+- 兩本書合起來涵蓋 L1–L4，且跨書難度不倒退（入門 L1–L2 → 進階 L3–L4）。**不可再把 L3–L4 內容放回《Python 入門》**（使用者明確要求：入門只教 L1–L2）。
+- 免登入可看全部內容；讚／收藏／進度存 localStorage。**可選登入（Email OTP）＋ Cloudflare D1 同步**（`worker/index.js`、`/[lang]/account/`）。
+- **匿名回饋**（免登入）：章節頁「建議修改／回報問題」開啟對話框 → `POST /api/feedback` → D1 `feedback` 表（IP 雜湊限流每日 10 則）。
+- **全站 toast**：同步／登入／回饋的 API 錯誤（429、5xx、網路）以 `window.BitStudyToast` 顯示四語訊息。
+- **GitHub Pages 靜態鏡像備援**（`MIRROR=1`，`base: '/bitstudy/'`，無 API；見 `docs/hosting-fallback.md`）。
+- 尚未實作：admin 後台、GitHub PR 修改建議、Durable Objects 即時人數。
 - 授權：內容 CC BY-SA 4.0、程式 MIT。
 
 - GitHub repo：<https://github.com/alanchan20121201-prog/bitstudy>（`main`）
@@ -25,16 +30,20 @@
 ```bash
 npm install          # 第一次
 npm run dev          # 開發 http://localhost:4321
-npm run build        # 產出 dist/（目前 157 頁）
+npm run build        # 產出 dist/（目前 157 頁：20 章 × 4 語 + 書本頁／方向頁等）
+npm run build:mirror # GitHub Pages 靜態鏡像（base=/bitstudy/，停用 API）
 npm run preview
 npx astro build      # 同上
 
-python3 scripts/validate-content.py         # 內容結構檢查（frontmatter／節號／例題／小測／大測）
-python3 scripts/validate-translations.py    # 四語譯文與 zh-hant 結構一致
+python scripts/validate-content.py         # 內容結構檢查（frontmatter／節號／例題／小測／大測）
+python scripts/validate-translations.py    # 四語譯文與 zh-hant 結構一致
 
-npx wrangler d1 execute bitstudy-db --local --file=migrations/0001_init.sql   # 本機 D1 建表
+npx wrangler d1 execute bitstudy-db --local --file=migrations/0001_init.sql   # 本機 D1 建表（已含 feedback）
+npx wrangler d1 execute bitstudy-db --local --file=migrations/0002_feedback.sql  # 舊資料庫升級
 npx wrangler dev     # Worker＋D1＋靜態網站（http://localhost:8787；未設 RESEND_API_KEY 時 /api/auth/request-code 回 503）
 ```
+
+> Windows 注意：本交接包的 `node_modules` 可能來自 Linux；在 Windows 請先執行 `npm install` 取得 win32 二進位（esbuild／rollup／sharp），或直接使用 `node node_modules/astro/astro.js build`（需已具備對應平台套件）。
 
 改完東西**一定要 build 通過**才算完成。`node_modules`、`dist`、`.astro`、`.wrangler`、`.dev.vars` 不要 commit（已在 `.gitignore`）。
 ⚠️ 新增／刪除內容檔案後如果 build 沒看到新頁面：Astro 的內容快取在 `node_modules/.astro/data-store.json`，刪掉 `node_modules/.astro` 與 `.astro` 再 build。
@@ -53,22 +62,26 @@ bitstudy/
 │         → /zh-hant/books/python-intro/01-first-program/
 ├─ public/                     favicon.svg、covers/*.svg（書封）、_redirects（舊網址 301）
 ├─ worker/index.js             Cloudflare Worker：/api/*（可選登入＋同步）；其他交給 env.ASSETS
-├─ migrations/0001_init.sql    D1 schema（users / otp_codes / sessions / signup_events / user_data）
+├─ migrations/0001_init.sql    D1 schema（users / otp_codes / sessions / signup_events / user_data / feedback）
+├─ migrations/0002_feedback.sql  舊資料庫補建 feedback 表（0001 亦已包含）
+├─ .github/workflows/pages-mirror.yml  GitHub Pages 靜態鏡像自動部署
 ├─ scripts/validate-content.py       內容結構驗證
 ├─ scripts/validate-translations.py  譯文與 zh-hant 結構一致驗證
+├─ scripts/build-mirror.mjs          跨平台鏡像建置（MIRROR=1、PUBLIC_NO_API=1）
 ├─ src/
-│  ├─ pages/index.astro        根路徑：依瀏覽器語言轉向 /zh-hant/ 等
+│  ├─ config.ts                SITE、CONTENT_DIR、BASE／withBase()、API_ENABLED
+│  ├─ pages/index.astro        根路徑：依瀏覽器語言轉向 /zh-hant/ 等（支援 base）
 │  ├─ pages/[lang]/…           四語系頁面（見下）
 │  ├─ pages/[lang]/index.astro          首頁
 │  ├─ pages/[lang]/tracks/[track].astro  方向頁（12 個）
 │  ├─ pages/[lang]/books/[book]/index.astro  書本頁
-│  ├─ pages/[lang]/books/[book]/[chapter].astro  閱讀頁
+│  ├─ pages/[lang]/books/[book]/[chapter].astro  閱讀頁（含匿名回饋 dialog）
 │  ├─ pages/[lang]/paths/index.astro     學習路徑
 │  ├─ pages/[lang]/library.astro         我的收藏（localStorage）
 │  ├─ pages/[lang]/about.astro
 │  ├─ pages/[lang]/account.astro         我的帳號（可選登入／同步）
 │  ├─ components/  Header.astro / Footer.astro / LevelBadge.astro
-│  ├─ layouts/BaseLayout.astro   head、hreflang、全站 <script>
+│  ├─ layouts/BaseLayout.astro   head、hreflang、全站 <script>（測驗、toast、同步）
 │  ├─ data/tracks.ts            12 方向（四語名稱／描述、hue、icon）
 │  ├─ data/paths.ts             7 條學習路徑（四語）
 │  ├─ i18n/ui.ts                介面字串（四語）＋ LOCALES、LEVEL_NAMES…
@@ -185,14 +198,18 @@ summary: 一句話說明
 - 使用者說「不要缺任何東西，可以詳細一些」：內容要完整、循序、有常見錯誤與考試常見題型。
 - 四語內容要同步（zh-hant 為原文，其餘三個語系是完整翻譯，不是 placeholder）。
 
-### 4.5 目前的內容
-- 《Python 入門》`python-intro`，**12 章 × 4 語**（48 章節檔 + 4 book.md；合計 306 分鐘）：
+### 4.5 目前的內容（2026-12-15 第三輪重整）
+
+**寫作規範補充：全站文案（含 UI、教材正文、回饋表單、錯誤訊息）一律使用標準書面語**；zh-hant 與 zh-hans 不得出現粵語口語或隨意口語化表達，新增字串須四語齊備。
+
+- 《Python 入門》`python-intro`，**10 章 × 4 語（40 章節檔 + 4 book.md；合計 212 分鐘）**，僅 L1–L2：
   `01-first-program`(L1)、`02-variables`(L1)、`03-io`(L1)、`04-branches`(L2)、`05-loops`(L2)、`06-functions`(L2)、
-  `07-data-structures`(L2)、`08-oop`(L3)、`09-iterators-generators`(L3)、`10-asyncio`(L4)、`11-cpython`(L4)、`12-interpreter`(L4)。
-  舊 slug（03-branches→04-branches、04-oop→08-oop、05-asyncio→10-asyncio、06-cpython→11-cpython）已由 `public/_redirects` 301。
-- 《Python 進階》`python-advanced`，**8 章 × 4 語**（32 章節檔 + 4 book.md；L2–L4）：
-  `01-modules-packages`(L2)、`02-exceptions-debugging`(L2)、`03-files-data`(L2)、`04-typing-dataclasses`(L3)、
-  `05-testing`(L3)、`06-concurrency`(L4)、`07-performance`(L4)、`08-cli-project`(L4)。
+  `07-data-structures`(L2)、`08-modules-packages`(L2)、`09-files-data`(L2)、`10-exceptions-debugging`(L2)。
+  章節順序對照官方 Python 教學：直譯器／第一程式 → 非正式導論（變數）→ 基本輸出輸入 → 控制流程（條件、迴圈、函式）→ 資料結構 → 模組 → 檔案 I/O → 例外。
+- 《Python 進階》`python-advanced`，**10 章 × 4 語（40 章節檔 + 4 book.md；合計 278 分鐘）**，僅 L3–L4：
+  `01-oop`(L3)、`02-iterators-generators`(L3)、`03-typing-dataclasses`(L3)、`04-testing`(L3)、`05-cpython`(L4)、
+  `06-concurrency`(L4)、`07-asyncio`(L4)、`08-performance`(L4)、`09-interpreter`(L4)、`10-cli-project`(L4)。
+- 舊網址（原 intro 03/04/05/06 重編、intro 08–12 移到進階、advanced 01–05/07/08 移到 intro 或重編）全部列在 `public/_redirects` 301。
 - 其他 11 個方向的書尚未寫（`docs/learning-map.md`）。
 
 ---
@@ -211,9 +228,12 @@ summary: 一句話說明
   5. 閱讀進度條 + 紀錄（`bitstudy:progress`，章節頁有 `<script id="bs-progress" type="application/json">`）
   6. 可選登入同步（`window.BitStudySync`）：登入後 `bitstudy:auth` 記住使用者；`GET/PUT /api/sync` 與 localStorage 合併（讚／收藏取聯集、進度取 ts 較新）；讚／收藏／進度變更後 800ms debounce 上傳
 - 帳號頁 `/[lang]/account/`：Email → `POST /api/auth/request-code` → `POST /api/auth/verify`（HttpOnly cookie `bs_session`）→ 登入／登出／立即同步。**`AUTH_DEV_MODE` 已移除**：未設定 `RESEND_API_KEY` 時 request-code 回 503 `email_not_configured`，帳號頁顯示「登入功能尚未開放」。要啟用寄信：`wrangler secret put RESEND_API_KEY`（Resend）＋ `wrangler.jsonc` 的 `vars.MAIL_FROM`。
-- 章節頁「建議修改／這頁有問題」目前連到 `SITE.github` 的 edit / issues URL（`src/config.ts` 的 `SITE.github`，現為 alanchan20121201-prog/bitstudy）——正式 PR／Issue 流程未做。
+- 章節頁「建議修改／回報問題」為**匿名回饋 dialog**（`POST /api/feedback`，免登入；限流：同 IP 每日 10 則），不再連到 GitHub edit／issues。回饋存於 D1 `feedback` 表，由站長日後審核。`aboutP2`／`aboutOpenText` 已同步改為匿名回饋說明。
+- API 錯誤提示：`BaseLayout.astro` 提供 `window.BitStudyToast(message)` 與底部 toast（`#bs-toast`）；`pushState`／`pullAndMerge`／帳號頁／回饋表單在 429、5xx、401、網路失敗時顯示四語訊息（8 秒內相同訊息去重）。
+- base 路徑：`src/config.ts` 的 `withBase()` 處理所有站內連結與資源（含 `/favicon.svg`、封面 `/covers/*.svg`、`progress.url`、`/api` 前綴）；`altLinks()` 已使用 `withBase`。
+- 靜態鏡像模式：`API_ENABLED=false`（`PUBLIC_NO_API=1`）；章節頁不顯示回饋按鈕（改顯示 `mirrorReadOnly` 提示），帳號頁顯示唯讀提示；同步與回饋 fetch 均停用。
 - UI 字串：`src/i18n/ui.ts` 的 `ui[locale]`（型別 `UiStrings` 由 zh-hant 推導，新增 key 要四語都補）。
-- 頁面 `altLinks`（語言切換）：每個頁面自己傳 `LOCALES.map(l => ({lang, href}))`。
+- 頁面 `altLinks`（語言切換）：每個頁面自己傳 `LOCALES.map(l => ({lang, href}))`（或使用 `altLinks(path)`）。
 
 ---
 
@@ -239,28 +259,31 @@ summary: 一句話說明
 
 ## 7. 目前狀態與下一步
 
-**已完成（2026-12-15 第二輪）**
-- 4 語系首頁（新增「所有書本」區塊）、12 方向頁、書本頁、閱讀頁、學習路徑、我的收藏、關於、帳號頁。
-- 《Python 入門》12 章 × 4 語 完整版；《Python 進階》8 章 × 4 語。
-- 例題／小測／大測／小技巧／工具推薦；互動測驗；深色模式；響應式。
-- 可選登入（Email OTP）＋ D1 同步：Worker API、D1 schema、帳號頁、localStorage 合併。
-- `astro build` 157 頁通過；`scripts/validate-*.py` 通過；部署於 <https://bitstudy.friendly-stretch-f9e.workers.dev>。
+**已完成（2026-12-15 第三輪）**
+- 4 語系首頁、12 方向頁、書本頁、閱讀頁、學習路徑、我的收藏、關於、帳號頁。
+- 教材重整：《Python 入門》10 章 × 4 語（L1–L2，212 分鐘）；《Python 進階》10 章 × 4 語（L3–L4，278 分鐘）；依官方 Python 教學順序排列，跨書難度 L2 → L3 連貫，舊網址 301。
+- 全站文案（UI＋教材 zh-hant／zh-hans）改為標準書面語；新增字串四語齊備。
+- 匿名回饋（`POST /api/feedback` → D1 `feedback`、限流每日 10 則）＋章節頁 `<dialog>` 表單。
+- 全站錯誤 toast（`window.BitStudyToast`）：同步、帳號、回饋的 429／5xx／401／網路錯誤。
+- GitHub Pages 靜態鏡像（`npm run build:mirror`、`withBase()`、`.nojekyll`、Actions workflow）。
+- `astro build` 157 頁通過；`scripts/validate-*.py` 通過；Worker 邏輯以 Node 模擬 D1 測試通過。
 
 **下一步（優先順序）**
-1. 設定 Resend 寄信（`wrangler secret put RESEND_API_KEY`、`MAIL_FROM`）；設定 `AUTH_PEPPER`。
-2. 站長 admin 後台（數據儀表板、註冊數、提案審核 diff、使用者、**直接線上編輯書** → GitHub commit）。
-3. GitHub PR 建議修改流程 + Issue 回報。
-4. Durable Objects 即時在線人數 / 即時按讚。
+1. 部署本輪：套用 D1 `migrations/0002_feedback.sql`（若 feedback 表不存在）→ `npx wrangler deploy`；推送 main（若 repo Settings → Pages → Source 已選 GitHub Actions，會自動部署鏡像；首次可能需以 GitHub API 或網頁啟用 Pages）。
+2. 設定 Resend 寄信（`wrangler secret put RESEND_API_KEY`、`MAIL_FROM`）；設定 `AUTH_PEPPER`。
+3. 站長 admin 後台（數據儀表板、回饋清單 `feedback`、使用者管理、直接線上編輯書 → GitHub commit）。
+4. Durable Objects 即時在線人數／即時按讚。
 5. Pagefind 搜尋、推薦系統。
-6. 內容：《Python 進階》補到 12 章；其他方向的書（`docs/learning-map.md`）。
+6. 內容：其他方向的書（`docs/learning-map.md`）。
 
-**使用者第二輪回饋（2026-12-15 晚，詳見 docs/planning.md §11.5）**
-- 已修（dd6cd5f）：小測預設顯示答案；字體（PMingLiU／宋體／mono 順序、`html[lang]` 分語系字型）；書脊 hover 被裁切；學習路徑可點（`paths.ts` 加 `track`／`book`）；移除 `AUTH_DEV_MODE`（未設 `RESEND_API_KEY` 時登入停用，回 503 `email_not_configured`）；加咗 view transition／scroll reveal／quiz transition。
-- 未做：① 免登入的匿名 feedback（`POST /api/feedback` → D1 `feedback` 表）② API 錯誤要顯示（toast，例如伺服器繁忙）③ 免費額度用爆的備援 hosting（GitHub Pages 靜態 mirror）④ 「學習順序要先易後難」——待確認意思（入門書有 L4 但進階書由 L2 開始？）⑤ 保持輕量、唔好要求高設備。
+**使用者第三輪回饋（已全部處理，詳見 docs/planning.md §12）**
+- 跟進第二輪待做：①匿名回饋 ②API 錯誤 toast ③GitHub Pages 靜態鏡像 ④學習順序由易到難（參考官方順序）⑤保持輕量。
+- 追加要求：全站使用書面語；《Python 入門》不可包含 L1–L4 全部等級（入門只到 L2），L3–L4 屬《Python 進階》。
 
 **做這些時要記得**
 - 規劃文件要更新（`docs/planning.md` 增段落／版本）。
 - 使用者的偏好：先做 MVP、分段交付；不要叫他打指令——你直接幫他做並上傳。
+- 所有新增的可見文字一律使用標準書面語（繁體／簡體），不得使用粵語口語。
 
 ---
 

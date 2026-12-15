@@ -54,3 +54,17 @@ CREATE TABLE IF NOT EXISTS user_data (
   progress TEXT NOT NULL DEFAULT '{}',
   updated_at TEXT NOT NULL
 );
+
+-- 匿名回饋（免登入；POST /api/feedback）。舊資料庫可單獨執行 migrations/0002_feedback.sql。
+CREATE TABLE IF NOT EXISTS feedback (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  chapter TEXT NOT NULL,
+  kind TEXT NOT NULL DEFAULT 'other',
+  message TEXT NOT NULL,
+  contact TEXT NOT NULL DEFAULT '',
+  ip_hash TEXT,
+  created_at TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'new'
+);
+CREATE INDEX IF NOT EXISTS idx_feedback_ip ON feedback (ip_hash, created_at);
+CREATE INDEX IF NOT EXISTS idx_feedback_status ON feedback (status, created_at);

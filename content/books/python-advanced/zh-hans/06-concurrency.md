@@ -18,7 +18,7 @@ summary: 让程序「同时做很多事」：进程与线程的差别、GIL 的�
 | --- | --- | --- |
 | 内存 | 各自独立 | 共享同一个进程的内存 |
 | 创建成本 | 较高 | 较低 |
-| 通信方式 | Queue、Pipe、文件 | 直接共用变量（要小心！） |
+| 通信方式 | Queue、Pipe、文件 | 直接共用变量（须谨慎处理） |
 | 适合 | CPU 密集 | I/O 密集 |
 
 - **进程（process）**：一个正在运行的程序。每个进程有自己的内存空间。
@@ -26,7 +26,7 @@ summary: 让程序「同时做很多事」：进程与线程的差别、GIL 的�
 
 ### 复习 GIL
 
-第 11 章说过：CPython 有 **GIL（全局解释器锁）**，同一时间只能有一个线程执行 Python 字节码。
+第 5 章说过：CPython 有 **GIL（全局解释器锁）**，同一时间只能有一个线程执行 Python 字节码。
 
 所以：
 
@@ -147,7 +147,7 @@ for t in threads: t.join()
 print(counter)      # 可能小于 200000！
 ```
 
-`counter += 1` 其实是「读取 → 加 1 → 写回」三步。两个线程交错执行时，会互相盖掉结果。
+`counter += 1` 事实上是「读取 → 加 1 → 写回」三步。两个线程交错执行时，会互相盖掉结果。
 
 ### Lock：一次只让一个人进来
 
@@ -374,7 +374,7 @@ if __name__ == "__main__":
 :::
 
 :::try[🧪 试一试]
-用 `multiprocessing.cpu_count()` 看看你的电脑有几个核心，再用 `Pool(cpu_count())` 计算 1 到 100000 的总和。
+用 `multiprocessing.cpu_count()` 查看你的电脑有几个核心，再用 `Pool(cpu_count())` 计算 1 到 100000 的总和。
 :::
 
 :::quiz[🧠 小测 6-3]
@@ -474,7 +474,7 @@ with ThreadPoolExecutor(max_workers=2) as ex:
 | --- | --- |
 | I/O 密集、代码是阻塞式的 | `ThreadPoolExecutor` |
 | CPU 密集 | `ProcessPoolExecutor` |
-| 大量连接（成千上万） | `asyncio`（第 10 章） |
+| 大量连接（成千上万） | `asyncio`（第 7 章） |
 | 要跨机器分散 | 多程序、任务队列（Celery 等） |
 
 :::tip[💡 小技巧]
@@ -482,7 +482,7 @@ with ThreadPoolExecutor(max_workers=2) as ex:
 :::
 
 :::warning[⚠️ 常见错误]
-`f.result()` 若不放在 `try` 里，任务内的异常会在调用 `result()` 时才被抛出。记得处理。
+`f.result()` 若不放在 `try` 里，任务内的异常会在调用 `result()` 时才被抛出。请记得处理。
 :::
 
 :::example[📝 例题 1：用 submit 并收集结果]

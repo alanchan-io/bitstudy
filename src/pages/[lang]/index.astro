@@ -1,4 +1,5 @@
 ---
+import { withBase } from '../../config';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import LevelBadge from '../../components/LevelBadge.astro';
 import {
@@ -61,7 +62,7 @@ const levelSnippets = [
         <div class="hero__actions">
           {
             featured && (
-              <a class="btn btn--primary" href={`/${lang}/books/${featuredSlug}/`}>
+              <a class="btn btn--primary" href={withBase(`/${lang}/books/${featuredSlug}/`)}>
                 {tr.ctaStart}
               </a>
             )
@@ -76,7 +77,7 @@ const levelSnippets = [
             <>
               <img
                 class="hero__cover"
-                src={featured.data.cover ?? '/covers/python-intro.svg'}
+                src={withBase(featured.data.cover ?? '/covers/python-intro.svg')}
                 alt={featured.data.title}
                 width="600"
                 height="800"
@@ -131,7 +132,7 @@ const levelSnippets = [
               <a
                 class="spine"
                 style={`--hue:${track.hue}`}
-                href={`/${lang}/tracks/${track.id}/`}
+                href={withBase(`/${lang}/tracks/${track.id}/`)}
                 title={track.name[lang]}
               >
                 <span class="spine__num">{String(i + 1).padStart(2, '0')}</span>
@@ -161,10 +162,10 @@ const levelSnippets = [
           </div>
 
           <div class="featured">
-            <a class="featured__cover-link" href={`/${lang}/books/${featuredSlug}/`}>
+            <a class="featured__cover-link" href={withBase(`/${lang}/books/${featuredSlug}/`)}>
               <img
                 class="featured__cover"
-                src={featured.data.cover ?? '/covers/python-intro.svg'}
+                src={withBase(featured.data.cover ?? '/covers/python-intro.svg')}
                 alt={featured.data.title}
                 width="600"
                 height="800"
@@ -188,13 +189,13 @@ const levelSnippets = [
                 <span>{featured.data.tags.join(' · ')}</span>
               </div>
               <div class="featured__actions">
-                <a class="btn btn--primary" href={`/${lang}/books/${featuredSlug}/`}>
+                <a class="btn btn--primary" href={withBase(`/${lang}/books/${featuredSlug}/`)}>
                   {tr.bookStart}
                 </a>
                 {firstChapter && (
                   <a
                     class="btn btn--ghost"
-                    href={`/${lang}/books/${featuredSlug}/${firstChapter}/`}
+                    href={withBase(`/${lang}/books/${featuredSlug}/${firstChapter}/`)}
                   >
                     {tr.bookToc} →
                   </a>
@@ -224,7 +225,7 @@ const levelSnippets = [
                 <span class="path-card__icon" aria-hidden="true">📘</span>
                 <LevelBadge level={range[0]} rangeEnd={range[1]} />
                 <h3 class="path-card__name">
-                  <a href={`/${lang}/books/${slug}/`}>{entry.data.title}</a>
+                  <a href={withBase(`/${lang}/books/${slug}/`)}>{entry.data.title}</a>
                 </h3>
                 <p class="path-card__desc">{entry.data.summary}</p>
                 <p class="path-card__soon">
@@ -251,7 +252,7 @@ const levelSnippets = [
         {
           tracks.map((track, i) => (
             <li>
-              <a href={`/${lang}/tracks/${track.id}/`}>
+              <a href={withBase(`/${lang}/tracks/${track.id}/`)}>
                 <span class="track-index__num">{String(i + 1).padStart(2, '0')}</span>
                 <span class="track-index__name">
                   <span aria-hidden="true">{track.icon} </span>
@@ -276,7 +277,7 @@ const levelSnippets = [
           <h2 class="section-title" id="paths-title">{tr.pathsTitle}</h2>
           <p class="section-lead">{tr.pathsText}</p>
         </div>
-        <a class="section-head__link" href={`/${lang}/paths/`}>{tr.pathsCta}</a>
+        <a class="section-head__link" href={withBase(`/${lang}/paths/`)}>{tr.pathsCta}</a>
       </div>
 
       <ul class="path-list">
@@ -287,7 +288,7 @@ const levelSnippets = [
                 {p.icon}
               </span>
               <h3 class="path-card__name">
-                <a href={`/${lang}/paths/#${p.id}`}>{p.name[lang]}</a>
+                <a href={withBase(`/${lang}/paths/#${p.id}`)}>{p.name[lang]}</a>
               </h3>
               <p class="path-card__desc">{p.description[lang]}</p>
             </li>

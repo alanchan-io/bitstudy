@@ -874,3 +874,66 @@ bitstudy/
 3. **免費額度／備援 hosting**：Cloudflare 免費方案額度（Workers 10 萬 requests／日；D1 每日 500 萬 rows read／10 萬 rows written；Static Assets 免費）用爆要有 plan B：建議 GitHub Pages 靜態 mirror（build 時 `base: '/bitstudy/'`，冇 API／登入，只做閱讀；用 GitHub Actions 或手動 push `gh-pages` branch）；或者第二個 hosting provider 的 static 部署。文件要寫低額度同切換方法。
 4. **學習順序要由易到難**：使用者話「第一次學比較難的，第二次學反而簡單」——未確認係指乜：（a）《Python 入門》已經去到 L4（asyncio、CPython、直譯器），跟住《Python 進階》由 L2（模組／venv）開始，跨書難度倒退；或者（b）某個列表／路徑排序。可能做法：學習路徑／首頁用「依等級（L1→L4）合併兩本書」的推薦順序；或者調整 `level`／書的定位；先問清楚。
 5. **保持輕量**：唔好加重的依賴／唔好要求高設備（避免外部字體 CDN、重型框架；純 CSS＋小 JS）。
+
+---
+
+## 12. v3.3 進度（2026-12-15 第三輪回饋）
+
+### 12.1 教材重整：入門只教 L1–L2，進階教 L3–L4
+
+使用者回饋：「入門有 L1–L4 不應該，進階的才有其他」。依官方 Python 教學（docs.python.org/3/tutorial/）的學習順序重整為兩本書，皆為四語同步：
+
+| 書 | 章 | 標題 | 等級 |
+| --- | --- | --- | --- |
+| Python 入門 `python-intro`（10 章，212 分鐘） | 01 | 安裝 Python 與第一行程式 | L1 |
+| | 02 | 變數與資料型別 | L1 |
+| | 03 | 輸出與輸入：print、input 與 f-string | L1 |
+| | 04 | 條件判斷：if / elif / else | L2 |
+| | 05 | 迴圈：for 與 while | L2 |
+| | 06 | 函式：把程式切成小塊 | L2 |
+| | 07 | 資料結構：list、tuple、dict、set | L2 |
+| | 08 | 模組、套件與虛擬環境 | L2 |
+| | 09 | 檔案、路徑與資料格式 | L2 |
+| | 10 | 例外處理、除錯與日誌 | L2 |
+| Python 進階 `python-advanced`（10 章，278 分鐘） | 01 | 類別與物件：把資料和行為綁在一起 | L3 |
+| | 02 | 迭代器、生成器與裝飾器 | L3 |
+| | 03 | 型別註記、dataclass 與 Enum | L3 |
+| | 04 | 測試與品質：unittest、pytest 與 mock | L3 |
+| | 05 | CPython 內部：位元組碼、GIL 與記憶體 | L4 |
+| | 06 | 並行程式設計：threading、multiprocessing 與 concurrent.futures | L4 |
+| | 07 | 非同步程式設計：asyncio 與事件迴圈 | L4 |
+| | 08 | 效能工程：量測、快取與最佳化 | L4 |
+| | 09 | 挑戰：用 Python 寫一個小直譯器 | L4 |
+| | 10 | 專案實作：命令列工具與打包發佈 | L4 |
+
+- 修正原本問題：舊《Python 入門》衝到 L4（asyncio、CPython、直譯器），接著《Python 進階》又從 L2（模組／venv）開始，造成「第一次學比較難、第二次反而簡單」的難度倒退；且模組、檔案、例外被排在類別、非同步之後，與官方教學順序相反。
+- 新順序：入門（L1 ×3、L2 ×7）→ 進階（L3 ×4、L4 ×6），每本書內等級單調不降，跨書由 L2 接 L3，符易到難與官方教學順序（控制流程 → 資料結構 → 模組 → 檔案 I/O → 例外 → 類別 → 迭代器）。
+- 章節跨書移動與重編後，`public/_redirects` 已為四語補齊舊網址 301；跨章引用（例：並行程式設計引用 CPython 章、效能工程引用迭代器章）已同步改為新章號；譯文驗證通過。
+- 兩本書的 `book.md`（四語）已更新：`level`（入門 1、進階 3）、`tags`（L1–L2／L3–L4）、`minutes`（212／278）、`prereq`；學習路徑「後端與資料庫」維持《Python 入門》→《Python 進階》即為連貫順序。
+
+### 12.2 全站書面語
+
+- 介面字串（`src/i18n/ui.ts`）四語重寫：zh-hant／zh-hans 全面改成標準書面語（去除「看看」「挑一本」「吧」「知道…沒有」等口語），新增回饋／toast／鏡像提示字串。
+- 教材正文（zh-hant／zh-hans，20 章）做口語詞替換為書面語（例：其實→事實上、看看→查看／觀察、東西→內容／物件／值、搞定→完成、搞混→混淆、踩坑→犯錯、傻等→空等、記得→請記得等），不更動程式碼區塊與譯文結構。
+
+### 12.3 匿名回饋（免登入）
+
+- D1 新表 `feedback`：`migrations/0002_feedback.sql`（`migrations/0001_init.sql` 也已包含，兩者皆 `IF NOT EXISTS`）。
+- Worker：`POST /api/feedback`（`worker/index.js`）：驗證 `chapter`（站內章節路徑）、`kind`（edit／issue／other）、`message`（5–4000 字元）、`contact`（選填 ≤200）；同 IP 雜湊 24 小時最多 10 則（429 `rate_limited`）；不存原始 IP。
+- 章節頁：移除 GitHub edit／issue 外連，改為「建議修改／回報問題」按鈕開啟 `<dialog>` 回饋表單，含類型、內容、選填聯絡方式、狀態訊息；成功後提示並自動關閉。
+- 關於頁文案已更新為匿名回饋流程說明。
+
+### 12.4 伺服器錯誤提示（全站 toast）
+
+- `BaseLayout.astro` 新增 `#bs-toast` 與 `window.BitStudyToast(text)`（6 秒自動隱藏、可手動關閉、8 秒內相同訊息去重）。
+- 同步（`pushState`／`pullAndMerge`）：429、5xx、401、網路錯誤會顯示對應四語 toast，不再靜默失敗。
+- 帳號頁：寄送驗證碼／驗證／同步／登出／`/api/me` 失敗時顯示狀態並觸發 toast；新增網路錯誤字串。
+- 回饋表單：429、5xx、網路錯誤以表單狀態＋toast 呈現。
+
+### 12.5 GitHub Pages 靜態鏡像備援
+
+- `src/config.ts`：新增 `BASE`、`withBase()`、`API_ENABLED`；所有頁面內鏈、資源、封面、`altLinks`、進度連結與根路徑轉向均支援 base。
+- `astro.config.mjs`：`MIRROR=1` 時 `base: '/bitstudy/'`、`site: 'https://alanchan20121201-prog.github.io'`。
+- 新增 `scripts/build-mirror.mjs`、`npm run build:mirror`、`public/.nojekyll`、`.github/workflows/pages-mirror.yml`（push main 或手動部署 GitHub Pages）。
+- 鏡像停用登入／同步／回饋（`PUBLIC_NO_API=1`），顯示唯讀提示；閱讀、測驗、讚、收藏、進度（localStorage）仍可用。
+- 額度與切換方法見 `docs/hosting-fallback.md`。
