@@ -1,0 +1,469 @@
+/**
+ * BitStudy Worker
+ *
+ * - `/api/*` → 可選登入（Email OTP）＋ 讚／收藏／閱讀進度同步（Cloudflare D1）
+ * - 其他路徑 → env.ASSETS（Astro 產生的靜態網站）
+ *
+ * 需要設定的東西（見 docs/optional-login.md）：
+ *   - D1 binding：`DB`（migrations/0001_init.sql 建表）
+ *   - 可選 secrets：AUTH_PEPPER（雜湊用鹽）、RESEND_API_KEY + MAIL_FROM（寄信）
+ *   - 可選 var：AUTH_DEV_MODE=1 → 沒有寄信服務時，直接把驗證碼回傳給前端（僅供測試）
+ */
+
+const SESSION_COOKIE = 'bs_session';
+const SESSION_DAYS = 30;
+const OTP_TTL_MIN = 10;
+const OTP_MAX_ATTEMPTS = 5;
+const EMAIL_MAX = 254;
+
+class ApiError extends Error {
+  constructor(status, code) {
+    super(code);
+    this.status = status;
+    this.code = code;
+  }
+}
+
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    if (url.pathname.startsWith('/api/')) {
+      try {
+        return await handleApi(request, env, url);
+      } catch (err) {
+        if (err instanceof ApiError) {
+          return json({ ok: false, error: err.code }, err.status);
+        }
+        console.error('bitstudy api error:', err);
+        return json({ ok: false, error: 'server_error' }, 500);
+      }
+    }
+    return env.ASSETS.fetch(request);
+  },
+};
+
+/* ───────────────────────────── helpers ───────────────────────────── */
+
+function json(data, status = 200, extraHeaders = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      'content-type': 'application/json; charset=utf-8',
+      'cache-control': 'no-store',
+      ...extraHeaders,
+    },
+  });
+}
+
+const encoder = new TextEncoder();
+
+async function sha256Hex(text) {
+  const buf = await crypto.subtle.digest('SHA-256', encoder.encode(text));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+function randomHex(bytes = 32) {
+  const arr = new Uint8Array(bytes);
+  crypto.getRandomValues(arr);
+  return [...arr].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+function randomCode() {
+  const n = crypto.getRandomValues(new Uint32Array(1))[0] % 1000000;
+  return String(n).padStart(6, '0');
+}
+
+/** Email 正規化：小寫、去空白、去掉 +別名；Gmail 另外去掉點號。 */
+function normalizeEmail(raw) {
+  const email = String(raw || '').trim().toLowerCase();
+  if (email.length > EMAIL_MAX) return null;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return null;
+  let [local, domain] = email.split('@');
+  if (!local || !domain) return null;
+  if (domain === 'googlemail.com') domain = 'gmail.com';
+  local = local.split('+')[0];
+  if (domain === 'gmail.com') local = local.replace(/\./g, '');
+  if (!local) return null;
+  return `${local}@${domain}`;
+}
+
+function emailHint(email) {
+  const [local, domain] = email.split('@');
+  return `${local.slice(0, 1)}***@${domain}`;
+}
+
+function getCookie(request, name) {
+  const header = request.headers.get('cookie') || '';
+  for (const part of header.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx === -1) continue;
+    const key = part.slice(0, idx).trim();
+    if (key === name) return part.slice(idx + 1).trim();
+  }
+  return null;
+}
+
+function cookieHeader(token, maxAgeSeconds, isHttps) {
+  const secure = isHttps ? '; Secure' : '';
+  return `${SESSION_COOKIE}=${token}; Path=/; HttpOnly${secure}; SameSite=Lax; Max-Age=${maxAgeSeconds}`;
+}
+
+async function readJsonBody(request) {
+  const ctype = request.headers.get('content-type') || '';
+  if (!ctype.includes('application/json')) {
+    throw new ApiError(415, 'bad_content_type');
+  }
+  const len = Number(request.headers.get('content-length') || 0);
+  if (len > 150000) throw new ApiError(413, 'payload_too_large');
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    throw new ApiError(400, 'bad_json');
+  }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    throw new ApiError(400, 'bad_json');
+  }
+  return body;
+}
+
+function pepperOf(env) {
+  return env.AUTH_PEPPER || 'bitstudy-default-pepper';
+}
+
+async function ipHashOf(request, env) {
+  const ip = request.headers.get('CF-Connecting-IP') || '';
+  if (!ip) return null;
+  return sha256Hex(`${ip}:${pepperOf(env)}`);
+}
+
+function publicUser(row) {
+  return {
+    id: row.id,
+    displayName: row.display_name || 'reader',
+    emailHint: row.email_hint || '',
+    role: row.role || 'user',
+  };
+}
+
+async function currentUser(request, env) {
+  const token = getCookie(request, SESSION_COOKIE);
+  if (!token) return null;
+  const tokenHash = await sha256Hex(token);
+  const nowIso = new Date().toISOString();
+  const row = await env.DB.prepare(
+    `SELECT u.id, u.email_hash, u.email_hint, u.display_name, u.role, u.status
+       FROM sessions s
+       JOIN users u ON u.id = s.user_id
+      WHERE s.token_hash = ? AND s.expires_at > ?`
+  )
+    .bind(tokenHash, nowIso)
+    .first();
+  if (!row || row.status === 'suspended') return null;
+  return row;
+}
+
+/* ───────────────────────────── router ───────────────────────────── */
+
+async function handleApi(request, env, url) {
+  const path = url.pathname;
+  const method = request.method;
+
+  if (path === '/api/health' && method === 'GET') {
+    return json({ ok: true, time: new Date().toISOString(), version: '0.2.0' });
+  }
+
+  if (path === '/api/auth/request-code' && method === 'POST') return requestCode(request, env);
+  if (path === '/api/auth/verify' && method === 'POST') return verifyCode(request, env, url);
+  if (path === '/api/auth/logout' && method === 'POST') return logout(request, env, url);
+  if (path === '/api/me' && method === 'GET') return me(request, env);
+
+  if (path === '/api/sync' && method === 'GET') return syncGet(request, env);
+  if (path === '/api/sync' && method === 'PUT') return syncPut(request, env);
+
+  return json({ ok: false, error: 'not_found' }, 404);
+}
+
+/* ───────────────────────── auth: request code ───────────────────────── */
+
+async function requestCode(request, env) {
+  const body = await readJsonBody(request);
+  const email = normalizeEmail(body.email);
+  if (!email) return json({ ok: false, error: 'invalid_email' }, 400);
+
+  const pepper = pepperOf(env);
+  const emailHash = await sha256Hex(email);
+  const ipHash = await ipHashOf(request, env);
+  const now = Date.now();
+  const nowIso = new Date(now).toISOString();
+  const tenMinAgo = new Date(now - 10 * 60 * 1000).toISOString();
+  const oneHourAgo = new Date(now - 60 * 60 * 1000).toISOString();
+
+  // 限流：同一個 email 10 分鐘內最多 3 次
+  const recentEmail = await env.DB.prepare(
+    'SELECT COUNT(*) AS n FROM otp_codes WHERE email_hash = ? AND created_at > ?'
+  )
+    .bind(emailHash, tenMinAgo)
+    .first();
+  if ((recentEmail?.n || 0) >= 3) {
+    return json({ ok: false, error: 'rate_limited' }, 429);
+  }
+
+  // 限流：同一個 IP 1 小時內最多 10 次
+  if (ipHash) {
+    const recentIp = await env.DB.prepare(
+      'SELECT COUNT(*) AS n FROM otp_codes WHERE ip_hash = ? AND created_at > ?'
+    )
+      .bind(ipHash, oneHourAgo)
+      .first();
+    if ((recentIp?.n || 0) >= 10) {
+      return json({ ok: false, error: 'rate_limited' }, 429);
+    }
+  }
+
+  const code = randomCode();
+  const codeHash = await sha256Hex(`${emailHash}:${code}:${pepper}`);
+  const expiresAt = new Date(now + OTP_TTL_MIN * 60 * 1000).toISOString();
+
+  await env.DB.prepare(
+    'INSERT INTO otp_codes (email_hash, code_hash, ip_hash, expires_at, created_at) VALUES (?, ?, ?, ?, ?)'
+  )
+    .bind(emailHash, codeHash, ipHash, expiresAt, nowIso)
+    .run();
+
+  let sent = false;
+  if (env.RESEND_API_KEY) {
+    const from = env.MAIL_FROM || 'BitStudy <onboarding@resend.dev>';
+    const resp = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${env.RESEND_API_KEY}`,
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify({
+        from,
+        to: [email],
+        subject: `BitStudy 登入驗證碼：${code}`,
+        text: `你的 BitStudy 登入驗證碼是 ${code}，${OTP_TTL_MIN} 分鐘內有效。\n\n如果不是你本人操作，忽略這封信即可。`,
+      }),
+    });
+    sent = resp.ok;
+    if (!resp.ok) console.error('resend error', resp.status, await resp.text());
+  }
+
+  // 沒有寄信服務時：只有在 AUTH_DEV_MODE=1 才把驗證碼回傳給前端（方便測試，勿在正式環境開啟）
+  const devMode = env.AUTH_DEV_MODE === '1' || env.AUTH_DEV_MODE === 'true';
+  const exposeCode = !sent && devMode;
+
+  return json({
+    ok: true,
+    sent,
+    dev: exposeCode,
+    ...(exposeCode ? { code } : {}),
+    expiresInMinutes: OTP_TTL_MIN,
+  });
+}
+
+/* ───────────────────────── auth: verify code ───────────────────────── */
+
+async function verifyCode(request, env, url) {
+  const body = await readJsonBody(request);
+  const email = normalizeEmail(body.email);
+  if (!email) return json({ ok: false, error: 'invalid_email' }, 400);
+
+  const pepper = pepperOf(env);
+  const emailHash = await sha256Hex(email);
+  const nowIso = new Date().toISOString();
+
+  const row = await env.DB.prepare(
+    `SELECT id, code_hash, attempts, expires_at
+       FROM otp_codes
+      WHERE email_hash = ? AND used_at IS NULL
+      ORDER BY id DESC LIMIT 1`
+  )
+    .bind(emailHash)
+    .first();
+
+  if (!row) return json({ ok: false, error: 'no_code' }, 400);
+  if (row.expires_at < nowIso) return json({ ok: false, error: 'expired' }, 400);
+  if ((row.attempts || 0) >= OTP_MAX_ATTEMPTS) {
+    return json({ ok: false, error: 'too_many_attempts' }, 429);
+  }
+
+  const given = String(body.code || '').trim();
+  const givenHash = await sha256Hex(`${emailHash}:${given}:${pepper}`);
+
+  if (givenHash !== row.code_hash) {
+    await env.DB.prepare('UPDATE otp_codes SET attempts = attempts + 1 WHERE id = ?')
+      .bind(row.id)
+      .run();
+    return json({ ok: false, error: 'bad_code' }, 400);
+  }
+
+  await env.DB.prepare('UPDATE otp_codes SET used_at = ? WHERE id = ?')
+    .bind(nowIso, row.id)
+    .run();
+
+  let user = await env.DB.prepare(
+    'SELECT id, email_hash, email_hint, display_name, role, status FROM users WHERE email_hash = ?'
+  )
+    .bind(emailHash)
+    .first();
+
+  let isNew = false;
+  if (!user) {
+    isNew = true;
+    const id = crypto.randomUUID();
+    const local = email.split('@')[0].replace(/[._-]+/g, ' ').trim().slice(0, 40) || 'reader';
+    const hint = emailHint(email);
+    await env.DB.prepare(
+      'INSERT INTO users (id, email_hash, email_hint, display_name, created_at) VALUES (?, ?, ?, ?, ?)'
+    )
+      .bind(id, emailHash, hint, local, nowIso)
+      .run();
+    user = { id, email_hash: emailHash, email_hint: hint, display_name: local, role: 'user', status: 'active' };
+
+    // 註冊事件（防濫用分析用；只存雜湊）
+    const ipHash = await ipHashOf(request, env);
+    await env.DB.prepare(
+      'INSERT INTO signup_events (user_id, email_hash, ip_hash, created_at) VALUES (?, ?, ?, ?)'
+    )
+      .bind(user.id, emailHash, ipHash, nowIso)
+      .run();
+
+    // 新帳號冷卻：標記為 pending（之後可限制按讚／提案次數；目前只記錄）
+    await env.DB.prepare("UPDATE users SET status = 'active' WHERE id = ?").bind(user.id).run();
+  }
+
+  if (user.status === 'suspended') return json({ ok: false, error: 'suspended' }, 403);
+
+  await env.DB.prepare('UPDATE users SET last_login_at = ? WHERE id = ?')
+    .bind(nowIso, user.id)
+    .run();
+
+  const token = randomHex(32);
+  const tokenHash = await sha256Hex(token);
+  const expiresAt = new Date(Date.now() + SESSION_DAYS * 86400 * 1000).toISOString();
+
+  await env.DB.prepare(
+    'INSERT INTO sessions (token_hash, user_id, created_at, expires_at, user_agent) VALUES (?, ?, ?, ?, ?)'
+  )
+    .bind(tokenHash, user.id, nowIso, expiresAt, (request.headers.get('user-agent') || '').slice(0, 200))
+    .run();
+
+  await env.DB.prepare('INSERT OR IGNORE INTO user_data (user_id, updated_at) VALUES (?, ?)')
+    .bind(user.id, nowIso)
+    .run();
+
+  const isHttps = url.protocol === 'https:';
+  return json(
+    { ok: true, user: publicUser(user), isNew },
+    200,
+    { 'set-cookie': cookieHeader(token, SESSION_DAYS * 86400, isHttps) }
+  );
+}
+
+/* ───────────────────────── auth: logout / me ───────────────────────── */
+
+async function logout(request, env, url) {
+  const token = getCookie(request, SESSION_COOKIE);
+  if (token) {
+    const tokenHash = await sha256Hex(token);
+    await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(tokenHash).run();
+  }
+  const isHttps = url.protocol === 'https:';
+  return json({ ok: true }, 200, { 'set-cookie': cookieHeader('', 0, isHttps) });
+}
+
+async function me(request, env) {
+  const user = await currentUser(request, env);
+  return json({ ok: true, user: user ? publicUser(user) : null });
+}
+
+/* ───────────────────────── sync: likes / favorites / progress ───────────────────────── */
+
+function safeParse(value, fallback) {
+  try {
+    const parsed = JSON.parse(value);
+    return parsed ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function plainObject(value) {
+  return value && typeof value === 'object' && !Array.isArray(value) ? value : null;
+}
+
+async function syncGet(request, env) {
+  const user = await currentUser(request, env);
+  if (!user) return json({ ok: false, error: 'unauthorized' }, 401);
+
+  const row = await env.DB.prepare(
+    'SELECT likes, favorites, progress, updated_at FROM user_data WHERE user_id = ?'
+  )
+    .bind(user.id)
+    .first();
+
+  return json({
+    ok: true,
+    likes: row ? safeParse(row.likes, {}) : {},
+    favorites: row ? safeParse(row.favorites, []) : [],
+    progress: row ? safeParse(row.progress, {}) : {},
+    updatedAt: row ? row.updated_at : null,
+  });
+}
+
+async function syncPut(request, env) {
+  const user = await currentUser(request, env);
+  if (!user) return json({ ok: false, error: 'unauthorized' }, 401);
+
+  const body = await readJsonBody(request);
+
+  const likes = plainObject(body.likes) || {};
+  const favorites = Array.isArray(body.favorites) ? body.favorites : [];
+  const progress = plainObject(body.progress) || {};
+
+  // 簡單的形狀檢查與大小限制（擋掉太誇張的 payload）
+  const cleanLikes = {};
+  for (const key of Object.keys(likes).slice(0, 500)) {
+    if (likes[key]) cleanLikes[String(key).slice(0, 120)] = true;
+  }
+  const cleanFavorites = favorites
+    .filter((x) => typeof x === 'string')
+    .slice(0, 500)
+    .map((x) => x.slice(0, 120));
+  const cleanProgress = {};
+  for (const key of Object.keys(progress).slice(0, 2000)) {
+    const item = progress[key];
+    if (item && typeof item === 'object') {
+      cleanProgress[String(key).slice(0, 200)] = {
+        ...item,
+        pct: Math.max(0, Math.min(100, Number(item.pct) || 0)),
+        ts: Number(item.ts) || 0,
+      };
+    }
+  }
+
+  const likesJson = JSON.stringify(cleanLikes);
+  const favoritesJson = JSON.stringify(cleanFavorites);
+  const progressJson = JSON.stringify(cleanProgress);
+  if (likesJson.length + favoritesJson.length + progressJson.length > 120000) {
+    return json({ ok: false, error: 'payload_too_large' }, 413);
+  }
+
+  const nowIso = new Date().toISOString();
+  await env.DB.prepare(
+    `INSERT INTO user_data (user_id, likes, favorites, progress, updated_at)
+     VALUES (?, ?, ?, ?, ?)
+     ON CONFLICT(user_id) DO UPDATE SET
+       likes = excluded.likes,
+       favorites = excluded.favorites,
+       progress = excluded.progress,
+       updated_at = excluded.updated_at`
+  )
+    .bind(user.id, likesJson, favoritesJson, progressJson, nowIso)
+    .run();
+
+  return json({ ok: true, updatedAt: nowIso });
+}

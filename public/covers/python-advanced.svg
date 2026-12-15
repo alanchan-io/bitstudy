@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" role="img" aria-label="Python 進階 — modules, testing, concurrency, performance">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1b2a5e"/>
+      <stop offset="1" stop-color="#0a112e"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#2a3b78" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="600" height="800" fill="url(#bg)"/>
+  <rect width="600" height="800" fill="url(#grid)" opacity="0.5"/>
+
+  <!-- faint hex/byte decoration -->
+  <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14" fill="#5b70c2" opacity="0.7">
+    <text x="404" y="70">0x7f 0x45 0x4c 0x46</text>
+    <text x="404" y="92">0x00 0x01 0x01 0x00</text>
+    <text x="404" y="114">0xde 0xad 0xbe 0xef</text>
+  </g>
+
+  <text x="56" y="84" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" letter-spacing="4" fill="#a9b8f0">BITSTUDY</text>
+  <text x="56" y="128" font-family="'Noto Serif TC', 'Songti TC', Georgia, serif" font-size="30" fill="#e9eeff">位元書房</text>
+
+  <text x="48" y="350" font-family="Georgia, 'Times New Roman', serif" font-size="136" font-weight="700" fill="#f4eedc">Python</text>
+  <text x="56" y="404" font-family="Georgia, 'Times New Roman', serif" font-size="30" font-style="italic" fill="#f2c14e">beyond the basics</text>
+
+  <circle cx="500" cy="330" r="18" fill="#f2c14e" opacity="0.9"/>
+  <circle cx="500" cy="392" r="18" fill="#a9b8f0" opacity="0.85"/>
+
+  <!-- terminal: test + profile output -->
+  <rect x="48" y="470" width="504" height="168" rx="16" fill="#060b24" stroke="#34479a" stroke-width="2"/>
+  <circle cx="78" cy="500" r="6" fill="#f2c14e"/>
+  <circle cx="98" cy="500" r="6" fill="#a9b8f0"/>
+  <circle cx="118" cy="500" r="6" fill="#f4eedc" opacity="0.5"/>
+  <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="19">
+    <text x="78" y="546" fill="#a9b8f0">$ pytest -q</text>
+    <text x="78" y="578" fill="#7ee2b8">12 passed in 0.03s</text>
+    <text x="78" y="612" fill="#f2c14e">$ python -m cProfile app.py</text>
+  </g>
+
+  <text x="56" y="712" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" fill="#a9b8f0">L2 → L4</text>
+  <text x="544" y="712" text-anchor="end" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" fill="#a9b8f0">8 chapters</text>
+  <rect x="48" y="744" width="504" height="4" rx="2" fill="#34479a"/>
+</svg>

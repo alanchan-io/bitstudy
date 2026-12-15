@@ -8,7 +8,11 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "validate": "python3 scripts/validate-content.py && python3 scripts/validate-translations.py",
+    "worker:dev": "npx wrangler dev",
+    "db:local": "npx wrangler d1 execute bitstudy-db --local --file=migrations/0001_init.sql",
+    "deploy": "npm run build && npx wrangler deploy"
   },
   "dependencies": {
     "astro": "^5.18.2",

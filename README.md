@@ -1,9 +1,9 @@
-# 位元書房 BitStudy — MVP
+# 位元書房 BitStudy
 
 > 開放的電腦知識電子書庫：12 個方向、4 個等級（L1 入門 → L4 專業）、4 種語言（繁中／簡中／英文／日文）。
 > 內容 CC BY-SA 4.0・程式碼 MIT。
 
-目前這個資料夾是 **MVP（第一版）**：一個 Astro 靜態網站 + 第一本書《Python 入門》的 6 章四語內容。
+目前是 **v3.2 內容版**：Astro 靜態網站 + 《Python 入門》12 章完整版（四語）+ 《Python 進階》8 章（四語）＋ Cloudflare Worker 的可選登入（Email OTP）與 D1 同步。線上測試站：<https://bitstudy.friendly-stretch-f9e.workers.dev>
 
 > 預覽圖：`docs/preview-home-desktop.png`、`docs/preview-home-mobile.png`、`docs/preview-chapter-quiz.png`
 
@@ -20,7 +20,14 @@ npm run build      # 產出靜態網站到 dist/
 npm run preview    # 預覽 build 結果
 ```
 
-建置成功會產出 `dist/`（約 93 頁）。
+建置成功會產出 `dist/`（約 157 頁）。
+
+```bash
+python3 scripts/validate-content.py        # 內容結構檢查
+python3 scripts/validate-translations.py   # 譯文與原文結構一致
+npx wrangler d1 execute bitstudy-db --local --file=migrations/0001_init.sql  # 本機 D1 建表
+npx wrangler dev                           # Worker＋D1＋靜態網站（http://localhost:8787）
+```
 
 ---
 
@@ -28,14 +35,22 @@ npm run preview    # 預覽 build 結果
 
 ```
 bitstudy/
-├─ content/books/python-intro/     # 教材原文
-│  ├─ zh-hant/  book.md + 01…06 .md
-│  ├─ zh-hans/  …
-│  ├─ en/       …
-│  └─ ja/       …
+├─ content/books/
+│  ├─ python-intro/                 # 《Python 入門》12 章
+│  │  ├─ zh-hant/  book.md + 01…12 .md
+│  │  ├─ zh-hans/  …
+│  │  ├─ en/       …
+│  │  └─ ja/       …
+│  └─ python-advanced/              # 《Python 進階》8 章
+│     ├─ zh-hant/  book.md + 01…08 .md
+│     └─ …（zh-hans / en / ja）
 ├─ public/
 │  ├─ favicon.svg
-│  └─ covers/python-intro.svg       # 書封
+│  ├─ _redirects                    # 舊章節網址 301
+│  └─ covers/python-intro.svg, python-advanced.svg
+├─ worker/index.js                  # Cloudflare Worker：/api/*（可選登入＋同步）
+├─ migrations/0001_init.sql         # D1 schema
+├─ scripts/validate-content.py, validate-translations.py
 ├─ src/
 │  ├─ pages/[lang]/…                # 4 語系路由
 │  │  ├─ index.astro                # 首頁
@@ -44,6 +59,7 @@ bitstudy/
 │  │  ├─ books/[book]/[chapter].astro # 閱讀頁
 │  │  ├─ paths/index.astro          # 學習路徑
 │  │  ├─ library.astro              # 我的收藏（本機）
+│  │  ├─ account.astro              # 我的帳號（可選登入）
 │  │  └─ about.astro
 │  ├─ components/  Header / Footer / LevelBadge
 │  ├─ layouts/BaseLayout.astro      # head、hreflang、全站 script
@@ -52,8 +68,9 @@ bitstudy/
 │  ├─ plugins/remark-callouts.mjs   # :::tip / :::quiz … 外掛
 │  ├─ lib/content.ts                # 內容查詢工具
 │  └─ styles/global.css             # 設計系統
+├─ docs/planning.md, learning-map.md, optional-login.md
 ├─ astro.config.mjs
-├─ wrangler.jsonc                   # Cloudflare Workers 靜態資源設定
+├─ wrangler.jsonc                   # Workers：main + assets + D1 binding
 └─ package.json
 ```
 
@@ -137,39 +154,34 @@ summary: 一句話說明
 
 ---
 
-## 目前 MVP 有什麼
+## 目前有什麼
 
-- 4 語系首頁、方向頁（12 方向皆有）、書本頁、章節閱讀頁、學習路徑頁、我的收藏頁、關於頁。
-- 《Python 入門》6 章 × 4 語（共 24 篇）：L1 2 章、L2 1 章、L3 1 章、L4 2 章。
-- 每章：例題、小技巧、常見錯誤、試試看、挑戰題、名詞卡、互動小測、大測。
+- 4 語系首頁（含「所有書本」）、方向頁（12 方向皆有）、書本頁、章節閱讀頁、學習路徑頁、我的收藏頁、帳號頁、關於頁。
+- 《Python 入門》12 章 × 4 語（48 篇）：L1 3 章、L2 4 章、L3 2 章、L4 3 章。
+- 《Python 進階》8 章 × 4 語（32 篇）：L2 3 章、L3 2 章、L4 3 章。
+- 每章：例題（每節至少 2 個）、小技巧、常見錯誤、試試看、挑戰題、名詞卡、互動小測、大測（12 題）。
 - 深色模式、語言切換（記住選擇）、閱讀進度條、閱讀進度紀錄、讚／收藏（存 localStorage）。
-- 響應式手機／平板／電腦版面。
-- SEO 基礎：`hreflang`、canonical、meta。
+- **可選登入**（Email 6 位數驗證碼）＋ Cloudflare D1 同步：讚、收藏、閱讀進度可跨裝置；不登入仍可看全部內容。
+- 響應式手機／平板／電腦版面；SEO 基礎：`hreflang`、canonical、meta。
 
-### MVP 還沒有（下一階段）
+### 還沒有（下一階段）
 
-可選登入 + Cloudflare D1、站長後台 + 直接編輯書、GitHub PR 修改建議、Issue 回報、Durable Objects（在線人數／即時按讚）、Pagefind 搜尋、推薦系統、Cloudflare 部署設定、其餘 6 章與其他方向的書。詳見 `../電腦知識教材網站_規劃方案.md` 第 10 節。
+站長 admin 後台 + 直接編輯書、GitHub PR 修改建議、Issue 回報、Durable Objects（在線人數／即時按讚）、Pagefind 搜尋、推薦系統、Turnstile／OAuth、Resend 寄信設定、《Python 進階》擴充到 12 章、其他方向的書。詳見 `docs/planning.md` 第 10–11 節與 `docs/optional-login.md`。
 
 ---
 
-## 部署（Cloudflare）
+## 部署（Cloudflare Workers + D1）
 
-MVP 是純靜態輸出，兩種方式：
-
-**A. Cloudflare Pages（最簡單）**
-1. 把整個 `bitstudy/` 推到 GitHub。
-2. Cloudflare Dashboard → Workers & Pages → Create → Pages → 連 GitHub repo。
-3. Build command：`npm run build`；Output directory：`dist`。
-4. 部署完成即有網址（例如 `bitstudy.pages.dev`）。
-
-**B. Cloudflare Workers（Static Assets）**
 ```bash
 npm run build
-npx wrangler deploy        # 讀取 wrangler.jsonc 的 assets.directory = ./dist
+npx wrangler d1 execute bitstudy-db --remote --file=migrations/0001_init.sql   # 第一次
+npx wrangler deploy
 ```
-（之後接 D1 / Durable Objects / API 時也是這個 Worker 專案延伸。）
 
-上線前記得改 `astro.config.mjs` 的 `site`（目前是 `https://bitstudy.example` 佔位）與 `src/config.ts` 的 `SITE.github`。
+- `wrangler.jsonc`：`main: worker/index.js`、`assets.directory: ./dist`、D1 binding `DB`、var `AUTH_DEV_MODE`。
+- 沒有 Cloudflare 登入時可用 `npx wrangler deploy --temporary`（temporary account，60 分鐘內以 claim URL 認領）。
+- 可選登入的設定、API、環境變數詳見 `docs/optional-login.md`。
+- 上線前記得改 `astro.config.mjs` 的 `site` 與 `src/config.ts` 的 `SITE.github`。
 
 ---
 

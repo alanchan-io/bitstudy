@@ -2,7 +2,24 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "bitstudy",
   "compatibility_date": "2026-12-15",
+  // Worker：/api/* 交給 worker/index.js；其他路徑由 assets（Astro 靜態輸出）直接回應。
+  "main": "worker/index.js",
   "assets": {
-    "directory": "./dist"
+    "directory": "./dist",
+    "binding": "ASSETS"
+  },
+  // 可選登入與同步用的 D1。database_id 請用 `wrangler d1 create bitstudy-db` 的結果替換（見 docs/optional-login.md）。
+  // 本機 `wrangler dev` / `wrangler d1 execute --local` 不需要真實 id。
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "bitstudy-db",
+      "database_id": "18590fb2-57d2-43ff-8757-112f4e15c354"
+    }
+  ],
+  // 尚未設定寄信服務（RESEND_API_KEY）時，讓 API 直接把驗證碼回傳給前端，方便測試。
+  // 正式上線請移除這個 var，並用 `wrangler secret put RESEND_API_KEY` 設定寄信金鑰。
+  "vars": {
+    "AUTH_DEV_MODE": "1"
   }
 }

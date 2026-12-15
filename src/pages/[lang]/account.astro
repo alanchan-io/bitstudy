@@ -1,0 +1,228 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { LOCALES, altLinks, t, type Locale } from '../../i18n/ui';
+
+export async function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Locale;
+const tr = t(lang);
+---
+
+<BaseLayout lang={lang} title={tr.accountTitle} description={tr.accountLead} altLinks={altLinks('/account/')}>
+  <div class="wrap--narrow">
+    <header class="page-head">
+      <h1 class="page-title">{tr.accountTitle}</h1>
+      <p class="page-lead">{tr.accountLead}</p>
+    </header>
+
+    <section
+      class="account-card"
+      data-account-app
+      data-msg-error={tr.accountError}
+      data-msg-bad-code={tr.accountBadCode}
+      data-msg-rate-limited={tr.accountRateLimited}
+      data-msg-code-sent={tr.accountCodeSent}
+      data-msg-sending={tr.accountSending}
+      data-msg-dev-code={tr.accountDevCode}
+      data-msg-sync-done={tr.accountSyncDone}
+    >
+      <p class="account-status" data-account-status role="status" aria-live="polite"></p>
+
+      <form class="account-form" data-account-guest novalidate>
+        <label class="account-field">
+          <span>{tr.accountEmailLabel}</span>
+          <input
+            type="email"
+            name="email"
+            autocomplete="email"
+            required
+            placeholder="you@example.com"
+            data-account-email
+          />
+        </label>
+
+        <div class="account-actions">
+          <button class="btn btn--primary" type="button" data-account-send>
+            {tr.accountSendCode}
+          </button>
+        </div>
+
+        <label class="account-field" data-account-code-field hidden>
+          <span>{tr.accountCodeLabel}</span>
+          <input
+            type="text"
+            name="code"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            maxlength="6"
+            data-account-code
+          />
+        </label>
+
+        <div class="account-actions" data-account-verify-actions hidden>
+          <button class="btn btn--primary" type="submit">{tr.accountVerify}</button>
+        </div>
+      </form>
+
+      <div class="account-user" data-account-user hidden>
+        <p class="account-userline">
+          <span class="account-muted">{tr.accountLoggedInAs}</span>
+          <strong data-account-name></strong>
+          <span class="account-muted" data-account-hint></span>
+        </p>
+        <p class="account-muted">{tr.accountAutoSync}</p>
+        <div class="account-actions">
+          <button class="btn btn--primary" type="button" data-account-sync>
+            {tr.accountSyncNow}
+          </button>
+          <button class="btn btn--ghost" type="button" data-account-logout>
+            {tr.accountLogout}
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  const app = document.querySelector('[data-account-app]');
+  if (app) {
+    const q = (sel) => app.querySelector(sel);
+    const statusEl = q('[data-account-status]');
+    const guestEl = q('[data-account-guest]');
+    const userEl = q('[data-account-user]');
+    const emailInput = q('[data-account-email]');
+    const codeField = q('[data-account-code-field]');
+    const codeInput = q('[data-account-code]');
+    const verifyActions = q('[data-account-verify-actions]');
+    const sendBtn = q('[data-account-send]');
+    const nameEl = q('[data-account-name]');
+    const hintEl = q('[data-account-hint]');
+    const syncBtn = q('[data-account-sync]');
+    const logoutBtn = q('[data-account-logout]');
+
+    const msg = (key) => app.getAttribute('data-msg-' + key) || '';
+    const sync = () => window.BitStudySync || {};
+
+    function setStatus(text) {
+      if (statusEl) statusEl.textContent = text || '';
+    }
+
+    function showUser(user) {
+      if (!guestEl || !userEl) return;
+      if (user) {
+        guestEl.hidden = true;
+        userEl.hidden = false;
+        if (nameEl) nameEl.textContent = user.displayName || '';
+        if (hintEl) hintEl.textContent = user.emailHint || '';
+      } else {
+        guestEl.hidden = false;
+        userEl.hidden = true;
+      }
+    }
+
+    async function postJson(url, body) {
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(body || {}),
+        });
+        const data = await res.json().catch(() => ({}));
+        return { status: res.status, data };
+      } catch (e) {
+        return { status: 0, data: { ok: false, error: 'network' } };
+      }
+    }
+
+    async function refreshMe() {
+      try {
+        const res = await fetch('/api/me', { credentials: 'same-origin' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.user) {
+          if (sync().setUser) sync().setUser(data.user);
+          showUser(data.user);
+        } else {
+          if (sync().clear) sync().clear();
+          showUser(null);
+        }
+      } catch (e) {
+        /* 沒有後端（例如靜態預覽）時保持訪客畫面 */
+      }
+    }
+
+    if (sendBtn) {
+      sendBtn.addEventListener('click', async () => {
+        const email = ((emailInput && emailInput.value) || '').trim();
+        if (!email) {
+          if (emailInput) emailInput.focus();
+          return;
+        }
+        sendBtn.disabled = true;
+        setStatus(msg('sending'));
+        const { data } = await postJson('/api/auth/request-code', { email });
+        sendBtn.disabled = false;
+        if (data.ok) {
+          if (codeField) codeField.hidden = false;
+          if (verifyActions) verifyActions.hidden = false;
+          if (data.dev && data.code) {
+            setStatus(msg('dev-code') + data.code);
+            if (codeInput) codeInput.value = data.code;
+          } else {
+            setStatus(msg('code-sent'));
+          }
+          if (codeInput) codeInput.focus();
+        } else if (data.error === 'rate_limited') {
+          setStatus(msg('rate-limited'));
+        } else {
+          setStatus(msg('error'));
+        }
+      });
+    }
+
+    if (guestEl) {
+      guestEl.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const email = ((emailInput && emailInput.value) || '').trim();
+        const code = ((codeInput && codeInput.value) || '').trim();
+        if (!email || !code) return;
+        const { data } = await postJson('/api/auth/verify', { email, code });
+        if (data.ok && data.user) {
+          if (sync().setUser) sync().setUser(data.user);
+          showUser(data.user);
+          setStatus('');
+          if (sync().pull) await sync().pull();
+        } else if (data.error === 'bad_code' || data.error === 'expired' || data.error === 'too_many_attempts') {
+          setStatus(msg('bad-code'));
+        } else {
+          setStatus(msg('error'));
+        }
+      });
+    }
+
+    if (syncBtn) {
+      syncBtn.addEventListener('click', async () => {
+        if (!sync().pull) return;
+        await sync().pull();
+        setStatus(msg('sync-done'));
+      });
+    }
+
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', async () => {
+        await postJson('/api/auth/logout', {});
+        if (sync().clear) sync().clear();
+        showUser(null);
+        setStatus('');
+        if (codeField) codeField.hidden = true;
+        if (verifyActions) verifyActions.hidden = true;
+      });
+    }
+
+    refreshMe();
+  }
+</script>

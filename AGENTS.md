@@ -9,12 +9,13 @@
 
 **位元書房（BitStudy）**：開放的電腦知識電子書庫。
 - 12 個方向（Track）、4 個等級（L1 入門 → L4 專業）、4 種語言（繁中 `zh-hant`／簡中 `zh-hans`／English `en`／日本語 `ja`）。
-- 第一本書《Python 入門》MVP 收錄 6 章（L1→L4）× 4 語。
-- 免登入可看全部內容；讚／收藏／進度存 localStorage。**後端（D1 登入、admin 後台、GitHub PR 修改建議、即時人數）尚未實作**。
+- 第一本書《Python 入門》：12 章完整版（L1→L4）× 4 語。
+- 第二本書《Python 進階》：8 章（L2→L4）× 4 語。
+- 免登入可看全部內容；讚／收藏／進度存 localStorage。**可選登入（Email OTP）＋ Cloudflare D1 雲端同步已實作**（`worker/index.js`、`/[lang]/account/`）。尚未實作：admin 後台、GitHub PR 修改建議、Durable Objects 即時人數。
 - 授權：內容 CC BY-SA 4.0、程式 MIT。
 
 - GitHub repo：<https://github.com/alanchan20121201-prog/bitstudy>（`main`）
-- 暫存部署網址：<https://bitstudy.cooked-guarantee.workers.dev>（Cloudflare Workers Static Assets）
+- 部署網址：<https://bitstudy.friendly-stretch-f9e.workers.dev>（Cloudflare Workers：Static Assets＋Worker API＋D1；2026-12-15 重新以 temporary account 部署，claim URL 60 分鐘內有效。舊站 <https://bitstudy.cooked-guarantee.workers.dev> 是上一版）
 - 擁有者：Alan（GitHub `alanchan20121201-prog`），以**繁體中文**溝通；偏好先做 MVP、分段交付；**不想自己打字執行指令**，希望 AI 直接改、直接上傳。
 
 ---
@@ -24,12 +25,19 @@
 ```bash
 npm install          # 第一次
 npm run dev          # 開發 http://localhost:4321
-npm run build        # 產出 dist/（目前 93 頁）
+npm run build        # 產出 dist/（目前 157 頁）
 npm run preview
 npx astro build      # 同上
+
+python3 scripts/validate-content.py         # 內容結構檢查（frontmatter／節號／例題／小測／大測）
+python3 scripts/validate-translations.py    # 四語譯文與 zh-hant 結構一致
+
+npx wrangler d1 execute bitstudy-db --local --file=migrations/0001_init.sql   # 本機 D1 建表
+npx wrangler dev     # Worker＋D1＋靜態網站（http://localhost:8787；AUTH_DEV_MODE 會回傳驗證碼）
 ```
 
-改完東西**一定要 build 通過**才算完成。`node_modules`、`dist`、`.astro` 不要 commit（已在 `.gitignore`）。
+改完東西**一定要 build 通過**才算完成。`node_modules`、`dist`、`.astro`、`.wrangler`、`.dev.vars` 不要 commit（已在 `.gitignore`）。
+⚠️ 新增／刪除內容檔案後如果 build 沒看到新頁面：Astro 的內容快取在 `node_modules/.astro/data-store.json`，刪掉 `node_modules/.astro` 與 `.astro` 再 build。
 
 ---
 
@@ -43,7 +51,11 @@ bitstudy/
 │     └─ NN-slug.md            （章節；檔名即 slug → 網址）
 │     例：content/books/python-intro/zh-hant/01-first-program.md
 │         → /zh-hant/books/python-intro/01-first-program/
-├─ public/                     favicon.svg、covers/*.svg（書封）
+├─ public/                     favicon.svg、covers/*.svg（書封）、_redirects（舊網址 301）
+├─ worker/index.js             Cloudflare Worker：/api/*（可選登入＋同步）；其他交給 env.ASSETS
+├─ migrations/0001_init.sql    D1 schema（users / otp_codes / sessions / signup_events / user_data）
+├─ scripts/validate-content.py       內容結構驗證
+├─ scripts/validate-translations.py  譯文與 zh-hant 結構一致驗證
 ├─ src/
 │  ├─ pages/index.astro        根路徑：依瀏覽器語言轉向 /zh-hant/ 等
 │  ├─ pages/[lang]/…           四語系頁面（見下）
@@ -54,6 +66,7 @@ bitstudy/
 │  ├─ pages/[lang]/paths/index.astro     學習路徑
 │  ├─ pages/[lang]/library.astro         我的收藏（localStorage）
 │  ├─ pages/[lang]/about.astro
+│  ├─ pages/[lang]/account.astro         我的帳號（可選登入／同步）
 │  ├─ components/  Header.astro / Footer.astro / LevelBadge.astro
 │  ├─ layouts/BaseLayout.astro   head、hreflang、全站 <script>
 │  ├─ data/tracks.ts            12 方向（四語名稱／描述、hue、icon）
@@ -65,10 +78,11 @@ bitstudy/
 ├─ docs/
 │  ├─ planning.md               規劃方案 v3.1（第 10 節：可選登入/後台/多帳號/內容深度/MVP）
 │  ├─ learning-map.md           學習地圖（12 方向書單、7 路徑）
+│  ├─ optional-login.md         可選登入（D1＋Email OTP）設定、API、前端行為
 │  ├─ preview-home-desktop.png  預覽截圖（另有 mobile、chapter-quiz）
 │  └─ preview-chapter-quiz.png
 ├─ astro.config.mjs             remarkPlugins 設定、site
-├─ wrangler.jsonc               Cloudflare Workers assets → ./dist
+├─ wrangler.jsonc               Cloudflare Workers：main=worker/index.js、assets→./dist、D1 binding `DB`
 └─ package.json
 ```
 
@@ -172,9 +186,14 @@ summary: 一句話說明
 - 四語內容要同步（zh-hant 為原文，其餘三個語系是完整翻譯，不是 placeholder）。
 
 ### 4.5 目前的內容
-- 《Python 入門》`python-intro`，6 章 × 4 語（24 章節檔 + 4 book.md）：
-  `01-first-program`(L1)、`02-variables`(L1)、`03-branches`(L2)、`04-oop`(L3)、`05-asyncio`(L4)、`06-cpython`(L4)。
-- 規劃中還有 6 章（見 `docs/planning.md` §10.5）與其他 11 個方向的書（`docs/learning-map.md`）。
+- 《Python 入門》`python-intro`，**12 章 × 4 語**（48 章節檔 + 4 book.md；合計 306 分鐘）：
+  `01-first-program`(L1)、`02-variables`(L1)、`03-io`(L1)、`04-branches`(L2)、`05-loops`(L2)、`06-functions`(L2)、
+  `07-data-structures`(L2)、`08-oop`(L3)、`09-iterators-generators`(L3)、`10-asyncio`(L4)、`11-cpython`(L4)、`12-interpreter`(L4)。
+  舊 slug（03-branches→04-branches、04-oop→08-oop、05-asyncio→10-asyncio、06-cpython→11-cpython）已由 `public/_redirects` 301。
+- 《Python 進階》`python-advanced`，**8 章 × 4 語**（32 章節檔 + 4 book.md；L2–L4）：
+  `01-modules-packages`(L2)、`02-exceptions-debugging`(L2)、`03-files-data`(L2)、`04-typing-dataclasses`(L3)、
+  `05-testing`(L3)、`06-concurrency`(L4)、`07-performance`(L4)、`08-cli-project`(L4)。
+- 其他 11 個方向的書尚未寫（`docs/learning-map.md`）。
 
 ---
 
@@ -190,6 +209,8 @@ summary: 一句話說明
   3. 小測／大測互動（選擇 → 對答案 → 分數）
   4. 讚（`bitstudy:likes`）、收藏（`bitstudy:favorites`）— 只存本機
   5. 閱讀進度條 + 紀錄（`bitstudy:progress`，章節頁有 `<script id="bs-progress" type="application/json">`）
+  6. 可選登入同步（`window.BitStudySync`）：登入後 `bitstudy:auth` 記住使用者；`GET/PUT /api/sync` 與 localStorage 合併（讚／收藏取聯集、進度取 ts 較新）；讚／收藏／進度變更後 800ms debounce 上傳
+- 帳號頁 `/[lang]/account/`：Email → `POST /api/auth/request-code` → `POST /api/auth/verify`（HttpOnly cookie `bs_session`）→ 登入／登出／立即同步。測試站有 `AUTH_DEV_MODE=1`，驗證碼直接顯示在畫面上。
 - 章節頁「建議修改／這頁有問題」目前連到 `SITE.github` 的 edit / issues URL（`src/config.ts` 的 `SITE.github`，現為 alanchan20121201-prog/bitstudy）——正式 PR／Issue 流程未做。
 - UI 字串：`src/i18n/ui.ts` 的 `ui[locale]`（型別 `UiStrings` 由 zh-hant 推導，新增 key 要四語都補）。
 - 頁面 `altLinks`（語言切換）：每個頁面自己傳 `LOCALES.map(l => ({lang, href}))`。
@@ -207,28 +228,31 @@ summary: 一句話說明
     ```
     （或 remote 已設定；不要 token 寫進 repo 檔案。）
   - commit 後不需要使用者手動做任何事。
-- **Cloudflare**：`wrangler.jsonc`：`name: bitstudy`、`assets.directory: ./dist`。
-  - 使用者帳號：`npx wrangler login`（使用者本機已登入過）→ `npx wrangler deploy`。
-  - 沙箱內若沒有 Cloudflare 憑證：`npx wrangler deploy --temporary` 可免登入部署到暫存帳號（60 分鐘內要打開 claim URL 認領）。目前網站就是這樣部署、已經認領：<https://bitstudy.cooked-guarantee.workers.dev>。
-  - 之後接 D1 / Durable Objects 時修改同一個 Worker（見規劃 §10）。
+- **Cloudflare**：`wrangler.jsonc`：`name: bitstudy`、`main: worker/index.js`、`assets.directory: ./dist`（binding `ASSETS`）、`d1_databases`（binding `DB`，database `bitstudy-db`，id `18590fb2-57d2-43ff-8757-112f4e15c354`）、`vars.AUTH_DEV_MODE = "1"`。
+  - 使用者帳號：`npx wrangler login` → `npx wrangler deploy`。
+  - 沙箱內若沒有 Cloudflare 憑證：`npx wrangler deploy --temporary` 可免登入部署到 temporary account（60 分鐘內要打開 claim URL 認領）。**temporary account 的 `apiToken`／account id 會存在 `~/.config/.wrangler/wrangler-temporary-account.toml`**，可拿來 `CLOUDFLARE_API_TOKEN=… CLOUDFLARE_ACCOUNT_ID=… npx wrangler d1 create bitstudy-db`、`d1 execute --remote` 等（實測可行）。部署後新 URL 可能先回 `error code: 1042` 一兩分鐘才生效。
+  - 目前網站部署在 temporary account「Friendly Stretch」：<https://bitstudy.friendly-stretch-f9e.workers.dev>（claim URL 見 `~/.config/.wrangler/wrangler-temporary-account.toml` 的 `[claim]`）。
+  - D1 schema：`migrations/0001_init.sql`；細節見 `docs/optional-login.md`。
 - **網域**：未定。
 
 ---
 
 ## 7. 目前狀態與下一步
 
-**已完成（MVP）**
-- 4 語系首頁、12 方向頁、書本頁、閱讀頁、學習路徑、我的收藏、關於。
-- 《Python 入門》6 章 × 4 語；例題／小測／大測／小技巧／工具推薦；互動測驗；深色模式；響應式。
-- `astro build` 93 頁通過；GitHub 已 push；Cloudflare 暫存站已上線。
+**已完成（2026-12-15 第二輪）**
+- 4 語系首頁（新增「所有書本」區塊）、12 方向頁、書本頁、閱讀頁、學習路徑、我的收藏、關於、帳號頁。
+- 《Python 入門》12 章 × 4 語 完整版；《Python 進階》8 章 × 4 語。
+- 例題／小測／大測／小技巧／工具推薦；互動測驗；深色模式；響應式。
+- 可選登入（Email OTP）＋ D1 同步：Worker API、D1 schema、帳號頁、localStorage 合併。
+- `astro build` 157 頁通過；`scripts/validate-*.py` 通過；部署於 <https://bitstudy.friendly-stretch-f9e.workers.dev>。
 
-**下一步（優先順序，詳見 `docs/planning.md` §10.7）**
-1. Cloudflare D1 + 可選登入（Email OTP；不登入可看全部）。
+**下一步（優先順序）**
+1. 設定 Resend 寄信（`wrangler secret put RESEND_API_KEY`、`MAIL_FROM`）、拿掉 `AUTH_DEV_MODE`；設定 `AUTH_PEPPER`。
 2. 站長 admin 後台（數據儀表板、註冊數、提案審核 diff、使用者、**直接線上編輯書** → GitHub commit）。
 3. GitHub PR 建議修改流程 + Issue 回報。
 4. Durable Objects 即時在線人數 / 即時按讚。
 5. Pagefind 搜尋、推薦系統。
-6. 內容：補完《Python 入門》12 章完整版；再寫下一本書（方向見 `docs/learning-map.md`）。
+6. 內容：《Python 進階》補到 12 章；其他方向的書（`docs/learning-map.md`）。
 
 **做這些時要記得**
 - 規劃文件要更新（`docs/planning.md` 增段落／版本）。
@@ -242,6 +266,8 @@ summary: 一句話說明
 - 新增章節若只放部分語系，該語系的書本頁只會列到已存在的章節；其他語系 404。**四語要一起加**。
 - `content/books/<book>/<locale>/book.md` 不存在 → 該語系的 `/books/<book>/` 與其章節都不會產出（`getBookEntry` 找不到會 throw）。
 - `npm run build` 時 Astro 會先 sync content；frontmatter 出錯的訊息會指到檔案行號。
-- 沒有後端：所有讚／收藏／進度只在當前瀏覽器有效（localStorage）。
+- 未登入時：所有讚／收藏／進度只在當前瀏覽器有效（localStorage）；登入後才有 D1 同步。
+- Account 頁在沒有後端（例如純靜態伺服器）時會停在訪客畫面（fetch 失敗被 catch）。
+- `wrangler dev` 的 D1 local 資料在 `.wrangler/state/`；`d1 execute --local` 要先用 migration 建表。
 - Node 需 18+（本次 Node 22）。Windows 上 emoji 正常；headless 截圖環境可能顯示 □（字型問題，非 bug）。
 - 截圖驗證可用 playwright（沙箱可用；`docs/` 有預覽圖）。

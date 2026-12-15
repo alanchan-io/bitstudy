@@ -811,3 +811,49 @@ bitstudy/
 ---
 
 *本方案可依你的回覆調整；目前 MVP 已建立，下一步依第 10.7 節進行。*
+
+---
+
+## 11. v3.2 進度（2026-12-15 第二輪）
+
+### 11.1 《Python 入門》補齊 12 章完整版（四語）
+
+- **章號重編**：03-branches→04-branches、04-oop→08-oop、05-asyncio→10-asyncio、06-cpython→11-cpython（四語一起改；節號、小測標籤、大測標題同步）。舊網址由 `public/_redirects` 做 301 轉址。
+- **新增 6 章**（L1–L4）：`03-io` 輸出與輸入、`05-loops` 迴圈、`06-functions` 函式、`07-data-structures` 資料結構、`09-iterators-generators` 迭代器／生成器／裝飾器、`12-interpreter` 用 Python 寫小直譯器（Mini 語言：Lexer → Parser → Evaluator → REPL）。
+- **既有 6 章深化**：每章 3–5 節、每節至少 2 個例題、小測至少 3 題、章末大測 12 題、挑戰題與名詞卡。
+- 全 12 章 × 4 語 = 48 篇；預估時間合計 306 分鐘。
+- 驗證工具：`scripts/validate-content.py`（結構：frontmatter、節號、例題、小測、大測）、`scripts/validate-translations.py`（譯文與 zh-hant 結構一致）。
+
+### 11.2 新書《Python 進階》`python-advanced`（8 章 × 4 語 = 32 篇，L2–L4）
+
+| # | 章名 | 等級 |
+| --- | --- | --- |
+| 1 | 模組、套件與虛擬環境 | L2 |
+| 2 | 例外處理、除錯與日誌 | L2 |
+| 3 | 檔案、路徑與資料格式 | L2 |
+| 4 | 型別註記、dataclass 與 Enum | L3 |
+| 5 | 測試與品質：unittest、pytest 與 mock | L3 |
+| 6 | 並行程式設計：threading、multiprocessing 與 concurrent.futures | L4 |
+| 7 | 效能工程：量測、快取與最佳化 | L4 |
+| 8 | 專案實作：命令列工具與打包發佈（TaskBox） | L4 |
+
+- 書封 `public/covers/python-advanced.svg`；首頁新增「所有書本」區塊（`booksAllTitle`／`booksAllLead` 四語）。
+- 待擴充的 12 章藍圖（尚未寫）：網路與 API、資料庫 sqlite3、進階打包／發佈、綜合專案。
+
+### 11.3 Cloudflare D1 ＋ 可選登入（MVP 完成）
+
+- `worker/index.js`：原生 Fetch API 的 Worker；`/api/*` 走 Worker，其餘由 `env.ASSETS` 回應。
+- `migrations/0001_init.sql`：`users`、`otp_codes`、`sessions`、`signup_events`、`user_data`。
+- API：`/api/health`、`/api/auth/request-code`、`/api/auth/verify`、`/api/auth/logout`、`/api/me`、`/api/sync`（GET／PUT）。
+- 前端：`/[lang]/account/` 帳號頁（Email → 6 位數驗證碼 → 登入）、Header 新增「帳號」；`BaseLayout.astro` 第 6 段 script 自動同步（登入後 pull → merge → push；讚／收藏／進度變更後 debounce push）。
+- 四語 i18n 新增 19 個帳號相關字串。
+- 寄信：可選 Resend（`RESEND_API_KEY`）；目前測試站以 `AUTH_DEV_MODE=1` 在畫面上直接顯示驗證碼（詳見 `docs/optional-login.md`）。
+- `wrangler.jsonc` 加入 `main`、`assets.binding: ASSETS`、`d1_databases`（temporary account 的資料庫已建好並套用 schema）。
+
+### 11.4 下一步
+
+1. 設定 Resend 寄信（`wrangler secret put RESEND_API_KEY`）並移除 `AUTH_DEV_MODE`。
+2. 站長 admin 後台（儀表板、註冊數、提案審核、直接線上編輯書）→ 需 admin 驗證。
+3. GitHub PR 建議修改流程、Issue 回報。
+4. Durable Objects：即時在線人數／即時按讚。
+5. 《Python 進階》補到 12 章；其餘 11 方向的書。

@@ -1,0 +1,34 @@
+# 舊章節網址（2026-12-15 章號調整後）→ 新章節網址
+# 格式：來源 目的地 狀態碼
+/zh-hant/books/python-intro/03-branches/ /zh-hant/books/python-intro/04-branches/ 301
+/zh-hant/books/python-intro/03-branches /zh-hant/books/python-intro/04-branches/ 301
+/zh-hant/books/python-intro/04-oop/ /zh-hant/books/python-intro/08-oop/ 301
+/zh-hant/books/python-intro/04-oop /zh-hant/books/python-intro/08-oop/ 301
+/zh-hant/books/python-intro/05-asyncio/ /zh-hant/books/python-intro/10-asyncio/ 301
+/zh-hant/books/python-intro/05-asyncio /zh-hant/books/python-intro/10-asyncio/ 301
+/zh-hant/books/python-intro/06-cpython/ /zh-hant/books/python-intro/11-cpython/ 301
+/zh-hant/books/python-intro/06-cpython /zh-hant/books/python-intro/11-cpython/ 301
+/zh-hans/books/python-intro/03-branches/ /zh-hans/books/python-intro/04-branches/ 301
+/zh-hans/books/python-intro/03-branches /zh-hans/books/python-intro/04-branches/ 301
+/zh-hans/books/python-intro/04-oop/ /zh-hans/books/python-intro/08-oop/ 301
+/zh-hans/books/python-intro/04-oop /zh-hans/books/python-intro/08-oop/ 301
+/zh-hans/books/python-intro/05-asyncio/ /zh-hans/books/python-intro/10-asyncio/ 301
+/zh-hans/books/python-intro/05-asyncio /zh-hans/books/python-intro/10-asyncio/ 301
+/zh-hans/books/python-intro/06-cpython/ /zh-hans/books/python-intro/11-cpython/ 301
+/zh-hans/books/python-intro/06-cpython /zh-hans/books/python-intro/11-cpython/ 301
+/en/books/python-intro/03-branches/ /en/books/python-intro/04-branches/ 301
+/en/books/python-intro/03-branches /en/books/python-intro/04-branches/ 301
+/en/books/python-intro/04-oop/ /en/books/python-intro/08-oop/ 301
+/en/books/python-intro/04-oop /en/books/python-intro/08-oop/ 301
+/en/books/python-intro/05-asyncio/ /en/books/python-intro/10-asyncio/ 301
+/en/books/python-intro/05-asyncio /en/books/python-intro/10-asyncio/ 301
+/en/books/python-intro/06-cpython/ /en/books/python-intro/11-cpython/ 301
+/en/books/python-intro/06-cpython /en/books/python-intro/11-cpython/ 301
+/ja/books/python-intro/03-branches/ /ja/books/python-intro/04-branches/ 301
+/ja/books/python-intro/03-branches /ja/books/python-intro/04-branches/ 301
+/ja/books/python-intro/04-oop/ /ja/books/python-intro/08-oop/ 301
+/ja/books/python-intro/04-oop /ja/books/python-intro/08-oop/ 301
+/ja/books/python-intro/05-asyncio/ /ja/books/python-intro/10-asyncio/ 301
+/ja/books/python-intro/05-asyncio /ja/books/python-intro/10-asyncio/ 301
+/ja/books/python-intro/06-cpython/ /ja/books/python-intro/11-cpython/ 301
+/ja/books/python-intro/06-cpython /ja/books/python-intro/11-cpython/ 301

@@ -37,6 +37,13 @@ const featuredRange = levelRange(featuredChapters);
 const featuredMinutes = totalMinutes(featuredChapters);
 const firstChapter = featuredChapters[0] ? chapterSlug(featuredChapters[0]) : '';
 
+const bookCards = [];
+for (const b of books) {
+  const slug = splitId(b.id).book;
+  const chs = await getChapterEntries(lang, slug);
+  bookCards.push({ entry: b, slug, range: levelRange(chs), count: chs.length });
+}
+
 const levelSnippets = [
   'print("Hello, world!")',
   'for i in range(3):\n    print(i)',
@@ -195,6 +202,37 @@ const levelSnippets = [
               </div>
             </div>
           </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    bookCards.length > 1 && (
+      <section class="section" aria-labelledby="books-title">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title" id="books-title">{tr.booksAllTitle}</h2>
+              <p class="section-lead">{tr.booksAllLead}</p>
+            </div>
+          </div>
+
+          <ul class="path-list" style="margin-top: 1rem">
+            {bookCards.map(({ entry, slug, range, count }) => (
+              <li class="path-card">
+                <span class="path-card__icon" aria-hidden="true">📘</span>
+                <LevelBadge level={range[0]} rangeEnd={range[1]} />
+                <h3 class="path-card__name">
+                  <a href={`/${lang}/books/${slug}/`}>{entry.data.title}</a>
+                </h3>
+                <p class="path-card__desc">{entry.data.summary}</p>
+                <p class="path-card__soon">
+                  {count} {tr.chaptersLabel}
+                </p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
     )

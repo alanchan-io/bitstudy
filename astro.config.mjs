@@ -5,7 +5,7 @@ import remarkCallouts from './src/plugins/remark-callouts.mjs';
 
 // TODO: 換成正式網域（用於 canonical / hreflang / sitemap）
 export default defineConfig({
-  site: 'https://bitstudy.cooked-guarantee.workers.dev', // 暫存部署網址；有正式網域再改
+  site: 'https://bitstudy.friendly-stretch-f9e.workers.dev', // 暫存部署網址；有正式網域再改
   markdown: {
     remarkPlugins: [remarkGfm, remarkDirective, remarkCallouts],
     shikiConfig: {
