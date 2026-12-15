@@ -522,6 +522,46 @@ const uiConfig = {
 
       initSync();
 
+      /* ---------- 6b) online presence heartbeat（站長後台在線人數用） ---------- */
+      function getVisitorId() {
+        let id = store.get('bitstudy:visitor', '');
+        if (typeof id !== 'string' || !/^[A-Za-z0-9_-]{8,64}$/.test(id)) {
+          const bytes = new Uint8Array(12);
+          if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(bytes);
+          else for (let i = 0; i < bytes.length; i += 1) bytes[i] = Math.floor(Math.random() * 256);
+          id = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+          store.set('bitstudy:visitor', id);
+        }
+        return id;
+      }
+
+      let lastPresenceAt = 0;
+      function sendPresence(force) {
+        if (!cfg.apiEnabled) return;
+        const now = Date.now();
+        if (!force && now - lastPresenceAt < 60000) return;
+        lastPresenceAt = now;
+        try {
+          fetch(apiBase + '/presence', {
+            method: 'POST',
+            credentials: 'same-origin',
+            keepalive: true,
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ visitorId: getVisitorId(), page: location.pathname }),
+          }).catch(() => {});
+        } catch (e) {}
+      }
+
+      if (cfg.apiEnabled) {
+        sendPresence(true);
+        window.setInterval(() => {
+          if (document.visibilityState === 'visible') sendPresence(false);
+        }, 120000);
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') sendPresence(false);
+        });
+      }
+
       /* ---------- 7) scroll reveal（進場動畫；尊重 prefers-reduced-motion） ---------- */
       function initReveal() {
         if (!('IntersectionObserver' in window)) return;

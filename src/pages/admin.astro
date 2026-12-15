@@ -1,0 +1,491 @@
+---
+// 站長後台（單頁靜態頁；資料全部透過 Worker API 取得，需 ADMIN_TOKEN 登入）。
+import '../styles/global.css';
+import { withBase, API_ENABLED, BASE } from '../config';
+
+const apiBase = withBase('/api');
+const fallbackUrl = 'https://alanchan20121201-prog.github.io/bitstudy/';
+---
+
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>站長後台 · 位元書房</title>
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <style is:global>
+      .admin-main {
+        padding-top: 2rem;
+        padding-bottom: 3rem;
+      }
+      .admin-card {
+        margin-top: 1.2rem;
+        padding: 1.2rem 1.3rem;
+        background: var(--paper-raised);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+      }
+      .admin-card h2 {
+        margin: 0 0 0.7rem;
+        font-size: 1.1rem;
+      }
+      .admin-login {
+        display: grid;
+        gap: 0.8rem;
+        margin-top: 0.8rem;
+      }
+      .admin-status {
+        margin: 0;
+        min-height: 1.3em;
+        font-size: 0.9rem;
+        color: var(--ink-soft);
+      }
+      .admin-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.7rem;
+        margin-top: 1rem;
+      }
+      .admin-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+        gap: 0.8rem;
+        margin-top: 0.8rem;
+      }
+      .admin-stat {
+        display: grid;
+        gap: 0.25rem;
+        padding: 0.9rem 1rem;
+        background: var(--paper-raised);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+      }
+      .admin-stat--online {
+        border-color: var(--accent);
+      }
+      .admin-stat__label {
+        color: var(--ink-soft);
+        font-size: 0.85rem;
+        font-weight: 600;
+      }
+      .admin-stat strong {
+        font-family: var(--font-serif);
+        font-size: 2rem;
+        line-height: 1.1;
+      }
+      .admin-stat__hint {
+        color: var(--ink-soft);
+        font-size: 0.78rem;
+      }
+      .admin-list {
+        margin: 0;
+        padding-left: 1.2rem;
+        color: var(--ink-soft);
+        font-size: 0.9rem;
+      }
+      .admin-table-wrap {
+        overflow-x: auto;
+      }
+      .admin-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.86rem;
+      }
+      .admin-table th,
+      .admin-table td {
+        padding: 0.5rem 0.55rem;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+        vertical-align: top;
+      }
+      .admin-table th {
+        white-space: nowrap;
+        color: var(--ink-soft);
+        font-weight: 600;
+      }
+      .admin-table td {
+        max-width: 24rem;
+        overflow-wrap: anywhere;
+      }
+      .admin-table .admin-message {
+        white-space: pre-wrap;
+      }
+      .admin-table .admin-nowrap {
+        white-space: nowrap;
+      }
+      .admin-select {
+        font: inherit;
+        padding: 0.2rem 0.35rem;
+        color: var(--ink);
+        background: var(--paper);
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius-sm);
+      }
+      .admin-empty {
+        color: var(--ink-soft);
+        font-size: 0.9rem;
+      }
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body data-api-base={apiBase} data-base={BASE} data-api-enabled={API_ENABLED ? '1' : '0'}>
+    <main class="wrap--narrow admin-main">
+      <header class="page-head">
+        <h1 class="page-title">站長後台</h1>
+        <p class="page-lead">查看即時在線人數、匿名回饋與使用者資料。</p>
+      </header>
+
+      {
+        API_ENABLED ? (
+          <>
+            <section class="admin-card" id="admin-login-card">
+              <h2>管理員登入</h2>
+              <p class="account-muted">
+                請輸入管理金鑰（部署時設定的 <code>ADMIN_TOKEN</code>）。登入狀態僅存於 HttpOnly Cookie。
+              </p>
+              <form class="admin-login" id="admin-login-form" novalidate>
+                <label class="account-field">
+                  <span>管理金鑰</span>
+                  <input
+                    type="password"
+                    id="admin-token"
+                    autocomplete="current-password"
+                    required
+                  />
+                </label>
+                <div class="account-actions">
+                  <button class="btn btn--primary" type="submit">
+                    登入後台
+                  </button>
+                </div>
+                <p class="admin-status" id="admin-login-status" role="status" aria-live="polite" />
+              </form>
+            </section>
+
+            <div id="admin-dashboard" hidden>
+              <div class="admin-toolbar">
+                <p class="account-muted" id="admin-updated" />
+                <div class="account-actions">
+                  <button class="btn btn--ghost btn--small" id="admin-refresh" type="button">
+                    重新整理
+                  </button>
+                  <button class="btn btn--ghost btn--small" id="admin-logout" type="button">
+                    登出
+                  </button>
+                </div>
+              </div>
+
+              <div class="admin-stats">
+                <div class="admin-stat admin-stat--online">
+                  <span class="admin-stat__label">目前線上人數</span>
+                  <strong id="stat-online">–</strong>
+                  <span class="admin-stat__hint">5 分鐘內有活動的訪客</span>
+                </div>
+                <div class="admin-stat">
+                  <span class="admin-stat__label">註冊用戶</span>
+                  <strong id="stat-users">–</strong>
+                </div>
+                <div class="admin-stat">
+                  <span class="admin-stat__label">近 24 小時新註冊</span>
+                  <strong id="stat-signups">–</strong>
+                </div>
+                <div class="admin-stat">
+                  <span class="admin-stat__label">待處理回饋</span>
+                  <strong id="stat-feedback-new">–</strong>
+                </div>
+                <div class="admin-stat">
+                  <span class="admin-stat__label">回饋總數</span>
+                  <strong id="stat-feedback-total">–</strong>
+                </div>
+              </div>
+
+              <section class="admin-card">
+                <h2>目前線上頁面</h2>
+                <ul class="admin-list" id="admin-online-pages" />
+                <p class="admin-empty" id="admin-online-empty" hidden>目前沒有在線訪客。</p>
+              </section>
+
+              <section class="admin-card">
+                <h2>匿名回饋</h2>
+                <div class="admin-table-wrap">
+                  <table class="admin-table">
+                    <thead>
+                      <tr>
+                        <th>編號</th>
+                        <th>時間</th>
+                        <th>章節</th>
+                        <th>類型</th>
+                        <th>內容</th>
+                        <th>聯絡方式</th>
+                        <th>狀態</th>
+                      </tr>
+                    </thead>
+                    <tbody id="admin-feedback-rows" />
+                  </table>
+                </div>
+                <p class="admin-empty" id="admin-feedback-empty" hidden>尚無回饋資料。</p>
+              </section>
+
+              <section class="admin-card">
+                <h2>使用者</h2>
+                <div class="admin-table-wrap">
+                  <table class="admin-table">
+                    <thead>
+                      <tr>
+                        <th>名稱</th>
+                        <th>電子郵件提示</th>
+                        <th>角色</th>
+                        <th>狀態</th>
+                        <th>建立時間</th>
+                        <th>最近登入</th>
+                      </tr>
+                    </thead>
+                    <tbody id="admin-users-rows" />
+                  </table>
+                </div>
+                <p class="admin-empty" id="admin-users-empty" hidden>尚無使用者資料。</p>
+              </section>
+
+              <section class="admin-card">
+                <h2>備援鏡像</h2>
+                <p class="account-muted">
+                  若 Cloudflare 免費額度用盡或 Worker 暫時不可用，可改用純閱讀鏡像：<a
+                    href={fallbackUrl}
+                    target="_blank"
+                    rel="noopener">{fallbackUrl}</a
+                  >（不含登入、同步與回饋功能）。
+                </p>
+              </section>
+            </div>
+          </>
+        ) : (
+          <section class="admin-card">
+            <p>此站為靜態閱讀鏡像，沒有後台 API；請至主要網站使用站長後台。</p>
+          </section>
+        )
+      }
+    </main>
+
+    <script>
+      const body = document.body;
+      const apiBase = body.getAttribute('data-api-base') || '/api';
+      const siteBase = body.getAttribute('data-base') || '';
+
+      if (body.getAttribute('data-api-enabled') === '1') {
+        const $ = (id) => document.getElementById(id);
+        const loginCard = $('admin-login-card');
+        const dashboard = $('admin-dashboard');
+        const loginForm = $('admin-login-form');
+        const tokenInput = $('admin-token');
+        const loginStatus = $('admin-login-status');
+        const updatedEl = $('admin-updated');
+        const KIND_LABELS = { edit: '建議修改', issue: '頁面有誤', other: '其他' };
+        const STATUS_LABELS = { new: '新回饋', reviewed: '已查看', resolved: '已處理', spam: '垃圾' };
+        let refreshTimer = 0;
+
+        const el = (tag, className, text) => {
+          const node = document.createElement(tag);
+          if (className) node.className = className;
+          if (text !== undefined && text !== null) node.textContent = String(text);
+          return node;
+        };
+
+        async function api(path, options = {}) {
+          try {
+            const res = await fetch(apiBase + path, {
+              credentials: 'same-origin',
+              headers: { 'content-type': 'application/json' },
+              ...options,
+            });
+            const data = await res.json().catch(() => ({}));
+            return { status: res.status, data };
+          } catch (e) {
+            return { status: 0, data: { ok: false, error: 'network' } };
+          }
+        }
+
+        function formatTime(iso) {
+          if (!iso) return '—';
+          const d = new Date(iso);
+          return Number.isNaN(d.getTime()) ? String(iso) : d.toLocaleString('zh-Hant');
+        }
+
+        function showLogin() {
+          dashboard.hidden = true;
+          loginCard.hidden = false;
+          window.clearInterval(refreshTimer);
+        }
+
+        function showDashboard() {
+          loginCard.hidden = true;
+          dashboard.hidden = false;
+          window.clearInterval(refreshTimer);
+          refreshTimer = window.setInterval(() => {
+            if (document.visibilityState === 'visible') loadOverview();
+          }, 20000);
+        }
+
+        function renderOnlinePages(pages) {
+          const ul = $('admin-online-pages');
+          const empty = $('admin-online-empty');
+          if (!ul || !empty) return;
+          ul.textContent = '';
+          const list = Array.isArray(pages) ? pages : [];
+          empty.hidden = list.length > 0;
+          list.forEach((item) => {
+            ul.append(el('li', '', `${item.page}（${item.n} 人）`));
+          });
+        }
+
+        function renderFeedback(rows) {
+          const tbody = $('admin-feedback-rows');
+          const empty = $('admin-feedback-empty');
+          if (!tbody || !empty) return;
+          tbody.textContent = '';
+          const list = Array.isArray(rows) ? rows : [];
+          empty.hidden = list.length > 0;
+          list.forEach((f) => {
+            const tr = document.createElement('tr');
+            tr.append(el('td', 'admin-nowrap', `#${f.id}`));
+            tr.append(el('td', 'admin-nowrap', formatTime(f.created_at)));
+
+            const chapterCell = document.createElement('td');
+            const link = document.createElement('a');
+            const chapter = typeof f.chapter === 'string' && f.chapter.startsWith('/') ? f.chapter : '#';
+            link.href = siteBase + chapter;
+            link.target = '_blank';
+            link.rel = 'noopener';
+            link.textContent = chapter;
+            chapterCell.append(link);
+            tr.append(chapterCell);
+
+            tr.append(el('td', 'admin-nowrap', KIND_LABELS[f.kind] || f.kind || '其他'));
+            tr.append(el('td', 'admin-message', f.message || ''));
+            tr.append(el('td', '', f.contact || '—'));
+
+            const statusCell = document.createElement('td');
+            const select = document.createElement('select');
+            select.className = 'admin-select';
+            select.setAttribute('aria-label', `回饋 #${f.id} 狀態`);
+            Object.keys(STATUS_LABELS).forEach((value) => {
+              const opt = document.createElement('option');
+              opt.value = value;
+              opt.textContent = STATUS_LABELS[value];
+              if (value === f.status) opt.selected = true;
+              select.append(opt);
+            });
+            select.addEventListener('change', async () => {
+              select.disabled = true;
+              const { status, data } = await api('/admin/feedback-status', {
+                method: 'POST',
+                body: JSON.stringify({ id: f.id, status: select.value }),
+              });
+              select.disabled = false;
+              if (!(status === 200 && data.ok)) {
+                select.value = f.status || 'new';
+                window.alert('狀態更新失敗，請稍後再試。');
+                return;
+              }
+              f.status = select.value;
+              loadOverview();
+            });
+            statusCell.append(select);
+            tr.append(statusCell);
+            tbody.append(tr);
+          });
+        }
+
+        function renderUsers(rows) {
+          const tbody = $('admin-users-rows');
+          const empty = $('admin-users-empty');
+          if (!tbody || !empty) return;
+          tbody.textContent = '';
+          const list = Array.isArray(rows) ? rows : [];
+          empty.hidden = list.length > 0;
+          list.forEach((u) => {
+            const tr = document.createElement('tr');
+            tr.append(el('td', '', u.display_name || '—'));
+            tr.append(el('td', '', u.email_hint || '—'));
+            tr.append(el('td', 'admin-nowrap', u.role === 'admin' ? '站長' : '讀者'));
+            tr.append(el('td', 'admin-nowrap', u.status || 'active'));
+            tr.append(el('td', 'admin-nowrap', formatTime(u.created_at)));
+            tr.append(el('td', 'admin-nowrap', formatTime(u.last_login_at)));
+            tbody.append(tr);
+          });
+        }
+
+        function renderOverview(data) {
+          $('stat-online').textContent = String(data.online ?? 0);
+          const stats = data.stats || {};
+          $('stat-users').textContent = String(stats.users ?? 0);
+          $('stat-signups').textContent = String(stats.signups24h ?? 0);
+          $('stat-feedback-new').textContent = String(stats.feedbackNew ?? 0);
+          $('stat-feedback-total').textContent = String(stats.feedbackTotal ?? 0);
+          updatedEl.textContent = `更新時間：${formatTime(data.now)}（每 20 秒自動更新）`;
+          renderOnlinePages(data.onlinePages);
+          renderFeedback(data.feedback);
+          renderUsers(data.users);
+        }
+
+        async function loadOverview() {
+          const { status, data } = await api('/admin/overview');
+          if (status === 401 || status === 403) {
+            showLogin();
+            return;
+          }
+          if (!(status === 200 && data.ok)) {
+            window.alert('無法取得後台資料，請稍後再試。');
+            return;
+          }
+          showDashboard();
+          renderOverview(data);
+        }
+
+        loginForm.addEventListener('submit', async (ev) => {
+          ev.preventDefault();
+          const token = (tokenInput.value || '').trim();
+          if (!token) {
+            loginStatus.textContent = '請輸入管理金鑰。';
+            tokenInput.focus();
+            return;
+          }
+          loginStatus.textContent = '驗證中…';
+          const { status, data } = await api('/admin/login', {
+            method: 'POST',
+            body: JSON.stringify({ token }),
+          });
+          if (status === 200 && data.ok) {
+            tokenInput.value = '';
+            loginStatus.textContent = '';
+            showDashboard();
+            loadOverview();
+          } else if (status === 401 || data.error === 'bad_token') {
+            loginStatus.textContent = '管理金鑰不正確。';
+          } else if (status === 503 || data.error === 'admin_not_configured') {
+            loginStatus.textContent = '後台尚未啟用：尚未設定 ADMIN_TOKEN。';
+          } else if (status === 429) {
+            loginStatus.textContent = '嘗試次數過多，請稍後再試。';
+          } else if (status === 0) {
+            loginStatus.textContent = '網路連線異常，請稍後再試。';
+          } else {
+            loginStatus.textContent = '登入失敗，請稍後再試。';
+          }
+        });
+
+        $('admin-refresh').addEventListener('click', loadOverview);
+        $('admin-logout').addEventListener('click', async () => {
+          await api('/auth/logout', { method: 'POST', body: '{}' });
+          showLogin();
+        });
+
+        loadOverview();
+      }
+    </script>
+  </body>
+</html>

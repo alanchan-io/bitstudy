@@ -10,7 +10,9 @@
 | D1 | 每日 500 萬次 rows read、10 萬次 rows written | 登入、同步與回饋寫入失敗 |
 | Static Assets | 免費提供靜態檔案 | 靜態頁面可正常閱讀 |
 
-本站僅在以下情況呼叫 API：登入（`/api/auth/*`、`/api/me`）、雲端同步（`/api/sync`）、匿名回饋（`/api/feedback`）。一般閱讀、測驗、讚、收藏與閱讀進度（localStorage）均不消耗 Worker 額度。
+本站僅在以下情況呼叫 API：登入（`/api/auth/*`、`/api/me`）、雲端同步（`/api/sync`）、匿名回饋（`/api/feedback`）、在線心跳（`/api/presence`，每分頁每 2 分鐘一次）與站長後台（`/api/admin/*`）。一般閱讀、測驗、讚、收藏與閱讀進度（localStorage）均不消耗 Worker 額度。
+
+> 若 D1 寫入額度用盡：匿名回饋與在線心跳會失敗（心跳失敗不會顯示錯誤提示，閱讀不受影響）；此時可立即改用下方 GitHub Pages 靜態鏡像。後台儀表板在線上人數旁亦有鏡像連結提示。
 
 ## 2. 備援方案：GitHub Pages 靜態鏡像
 

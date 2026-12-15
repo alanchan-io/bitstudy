@@ -171,7 +171,7 @@ async function handleApi(request, env, url) {
   const method = request.method;
 
   if (path === '/api/health' && method === 'GET') {
-    return json({ ok: true, time: new Date().toISOString(), version: '0.3.0' });
+    return json({ ok: true, time: new Date().toISOString(), version: '0.4.0' });
   }
 
   if (path === '/api/auth/request-code' && method === 'POST') return requestCode(request, env);
@@ -182,15 +182,25 @@ async function handleApi(request, env, url) {
   if (path === '/api/sync' && method === 'GET') return syncGet(request, env);
   if (path === '/api/sync' && method === 'PUT') return syncPut(request, env);
 
-  // 匿名回饋：不需要登入；同一個 IP 24 小時內最多 10 則。
+  // 匿名回饋：不需要登入；同一個 IP 24 小時內最多 100 則。
   if (path === '/api/feedback' && method === 'POST') return feedbackPost(request, env);
+
+  // 在線人數心跳：不需要登入，只記錄隨機訪客 ID（localStorage）與目前頁面。
+  if (path === '/api/presence' && method === 'POST') return presencePing(request, env);
+
+  // 站長後台：以 ADMIN_TOKEN 換取 HttpOnly session（role=admin）。
+  if (path === '/api/admin/login' && method === 'POST') return adminLogin(request, env, url);
+  if (path === '/api/admin/overview' && method === 'GET') return adminOverview(request, env);
+  if (path === '/api/admin/feedback-status' && method === 'POST') {
+    return adminFeedbackStatus(request, env);
+  }
 
   return json({ ok: false, error: 'not_found' }, 404);
 }
 
 /* ───────────────────────── anonymous feedback ───────────────────────── */
 
-const FEEDBACK_DAILY_LIMIT = 10;
+const FEEDBACK_DAILY_LIMIT = 100;
 const FEEDBACK_MESSAGE_MIN = 5;
 const FEEDBACK_MESSAGE_MAX = 4000;
 const FEEDBACK_CONTACT_MAX = 200;
@@ -244,6 +254,184 @@ async function feedbackPost(request, env) {
     .run();
 
   return json({ ok: true, id: result?.meta?.last_row_id ?? null });
+}
+
+/* ───────────────────────── presence (online count) ───────────────────────── */
+
+const PRESENCE_WINDOW_SEC = 300;
+
+async function presencePing(request, env) {
+  const body = await readJsonBody(request);
+  const visitorId = String(body.visitorId || '').trim();
+  if (!/^[A-Za-z0-9_-]{8,64}$/.test(visitorId)) {
+    return json({ ok: false, error: 'invalid_visitor' }, 400);
+  }
+  const rawPage = cleanText(body.page, 300);
+  const page = rawPage.startsWith('/') ? rawPage : '/';
+  const nowIso = new Date().toISOString();
+  await env.DB.prepare(
+    `INSERT INTO presence (visitor_id, last_seen, page) VALUES (?, ?, ?)
+     ON CONFLICT(visitor_id) DO UPDATE SET last_seen = excluded.last_seen, page = excluded.page`
+  )
+    .bind(visitorId, nowIso, page)
+    .run();
+  return json({ ok: true });
+}
+
+/* ───────────────────────── admin backend ───────────────────────── */
+
+const ADMIN_SESSION_HOURS = 12;
+const FEEDBACK_STATUSES = new Set(['new', 'reviewed', 'resolved', 'spam']);
+
+function equalHex(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i += 1) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+async function requireAdmin(request, env) {
+  const user = await currentUser(request, env);
+  if (!user) return { error: json({ ok: false, error: 'unauthorized' }, 401) };
+  if (user.role !== 'admin') return { error: json({ ok: false, error: 'forbidden' }, 403) };
+  return { user };
+}
+
+async function adminLogin(request, env, url) {
+  if (!env.ADMIN_TOKEN) {
+    return json({ ok: false, error: 'admin_not_configured' }, 503);
+  }
+  const body = await readJsonBody(request);
+  const given = String(body.token || '').trim();
+  const [givenHash, expectedHash] = await Promise.all([
+    sha256Hex(given),
+    sha256Hex(String(env.ADMIN_TOKEN)),
+  ]);
+  if (!given || !equalHex(givenHash, expectedHash)) {
+    return json({ ok: false, error: 'bad_token' }, 401);
+  }
+
+  const pepper = pepperOf(env);
+  const emailHash = await sha256Hex(`admin-local:${pepper}`);
+  const nowIso = new Date().toISOString();
+  let user = await env.DB.prepare(
+    'SELECT id, email_hash, email_hint, display_name, role, status FROM users WHERE email_hash = ?'
+  )
+    .bind(emailHash)
+    .first();
+
+  if (!user) {
+    await env.DB.prepare(
+      `INSERT OR IGNORE INTO users (id, email_hash, email_hint, display_name, role, status, created_at)
+       VALUES (?, ?, ?, ?, 'admin', 'active', ?)`
+    )
+      .bind('admin-local', emailHash, '', '站長', nowIso)
+      .run();
+    user = {
+      id: 'admin-local',
+      email_hash: emailHash,
+      email_hint: '',
+      display_name: '站長',
+      role: 'admin',
+      status: 'active',
+    };
+  } else if (user.role !== 'admin' || user.status === 'suspended') {
+    await env.DB.prepare("UPDATE users SET role = 'admin', status = 'active' WHERE id = ?")
+      .bind(user.id)
+      .run();
+    user = { ...user, role: 'admin', status: 'active' };
+  }
+
+  await env.DB.prepare('UPDATE users SET last_login_at = ? WHERE id = ?')
+    .bind(nowIso, user.id)
+    .run();
+
+  const sessionToken = randomHex(32);
+  const tokenHash = await sha256Hex(sessionToken);
+  const expiresAt = new Date(Date.now() + ADMIN_SESSION_HOURS * 3600 * 1000).toISOString();
+  await env.DB.prepare(
+    'INSERT INTO sessions (token_hash, user_id, created_at, expires_at, user_agent) VALUES (?, ?, ?, ?, ?)'
+  )
+    .bind(tokenHash, user.id, nowIso, expiresAt, (request.headers.get('user-agent') || '').slice(0, 200))
+    .run();
+
+  const isHttps = url.protocol === 'https:';
+  return json(
+    { ok: true, user: publicUser(user) },
+    200,
+    { 'set-cookie': cookieHeader(sessionToken, ADMIN_SESSION_HOURS * 3600, isHttps) }
+  );
+}
+
+async function adminOverview(request, env) {
+  const auth = await requireAdmin(request, env);
+  if (auth.error) return auth.error;
+
+  const now = Date.now();
+  const onlineSince = new Date(now - PRESENCE_WINDOW_SEC * 1000).toISOString();
+  const dayAgo = new Date(now - 24 * 60 * 60 * 1000).toISOString();
+
+  const onlineRow = await env.DB.prepare(
+    'SELECT COUNT(*) AS n FROM presence WHERE last_seen > ?'
+  )
+    .bind(onlineSince)
+    .first();
+  const onlinePagesRes = await env.DB.prepare(
+    `SELECT page, COUNT(*) AS n FROM presence
+      WHERE last_seen > ?
+      GROUP BY page ORDER BY n DESC LIMIT 10`
+  )
+    .bind(onlineSince)
+    .all();
+  const usersTotalRow = await env.DB.prepare('SELECT COUNT(*) AS n FROM users').first();
+  const signups24Row = await env.DB.prepare(
+    'SELECT COUNT(*) AS n FROM signup_events WHERE created_at > ?'
+  )
+    .bind(dayAgo)
+    .first();
+  const feedbackTotalRow = await env.DB.prepare('SELECT COUNT(*) AS n FROM feedback').first();
+  const feedbackNewRow = await env.DB.prepare(
+    "SELECT COUNT(*) AS n FROM feedback WHERE status = 'new'"
+  ).first();
+  const feedbackRes = await env.DB.prepare(
+    `SELECT id, chapter, kind, message, contact, created_at, status
+       FROM feedback ORDER BY id DESC LIMIT 100`
+  ).all();
+  const usersRes = await env.DB.prepare(
+    `SELECT id, display_name, email_hint, role, status, created_at, last_login_at
+       FROM users ORDER BY created_at DESC LIMIT 50`
+  ).all();
+
+  return json({
+    ok: true,
+    now: new Date(now).toISOString(),
+    online: onlineRow?.n || 0,
+    onlinePages: onlinePagesRes?.results || [],
+    stats: {
+      users: usersTotalRow?.n || 0,
+      signups24h: signups24Row?.n || 0,
+      feedbackTotal: feedbackTotalRow?.n || 0,
+      feedbackNew: feedbackNewRow?.n || 0,
+    },
+    feedback: feedbackRes?.results || [],
+    users: usersRes?.results || [],
+  });
+}
+
+async function adminFeedbackStatus(request, env) {
+  const auth = await requireAdmin(request, env);
+  if (auth.error) return auth.error;
+
+  const body = await readJsonBody(request);
+  const id = Number(body.id);
+  const status = String(body.status || '');
+  if (!Number.isInteger(id) || id <= 0) return json({ ok: false, error: 'bad_id' }, 400);
+  if (!FEEDBACK_STATUSES.has(status)) return json({ ok: false, error: 'bad_status' }, 400);
+
+  const result = await env.DB.prepare('UPDATE feedback SET status = ? WHERE id = ?')
+    .bind(status, id)
+    .run();
+  return json({ ok: true, updated: result?.meta?.changes ?? 0 });
 }
 
 /* ───────────────────────── auth: request code ───────────────────────── */

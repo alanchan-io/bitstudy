@@ -68,3 +68,11 @@ CREATE TABLE IF NOT EXISTS feedback (
 );
 CREATE INDEX IF NOT EXISTS idx_feedback_ip ON feedback (ip_hash, created_at);
 CREATE INDEX IF NOT EXISTS idx_feedback_status ON feedback (status, created_at);
+
+-- 在線人數心跳（站長後台；migrations/0003_presence.sql 為舊資料庫升級用）。
+CREATE TABLE IF NOT EXISTS presence (
+  visitor_id TEXT PRIMARY KEY,
+  last_seen TEXT NOT NULL,
+  page TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS idx_presence_last_seen ON presence (last_seen);

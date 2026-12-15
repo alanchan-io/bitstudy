@@ -28,6 +28,7 @@ python scripts/validate-content.py        # 內容結構檢查
 python scripts/validate-translations.py   # 譯文與原文結構一致
 npx wrangler d1 execute bitstudy-db --local --file=migrations/0001_init.sql  # 本機 D1 建表（含 feedback）
 npx wrangler d1 execute bitstudy-db --local --file=migrations/0002_feedback.sql  # 舊資料庫升級
+npx wrangler d1 execute bitstudy-db --local --file=migrations/0003_presence.sql  # 舊資料庫升級（在線人數表）
 npx wrangler dev                           # Worker＋D1＋靜態網站（http://localhost:8787）
 ```
 
@@ -169,14 +170,15 @@ summary: 一句話說明
 - 全站文案採標準書面語（繁中／簡中）。
 - 深色模式、語言切換（記住選擇）、閱讀進度條、閱讀進度紀錄、讚／收藏（存 localStorage）。
 - **可選登入**（Email 6 位數驗證碼）＋ Cloudflare D1 同步：讚、收藏、閱讀進度可跨裝置；不登入仍可看全部內容。
-- **匿名回饋**（免登入）：章節頁「建議修改／回報問題」→ `POST /api/feedback` → D1 `feedback` 表（同 IP 每日 10 則）。
+- **匿名回饋**（免登入）：章節頁「建議修改／回報問題」→ `POST /api/feedback` → D1 `feedback` 表（同 IP 每日 100 則）。
+- **站長後台** `/admin/`：以 `ADMIN_TOKEN` 登入；顯示即時在線人數（`POST /api/presence` 心跳）、匿名回饋管理與使用者清單。
 - **全站錯誤 toast**：同步、登入、回饋的 429／5xx／網路錯誤會顯示四語提示。
 - **GitHub Pages 靜態鏡像**：`npm run build:mirror`（無 API，閱讀、測驗、收藏、進度可用）；詳見 `docs/hosting-fallback.md`。
 - 響應式手機／平板／電腦版面；SEO 基礎：`hreflang`、canonical、meta。
 
 ### 還沒有（下一階段）
 
-站長 admin 後台 + 直接編輯書、GitHub PR 修改建議流程、Issue 回報、Durable Objects（在線人數／即時按讚）、Pagefind 搜尋、推薦系統、Turnstile／OAuth、Resend 寄信設定、其他方向的書。詳見 `docs/planning.md` 第 12 節與 `docs/optional-login.md`。
+直接線上編輯書（GitHub commit）、GitHub PR 修改建議流程、即時按讚（Durable Objects）、Pagefind 搜尋、推薦系統、Turnstile／OAuth、Resend 寄信設定、其他方向的書。詳見 `docs/planning.md` 第 12–13 節與 `docs/optional-login.md`。
 
 ---
 

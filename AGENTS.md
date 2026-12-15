@@ -13,10 +13,12 @@
 - 《Python 進階》`python-advanced`：**10 章 × 4 語，只含 L3–L4**（類別 → 迭代器／生成器 → 型別註記 → 測試 → CPython 內部 → 並行 → 非同步 → 效能 → 直譯器 → CLI 專案）。
 - 兩本書合起來涵蓋 L1–L4，且跨書難度不倒退（入門 L1–L2 → 進階 L3–L4）。**不可再把 L3–L4 內容放回《Python 入門》**（使用者明確要求：入門只教 L1–L2）。
 - 免登入可看全部內容；讚／收藏／進度存 localStorage。**可選登入（Email OTP）＋ Cloudflare D1 同步**（`worker/index.js`、`/[lang]/account/`）。
-- **匿名回饋**（免登入）：章節頁「建議修改／回報問題」開啟對話框 → `POST /api/feedback` → D1 `feedback` 表（IP 雜湊限流每日 10 則）。
-- **全站 toast**：同步／登入／回饋的 API 錯誤（429、5xx、網路）以 `window.BitStudyToast` 顯示四語訊息。
+- **匿名回饋**（免登入）：章節頁「建議修改／回報問題」開啟對話框 → `POST /api/feedback` → D1 `feedback` 表（IP 雜湊限流每日 100 則）。
+- **在線人數**（後台顯示）：前端 `POST /api/presence` 心跳（隨機訪客 ID ＋ 目前路徑，每 2 分鐘；D1 `presence` 表，5 分鐘內視為在線）。不顯示於公開頁面。
+- **站長後台** `/admin/`（`src/pages/admin.astro`，noindex）：以 `ADMIN_TOKEN` 金鑰登入（`POST /api/admin/login` → HttpOnly session `bs_session`，角色 `admin`）；顯示即時在線人數、線上頁面、註冊數、匿名回饋清單（可改狀態 new／reviewed／resolved／spam）與使用者清單。
+- **全站 toast**：同步／登入／回饋的 API 錯誤（429、5xx、網路）以 `window.BitStudyToast` 顯示四語訊息。在線心跳失敗不顯示提示。
 - **GitHub Pages 靜態鏡像備援**（`MIRROR=1`，`base: '/bitstudy/'`，無 API；見 `docs/hosting-fallback.md`）。
-- 尚未實作：admin 後台、GitHub PR 修改建議、Durable Objects 即時人數。
+- 尚未實作：GitHub PR 修改建議、即時按讚（Durable Objects）、Pagefind 搜尋、推薦系統、直接線上編輯書。
 - 授權：內容 CC BY-SA 4.0、程式 MIT。
 
 - GitHub repo：<https://github.com/alanchan20121201-prog/bitstudy>（`main`）
@@ -228,7 +230,7 @@ summary: 一句話說明
   5. 閱讀進度條 + 紀錄（`bitstudy:progress`，章節頁有 `<script id="bs-progress" type="application/json">`）
   6. 可選登入同步（`window.BitStudySync`）：登入後 `bitstudy:auth` 記住使用者；`GET/PUT /api/sync` 與 localStorage 合併（讚／收藏取聯集、進度取 ts 較新）；讚／收藏／進度變更後 800ms debounce 上傳
 - 帳號頁 `/[lang]/account/`：Email → `POST /api/auth/request-code` → `POST /api/auth/verify`（HttpOnly cookie `bs_session`）→ 登入／登出／立即同步。**`AUTH_DEV_MODE` 已移除**：未設定 `RESEND_API_KEY` 時 request-code 回 503 `email_not_configured`，帳號頁顯示「登入功能尚未開放」。要啟用寄信：`wrangler secret put RESEND_API_KEY`（Resend）＋ `wrangler.jsonc` 的 `vars.MAIL_FROM`。
-- 章節頁「建議修改／回報問題」為**匿名回饋 dialog**（`POST /api/feedback`，免登入；限流：同 IP 每日 10 則），不再連到 GitHub edit／issues。回饋存於 D1 `feedback` 表，由站長日後審核。`aboutP2`／`aboutOpenText` 已同步改為匿名回饋說明。
+- 章節頁「建議修改／回報問題」為**匿名回饋 dialog**（`POST /api/feedback`，免登入；限流：同 IP 每日 100 則），不再連到 GitHub edit／issues。回饋存於 D1 `feedback` 表，由站長於 `/admin/` 審核。`aboutP2`／`aboutOpenText` 已同步改為匿名回饋說明。
 - API 錯誤提示：`BaseLayout.astro` 提供 `window.BitStudyToast(message)` 與底部 toast（`#bs-toast`）；`pushState`／`pullAndMerge`／帳號頁／回饋表單在 429、5xx、401、網路失敗時顯示四語訊息（8 秒內相同訊息去重）。
 - base 路徑：`src/config.ts` 的 `withBase()` 處理所有站內連結與資源（含 `/favicon.svg`、封面 `/covers/*.svg`、`progress.url`、`/api` 前綴）；`altLinks()` 已使用 `withBase`。
 - 靜態鏡像模式：`API_ENABLED=false`（`PUBLIC_NO_API=1`）；章節頁不顯示回饋按鈕（改顯示 `mirrorReadOnly` 提示），帳號頁顯示唯讀提示；同步與回饋 fetch 均停用。
@@ -263,7 +265,8 @@ summary: 一句話說明
 - 4 語系首頁、12 方向頁、書本頁、閱讀頁、學習路徑、我的收藏、關於、帳號頁。
 - 教材重整：《Python 入門》10 章 × 4 語（L1–L2，212 分鐘）；《Python 進階》10 章 × 4 語（L3–L4，278 分鐘）；依官方 Python 教學順序排列，跨書難度 L2 → L3 連貫，舊網址 301。
 - 全站文案（UI＋教材 zh-hant／zh-hans）改為標準書面語；新增字串四語齊備。
-- 匿名回饋（`POST /api/feedback` → D1 `feedback`、限流每日 10 則）＋章節頁 `<dialog>` 表單。
+- 匿名回饋（`POST /api/feedback` → D1 `feedback`、限流每日 100 則）＋章節頁 `<dialog>` 表單。
+- 站長後台 `/admin/`：`ADMIN_TOKEN` 登入、即時在線人數（`POST /api/presence` 心跳 → D1 `presence`，5 分鐘窗）、回饋狀態管理、使用者清單；`GET /api/admin/overview`、`POST /api/admin/login`、`POST /api/admin/feedback-status`。
 - 全站錯誤 toast（`window.BitStudyToast`）：同步、帳號、回饋的 429／5xx／401／網路錯誤。
 - GitHub Pages 靜態鏡像（`npm run build:mirror`、`withBase()`、`.nojekyll`、Actions workflow）。
 - `astro build` 157 頁通過；`scripts/validate-*.py` 通過；Worker 邏輯以 Node 模擬 D1 測試通過。
@@ -271,10 +274,10 @@ summary: 一句話說明
 **下一步（優先順序）**
 1. 部署本輪：套用 D1 `migrations/0002_feedback.sql`（若 feedback 表不存在）→ `npx wrangler deploy`；推送 main（若 repo Settings → Pages → Source 已選 GitHub Actions，會自動部署鏡像；首次可能需以 GitHub API 或網頁啟用 Pages）。
 2. 設定 Resend 寄信（`wrangler secret put RESEND_API_KEY`、`MAIL_FROM`）；設定 `AUTH_PEPPER`。
-3. 站長 admin 後台（數據儀表板、回饋清單 `feedback`、使用者管理、直接線上編輯書 → GitHub commit）。
-4. Durable Objects 即時在線人數／即時按讚。
-5. Pagefind 搜尋、推薦系統。
-6. 內容：其他方向的書（`docs/learning-map.md`）。
+3. 內容：其他方向的書（`docs/learning-map.md`）——使用者指示「除了書」。
+4. 設定 Resend 寄信（`RESEND_API_KEY`、`MAIL_FROM`）與 `AUTH_PEPPER`、`ADMIN_TOKEN` secrets（見 `docs/optional-login.md`）。
+5. 站長 admin 後台擴充（並排 diff、直接線上編輯書 → GitHub commit）與 GitHub PR 流程。
+6. 即時按讚（Durable Objects）、Pagefind 搜尋、推薦系統（需另行評估，保持輕量）。
 
 **使用者第三輪回饋（已全部處理，詳見 docs/planning.md §12）**
 - 跟進第二輪待做：①匿名回饋 ②API 錯誤 toast ③GitHub Pages 靜態鏡像 ④學習順序由易到難（參考官方順序）⑤保持輕量。

@@ -937,3 +937,29 @@ bitstudy/
 - 新增 `scripts/build-mirror.mjs`、`npm run build:mirror`、`public/.nojekyll`、`.github/workflows/pages-mirror.yml`（push main 或手動部署 GitHub Pages）。
 - 鏡像停用登入／同步／回饋（`PUBLIC_NO_API=1`），顯示唯讀提示；閱讀、測驗、讚、收藏、進度（localStorage）仍可用。
 - 額度與切換方法見 `docs/hosting-fallback.md`。
+
+---
+
+## 13. v3.4 進度（2026-12-15 第四輪回饋：後台在線人數、限流放寬、先本地後部署）
+
+### 13.1 在線人數與站長後台
+
+- 在線人數只在**站長後台** `/admin/` 顯示（不公開於前台）。
+- 前端（`BaseLayout.astro`）以 localStorage 隨機 `visitorId` 非同步送出 `POST /api/presence`（頁面載入一次；可見時每 2 分鐘心跳）；失敗不提示、不影響閱讀。
+- D1 新表 `presence`（`migrations/0003_presence.sql`；`0001_init.sql` 亦已包含）：`visitor_id` 主鍵、`last_seen`、`page`；後台以 5 分鐘窗計算在線人數與線上頁面前 10 名。
+- 後台 `src/pages/admin.astro`（noindex）：以 `ADMIN_TOKEN` 登入（`POST /api/admin/login`，HttpOnly session，12 小時）；顯示在線人數、註冊數、近 24 小時新註冊、待處理／總回饋、回饋清單（可改狀態 new／reviewed／resolved／spam）、使用者清單；每 20 秒自動更新；另顯示 GitHub Pages 鏡像備援連結。
+- 新增 API：`POST /api/presence`、`POST /api/admin/login`、`GET /api/admin/overview`、`POST /api/admin/feedback-status`。
+
+### 13.2 匿名回饋限流放寬
+
+- 同一 IP 24 小時上限由 10 則放寬為 **100 則**（`FEEDBACK_DAILY_LIMIT = 100`），避免站長或讀者一天內回報多個錯誤時被限制。
+- 其他既有配額維持：同一 email 10 分鐘 3 次 OTP、同一 IP 每小時 10 次 OTP、驗證碼最多 5 次嘗試。
+
+### 13.3 備援方案
+
+- GitHub Pages 靜態鏡像持續由 `.github/workflows/pages-mirror.yml` 在 push `main` 後自動更新；Cloudflare 免費額度用盡時可改用鏡像（純閱讀）。
+- 文件：`docs/hosting-fallback.md`、`docs/optional-login.md`。
+
+### 13.4 流程要求
+
+- 本輪所有改動先在本機完成（Worker Node 單元測試、`astro build` 157+1 頁）再推送部署；避免部署後長時間無法使用。
