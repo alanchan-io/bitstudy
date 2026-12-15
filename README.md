@@ -3,7 +3,7 @@
 > 開放的電腦知識電子書庫：12 個方向、4 個等級（L1 入門 → L4 專業）、4 種語言（繁中／簡中／英文／日文）。
 > 內容 CC BY-SA 4.0・程式碼 MIT。
 
-目前是 **v3.3 內容版**：Astro 靜態網站 + 《Python 入門》10 章（L1–L2，四語）+ 《Python 進階》10 章（L3–L4，四語）＋ Cloudflare Worker 的可選登入（Email OTP）、D1 同步與匿名回饋＋全站錯誤提示＋GitHub Pages 靜態鏡像。主站：<https://bitstudy.friendly-stretch-f9e.workers.dev>；鏡像：<https://alanchan20121201-prog.github.io/bitstudy/>
+目前是 **v3.3 內容版**：Astro 靜態網站 + 《Python 入門》10 章（L1–L2，四語）+ 《Python 進階》10 章（L3–L4，四語）＋ Cloudflare Worker 的可選登入（Email OTP）、D1 同步與匿名回饋＋全站錯誤提示＋GitHub Pages 靜態鏡像。主站：<https://bitstudy.plaid-seeker.workers.dev>；鏡像：<https://alanchan20121201-prog.github.io/bitstudy/>
 
 > 預覽圖：`docs/preview-home-desktop.png`、`docs/preview-home-mobile.png`、`docs/preview-chapter-quiz.png`
 

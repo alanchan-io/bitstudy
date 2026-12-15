@@ -55,6 +55,7 @@ const zhHant = {
   navLibrary: '我的收藏',
   navAccount: '帳號',
   navAbout: '關於',
+  navTools: '工具指南',
   accountTitle: '我的帳號',
   accountLead: '閱讀無需登入。登入後，讚、收藏與閱讀進度將儲存至雲端，並可於不同裝置間同步。',
   accountEmailLabel: '電子郵件',
@@ -186,6 +187,14 @@ const zhHant = {
   aboutNoLoginText: '所有功能均可匿名使用。讚以裝置為單位，收藏與閱讀進度儲存於本機瀏覽器中。',
   aboutLangsTitle: '四種語言',
   aboutLangsText: '繁體中文、簡體中文、English、日本語；每本書均提供四種語言版本。',
+  toolsTitle: '工具與網站指南',
+  toolsLead: '初學者不需要使用終端機。以下工具與網站皆可直接開始寫 Python，選擇時請依自己的程度與需求。',
+  toolsAudienceLabel: '適合對象',
+  toolsInstallLabel: '安裝方式',
+  toolsPriceLabel: '費用',
+  toolsTerminalLabel: '是否需要終端機',
+  toolsStepsLabel: '使用步驟',
+  toolsVisit: '前往官方網站',
   mirrorReadOnly: '此站為靜態閱讀鏡像，登入、同步與回饋功能請至主要網站使用。',
 };
 
@@ -199,6 +208,7 @@ const zhHans = {
   navLibrary: '我的收藏',
   navAccount: '账号',
   navAbout: '关于',
+  navTools: '工具指南',
   accountTitle: '我的账号',
   accountLead: '阅读无需登录。登录后，赞、收藏与阅读进度将保存至云端，并可在不同设备之间同步。',
   accountEmailLabel: '电子邮件',
@@ -322,6 +332,14 @@ const zhHans = {
   aboutNoLoginTitle: '无需登录',
   aboutNoLoginText: '所有功能均可匿名使用。赞以设备为单位，收藏与阅读进度保存于本机浏览器中。',
   aboutLangsText: '繁體中文、简体中文、English、日本語；每本书均提供四种语言版本。',
+  toolsTitle: '工具与网站指南',
+  toolsLead: '初学者不需要使用终端机。以下工具与网站都可以直接开始写 Python，请依自己的程度与需求选择。',
+  toolsAudienceLabel: '适合对象',
+  toolsInstallLabel: '安装方式',
+  toolsPriceLabel: '费用',
+  toolsTerminalLabel: '是否需要终端机',
+  toolsStepsLabel: '使用步骤',
+  toolsVisit: '前往官方网站',
   mirrorReadOnly: '此站为静态阅读镜像，登录、同步与反馈功能请至主要网站使用。',
 };
 
@@ -335,6 +353,7 @@ const en = {
   navLibrary: 'My library',
   navAccount: 'Account',
   navAbout: 'About',
+  navTools: 'Tool guide',
   accountTitle: 'My account',
   accountLead:
     'Reading requires no account. Signing in saves your likes, favourites and reading progress to the cloud so they stay in sync across devices.',
@@ -474,6 +493,15 @@ const en = {
   aboutLangsTitle: 'Four languages',
   aboutLangsText:
     'Traditional Chinese, Simplified Chinese, English and Japanese — one copy per book per language.',
+  toolsTitle: 'Tools & websites guide',
+  toolsLead:
+    'Beginners do not need a terminal. Every tool and website below lets you start writing Python directly — pick one that matches your level and needs.',
+  toolsAudienceLabel: 'Best for',
+  toolsInstallLabel: 'Installation',
+  toolsPriceLabel: 'Cost',
+  toolsTerminalLabel: 'Terminal needed?',
+  toolsStepsLabel: 'How to use',
+  toolsVisit: 'Visit official website',
   mirrorReadOnly: 'This is a static reading mirror. Sign-in, sync and feedback are available on the main site.',
 };
 
@@ -487,6 +515,7 @@ const ja = {
   navLibrary: 'マイライブラリ',
   navAccount: 'アカウント',
   navAbout: 'このサイトについて',
+  navTools: 'ツールガイド',
   accountTitle: 'マイアカウント',
   accountLead: '読むだけならログインは不要です。ログインすると、いいね・お気に入り・読書の進捗がクラウドに保存され、別の端末でも同期されます。',
   accountEmailLabel: 'メールアドレス',
@@ -624,6 +653,14 @@ const ja = {
     'すべての機能を匿名で使えます。いいねは端末単位、保存と進捗はブラウザに保存されます。',
   aboutLangsTitle: '4 つの言語',
   aboutLangsText: '繁体字中国語・簡体字中国語・English・日本語。本ごと・言語ごとに一つずつ。',
+  toolsTitle: 'ツールとサイトガイド',
+  toolsLead: '初心者は端末を使う必要がありません。以下のツールとサイトは、どれもすぐに Python を書き始められます。自分のレベルと用途に合わせて選びましょう。',
+  toolsAudienceLabel: '向いている人',
+  toolsInstallLabel: 'インストール',
+  toolsPriceLabel: '料金',
+  toolsTerminalLabel: '端末は必要？',
+  toolsStepsLabel: '使い方',
+  toolsVisit: '公式サイトを開く',
   mirrorReadOnly: 'このサイトは静的な閲覧用ミラーです。ログイン・同期・フィードバックはメインサイトをご利用ください。',
 };
 

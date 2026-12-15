@@ -286,6 +286,10 @@ In your project folder, create a `greet.py` with `def hello(name): return f"Hi, 
 
 ## 8-3 pip and the venv virtual environment
 
+:::tip[💡 Tip: You can skip the terminal]
+The commands below are only for reference. In Thonny you can install packages through “Tools → Manage packages” in the graphical interface; beginners do not need to memorise terminal commands yet.
+:::
+
 Beyond the standard library, there are thousands of **third-party packages** you can use. [PyPI](https://pypi.org/) is the repository for these packages, and `pip` is the installation tool.
 
 ### Installing packages

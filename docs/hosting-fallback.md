@@ -39,7 +39,7 @@ node node_modules/astro/astro.js preview   # 開啟 http://localhost:4321/bitstu
 
 | 情境 | 做法 |
 | --- | --- |
-| Cloudflare 正常 | 對外公布 Workers 網址（目前為 <https://bitstudy.friendly-stretch-f9e.workers.dev>） |
+| Cloudflare 正常 | 對外公布 Workers 網址（目前為 <https://bitstudy.plaid-seeker.workers.dev>） |
 | Cloudflare 額度用盡或 Worker 故障 | 改為公布 GitHub Pages 鏡像網址；或於 DNS／反向代理將流量導向鏡像站 |
 | 修復後切回 | 重新執行 `npm run build && npx wrangler deploy`，確認 `/api/health` 正常後再切回 |
 

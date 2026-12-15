@@ -1,424 +1,316 @@
 ---
-title: 安装 Python 与第一行代码
+title: 安装与第一行程序（不用终端机）
 order: 1
 level: 1
 minutes: 18
-summary: 安装 Python，写下你人生的第一行代码 print("Hello, world!")，再学会用终端运行它、读懂错误信息。
+summary: '用 Thonny 或浏览器线上工具写下第一行程序 print("Hello, world!")，全程不需要终端机。'
 ---
 
-:::note[📌 本节重点]
-这一章你会学到：① 安装 Python ② 写下第一行代码 ③ 用终端运行它 ④ 看懂错误信息。
-:::
+## 1-1 不用终端机的编程工具
 
-## 1-1 安装 Python
+初学者**不需要使用终端机**（命令行窗口）。只要安装一个图形界面的编程工具，或直接使用浏览器线上工具，就可以开始写 Python。
 
-**Python** 是一种编程语言——也就是你和电脑说话用的语言。
+本课程推荐的工具如下（完整比较请见[工具指南](../../../tools/)）：
 
-电脑本身看不懂英文，也看不懂中文；它只听得懂「指令」。Python 帮我们把想法翻成电脑能执行的指令，而负责翻译与执行的那个程序，叫做 **Python 解释器（interpreter）**。
+| 工具 | 是否安装 | 适合对象 | 等级 |
+| --- | --- | --- | --- |
+| Python 官方线上解释器 | 免安装 | 想马上试写几行的人 | L1 |
+| Thonny | 需安装（免费） | 完全新手、想长期练习 | L1–L2 |
+| IDLE | 随 Python 安装附带 | 已安装官方 Python 的人 | L1–L2 |
+| VS Code、PyCharm | 需安装（免费版） | 做项目与进阶学习 | L3–L4 |
 
-> **解释器**：把代码一行一行翻译成电脑能执行的指令，并马上执行。
+### 最推荐新手：Thonny（免费，Windows／macOS／Linux）
 
-### 安装步骤
-
-1. 打开浏览器，到 [python.org/downloads](https://www.python.org/downloads/) 下载最新版。
-2. **Windows**：运行安装程序，第一个画面**一定要勾选**「Add python.exe to PATH」，再按「Install Now」。
-3. **macOS**：下载 `.pkg` 文件，一直按「继续」。
-4. 安装完后，打开「终端」（Windows 是「命令提示符」），输入下面的命令：
-
-```text
-python --version
-```
-
-看到类似 `Python 3.13.0` 的文字就成功了。
+1. 打开浏览器，前往 [thonny.org](https://thonny.org/)。
+2. 下载对应操作系统的安装文件，按画面提示完成安装。
+3. 打开 Thonny，上方是编辑区，下方是 **Shell**（显示运行结果）。
+4. 之后的章节都可以在 Thonny 内完成，不需要打开终端机。
 
 :::tip[💡 小技巧]
-Windows 上如果输入 `python` 没反应，试试 `py --version`。`py` 是 Windows 的 Python 启动器；macOS／Linux 通常要输入 `python3`。
+只想先试试看，可打开 [Python 官方线上解释器](https://www.python.org/shell/)：免安装、免登录，看到 `>>>` 就可以直接输入程序。
 :::
 
 :::warning[⚠️ 常见错误]
-安装时忘了勾「Add python.exe to PATH」，之后输入 `python` 会说「找不到命令」。不用重装，重新运行安装程序、选 Modify 补勾就好。
+不要被「终端机」或「命令提示符」吓到。本课程的初学章节都不需要打开它们，所有操作都在 Thonny 或浏览器内完成。
 :::
 
-:::example[📝 例题 1：确认版本]
-**题目**：要怎么在终端里看到你安装的 Python 是第几版？
+:::example[📝 例题 1：选择工具]
+**题目**：小明使用不能安装软件的公用电脑，只想马上试写一行 Python。他应该使用哪个工具？
 
 **步骤**：
+1. 不能安装软件，因此选择免安装的浏览器工具。
+2. 打开 Python 官方线上解释器。
+3. 在 `>>>` 后输入 `print("Hello")` 并按 Enter。
 
-1. 打开终端（Windows：命令提示符；macOS：Terminal）。
-2. 输入 `python --version`。
-3. 按 Enter。
-
-**解答**：`python --version`（macOS／Linux 可能是 `python3 --version`）。
+**解答**：Python 官方线上解释器（或 Google Colab 等线上工具）。
 :::
 
-:::example[📝 例题 2：Windows 的启动器]
-**题目**：Windows 用户输入 `python --version` 却跳出 Microsoft Store。可以改打哪个命令确认版本？
+:::example[📝 例题 2：安装 Thonny]
+**题目**：家里的电脑想长期练习，该如何准备 Thonny？
 
 **步骤**：
+1. 打开浏览器前往 https://thonny.org/。
+2. 下载对应系统的安装文件。
+3. 按画面提示完成安装并打开 Thonny。
 
-1. 这是 Windows 的快捷方式（应用程序执行别名）干扰了 `python`。
-2. 改用 Windows 内置的 Python 启动器 `py`。
-3. 输入 `py --version` 并按 Enter。
-
-**解答**：`py --version`。
+**解答**：从官方网站下载并安装 Thonny，打开后即可在编辑区写程序。
 :::
 
 :::quiz[🧠 小测 1-1]
-**1. 下面哪一个是「解释器」的工作？**
-- [ ] 把代码打印在纸上
-- [x] 把代码翻译成电脑能执行的指令
-- [ ] 帮你下载软件
+**1. 完全新手第一次写 Python，最不需要先学的是？**
+- [ ] 下载 Thonny
+- [x] 使用终端机
+- [ ] 打开浏览器线上解释器
 
-**2. Windows 安装 Python 时，最容易漏掉的勾选是？**
-- [x] Add python.exe to PATH
-- [ ] Install for all users
-- [ ] Create desktop shortcut
+**2. 下列哪个工具免安装，最快能试写一行 Python？**
+- [x] Python 官方线上解释器
+- [ ] PyCharm
+- [ ] VS Code
 
-**3. macOS／Linux 上，确认 Python 版本通常要输入？**
-- [x] `python3 --version`
-- [ ] `python install`
-- [ ] `version python`
+**3. Thonny 适合哪一种学习者？**
+- [ ] 只想看文档、不写程序的人
+- [x] 刚入门、想要简单图形界面的新手
+- [ ] 只做网页设计的人
 :::
 
-## 1-2 你的第一行代码
+## 1-2 第一行程序：print("Hello, world!")
 
-打开编辑器（Windows 可以用内置的「记事本」，之后建议换成 VS Code），输入这一行：
+`print` 是 Python 用来输出文字的函数。把想显示的文字放在引号内，再放进括号：
 
 ```python
 print("Hello, world!")
 ```
 
-接着保存，文件名取作 `hello.py`。**请记得存成 `.py`，不是 `.txt`。**
+在 Thonny 编辑区输入这一行，按上方绿色运行按钮（或按 `F5`），下方 Shell 就会显示 `Hello, world!`。
 
-然后在终端进入文件所在的文件夹，运行：
-
-```text
-python hello.py
-```
-
-屏幕上就会出现：
-
-```text
-Hello, world!
-```
-
-恭喜！你写下了人生的第一行代码。
-
-### 这一行在做什么？
-
-- `print` 是一个**函数**：它的工作是把括号里的内容打印到屏幕上。
-- `"Hello, world!"` 是一个**字符串**（string）：用引号包起来的文字。
-- 括号和引号都要用**英文半角**符号。
-
-:::tip[💡 小技巧]
-请勿急于复制粘贴——**亲自输入一遍**。`print` 的括号和引号是新手最常打错的地方，打久了手指自然会记住。
-:::
-
-:::warning[⚠️ 常见错误]
-如果你打到中文的 `（）` 或 `“”`，会出现 `SyntaxError: invalid character`。切回英文输入法再打一次。
-:::
-
-:::example[📝 例题 1：换句话说]
-**题目**：把 `Hello, world!` 换成「你好」，让程序打印出来。
+:::example[📝 例题 3：在 Thonny 运行第一行程序]
+**题目**：请在 Thonny 中输出 `Hello, world!`。
 
 **步骤**：
-
-1. 把引号里面的字改成 `你好`。
-2. 保存，再运行一次 `python hello.py`。
-
-**解答**：`print("你好")`
-:::
-
-:::example[📝 例题 2：打印两行]
-**题目**：写一个程序，依次打印「正在学习 Python」和「今天也要努力」两行。
-
-**步骤**：
-
-1. 一个 `print` 只会打印一行，所以要写两个 `print`。
-2. 存成 `hello.py` 并运行。
+1. 打开 Thonny。
+2. 在上方编辑区输入 `print("Hello, world!")`。
+3. 按绿色运行按钮或 `F5`。
+4. 观察下方 Shell 的输出。
 
 **解答**：
-
 ```python
-print("正在学习 Python")
-print("今天也要努力")
+print("Hello, world!")
+```
+:::
+
+:::example[📝 例题 4：输出两行文字]
+**题目**：请在同一段程序输出「我开始学 Python」与「今天天气晴」。
+
+**步骤**：
+1. 每一行输出使用一个 `print`。
+2. 文字各自放在一对引号内。
+
+**解答**：
+```python
+print("我开始学 Python")
+print("今天天气晴")
 ```
 :::
 
 :::quiz[🧠 小测 1-2]
-**1. 要打印「Hi」，哪一行才对？**
-- [ ] `print(Hi)`
-- [x] `print("Hi")`
-- [ ] `Print("Hi")`
+**1. 要输出文字，Python 使用哪个函数？**
+- [x] `print`
+- [ ] `show`
+- [ ] `echo`
 
-**2. 保存时，文件名的扩展名应该是什么？**
-- [x] `.py`
-- [ ] `.txt`
-- [ ] `.python`
+**2. 下面哪一行是正确的 Python 程序？**
+- [ ] `print(Hello)`
+- [x] `print("Hello")`
+- [ ] `Print "Hello"`
 
-**3. 下面哪一行是合法的 Python 代码？**
-- [x] `print("Hi")`
-- [ ] `print "Hi"`
-- [ ] `print(Hi!)`
+**3. 在 Thonny 中运行编辑区的程序，可以按哪个键？**
+- [x] `F5`
+- [ ] `F1`
+- [ ] `Esc`
 :::
 
-## 1-3 终端、文件夹与运行流程
+## 1-3 保存、打开与运行程序（以 Thonny 为例）
 
-除了写程序，还要会「叫电脑运行它」。最直接的方法是用**终端**：
+写好的程序要保存成 `.py` 文件，下次才能再打开修改。Thonny 的操作方式和一般文字处理软件相似：
 
-- **Windows**：按开始 → 输入 `cmd` → 打开「命令提示符」。
-- **macOS**：打开「终端」（Terminal）应用程序。
-
-### 你在哪个文件夹？
-
-终端永远有一个「当前所在的文件夹」。输入下面的命令可以显示位置或文件：
-
-| 系统 | 显示当前位置 | 列出文件 |
-| --- | --- | --- |
-| Windows | `cd` | `dir` |
-| macOS／Linux | `pwd` | `ls` |
-
-### cd：切换文件夹
-
-```text
-cd Desktop
-cd python-practice
-```
-
-`cd ..` 会回到上一层文件夹。Windows 也可以先打 `D:` 切换磁盘，再 `cd D:\code`。
-
-### 运行 hello.py
-
-先切到文件所在的文件夹，再运行：
-
-```text
-python hello.py
-```
-
-如果不在那个文件夹，也可以给完整路径：
-
-```text
-python C:\Users\小明\Desktop\hello.py
-```
-
-（Windows 路径用反斜线 `\`；macOS 路径用斜线 `/`。）
+1. 按 `Ctrl+S`（macOS 为 `Cmd+S`），或选「文件 → 保存」。
+2. 选择保存位置（例如桌面或文档文件夹），文件名输入 `hello.py`。
+3. 按 `F5` 或绿色运行按钮运行程序。
+4. 下次要修改时，按 `Ctrl+O` 打开旧文件即可。
 
 :::tip[💡 小技巧]
-在文件资源管理器找到 `hello.py` 后，按住 Shift 再按右键，选「在这里打开终端」（或用 VS Code 打开文件夹后按 `` Ctrl+` ``），就会直接开在该文件夹，不用自己 `cd`。
+在 Thonny 按 `F5` 时若程序尚未保存，画面会先弹出保存窗口；先存成 `.py` 文件再运行，就能避免同名文件混淆。
 :::
 
 :::warning[⚠️ 常见错误]
-出现 `python: can't open file 'hello.py': [Errno 2] No such file or directory`，表示**终端当前不在文件所在的文件夹**，或文件名打错。先用 `dir`（Windows）或 `ls`（macOS）确认文件在不在，再 `cd` 过去。
+文件名要存成 `hello.py`，不是 `hello.txt`，也不要存成 `hello.py.txt`。Windows 若隐藏扩展名，请在文件资源管理器打开「显示扩展名」确认。
 :::
 
-:::example[📝 例题 1：到桌面运行程序]
-**题目**：`hello.py` 放在桌面。小美的终端当前在 `C:\Users\mei`。她要打什么命令才能运行？
+:::example[📝 例题 5：保存并运行 hello.py]
+**题目**：小美已输入 `print("Hello, world!")`，想把程序存到桌面并运行，步骤是什么？
 
 **步骤**：
+1. 在 Thonny 按 `Ctrl+S`。
+2. 位置选「桌面」，文件名输入 `hello.py`。
+3. 按「保存」。
+4. 按 `F5` 运行，观察 Shell。
 
-1. 先进入桌面：`cd Desktop`。
-2. 运行文件：`python hello.py`。
-
-**解答**：
-
-```text
-cd Desktop
-python hello.py
-```
+**解答**：先保存为 `.py` 文件，再按 `F5` 运行；不需要打开终端机。
 :::
 
-:::example[📝 例题 2：找不到文件]
-**题目**：输入 `python hello.py` 之后出现 `can't open file 'hello.py'`。可能的原因有哪些？
+:::example[📝 例题 6：重新打开旧文件]
+**题目**：下次上课想打开已存放在桌面的 `hello.py` 修改内容，该怎么做？
 
 **步骤**：
+1. 打开 Thonny。
+2. 按 `Ctrl+O`（或「文件 → 打开」）。
+3. 选择桌面的 `hello.py`。
+4. 修改后按 `Ctrl+S` 保存，再按 `F5` 运行。
 
-1. 检查当前文件夹：Windows 打 `dir`、macOS 打 `ls`。
-2. 查看 `hello.py` 是否在列表中。
-3. 不在 → 用 `cd` 切到正确的文件夹；在 → 检查文件名是否拼错。
-
-**解答**：最常见是没有 `cd` 到文件所在的文件夹，其次是文件名打错（例如打成 `helo.py`）。
+**解答**：用 Thonny 的「打开」功能选取文件，修改后保存并运行。
 :::
 
 :::quiz[🧠 小测 1-3]
-**1. 在 Windows 命令提示符中，哪个命令会列出当前文件夹的文件？**
-- [x] `dir`
-- [ ] `ls`
-- [ ] `list`
+**1. Python 程序文件的扩展名通常是？**
+- [ ] `.txt`
+- [x] `.py`
+- [ ] `.exe`
 
-**2. 想回到上一层文件夹，要打什么？**
-- [x] `cd ..`
-- [ ] `cd .`
-- [ ] `up`
+**2. 在 Thonny 中保存当前程序的快捷键是？**
+- [x] `Ctrl+S`
+- [ ] `Ctrl+P`
+- [ ] `F5`
 
-**3. 运行 `python hello.py` 时出现 `can't open file`，最可能的原因是？**
-- [x] 当前不在文件所在的文件夹
-- [ ] Python 没有安装
-- [ ] 电脑太慢
+**3. 要重新打开已保存的程序文件，使用哪个快捷键？**
+- [ ] `Ctrl+N`
+- [x] `Ctrl+O`
+- [ ] `Ctrl+Z`
 :::
 
 ## 1-4 读懂错误信息
 
-程序写错是正常的。Python 的错误信息看起来很吓人，但事实上只要看**最后一行**：
+程序有错时，Thonny 下方的 Shell 会出现红色错误信息。不用害怕，只要看**最后一行**：先看错误类型，再看冒号后面的说明。
 
-```text
-Traceback (most recent call last):
-  File "hello.py", line 1, in <module>
-    print("Hello"
-          ^
-SyntaxError: '(' was never closed
-```
+常见错误类型：
 
-- `File "hello.py", line 1` → 错误在 `hello.py` 第 1 行。
-- `SyntaxError: ...` → 错误的种类与说明。
+| 错误类型 | 常见原因 |
+| --- | --- |
+| `SyntaxError` | 写错语法，例如少括号或引号 |
+| `NameError` | 使用了尚未定义的名字 |
 
-### 新手最常见的三种错误
-
-| 错误 | 常见原因 | 例子 |
-| --- | --- | --- |
-| `SyntaxError` | 语法打错：少了括号、引号、冒号；用到中文符号 | `print("Hello"` |
-| `NameError` | 用到没定义过的变量（多半是拼错） | `print(hello)` |
-| `IndentationError` | 缩进不对 | 多打了空格 |
-
-```python
-print("Hello")        # ✅
-print(Hello)          # ❌ NameError: name 'Hello' is not defined
-print(“Hello”)        # ❌ 中文引号 → SyntaxError
-```
-
-:::tip[💡 小技巧]
-读错误信息的三步骤：**① 看最后一行的错误种类 ② 看它说第几行 ③ 回去对照那一行**。改完再跑一次，不要一次改十个地方。
-:::
-
-:::warning[⚠️ 常见错误]
-看到错误信息不要慌，也不要任意修改。把最后一行贴到搜索引擎也可以——几乎所有新手错误都有人问过。
-:::
-
-:::example[📝 例题 1：找出错误]
-**题目**：下面的程序错在哪？
-
-```python
-print("Hello"
-```
+:::example[📝 例题 7：少了一个右括号]
+**题目**：运行 `print("Hello"` 会出现 `SyntaxError`，为什么？
 
 **步骤**：
+1. 检查括号是否成对：左括号 `(` 对应右括号 `)`。
+2. 这行只有左括号，没有右括号。
+3. 补上右括号后重新运行。
 
-1. 错误信息说 `SyntaxError`。
-2. 检查括号：`print(` 只有左括号，没有右括号。
-3. 补上 `)` → `print("Hello")`。
-
-**解答**：少了一个右括号 `)`。
+**解答**：改成 `print("Hello")`。
 :::
 
-:::example[📝 例题 2：NameError 与 SyntaxError]
-**题目**：下面两行各会发生什么？
-1. `print(name)`
-2. `print(“name”)`
+:::example[📝 例题 8：写错函数名称]
+**题目**：输入 `prin("Hello")` 会出现 `NameError`，原因是什么？
 
 **步骤**：
+1. Python 找不到名为 `prin` 的函数。
+2. 检查拼写，应为 `print`。
+3. 修正后按 `F5` 再运行一次。
 
-1. 第 1 行：`name` 没有用引号，Python 会把它当成变量；没定义过 → `NameError`。
-2. 第 2 行：引号是中文的 `“ ”`，不是合法的 Python 符号 → `SyntaxError`。
-
-**解答**：第 1 行 `NameError`；第 2 行 `SyntaxError`。
+**解答**：把 `prin` 改成 `print`。
 :::
 
 :::quiz[🧠 小测 1-4]
-**1. 错误信息中的 `line 3` 代表什么？**
-- [x] 错误在第 3 行
-- [ ] 错误码是 3
-- [ ] 第 3 个文件
+**1. 程序出现错误信息时，应该先看哪里？**
+- [x] 最后一行的错误类型与说明
+- [ ] 窗口标题栏
+- [ ] 电脑桌面图标
 
-**2. `print(hello)` 会出现哪一种错误？**
-- [x] NameError
-- [ ] SyntaxError
-- [ ] IndentationError
+**2. `print("Hello"` 缺少右括号，会出现哪种错误？**
+- [x] `SyntaxError`
+- [ ] `NameError`
+- [ ] `FileNotFoundError`
 
-**3. 打程序时使用中文引号「“ ”」会造成？**
-- [x] SyntaxError
-- [ ] 程序照常运行
-- [ ] 变成字符串
+**3. 输入 `prin("Hello")` 会出现 `NameError`，最可能的原因是？**
+- [ ] 字符串太长
+- [x] 函数名称拼错
+- [ ] 电脑内存不足
 :::
 
-:::try[🧪 试一试]
-故意把 `print("Hello")` 的右括号删掉，运行并观察错误信息的表现，再将其修正。
+:::info[🧰 工具推荐：不用终端机也能学 Python]
+想比较 Thonny、IDLE、Mu、VS Code、PyCharm、Google Colab 等工具适合哪些人、对应哪个等级与使用步骤，请见[工具指南](../../../tools/)。
+:::
+
+:::try[🧪 试试看]
+在 Thonny 编辑区输入三行 `print(...)`，分别输出你的名字、兴趣与学习目标，按 `F5` 观察下方 Shell 的输出。
 :::
 
 :::challenge[🔥 挑战题]
-只用一个 `print`，打印一个用 `*` 排成的三行小三角形。
+不使用终端机，在 Thonny 保存一个名为 `about_me.py` 的文件，内容输出你的名字与「我正在学 Python」，再按 `F5` 运行。
 :::
 
 :::key[🔑 名词卡]
-`print`：把括号里的内容输出到屏幕。**代码**：写给电脑看的指令。**字符串**：用引号包起来的一段文字。**终端**：用文字命令操作电脑的窗口。**`SyntaxError`**：语法错误。**`NameError`**：用了不存在的变量。
-:::
-
-:::info[🧰 工具推荐：写 Python 用什么？]
-- **IDLE**（安装 Python 就附带）：最简单，第一天先用它。
-- **Thonny**（免费）：专为初学者设计的编辑器，会一步一步显示程序怎么执行。
-- **VS Code**（免费、跨平台）＋ Python 扩展：推荐长期使用，写小项目都靠它。
-- **Google Colab**（免费、在线）：不想安装任何内容时，用浏览器就能跑 Python。
-- **PyCharm Community**（免费）：功能完整的 IDE，写大一点的项目时可选用。
-
-**怎么选**：第一天先用 IDLE 或 Thonny；熟悉之后换 VS Code。
+**`print`**：把括号内的文字输出到画面。**代码**：写给电脑执行的指令。**字符串**：用引号包起来的文字。**Shell**：Thonny 下方显示运行结果与错误信息的区域。**`SyntaxError`**：语法错误。**`NameError`**：使用了不存在的名称。
 :::
 
 :::exam[🏆 大测：第 1 章]
-**1. Python 文件的扩展名通常是？**
+**1. 完全新手学 Python，本课程建议第一件事是什么？**
+- [x] 安装 Thonny 或使用线上解释器
+- [ ] 先学终端机命令
+- [ ] 先买付费程序编辑器
+
+**2. 下列哪个工具免安装，打开浏览器就能写 Python？**
+- [x] Python 官方线上解释器
+- [ ] PyCharm
+- [ ] Thonny
+
+**3. 在 Thonny 中运行程序的绿色按钮，快捷键是？**
+- [ ] `F1`
+- [x] `F5`
+- [ ] `F9`
+
+**4. 要输出文字，应使用哪个函数？**
+- [x] `print`
+- [ ] `echo`
+- [ ] `write`
+
+**5. 下列哪一行是正确的 Python 程序？**
+- [x] `print("Hello")`
+- [ ] `print(Hello)`
+- [ ] `Print("Hello")`
+
+**6. Python 程序文件的扩展名是？**
+- [ ] `.txt`
 - [x] `.py`
-- [ ] `.pyx`
-- [ ] `.python`
+- [ ] `.html`
 
-**2. `print("Hello")` 会输出什么？**
-- [x] `Hello`
-- [ ] `"Hello"`
-- [ ] `print("Hello")`
+**7. 在 Thonny 中保存文件的快捷键是？**
+- [x] `Ctrl+S`
+- [ ] `Ctrl+Q`
+- [ ] `F5`
 
-**3. 下面哪一行会出错？**
-- [ ] `print("Hello")`
-- [x] `print(Hello)`
-- [ ] `print("1")`
+**8. 要打开旧程序文件修改，应使用？**
+- [ ] `Ctrl+N`
+- [x] `Ctrl+O`
+- [ ] `F1`
 
-**4. 安装完 Python，要怎么确认版本？**
-- [x] `python --version`
-- [ ] `python install`
-- [ ] `version python`
+**9. `print("Hello"` 少右括号，会出现哪种错误？**
+- [x] `SyntaxError`
+- [ ] `NameError`
+- [ ] `TypeError`
 
-**5. 想打印两行文字，最直接的做法是？**
-- [x] 写两个 `print`
-- [ ] 在一个 `print` 里按两次 Enter
-- [ ] 不可能打印两行
+**10. 输入 `prin("Hello")` 出现 `NameError`，原因是？**
+- [ ] 引号用错
+- [x] 函数名称拼错
+- [ ] 文件太大
 
-**6. Windows 上 `python` 没反应，可以改试哪个命令？**
-- [x] `py`
-- [ ] `py3-run`
-- [ ] `run python`
+**11. 要看程序的运行结果与错误信息，应观察 Thonny 的哪个区域？**
+- [x] 下方 Shell
+- [ ] 桌面任务栏
+- [ ] 浏览器分页
 
-**7. 在终端中，哪个命令可以回到上一层文件夹？**
-- [x] `cd ..`
-- [ ] `cd -`
-- [ ] `cd up`
-
-**8. 错误信息 `File "hello.py", line 2` 表示？**
-- [x] 错误在 `hello.py` 的第 2 行
-- [ ] 文件有 2 行
-- [ ] 运行 2 次
-
-**9. `print(hello)` 出现的错误是？**
-- [x] NameError
-- [ ] SyntaxError
-- [ ] IndentationError
-
-**10. 在 Windows 命令提示符中，想列出当前文件夹的文件要打？**
-- [x] `dir`
-- [ ] `ls`
-- [ ] `show`
-
-**11. 下面哪一个是合法的 Python 文件名？**
-- [x] `hello.py`
-- [ ] `hello.txt`
-- [ ] `hello`
-
-**12. 哪一行会出现 `SyntaxError`？**
-- [ ] `print("Hi")`
-- [x] `print("Hi"`
-- [ ] `print(1 + 2)`
+**12. 下列哪个工具最适合完全新手长期练习？**
+- [x] Thonny
+- [ ] 命令行窗口
+- [ ] 计算器
 :::

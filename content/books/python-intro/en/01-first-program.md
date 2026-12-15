@@ -1,424 +1,316 @@
 ---
-title: Installing Python & Your First Program
+title: Install Python and Write Your First Program (No Terminal Needed)
 order: 1
 level: 1
 minutes: 18
-summary: 'Install Python, write your very first program print("Hello, world!"), then learn to run it from the terminal and read error messages.'
+summary: 'Use Thonny or an online browser tool to write your first program print("Hello, world!") — no terminal required at any point.'
 ---
 
-:::note[📌 Key points]
-In this chapter you will learn: ① install Python ② write your first program ③ run it from the terminal ④ read error messages.
-:::
+## 1-1 Coding tools that need no terminal
 
-## 1-1 Installing Python
+Beginners **do not need a terminal** (command-line window). Install a graphical coding tool, or use an online tool directly in the browser, and you can start writing Python.
 
-**Python** is a programming language — the language you use to talk to a computer.
+Tools recommended in this course (see the full comparison in the [Tool guide](../../../tools/)):
 
-A computer does not understand English or Chinese by itself; it only understands “instructions”. Python helps us turn our ideas into instructions the computer can run, and the program that translates and runs them is called the **Python interpreter**.
+| Tool | Install | Best for | Level |
+| --- | --- | --- | --- |
+| Official Python online shell | None | Trying a few lines right away | L1 |
+| Thonny | Required (free) | Complete beginners practising long-term | L1–L2 |
+| IDLE | Included with Python | People who installed Python from python.org | L1–L2 |
+| VS Code, PyCharm | Required (free editions) | Projects and advanced study | L3–L4 |
 
-> **Interpreter**: translates code line by line into instructions the computer can execute, and runs them right away.
+### Most recommended for beginners: Thonny (free; Windows / macOS / Linux)
 
-### Installation steps
-
-1. Open your browser, go to [python.org/downloads](https://www.python.org/downloads/) and download the latest version.
-2. **Windows**: run the installer. On the first screen you **must tick** “Add python.exe to PATH”, then click “Install Now”.
-3. **macOS**: download the `.pkg` file and keep clicking “Continue”.
-4. When the installation is done, open “Terminal” (on Windows, “Command Prompt”) and type the command below:
-
-```text
-python --version
-```
-
-If you see something like `Python 3.13.0`, you have succeeded.
+1. Open your browser and go to [thonny.org](https://thonny.org/).
+2. Download the installer for your operating system and follow the on-screen steps.
+3. Open Thonny: the editor is on top, and the **Shell** showing results is below.
+4. Every later chapter can be done inside Thonny — no terminal needed.
 
 :::tip[💡 Tip]
-On Windows, if typing `python` does nothing, try `py --version`. `py` is the Windows Python launcher; on macOS/Linux you usually need to type `python3`.
+Just want to try it first? Open the [official Python online shell](https://www.python.org/shell/): no install, no sign-in, type right after `>>>`.
 :::
 
 :::warning[⚠️ Common mistake]
-If you forget to tick “Add python.exe to PATH” during installation, typing `python` later will say “command not found”. There is no need to reinstall — run the installer again, choose Modify and tick it.
+Do not be intimidated by “terminal” or “command prompt”. None of the beginner chapters in this course require them; everything happens in Thonny or the browser.
 :::
 
-:::example[📝 Example 1: Check the version]
-**Question**: How can you see, in the terminal, which version of Python you installed?
+:::example[📝 Example 1: Choosing a tool]
+**Task**: Ming is using a public computer where software cannot be installed and just wants to try one line of Python. Which tool should Ming use?
 
 **Steps**:
+1. Since software cannot be installed, choose a browser tool.
+2. Open the official Python online shell.
+3. Type `print("Hello")` after `>>>` and press Enter.
 
-1. Open the terminal (Windows: Command Prompt; macOS: Terminal).
-2. Type `python --version`.
-3. Press Enter.
-
-**Answer**: `python --version` (on macOS/Linux it may be `python3 --version`).
+**Answer**: The official Python online shell (or another online tool such as Google Colab).
 :::
 
-:::example[📝 Example 2: The Windows launcher]
-**Question**: A Windows user types `python --version` but the Microsoft Store pops up. Which other command can they type to check the version?
+:::example[📝 Example 2: Installing Thonny]
+**Task**: You want to practise on your home computer. How do you prepare Thonny?
 
 **Steps**:
+1. Open your browser and go to https://thonny.org/.
+2. Download the installer for your system.
+3. Follow the on-screen steps, then open Thonny.
 
-1. This is a Windows shortcut (an app execution alias) interfering with `python`.
-2. Use the Windows built-in Python launcher `py` instead.
-3. Type `py --version` and press Enter.
-
-**Answer**: `py --version`.
+**Answer**: Download and install Thonny from the official site; then write code in its editor.
 :::
 
 :::quiz[🧠 Quiz 1-1]
-**1. Which of the following is the job of the interpreter?**
-- [ ] Print the code on paper
-- [x] Translate code into instructions the computer can execute
-- [ ] Download software for you
+**1. What does a complete beginner NOT need to learn first in Python?**
+- [ ] Installing Thonny
+- [x] Using a terminal
+- [ ] Opening a browser online shell
 
-**2. Which checkbox is most easily forgotten when installing Python on Windows?**
-- [x] Add python.exe to PATH
-- [ ] Install for all users
-- [ ] Create desktop shortcut
+**2. Which tool needs no installation and lets you try one line of Python fastest?**
+- [x] Official Python online shell
+- [ ] PyCharm
+- [ ] VS Code
 
-**3. On macOS/Linux, which command do you usually type to check the Python version?**
-- [x] `python3 --version`
-- [ ] `python install`
-- [ ] `version python`
+**3. What kind of learner is Thonny best for?**
+- [ ] People who only want to read docs and never code
+- [x] Beginners who want a simple graphical interface
+- [ ] People who only do web design
 :::
 
-## 1-2 Your first program
+## 1-2 Your first program: print("Hello, world!")
 
-Open an editor (on Windows you can use the built-in Notepad; switching to VS Code is recommended later) and type this line:
+`print` is Python’s function for outputting text. Put the text inside quotes, then inside the parentheses:
 
 ```python
 print("Hello, world!")
 ```
 
-Then save it, naming the file `hello.py`. **Remember to save it as `.py`, not `.txt`.**
+Type this line in Thonny’s editor, click the green run button (or press `F5`), and the Shell below shows `Hello, world!`.
 
-Then, in the terminal, enter the folder where the file is and run:
-
-```text
-python hello.py
-```
-
-The screen will show:
-
-```text
-Hello, world!
-```
-
-Congratulations! You have written your very first program.
-
-### What is this line doing?
-
-- `print` is a **function**: its job is to print what is inside the parentheses to the screen.
-- `"Hello, world!"` is a **string**: text wrapped in quotes.
-- Parentheses and quotes must be **English half-width (ASCII)** characters.
-
-:::tip[💡 Tip]
-Don't rush to copy and paste — **type it out yourself once**. The parentheses and quotes in `print` are where beginners make the most mistakes; type them enough and your fingers will remember.
-:::
-
-:::warning[⚠️ Common mistake]
-If you type the Chinese `（）` or `“”`, you will get `SyntaxError: invalid character`. Switch back to the English input method and type it again.
-:::
-
-:::example[📝 Example 1: Say it differently]
-**Question**: Change `Hello, world!` to “Hi” and make the program print it.
+:::example[📝 Example 3: Running your first program in Thonny]
+**Task**: Output `Hello, world!` in Thonny.
 
 **Steps**:
-
-1. Change the text inside the quotes to `Hi`.
-2. Save, then run `python hello.py` again.
-
-**Answer**: `print("Hi")`
-:::
-
-:::example[📝 Example 2: Print two lines]
-**Question**: Write a program that prints the two lines “Learning Python” and “Keep going today”, in that order.
-
-**Steps**:
-
-1. A single `print` prints only one line, so write two `print` calls.
-2. Save it as `hello.py` and run it.
+1. Open Thonny.
+2. Type `print("Hello, world!")` in the editor above.
+3. Click the green run button or press `F5`.
+4. Look at the output in the Shell below.
 
 **Answer**:
-
 ```python
-print("Learning Python")
-print("Keep going today")
+print("Hello, world!")
+```
+:::
+
+:::example[📝 Example 4: Printing two lines]
+**Task**: Print “I am learning Python” and “It is sunny today” in the same program.
+
+**Steps**:
+1. Use one `print` for each line.
+2. Put each piece of text inside its own pair of quotes.
+
+**Answer**:
+```python
+print("I am learning Python")
+print("It is sunny today")
 ```
 :::
 
 :::quiz[🧠 Quiz 1-2]
-**1. To print “Hi”, which line is correct?**
-- [ ] `print(Hi)`
-- [x] `print("Hi")`
-- [ ] `Print("Hi")`
+**1. Which function does Python use to output text?**
+- [x] `print`
+- [ ] `show`
+- [ ] `echo`
 
-**2. When you save the file, what should the file extension be?**
-- [x] `.py`
-- [ ] `.txt`
-- [ ] `.python`
+**2. Which line is a correct Python program?**
+- [ ] `print(Hello)`
+- [x] `print("Hello")`
+- [ ] `Print "Hello"`
 
-**3. Which of the following lines is valid Python code?**
-- [x] `print("Hi")`
-- [ ] `print "Hi"`
-- [ ] `print(Hi!)`
+**3. Which key runs the program in Thonny’s editor?**
+- [x] `F5`
+- [ ] `F1`
+- [ ] `Esc`
 :::
 
-## 1-3 The terminal, folders and the run flow
+## 1-3 Saving, opening and running programs (Thonny example)
 
-Besides writing programs, you also need to be able to “tell the computer to run it”. The most direct way is to use the **terminal**:
+A finished program should be saved as a `.py` file so you can open and edit it next time. Thonny works much like a word processor:
 
-- **Windows**: press Start → type `cmd` → open “Command Prompt”.
-- **macOS**: open the “Terminal” application.
-
-### Which folder are you in?
-
-The terminal always has a “current folder”. Type the commands below to show your location or list files:
-
-| System | Show current location | List files |
-| --- | --- | --- |
-| Windows | `cd` | `dir` |
-| macOS/Linux | `pwd` | `ls` |
-
-### cd: change folder
-
-```text
-cd Desktop
-cd python-practice
-```
-
-`cd ..` goes back up one folder. On Windows you can also type `D:` first to switch drives, then `cd D:\code`.
-
-### Running hello.py
-
-First change to the folder containing the file, then run:
-
-```text
-python hello.py
-```
-
-If you are not in that folder, you can also give the full path:
-
-```text
-python C:\Users\ming\Desktop\hello.py
-```
-
-(Windows paths use backslashes `\`; macOS paths use forward slashes `/`.)
+1. Press `Ctrl+S` (macOS: `Cmd+S`), or choose “File → Save”.
+2. Choose a location (for example Desktop or Documents), and enter the file name `hello.py`.
+3. Press `F5` or the green run button to run the program.
+4. To edit it later, press `Ctrl+O` to open the old file.
 
 :::tip[💡 Tip]
-After finding `hello.py` in File Explorer, hold Shift and right-click, then choose “Open terminal here” (or open the folder in VS Code and press `` Ctrl+` ``) — the terminal opens directly in that folder, with no need to `cd` yourself.
+If the program is not saved yet when you press `F5` in Thonny, a save window appears first. Save it as a `.py` file, then run it — this also avoids confusing files with the same name.
 :::
 
 :::warning[⚠️ Common mistake]
-If you see `python: can't open file 'hello.py': [Errno 2] No such file or directory`, it means **the terminal is not currently in the folder that contains the file**, or the filename is misspelled. First use `dir` (Windows) or `ls` (macOS) to check whether the file is there, then `cd` to it.
+Save the name as `hello.py`, not `hello.txt`, and not `hello.py.txt`. On Windows, if extensions are hidden, turn on “Show file extensions” in File Explorer to check.
 :::
 
-:::example[📝 Example 1: Run a program from the Desktop]
-**Question**: `hello.py` is on the Desktop. Mei's terminal is currently in `C:\Users\mei`. What command does she need to type to run it?
+:::example[📝 Example 5: Saving and running hello.py]
+**Task**: Mei has typed `print("Hello, world!")` and wants to save the program on the Desktop and run it. What are the steps?
 
 **Steps**:
+1. Press `Ctrl+S` in Thonny.
+2. Pick “Desktop” as the location and enter `hello.py` as the file name.
+3. Click “Save”.
+4. Press `F5` to run it and look at the Shell.
 
-1. First go to the Desktop: `cd Desktop`.
-2. Run the file: `python hello.py`.
-
-**Answer**:
-
-```text
-cd Desktop
-python hello.py
-```
+**Answer**: Save it as a `.py` file first, then press `F5` — no terminal needed.
 :::
 
-:::example[📝 Example 2: File not found]
-**Question**: After typing `python hello.py`, you get `can't open file 'hello.py'`. What could the reasons be?
+:::example[📝 Example 6: Reopening an old file]
+**Task**: Next lesson you want to open `hello.py` from the Desktop and edit it. What do you do?
 
 **Steps**:
+1. Open Thonny.
+2. Press `Ctrl+O` (or “File → Open”).
+3. Select `hello.py` on the Desktop.
+4. Edit it, press `Ctrl+S` to save, then `F5` to run.
 
-1. Check the current folder: type `dir` on Windows, `ls` on macOS.
-2. See whether `hello.py` is in the list.
-3. Not there → use `cd` to go to the right folder; there → check whether the filename is misspelled.
-
-**Answer**: The most common cause is not having `cd`'d into the folder containing the file; next is a misspelled filename (for example `helo.py`).
+**Answer**: Use Thonny’s “Open” feature to pick the file, edit it, save and run.
 :::
 
 :::quiz[🧠 Quiz 1-3]
-**1. In Windows Command Prompt, which command lists the files in the current folder?**
-- [x] `dir`
-- [ ] `ls`
-- [ ] `list`
+**1. What is the usual file extension for a Python program?**
+- [ ] `.txt`
+- [x] `.py`
+- [ ] `.exe`
 
-**2. What do you type to go back up one folder?**
-- [x] `cd ..`
-- [ ] `cd .`
-- [ ] `up`
+**2. What is the shortcut to save the current program in Thonny?**
+- [x] `Ctrl+S`
+- [ ] `Ctrl+P`
+- [ ] `F5`
 
-**3. When you run `python hello.py` and see `can't open file`, what is the most likely cause?**
-- [x] You are not in the folder containing the file
-- [ ] Python is not installed
-- [ ] The computer is too slow
+**3. Which shortcut reopens a saved program file?**
+- [ ] `Ctrl+N`
+- [x] `Ctrl+O`
+- [ ] `Ctrl+Z`
 :::
 
 ## 1-4 Reading error messages
 
-Making mistakes in code is normal. Python error messages look scary, but you really only need to look at the **last line**:
+When your program has an error, the Shell below Thonny shows a red message. Do not panic — read the **last line**: first the error type, then the explanation after the colon.
 
-```text
-Traceback (most recent call last):
-  File "hello.py", line 1, in <module>
-    print("Hello"
-          ^
-SyntaxError: '(' was never closed
-```
+Common error types:
 
-- `File "hello.py", line 1` → the error is on line 1 of `hello.py`.
-- `SyntaxError: ...` → the type of error and its explanation.
+| Error type | Common cause |
+| --- | --- |
+| `SyntaxError` | Typo in syntax, such as a missing parenthesis or quote |
+| `NameError` | Using a name that has not been defined yet |
 
-### The three most common beginner errors
-
-| Error | Common cause | Example |
-| --- | --- | --- |
-| `SyntaxError` | A typo in the syntax: a missing parenthesis, quote or colon; using Chinese punctuation | `print("Hello"` |
-| `NameError` | Using a variable that has never been defined (usually a typo) | `print(hello)` |
-| `IndentationError` | Wrong indentation | Extra spaces |
-
-```python
-print("Hello")        # ✅
-print(Hello)          # ❌ NameError: name 'Hello' is not defined
-print(“Hello”)        # ❌ Chinese quotes → SyntaxError
-```
-
-:::tip[💡 Tip]
-Three steps for reading an error message: **① look at the error type on the last line ② look at which line it names ③ go back and check that line**. Fix it and run again — do not change ten places at once.
-:::
-
-:::warning[⚠️ Common mistake]
-Do not panic when you see an error message, and do not change things at random. You can also paste the last line into a search engine — almost every beginner error has been asked before.
-:::
-
-:::example[📝 Example 1: Find the error]
-**Question**: What is wrong with the program below?
-
-```python
-print("Hello"
-```
+:::example[📝 Example 7: A missing closing parenthesis]
+**Task**: Running `print("Hello"` produces `SyntaxError`. Why?
 
 **Steps**:
+1. Check that parentheses come in pairs: `(` matches `)`.
+2. This line has an opening parenthesis but no closing one.
+3. Add the closing parenthesis and run again.
 
-1. The error message says `SyntaxError`.
-2. Check the parentheses: `print(` has an opening parenthesis but no closing parenthesis.
-3. Add `)` → `print("Hello")`.
-
-**Answer**: A closing parenthesis `)` is missing.
+**Answer**: Change it to `print("Hello")`.
 :::
 
-:::example[📝 Example 2: NameError vs SyntaxError]
-**Question**: What happens with each of the two lines below?
-1. `print(name)`
-2. `print(“name”)`
+:::example[📝 Example 8: Misspelt function name]
+**Task**: Typing `prin("Hello")` produces `NameError`. What is the reason?
 
 **Steps**:
+1. Python cannot find a function named `prin`.
+2. Check the spelling: it should be `print`.
+3. Fix it and press `F5` again.
 
-1. Line 1: `name` has no quotes, so Python treats it as a variable; it has never been defined → `NameError`.
-2. Line 2: the quotes are the Chinese `“ ”`, not valid Python characters → `SyntaxError`.
-
-**Answer**: Line 1 gives `NameError`; line 2 gives `SyntaxError`.
+**Answer**: Change `prin` to `print`.
 :::
 
 :::quiz[🧠 Quiz 1-4]
-**1. What does `line 3` in an error message mean?**
-- [x] The error is on line 3
-- [ ] The error code is 3
-- [ ] The third file
+**1. When an error message appears, where should you look first?**
+- [x] The error type and explanation on the last line
+- [ ] The window title bar
+- [ ] Desktop icons
 
-**2. Which error does `print(hello)` give?**
-- [x] NameError
-- [ ] SyntaxError
-- [ ] IndentationError
+**2. `print("Hello"` is missing a closing parenthesis. Which error appears?**
+- [x] `SyntaxError`
+- [ ] `NameError`
+- [ ] `FileNotFoundError`
 
-**3. What does using Chinese quotes ““ ”” while writing code cause?**
-- [x] SyntaxError
-- [ ] The program runs as usual
-- [ ] They become a string
+**3. Typing `prin("Hello")` causes `NameError`. What is the most likely cause?**
+- [ ] The string is too long
+- [x] The function name is misspelt
+- [ ] Not enough memory
+:::
+
+:::info[🧰 Tool recommendations: learn Python without a terminal]
+To compare Thonny, IDLE, Mu, VS Code, PyCharm and Google Colab — who each suits, its level and how to use it — see the [Tool guide](../../../tools/).
 :::
 
 :::try[🧪 Try it]
-Deliberately delete the closing parenthesis of `print("Hello")`, run it to see what the error message looks like, then fix it.
+Type three `print(...)` lines in Thonny’s editor to output your name, hobby and learning goal, then press `F5` and look at the Shell.
 :::
 
 :::challenge[🔥 Challenge]
-Using only one `print`, print a three-line little triangle made of `*`.
+Without using a terminal, save a file called `about_me.py` in Thonny that prints your name and “I am learning Python”, then press `F5` to run it.
 :::
 
-:::key[🔑 Glossary]
-`print`: outputs what is inside the parentheses to the screen. **Code**: instructions written for a computer. **String**: a piece of text wrapped in quotes. **Terminal**: a window for operating the computer with text commands. **`SyntaxError`**: a syntax error. **`NameError`**: using a variable that does not exist.
-:::
-
-:::info[🧰 Tool recommendations: what should I use to write Python?]
-- **IDLE** (ships with Python): the simplest; use it on day one.
-- **Thonny** (free): an editor designed for beginners that shows step by step how the program runs.
-- **VS Code** (free, cross-platform) + the Python extension: recommended for the long run; it handles small projects too.
-- **Google Colab** (free, online): nothing to install — run Python right in your browser.
-- **PyCharm Community** (free): a full-featured IDE, an option for bigger projects.
-
-**How to choose**: use IDLE or Thonny on day one; switch to VS Code once you are comfortable.
+:::key[🔑 Key terms]
+**`print`**: outputs the text inside parentheses to the screen. **Code**: instructions written for the computer. **String**: text wrapped in quotes. **Shell**: the area below Thonny that shows results and errors. **`SyntaxError`**: a syntax error. **`NameError`**: using a name that does not exist.
 :::
 
 :::exam[🏆 Chapter 1 test]
-**1. What is the usual file extension for Python files?**
+**1. What does this course recommend as the first step for a complete beginner?**
+- [x] Install Thonny or use an online shell
+- [ ] Learn terminal commands first
+- [ ] Buy a paid code editor first
+
+**2. Which tool needs no installation and runs Python in a browser?**
+- [x] Official Python online shell
+- [ ] PyCharm
+- [ ] Thonny
+
+**3. What is the shortcut for the green run button in Thonny?**
+- [ ] `F1`
+- [x] `F5`
+- [ ] `F9`
+
+**4. Which function outputs text?**
+- [x] `print`
+- [ ] `echo`
+- [ ] `write`
+
+**5. Which line is a correct Python program?**
+- [x] `print("Hello")`
+- [ ] `print(Hello)`
+- [ ] `Print("Hello")`
+
+**6. What is the file extension of a Python program?**
+- [ ] `.txt`
 - [x] `.py`
-- [ ] `.pyx`
-- [ ] `.python`
+- [ ] `.html`
 
-**2. What does `print("Hello")` output?**
-- [x] `Hello`
-- [ ] `"Hello"`
-- [ ] `print("Hello")`
+**7. What is the shortcut to save a file in Thonny?**
+- [x] `Ctrl+S`
+- [ ] `Ctrl+Q`
+- [ ] `F5`
 
-**3. Which line causes an error?**
-- [ ] `print("Hello")`
-- [x] `print(Hello)`
-- [ ] `print("1")`
+**8. What opens an old program file for editing?**
+- [ ] `Ctrl+N`
+- [x] `Ctrl+O`
+- [ ] `F1`
 
-**4. How do you check the Python version after installing?**
-- [x] `python --version`
-- [ ] `python install`
-- [ ] `version python`
+**9. `print("Hello"` is missing a closing parenthesis. Which error appears?**
+- [x] `SyntaxError`
+- [ ] `NameError`
+- [ ] `TypeError`
 
-**5. What is the most direct way to print two lines?**
-- [x] Write two `print` calls
-- [ ] Press Enter twice inside one `print`
-- [ ] It is impossible to print two lines
+**10. Typing `prin("Hello")` causes `NameError`. Why?**
+- [ ] Wrong quote marks
+- [x] The function name is misspelt
+- [ ] The file is too large
 
-**6. On Windows, `python` does nothing. Which command can you try instead?**
-- [x] `py`
-- [ ] `py3-run`
-- [ ] `run python`
+**11. Where do you look for a program’s output and error messages in Thonny?**
+- [x] The Shell below
+- [ ] The desktop taskbar
+- [ ] A browser tab
 
-**7. In the terminal, which command goes back up one folder?**
-- [x] `cd ..`
-- [ ] `cd -`
-- [ ] `cd up`
-
-**8. What does the error message `File "hello.py", line 2` mean?**
-- [x] The error is on line 2 of `hello.py`
-- [ ] The file has 2 lines
-- [ ] It ran 2 times
-
-**9. Which error does `print(hello)` give?**
-- [x] NameError
-- [ ] SyntaxError
-- [ ] IndentationError
-
-**10. In Windows Command Prompt, which command lists the files in the current folder?**
-- [x] `dir`
-- [ ] `ls`
-- [ ] `show`
-
-**11. Which of the following is a valid Python file name?**
-- [x] `hello.py`
-- [ ] `hello.txt`
-- [ ] `hello`
-
-**12. Which line gives `SyntaxError`?**
-- [ ] `print("Hi")`
-- [x] `print("Hi"`
-- [ ] `print(1 + 2)`
+**12. Which tool is best for a complete beginner practising long-term?**
+- [x] Thonny
+- [ ] A command-line window
+- [ ] A calculator
 :::

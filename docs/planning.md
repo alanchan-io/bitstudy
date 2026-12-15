@@ -963,3 +963,9 @@ bitstudy/
 ### 13.4 流程要求
 
 - 本輪所有改動先在本機完成（Worker Node 單元測試、`astro build` 157+1 頁）再推送部署；避免部署後長時間無法使用。
+
+### 13.5 新手不用終端機：工具指南與第一章改寫（2026-12-15）
+
+- 新增 `/[lang]/tools/`（四語）「工具與網站指南」頁：`src/data/tools.ts` 整理 6 個工具／網站（Python 官方線上直譯器、Google Colab、Thonny、IDLE、VS Code、PyCharm Community），列出適合對象、等級（L1–L4）、安裝方式、費用、是否需要終端機與逐步使用教學；Header 新增「工具指南」。
+- 改寫《Python 入門》第 1 章（四語同步）：`01-first-program` 改為「安裝與第一行程式（不用終端機）」。以 Thonny 或 Python 官方線上直譯器示範，內容涵蓋工具選擇、第一行程式、Thonny 儲存／開啟（Ctrl+S、F5、Ctrl+O）、讀懂 Shell 錯誤訊息；移除所有終端機指令教學與相關考題。
+- 章節結構維持：4 節、每節 2 例題、小測 3 題、章末大測 12 題，內容驗證與譯文結構驗證通過。

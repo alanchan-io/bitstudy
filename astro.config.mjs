@@ -10,7 +10,7 @@ const isMirror = process.env.MIRROR === '1' || process.env.MIRROR === 'true';
 export default defineConfig({
   site: isMirror
     ? 'https://alanchan20121201-prog.github.io'
-    : 'https://bitstudy.friendly-stretch-f9e.workers.dev', // 暫存部署網址；有正式網域再改
+    : 'https://bitstudy.plaid-seeker.workers.dev', // 臨時帳號部署網址；有正式網域或重新部署再改
   base: isMirror ? '/bitstudy/' : '/',
   markdown: {
     remarkPlugins: [remarkGfm, remarkDirective, remarkCallouts],

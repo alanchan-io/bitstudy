@@ -22,7 +22,7 @@
 - 授權：內容 CC BY-SA 4.0、程式 MIT。
 
 - GitHub repo：<https://github.com/alanchan20121201-prog/bitstudy>（`main`）
-- 部署網址：<https://bitstudy.friendly-stretch-f9e.workers.dev>（Cloudflare Workers：Static Assets＋Worker API＋D1；2026-12-15 重新以 temporary account 部署，claim URL 60 分鐘內有效。舊站 <https://bitstudy.cooked-guarantee.workers.dev> 是上一版）
+- 部署網址：<https://bitstudy.plaid-seeker.workers.dev>（Cloudflare Workers：Static Assets＋Worker API＋D1；2026-12-15 第四輪以 temporary account「Plaid Seeker」部署，claim URL 見 ../.secrets/cloudflare-temp.md（60 分鐘內有效）。舊站 <https://bitstudy.cooked-guarantee.workers.dev> 是上一版）
 - 擁有者：Alan（GitHub `alanchan20121201-prog`），以**繁體中文**溝通；偏好先做 MVP、分段交付；**不想自己打字執行指令**，希望 AI 直接改、直接上傳。
 
 ---
@@ -250,10 +250,10 @@ summary: 一句話說明
     ```
     （或 remote 已設定；不要 token 寫進 repo 檔案。）
   - commit 後不需要使用者手動做任何事。
-- **Cloudflare**：`wrangler.jsonc`：`name: bitstudy`、`main: worker/index.js`、`assets.directory: ./dist`（binding `ASSETS`）、`d1_databases`（binding `DB`，database `bitstudy-db`，id `18590fb2-57d2-43ff-8757-112f4e15c354`）、`vars.MAIL_FROM`（寄件者，要配合 `RESEND_API_KEY` secret）。
+- **Cloudflare**：`wrangler.jsonc`：`name: bitstudy`、`main: worker/index.js`、`assets.directory: ./dist`（binding `ASSETS`）、`d1_databases`（binding `DB`，database `bitstudy-db`，id `54cc9073-20d0-49f4-af3a-727114349263`）、`vars.MAIL_FROM`（寄件者，要配合 `RESEND_API_KEY` secret）。
   - 使用者帳號：`npx wrangler login` → `npx wrangler deploy`。
   - 沙箱內若沒有 Cloudflare 憑證：`npx wrangler deploy --temporary` 可免登入部署到 temporary account（60 分鐘內要打開 claim URL 認領）。**temporary account 的 `apiToken`／account id 會存在 `~/.config/.wrangler/wrangler-temporary-account.toml`**，可拿來 `CLOUDFLARE_API_TOKEN=… CLOUDFLARE_ACCOUNT_ID=… npx wrangler d1 create bitstudy-db`、`d1 execute --remote` 等（實測可行）。部署後新 URL 可能先回 `error code: 1042` 一兩分鐘才生效。
-  - 目前網站部署在 temporary account「Friendly Stretch」：<https://bitstudy.friendly-stretch-f9e.workers.dev>（claim URL 見 `~/.config/.wrangler/wrangler-temporary-account.toml` 的 `[claim]`）。
+  - 目前網站部署在 temporary account「Plaid Seeker」：<https://bitstudy.plaid-seeker.workers.dev>（claim URL 見 `~/.config/.wrangler/wrangler-temporary-account.toml` 的 `[claim]`）。
   - D1 schema：`migrations/0001_init.sql`；細節見 `docs/optional-login.md`。
 - **網域**：未定。
 

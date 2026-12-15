@@ -14,7 +14,7 @@
     {
       "binding": "DB",
       "database_name": "bitstudy-db",
-      "database_id": "18590fb2-57d2-43ff-8757-112f4e15c354"
+      "database_id": "54cc9073-20d0-49f4-af3a-727114349263"
     }
   ],
   // 寄信（Email OTP）：`wrangler secret put RESEND_API_KEY`（Resend）；寄件者用下面的 MAIL_FROM。

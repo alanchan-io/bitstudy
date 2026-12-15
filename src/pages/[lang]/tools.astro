@@ -1,0 +1,72 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { LOCALES, altLinks, t, type Locale } from '../../i18n/ui';
+import { tools } from '../../data/tools';
+
+export async function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Locale;
+const tr = t(lang);
+---
+
+<BaseLayout
+  lang={lang}
+  title={tr.toolsTitle}
+  description={tr.toolsLead}
+  altLinks={altLinks('/tools/')}
+>
+  <div class="wrap">
+    <header class="page-head">
+      <h1 class="page-title">{tr.toolsTitle}</h1>
+      <p class="page-lead">{tr.toolsLead}</p>
+    </header>
+
+    <ul class="tools-list">
+      {
+        tools.map((tool) => (
+          <li class="info-card tool-card" id={tool.id}>
+            <div class="tool-head">
+              <span class="path-card__icon" aria-hidden="true">{tool.icon}</span>
+              <h2 class="info-card__title">
+                <a href={tool.url} target="_blank" rel="noopener">{tool.name[lang]}</a>
+              </h2>
+              <span class="lv lv--range">{tool.level}</span>
+            </div>
+            <p class="tool-summary">{tool.summary[lang]}</p>
+            <dl class="tool-meta">
+              <div>
+                <dt>{tr.toolsAudienceLabel}</dt>
+                <dd>{tool.audience[lang]}</dd>
+              </div>
+              <div>
+                <dt>{tr.toolsInstallLabel}</dt>
+                <dd>{tool.install[lang]}</dd>
+              </div>
+              <div>
+                <dt>{tr.toolsPriceLabel}</dt>
+                <dd>{tool.price[lang]}</dd>
+              </div>
+              <div>
+                <dt>{tr.toolsTerminalLabel}</dt>
+                <dd>{tool.terminal[lang]}</dd>
+              </div>
+            </dl>
+            <h3 class="tool-steps__title">{tr.toolsStepsLabel}</h3>
+            <ol class="tool-steps">
+              {tool.steps[lang].map((step) => (
+                <li>{step}</li>
+              ))}
+            </ol>
+            <p class="tool-visit">
+              <a class="btn btn--ghost btn--small" href={tool.url} target="_blank" rel="noopener">
+                {tr.toolsVisit} ↗
+              </a>
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</BaseLayout>
