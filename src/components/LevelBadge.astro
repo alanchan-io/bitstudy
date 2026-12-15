@@ -1,0 +1,14 @@
+---
+interface Props {
+  level: number;
+  name?: string;
+  rangeEnd?: number;
+}
+
+const { level, name, rangeEnd } = Astro.props;
+const isRange = typeof rangeEnd === 'number';
+const cls = isRange ? 'lv lv--range' : `lv lv--${level}`;
+const text = isRange ? `L${level}–L${rangeEnd}` : `L${level}${name ? ` · ${name}` : ''}`;
+---
+
+<span class={cls}>{text}</span>

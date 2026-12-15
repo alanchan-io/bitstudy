@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { LOCALES, altLinks, t, type Locale } from '../../../i18n/ui';
+import { paths } from '../../../data/paths';
+
+export async function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Locale;
+const tr = t(lang);
+---
+
+<BaseLayout
+  lang={lang}
+  title={tr.pathsPageTitle}
+  description={tr.pathsPageIntro}
+  altLinks={altLinks('/paths/')}
+>
+  <div class="wrap">
+    <header class="page-head">
+      <h1 class="page-title">{tr.pathsPageTitle}</h1>
+      <p class="page-lead">{tr.pathsPageIntro}</p>
+    </header>
+
+    <ul class="path-list">
+      {
+        paths.map((p) => (
+          <li class="path-card">
+            <span class="path-card__icon" aria-hidden="true">
+              {p.icon}
+            </span>
+            <h2 class="path-card__name">{p.name[lang]}</h2>
+            <p class="path-card__desc">{p.description[lang]}</p>
+            <ol class="path-steps">
+              {p.steps.map((s) => (
+                <li>{s.title[lang]}</li>
+              ))}
+            </ol>
+            <p class="path-card__soon">
+              {p.steps.length} {tr.pathsStepCount} · {tr.pathsComing}
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</BaseLayout>

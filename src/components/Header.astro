@@ -1,0 +1,64 @@
+---
+import { LOCALES, LOCALE_META, t, type Locale } from '../i18n/ui';
+
+interface Props {
+  lang: Locale;
+  altLinks: { lang: Locale; href: string }[];
+}
+
+const { lang, altLinks } = Astro.props;
+const tr = t(lang);
+const langLinks =
+  altLinks && altLinks.length
+    ? altLinks
+    : LOCALES.map((l) => ({ lang: l, href: `/${l}/` }));
+---
+
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href={`/${lang}/`}>
+      <span class="brand__zh">{tr.siteName}</span>
+      <span class="brand__en">BitStudy</span>
+    </a>
+
+    <nav class="site-nav" aria-label={tr.menuLabel}>
+      <a href={`/${lang}/#tracks`}>{tr.navTracks}</a>
+      <a href={`/${lang}/paths/`}>{tr.navPaths}</a>
+      <a href={`/${lang}/library/`}>{tr.navLibrary}</a>
+      <a href={`/${lang}/about/`}>{tr.navAbout}</a>
+    </nav>
+
+    <div class="header-tools">
+      <details class="lang-menu">
+        <summary aria-label={tr.languageLabel}>{LOCALE_META[lang].short}</summary>
+        <div class="lang-menu__list">
+          {
+            langLinks.map((l) => (
+              <a
+                href={l.href}
+                hreflang={LOCALE_META[l.lang].htmlLang}
+                lang={LOCALE_META[l.lang].htmlLang}
+                data-lang-link={l.lang}
+                aria-current={l.lang === lang ? 'true' : undefined}
+              >
+                {LOCALE_META[l.lang].label}
+              </a>
+            ))
+          }
+        </div>
+      </details>
+
+      <button
+        class="theme-btn"
+        type="button"
+        data-theme-toggle
+        data-label-light={tr.themeToLight}
+        data-label-dark={tr.themeToDark}
+        aria-label={tr.themeToDark}
+      >
+        <span class="theme-btn__sun" aria-hidden="true">☀️</span>
+        <span class="theme-btn__moon" aria-hidden="true">🌙</span>
+      </button>
+    </div>
+  </div>
+</header>

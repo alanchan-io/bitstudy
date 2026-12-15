@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { LOCALES, altLinks, t, type Locale } from '../../i18n/ui';
+
+export async function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Locale;
+const tr = t(lang);
+---
+
+<BaseLayout lang={lang} title={tr.aboutTitle} description={tr.aboutLead} altLinks={altLinks('/about/')}>
+  <div class="wrap--narrow">
+    <header class="page-head">
+      <h1 class="page-title">{tr.aboutTitle}</h1>
+    </header>
+
+    <div class="about-body">
+      <p>{tr.aboutLead}</p>
+      <p>{tr.aboutP1}</p>
+      <p>{tr.aboutP2}</p>
+      <p>{tr.aboutP3}</p>
+    </div>
+
+    <div class="about-grid">
+      <section class="info-card">
+        <h2 class="info-card__title">{tr.aboutLicenseTitle}</h2>
+        <p>{tr.aboutLicenseText}</p>
+      </section>
+      <section class="info-card">
+        <h2 class="info-card__title">{tr.aboutOpenTitle}</h2>
+        <p>{tr.aboutOpenText}</p>
+      </section>
+      <section class="info-card">
+        <h2 class="info-card__title">{tr.aboutNoLoginTitle}</h2>
+        <p>{tr.aboutNoLoginText}</p>
+      </section>
+      <section class="info-card">
+        <h2 class="info-card__title">{tr.aboutLangsTitle}</h2>
+        <p>{tr.aboutLangsText}</p>
+      </section>
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,81 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import LevelBadge from '../../../components/LevelBadge.astro';
+import { LOCALES, t, type Locale } from '../../../i18n/ui';
+import { tracks } from '../../../data/tracks';
+import { getBookEntries, getChapterEntries, levelRange, splitId } from '../../../lib/content';
+
+export async function getStaticPaths() {
+  return LOCALES.flatMap((lang) => tracks.map((track) => ({ params: { lang, track: track.id } })));
+}
+
+const lang = Astro.params.lang as Locale;
+const trackId = Astro.params.track as string;
+const tr = t(lang);
+const track = tracks.find((x) => x.id === trackId);
+if (!track) throw new Error(`Unknown track: ${trackId}`);
+
+const allBooks = await getBookEntries(lang);
+const trackBooks = allBooks.filter((b) => b.data.track === trackId);
+
+const bookCards = [];
+for (const b of trackBooks) {
+  const slug = splitId(b.id).book;
+  const chapters = await getChapterEntries(lang, slug);
+  bookCards.push({ entry: b, slug, range: levelRange(chapters), count: chapters.length });
+}
+
+const altLinks = LOCALES.map((l) => ({ lang: l, href: `/${l}/tracks/${trackId}/` }));
+---
+
+<BaseLayout
+  lang={lang}
+  title={track.name[lang]}
+  description={track.description[lang]}
+  altLinks={altLinks}
+>
+  <div class="wrap">
+    <header class="page-head">
+      <p class="chapter-kicker">
+        <a href={`/${lang}/#tracks`}>← {tr.navTracks}</a>
+      </p>
+      <h1 class="page-title">
+        <span aria-hidden="true">{track.icon} </span>{track.name[lang]}
+      </h1>
+      <p class="page-lead">{track.description[lang]}</p>
+    </header>
+
+    <section class="section" style="padding-top: 0.5rem">
+      <h2 class="section-title" style="font-size: var(--step-1h)">{tr.trackBooksTitle}</h2>
+
+      {
+        bookCards.length === 0 ? (
+          <div class="empty-box" style="margin-top: 1rem">
+            <p style="margin: 0 0 0.3rem">
+              <strong>{tr.trackEmpty}</strong>
+            </p>
+            <p style="margin: 0">{tr.trackEmptyHint}</p>
+          </div>
+        ) : (
+          <ul class="path-list" style="margin-top: 1rem">
+            {bookCards.map(({ entry, slug, range, count }) => (
+              <li class="path-card">
+                <span class="path-card__icon" aria-hidden="true">
+                  📘
+                </span>
+                <LevelBadge level={range[0]} rangeEnd={range[1]} />
+                <h3 class="path-card__name">
+                  <a href={`/${lang}/books/${slug}/`}>{entry.data.title}</a>
+                </h3>
+                <p class="path-card__desc">{entry.data.summary}</p>
+                <p class="path-card__soon">
+                  {count} {tr.chaptersLabel}
+                </p>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </section>
+  </div>
+</BaseLayout>

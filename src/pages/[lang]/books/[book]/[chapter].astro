@@ -1,0 +1,203 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import LevelBadge from '../../../../components/LevelBadge.astro';
+import { LOCALES, LEVEL_NAMES, t, type Locale } from '../../../../i18n/ui';
+import { SITE, CONTENT_DIR } from '../../../../config';
+import {
+  allEntries,
+  splitId,
+  getBookEntry,
+  getChapterEntries,
+  chapterSlug,
+} from '../../../../lib/content';
+
+export async function getStaticPaths() {
+  const entries = await allEntries();
+  return entries
+    .filter((e) => splitId(e.id).file !== 'book')
+    .map((e) => {
+      const p = splitId(e.id);
+      return {
+        params: { lang: p.locale, book: p.book, chapter: p.file },
+        props: { entry: e },
+      };
+    });
+}
+
+const lang = Astro.params.lang as Locale;
+const bookSlug = Astro.params.book as string;
+const chapterFile = Astro.params.chapter as string;
+const entry = Astro.props.entry;
+
+const tr = t(lang);
+const levelNames = LEVEL_NAMES[lang];
+
+const bookEntry = await getBookEntry(lang, bookSlug);
+const chapters = await getChapterEntries(lang, bookSlug);
+const idx = chapters.findIndex((c) => splitId(c.id).file === chapterFile);
+const prev = idx > 0 ? chapters[idx - 1] : undefined;
+const next = idx >= 0 && idx < chapters.length - 1 ? chapters[idx + 1] : undefined;
+
+const { Content, headings } = await render(entry);
+
+const bookTitle = bookEntry?.data.title ?? bookSlug;
+const chapterTitle = entry.data.title;
+const chapterLevel = entry.data.level ?? 1;
+
+const altLinks = LOCALES.map((l) => ({
+  lang: l,
+  href: `/${l}/books/${bookSlug}/${chapterFile}/`,
+}));
+
+const editUrl = `${SITE.github}/edit/main/${CONTENT_DIR}/${bookSlug}/${lang}/${chapterFile}.md`;
+const issueUrl = `${SITE.github}/issues/new?title=${encodeURIComponent(
+  `[${bookTitle}] ${chapterTitle}`
+)}&body=${encodeURIComponent(Astro.url.pathname)}`;
+
+const progressMeta = {
+  key: `${lang}/${bookSlug}/${chapterFile}`,
+  title: chapterTitle,
+  book: bookTitle,
+  url: `/${lang}/books/${bookSlug}/${chapterFile}/`,
+};
+
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+<BaseLayout lang={lang} title={chapterTitle} description={entry.data.summary} altLinks={altLinks}>
+  <div class="reading-progress" aria-hidden="true">
+    <div class="reading-progress__bar"></div>
+  </div>
+  <script type="application/json" id="bs-progress" set:html={JSON.stringify(progressMeta)} />
+
+  <div class="wrap reader">
+    <aside class="reader__sidebar">
+      <a class="sidebar-book" href={`/${lang}/books/${bookSlug}/`}>
+        <span class="sidebar-book__label">← {tr.backToBook}</span>
+        <span class="sidebar-book__title">{bookTitle}</span>
+      </a>
+      <nav aria-label={tr.bookToc}>
+        <ol class="sidebar-toc">
+          {
+            chapters.map((c, i) => (
+              <li>
+                <a
+                  href={`/${lang}/books/${bookSlug}/${chapterSlug(c)}/`}
+                  aria-current={splitId(c.id).file === chapterFile ? 'page' : undefined}
+                >
+                  <span class="sidebar-toc__num">{String(i + 1).padStart(2, '0')}</span>
+                  <span>{c.data.title}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
+    </aside>
+
+    <div class="reader__main">
+      <details class="mobile-toc">
+        <summary>{tr.bookToc} · {bookTitle}</summary>
+        <ol class="sidebar-toc">
+          {
+            chapters.map((c, i) => (
+              <li>
+                <a
+                  href={`/${lang}/books/${bookSlug}/${chapterSlug(c)}/`}
+                  aria-current={splitId(c.id).file === chapterFile ? 'page' : undefined}
+                >
+                  <span class="sidebar-toc__num">{String(i + 1).padStart(2, '0')}</span>
+                  <span>{c.data.title}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+      </details>
+
+      <header class="chapter-head">
+        <p class="chapter-kicker">
+          <a href={`/${lang}/books/${bookSlug}/`}>{bookTitle}</a>
+          <span aria-hidden="true">/</span>
+          <span>{tr.levelLabel} L{chapterLevel}</span>
+          {entry.data.minutes && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>{entry.data.minutes} {tr.minutesShort}</span>
+            </>
+          )}
+        </p>
+        <h1 class="chapter-title">{chapterTitle}</h1>
+        <ul class="chapter-meta">
+          <li>
+            <LevelBadge level={chapterLevel} name={levelNames[chapterLevel - 1]} />
+          </li>
+          {entry.data.minutes && (
+            <li>
+              {tr.readingTime}：{entry.data.minutes} {tr.minutesShort}
+            </li>
+          )}
+        </ul>
+      </header>
+
+      <div class="reader__layout">
+        <article class="prose">
+          <Content />
+        </article>
+
+        {
+          toc.length > 0 && (
+            <aside class="page-toc" aria-label={tr.onThisPage}>
+              <p class="page-toc__title">{tr.onThisPage}</p>
+              <ul>
+                {toc.map((h) => (
+                  <li class={h.depth === 3 ? 'depth-3' : undefined}>
+                    <a href={`#${h.slug}`}>{h.text}</a>
+                  </li>
+                ))}
+              </ul>
+            </aside>
+          )
+        }
+      </div>
+
+      <footer class="chapter-footer">
+        <nav class="chapter-nav" aria-label={tr.bookToc}>
+          {
+            prev ? (
+              <a
+                class="chapter-nav__link"
+                href={`/${lang}/books/${bookSlug}/${chapterSlug(prev)}/`}
+              >
+                <span class="chapter-nav__label">← {tr.prevChapter}</span>
+                <span class="chapter-nav__title">{prev.data.title}</span>
+              </a>
+            ) : (
+              <span />
+            )
+          }
+          {
+            next ? (
+              <a
+                class="chapter-nav__link chapter-nav__link--next"
+                href={`/${lang}/books/${bookSlug}/${chapterSlug(next)}/`}
+              >
+                <span class="chapter-nav__label">{tr.nextChapter} →</span>
+                <span class="chapter-nav__title">{next.data.title}</span>
+              </a>
+            ) : (
+              <span />
+            )
+          }
+        </nav>
+
+        <div class="chapter-help">
+          <a href={editUrl} rel="noopener">{tr.suggestEdit}</a>
+          <a href={issueUrl} rel="noopener">{tr.reportIssue}</a>
+          <span class="muted">{bookTitle}</span>
+        </div>
+      </footer>
+    </div>
+  </div>
+</BaseLayout>

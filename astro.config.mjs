@@ -1,0 +1,17 @@
+import { defineConfig } from 'astro/config';
+import remarkGfm from 'remark-gfm';
+import remarkDirective from 'remark-directive';
+import remarkCallouts from './src/plugins/remark-callouts.mjs';
+
+// TODO: 換成正式網域（用於 canonical / hreflang / sitemap）
+export default defineConfig({
+  site: 'https://bitstudy.example',
+  markdown: {
+    remarkPlugins: [remarkGfm, remarkDirective, remarkCallouts],
+    shikiConfig: {
+      theme: 'github-dark',
+      wrap: true,
+    },
+  },
+  devToolbar: { enabled: false },
+});

@@ -1,0 +1,156 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { LOCALES, altLinks, t, type Locale } from '../../i18n/ui';
+import { getBookEntries, getChapterEntries, splitId, levelRange } from '../../lib/content';
+
+export async function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Locale;
+const tr = t(lang);
+
+const books = await getBookEntries(lang);
+const catalog = [];
+for (const b of books) {
+  const slug = splitId(b.id).book;
+  const chapters = await getChapterEntries(lang, slug);
+  catalog.push({
+    slug,
+    title: b.data.title,
+    cover: b.data.cover ?? '',
+    url: `/${lang}/books/${slug}/`,
+    range: levelRange(chapters),
+  });
+}
+
+const config = {
+  favTitle: tr.libraryFavTitle,
+  favEmpty: tr.libraryFavEmpty,
+  progressTitle: tr.libraryProgressTitle,
+  progressEmpty: tr.libraryProgressEmpty,
+  clearLabel: tr.libraryClear,
+  clearConfirm: tr.libraryClearConfirm,
+  continueLabel: tr.libraryContinue,
+  browseLabel: tr.libraryBrowse,
+  browseUrl: `/${lang}/`,
+  catalog,
+};
+---
+
+<BaseLayout lang={lang} title={tr.libraryTitle} description={tr.libraryIntro} altLinks={altLinks('/library/')}>
+  <div class="wrap">
+    <header class="page-head">
+      <h1 class="page-title">{tr.libraryTitle}</h1>
+      <p class="page-lead">{tr.libraryIntro}</p>
+    </header>
+
+    <div class="library-grid" id="library-root">
+      <noscript>
+        <p class="library-empty">{tr.libraryIntro}</p>
+      </noscript>
+    </div>
+
+    <p style="margin-top: 1.5rem">
+      <a class="btn btn--ghost btn--small" href={`/${lang}/`}>{tr.libraryBrowse}</a>
+      <button class="btn btn--ghost btn--small" type="button" id="library-clear">
+        {tr.libraryClear}
+      </button>
+    </p>
+
+    <script type="application/json" id="bs-library" set:html={JSON.stringify(config)} />
+  </div>
+</BaseLayout>
+
+<script>
+  const node = document.getElementById('bs-library');
+  if (node) {
+    const cfg = JSON.parse(node.textContent || '{}');
+    const root = document.getElementById('library-root');
+
+    const read = (key, fallback) => {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    };
+
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function render() {
+      if (!root) return;
+      const favs = read('bitstudy:favorites', []);
+      const progress = read('bitstudy:progress', {});
+
+      const favItems = (Array.isArray(favs) ? favs : [])
+        .map((slug) => cfg.catalog.find((b) => b.slug === slug))
+        .filter(Boolean);
+
+      const progressItems = Object.values(progress || {})
+        .filter((p) => p && p.url)
+        .sort((a, b) => (b.ts || 0) - (a.ts || 0))
+        .slice(0, 12);
+
+      root.innerHTML = '';
+
+      // favorites card
+      const favCard = el('section', 'info-card');
+      favCard.append(el('h2', 'info-card__title', cfg.favTitle));
+      if (favItems.length === 0) {
+        favCard.append(el('p', 'library-empty', cfg.favEmpty));
+      } else {
+        const ul = el('ul', 'library-list');
+        favItems.forEach((b) => {
+          const li = el('li');
+          const a = el('a', '', b.title);
+          a.href = b.url;
+          li.append(a);
+          ul.append(li);
+        });
+        favCard.append(ul);
+      }
+      root.append(favCard);
+
+      // progress card
+      const progCard = el('section', 'info-card');
+      progCard.append(el('h2', 'info-card__title', cfg.progressTitle));
+      if (progressItems.length === 0) {
+        progCard.append(el('p', 'library-empty', cfg.progressEmpty));
+      } else {
+        const ul = el('ul', 'library-list');
+        progressItems.forEach((p) => {
+          const li = el('li');
+          const a = el('a', '', p.title || p.url);
+          a.href = p.url;
+          li.append(a);
+          li.append(el('span', 'library-progress', `${p.book || ''} · ${p.pct ?? 0}%`));
+          ul.append(li);
+        });
+        progCard.append(ul);
+      }
+      root.append(progCard);
+    }
+
+    render();
+
+    const clearBtn = document.getElementById('library-clear');
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        if (!window.confirm(cfg.clearConfirm)) return;
+        try {
+          localStorage.removeItem('bitstudy:favorites');
+          localStorage.removeItem('bitstudy:progress');
+          localStorage.removeItem('bitstudy:likes');
+        } catch (e) {}
+        render();
+      });
+    }
+  }
+</script>

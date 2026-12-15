@@ -1,0 +1,19 @@
+{
+  "name": "bitstudy",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "位元書房 BitStudy — open computer-knowledge e-book library (zh-hant / zh-hans / en / ja)",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "astro": "^5.18.2",
+    "remark-directive": "^4.0.0",
+    "remark-gfm": "^4.0.1",
+    "unist-util-visit": "^5.2.0"
+  }
+}

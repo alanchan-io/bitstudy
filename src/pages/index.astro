@@ -1,0 +1,39 @@
+---
+// 根路徑：依瀏覽器語言（或上次選擇）導向四語系首頁；沒有 JS 時提供連結。
+---
+
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>位元書房 · BitStudy</title>
+    <meta name="robots" content="noindex" />
+    <script is:inline>
+      (function () {
+        var saved = null;
+        try {
+          saved = localStorage.getItem('bitstudy:lang');
+        } catch (e) {}
+        var list = ['zh-hant', 'zh-hans', 'en', 'ja'];
+        var lang = saved && list.indexOf(saved) >= 0 ? saved : null;
+        if (!lang) {
+          var nav =
+            (navigator.languages && navigator.languages[0]) || navigator.language || 'zh-hant';
+          if (/^zh-(tw|hk|mo)|hant/i.test(nav)) lang = 'zh-hant';
+          else if (/^zh/i.test(nav)) lang = 'zh-hans';
+          else if (/^ja/i.test(nav)) lang = 'ja';
+          else if (/^en/i.test(nav)) lang = 'en';
+          else lang = 'zh-hant';
+        }
+        location.replace('/' + lang + '/');
+      })();
+    </script>
+  </head>
+  <body>
+    <p>
+      <a href="/zh-hant/">繁體中文</a> · <a href="/zh-hans/">简体中文</a> ·
+      <a href="/en/">English</a> · <a href="/ja/">日本語</a>
+    </p>
+  </body>
+</html>

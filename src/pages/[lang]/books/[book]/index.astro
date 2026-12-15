@@ -1,0 +1,134 @@
+---
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import LevelBadge from '../../../../components/LevelBadge.astro';
+import { LOCALES, LEVEL_NAMES, t, type Locale } from '../../../../i18n/ui';
+import { getBookEntry, getChapterEntries, levelRange, totalMinutes, chapterSlug } from '../../../../lib/content';
+
+export async function getStaticPaths() {
+  const { allEntries, splitId } = await import('../../../../lib/content');
+  const entries = await allEntries();
+  return entries
+    .filter((e) => splitId(e.id).file === 'book')
+    .map((e) => {
+      const p = splitId(e.id);
+      return { params: { lang: p.locale, book: p.book } };
+    });
+}
+
+const lang = Astro.params.lang as Locale;
+const bookSlug = Astro.params.book as string;
+const tr = t(lang);
+const levelNames = LEVEL_NAMES[lang];
+
+const bookEntry = await getBookEntry(lang, bookSlug);
+if (!bookEntry) throw new Error(`Book not found: ${bookSlug} (${lang})`);
+
+const chapters = await getChapterEntries(lang, bookSlug);
+const range = levelRange(chapters);
+const minutes = totalMinutes(chapters);
+const first = chapters[0];
+const book = bookEntry.data;
+
+const altLinks = LOCALES.map((l) => ({ lang: l, href: `/${l}/books/${bookSlug}/` }));
+---
+
+<BaseLayout lang={lang} title={book.title} description={book.summary} altLinks={altLinks}>
+  <div class="wrap">
+    <header class="book-hero">
+      <img
+        class="book-cover"
+        src={book.cover ?? '/covers/python-intro.svg'}
+        alt={book.title}
+        width="600"
+        height="800"
+      />
+
+      <div>
+        <LevelBadge level={range[0]} rangeEnd={range[1]} />
+        <h1 class="book-title">{book.title}</h1>
+        {book.subtitle && <p class="book-subtitle">{book.subtitle}</p>}
+        <p class="book-summary">{book.summary}</p>
+
+        <ul class="book-meta">
+          <li>
+            <span>{tr.bookLevelRange}：L{range[0]}–L{range[1]}</span>
+          </li>
+          <li>
+            <span>{chapters.length} {tr.chaptersLabel}</span>
+          </li>
+          <li>
+            <span>{tr.bookTotalMinutes} {minutes} {tr.minutesShort}</span>
+          </li>
+          <li>
+            <span>
+              {tr.bookPrereq}：{book.prereq.length ? book.prereq.join('、') : tr.bookPrereqNone}
+            </span>
+          </li>
+        </ul>
+
+        <div class="book-actions">
+          {
+            first && (
+              <a class="btn btn--primary" href={`/${lang}/books/${bookSlug}/${chapterSlug(first)}/`}>
+                {tr.bookStart}
+              </a>
+            )
+          }
+          <button
+            class="btn btn--ghost"
+            type="button"
+            data-favorite-book={bookSlug}
+            data-favorite-label={tr.favoriteLabel}
+            data-favorited-label={tr.favoritedLabel}
+            aria-pressed="false"
+          >
+            <span aria-hidden="true">🔖</span>
+            <span data-favorite-label>{tr.favoriteLabel}</span>
+          </button>
+          <button
+            class="btn btn--ghost"
+            type="button"
+            data-like-book={bookSlug}
+            data-like-label={tr.likeLabel}
+            data-liked-label={tr.likedLabel}
+            data-base-count="0"
+            aria-pressed="false"
+          >
+            <span aria-hidden="true">👍</span>
+            <span data-like-label>{tr.likeLabel}</span>
+            <span data-like-count>0</span>
+          </button>
+        </div>
+
+        <p class="book-note">
+          {book.tags.map((tag) => `#${tag}`).join(' ')}
+        </p>
+      </div>
+    </header>
+
+    <section class="section" style="padding-top: 0" aria-labelledby="toc-title">
+      <div class="toc-panel">
+        <h2 class="toc-panel__title" id="toc-title">{tr.bookToc}</h2>
+        <ol class="toc-list">
+          {
+            chapters.map((c, i) => (
+              <li>
+                <a href={`/${lang}/books/${bookSlug}/${chapterSlug(c)}/`}>
+                  <span class="toc-list__num">{String(i + 1).padStart(2, '0')}</span>
+                  <span class="toc-list__title">{c.data.title}</span>
+                  <LevelBadge
+                    level={c.data.level ?? 1}
+                    name={levelNames[(c.data.level ?? 1) - 1]}
+                  />
+                  <span class="toc-list__time">
+                    {c.data.minutes ?? ''} {c.data.minutes ? tr.minutesShort : ''}
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

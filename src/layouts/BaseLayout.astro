@@ -1,0 +1,349 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { LOCALES, LOCALE_META, t, type Locale } from '../i18n/ui';
+
+interface Props {
+  lang: Locale;
+  title: string;
+  description?: string;
+  altLinks?: { lang: Locale; href: string }[];
+}
+
+const { lang, title, description, altLinks = [] } = Astro.props;
+const tr = t(lang);
+const meta = LOCALE_META[lang];
+const pageTitle = title === tr.siteName ? `${tr.siteName} · BitStudy` : `${title} · ${tr.siteName}`;
+const descriptionText = description ?? tr.tagline;
+
+const alternates =
+  altLinks && altLinks.length ? altLinks : LOCALES.map((l) => ({ lang: l, href: `/${l}/` }));
+
+const site = Astro.site ?? new URL('https://bitstudy.example');
+const canonical = new URL(Astro.url.pathname, site).href;
+
+const uiConfig = {
+  quizCheck: tr.quizCheck,
+  quizRetry: tr.quizRetry,
+  quizScore: tr.quizScore,
+  quizUnanswered: tr.quizUnanswered,
+  themeToLight: tr.themeToLight,
+  themeToDark: tr.themeToDark,
+};
+---
+
+<!doctype html>
+<html lang={meta.htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={descriptionText} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonical} />
+    {
+      alternates.map((a) => (
+        <link
+          rel="alternate"
+          hreflang={LOCALE_META[a.lang].htmlLang}
+          href={new URL(a.href, site).href}
+        />
+      ))
+    }
+    <link rel="alternate" hreflang="x-default" href={new URL(alternates[0].href, site).href} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={descriptionText} />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#0c6b5d" />
+
+    <script is:inline>
+      (function () {
+        try {
+          var theme = localStorage.getItem('bitstudy:theme');
+          if (!theme) {
+            theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          }
+          document.documentElement.dataset.theme = theme;
+        } catch (e) {}
+      })();
+    </script>
+    <script type="application/json" id="bs-i18n" set:html={JSON.stringify(uiConfig)} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{tr.skipToContent}</a>
+    <Header lang={lang} altLinks={alternates} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+
+    <script>
+      // ────────────────────────────────────────────────────────────────
+      // 位元書房 client script（全站共用）
+      // 1) 深色模式 2) 記住語言 3) 小測／大測互動 4) 讚／收藏（本機）
+      // 5) 閱讀進度（本機）
+      // ────────────────────────────────────────────────────────────────
+
+      const cfgNode = document.getElementById('bs-i18n');
+      const cfg = cfgNode ? JSON.parse(cfgNode.textContent || '{}') : {};
+
+      const store = {
+        get(key, fallback) {
+          try {
+            const raw = localStorage.getItem(key);
+            return raw ? JSON.parse(raw) : fallback;
+          } catch (e) {
+            return fallback;
+          }
+        },
+        set(key, value) {
+          try {
+            localStorage.setItem(key, JSON.stringify(value));
+          } catch (e) {}
+        },
+      };
+
+      /* ---------- 1) theme ---------- */
+      const root = document.documentElement;
+
+      function syncThemeButton() {
+        const btn = document.querySelector('[data-theme-toggle]');
+        if (!btn) return;
+        const dark = root.dataset.theme === 'dark';
+        btn.setAttribute(
+          'aria-label',
+          (dark ? btn.dataset.labelLight : btn.dataset.labelDark) || 'Toggle theme'
+        );
+      }
+      syncThemeButton();
+
+      document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+          root.dataset.theme = next;
+          try {
+            localStorage.setItem('bitstudy:theme', next);
+          } catch (e) {}
+          syncThemeButton();
+        });
+      });
+
+      /* ---------- 2) remember language + close menu on outside click ---------- */
+      document.querySelectorAll('a[data-lang-link]').forEach((a) => {
+        a.addEventListener('click', () => {
+          try {
+            localStorage.setItem('bitstudy:lang', a.getAttribute('data-lang-link') || '');
+          } catch (e) {}
+        });
+      });
+
+      document.addEventListener('click', (e) => {
+        document.querySelectorAll('details.lang-menu[open]').forEach((d) => {
+          if (!d.contains(e.target)) d.removeAttribute('open');
+        });
+      });
+
+      /* ---------- 3) quiz / exam ---------- */
+      function initQuizzes() {
+        document.querySelectorAll('.callout--quiz, .callout--exam').forEach((box) => {
+          const lists = Array.from(box.querySelectorAll('ul')).filter((ul) =>
+            ul.querySelector('input[type="checkbox"]')
+          );
+          if (!lists.length) return;
+
+          const questions = lists.map((ul) => {
+            const inputs = Array.from(ul.querySelectorAll('input[type="checkbox"]'));
+            const correct = inputs.filter((i) => i.defaultChecked);
+
+            inputs.forEach((input) => {
+              input.disabled = false;
+              const li = input.closest('li');
+              if (li) {
+                const clone = li.cloneNode(true);
+                const clonedInput = clone.querySelector('input');
+                if (clonedInput) clonedInput.remove();
+                input.setAttribute('aria-label', (clone.textContent || '').trim().slice(0, 90));
+              }
+            });
+
+            return { ul, inputs, correct };
+          });
+
+          const controls = document.createElement('div');
+          controls.className = 'quiz-controls';
+
+          const checkBtn = document.createElement('button');
+          checkBtn.type = 'button';
+          checkBtn.className = 'btn btn--primary btn--small';
+          checkBtn.textContent = cfg.quizCheck || 'Check answers';
+
+          const retryBtn = document.createElement('button');
+          retryBtn.type = 'button';
+          retryBtn.className = 'btn btn--ghost btn--small';
+          retryBtn.textContent = cfg.quizRetry || 'Try again';
+          retryBtn.hidden = true;
+
+          const result = document.createElement('span');
+          result.className = 'quiz-result';
+          result.setAttribute('role', 'status');
+          result.setAttribute('aria-live', 'polite');
+
+          controls.append(checkBtn, retryBtn, result);
+          box.append(controls);
+
+          function clearMarks() {
+            questions.forEach((q) => {
+              q.ul
+                .querySelectorAll('li')
+                .forEach((li) => li.classList.remove('is-correct', 'is-wrong', 'reveal-correct'));
+            });
+            result.textContent = '';
+            result.removeAttribute('data-state');
+          }
+
+          questions.forEach((q) => {
+            q.inputs.forEach((input) => {
+              input.addEventListener('change', () => {
+                clearMarks();
+                retryBtn.hidden = true;
+              });
+            });
+          });
+
+          checkBtn.addEventListener('click', () => {
+            let answered = 0;
+            let correctCount = 0;
+
+            questions.forEach((q) => {
+              const chosen = q.inputs.filter((i) => i.checked);
+              if (chosen.length) answered += 1;
+              const isCorrect =
+                chosen.length > 0 &&
+                chosen.every((i) => i.defaultChecked) &&
+                q.correct.every((i) => i.checked);
+              if (isCorrect) correctCount += 1;
+
+              q.ul
+                .querySelectorAll('li')
+                .forEach((li) => li.classList.remove('is-correct', 'is-wrong', 'reveal-correct'));
+              q.inputs.forEach((i) => {
+                const li = i.closest('li');
+                if (!li) return;
+                if (i.checked) li.classList.add(i.defaultChecked ? 'is-correct' : 'is-wrong');
+                if (i.defaultChecked && !i.checked) li.classList.add('reveal-correct');
+              });
+            });
+
+            if (answered === 0) {
+              result.textContent = cfg.quizUnanswered || 'Pick an answer first.';
+              result.dataset.state = 'empty';
+              return;
+            }
+
+            result.textContent = (cfg.quizScore || '{correct} / {total}')
+              .replace('{correct}', String(correctCount))
+              .replace('{total}', String(questions.length));
+            result.removeAttribute('data-state');
+            retryBtn.hidden = false;
+          });
+
+          retryBtn.addEventListener('click', () => {
+            questions.forEach((q) => {
+              q.inputs.forEach((i) => {
+                i.checked = i.defaultChecked;
+              });
+            });
+            clearMarks();
+            retryBtn.hidden = true;
+          });
+        });
+      }
+      initQuizzes();
+
+      /* ---------- 4) like + favorite (local only until Phase 2 API) ---------- */
+      function initToggles() {
+        document.querySelectorAll('[data-like-book]').forEach((btn) => {
+          const slug = btn.getAttribute('data-like-book');
+          const likes = store.get('bitstudy:likes', {});
+          const label = btn.querySelector('[data-like-label]');
+          const count = btn.querySelector('[data-like-count]');
+
+          const render = () => {
+            const on = !!likes[slug];
+            btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+            if (label) label.textContent = on ? btn.dataset.likedLabel : btn.dataset.likeLabel;
+            if (count) {
+              count.textContent = String(Number(btn.dataset.baseCount || 0) + (on ? 1 : 0));
+            }
+          };
+          render();
+
+          btn.addEventListener('click', () => {
+            if (likes[slug]) delete likes[slug];
+            else likes[slug] = true;
+            store.set('bitstudy:likes', likes);
+            render();
+          });
+        });
+
+        document.querySelectorAll('[data-favorite-book]').forEach((btn) => {
+          const slug = btn.getAttribute('data-favorite-book');
+          let favs = store.get('bitstudy:favorites', []);
+          if (!Array.isArray(favs)) favs = [];
+          const label = btn.querySelector('[data-favorite-label]');
+
+          const render = () => {
+            const on = favs.includes(slug);
+            btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+            if (label) {
+              label.textContent = on ? btn.dataset.favoritedLabel : btn.dataset.favoriteLabel;
+            }
+          };
+          render();
+
+          btn.addEventListener('click', () => {
+            if (favs.includes(slug)) favs = favs.filter((s) => s !== slug);
+            else favs = [...favs, slug];
+            store.set('bitstudy:favorites', favs);
+            render();
+          });
+        });
+      }
+      initToggles();
+
+      /* ---------- 5) reading progress bar + remember last page ---------- */
+      const progressMetaNode = document.getElementById('bs-progress');
+      if (progressMetaNode) {
+        try {
+          const meta = JSON.parse(progressMetaNode.textContent || '{}');
+          const bar = document.querySelector('.reading-progress__bar');
+          let maxPct = 0;
+
+          const update = () => {
+            const doc = document.documentElement;
+            const max = doc.scrollHeight - window.innerHeight;
+            const pct = max > 0 ? Math.min(100, Math.max(0, Math.round((window.scrollY / max) * 100))) : 100;
+            if (bar) bar.style.width = pct + '%';
+            if (pct > maxPct) maxPct = pct;
+          };
+          update();
+          window.addEventListener('scroll', update, { passive: true });
+          window.addEventListener('resize', update);
+
+          const save = () => {
+            if (!meta.key) return;
+            const all = store.get('bitstudy:progress', {});
+            all[meta.key] = { ...meta, pct: maxPct, ts: Date.now() };
+            store.set('bitstudy:progress', all);
+          };
+          window.setTimeout(save, 2000);
+          window.addEventListener('pagehide', save);
+          document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') save();
+          });
+        } catch (e) {}
+      }
+    </script>
+  </body>
+</html>

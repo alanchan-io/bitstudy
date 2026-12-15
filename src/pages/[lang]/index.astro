@@ -1,0 +1,259 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LevelBadge from '../../components/LevelBadge.astro';
+import {
+  LOCALES,
+  LEVEL_NAMES,
+  LEVEL_DESCRIPTIONS,
+  altLinks,
+  t,
+  type Locale,
+} from '../../i18n/ui';
+import { tracks } from '../../data/tracks';
+import { paths } from '../../data/paths';
+import {
+  getBookEntries,
+  getChapterEntries,
+  levelRange,
+  totalMinutes,
+  splitId,
+  chapterSlug,
+} from '../../lib/content';
+
+export async function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Locale;
+const tr = t(lang);
+const levels = LEVEL_NAMES[lang];
+const levelDesc = LEVEL_DESCRIPTIONS[lang];
+
+const books = await getBookEntries(lang);
+const featured = books[0];
+const featuredSlug = featured ? splitId(featured.id).book : '';
+const featuredChapters = featured ? await getChapterEntries(lang, featuredSlug) : [];
+const featuredRange = levelRange(featuredChapters);
+const featuredMinutes = totalMinutes(featuredChapters);
+const firstChapter = featuredChapters[0] ? chapterSlug(featuredChapters[0]) : '';
+
+const levelSnippets = [
+  'print("Hello, world!")',
+  'for i in range(3):\n    print(i)',
+  'class Book:\n    ...',
+  'async def main():\n    await gather(...)',
+];
+---
+
+<BaseLayout lang={lang} title={tr.siteName} description={tr.tagline} altLinks={altLinks('/')}>
+  <section class="hero">
+    <div class="wrap hero__grid">
+      <div>
+        <h1 class="hero__title">{tr.heroTitle}</h1>
+        <p class="hero__lead">{tr.heroText}</p>
+        <div class="hero__actions">
+          {
+            featured && (
+              <a class="btn btn--primary" href={`/${lang}/books/${featuredSlug}/`}>
+                {tr.ctaStart}
+              </a>
+            )
+          }
+          <a class="btn btn--ghost" href="#tracks">{tr.ctaTracks}</a>
+        </div>
+      </div>
+
+      <div class="hero__art">
+        {
+          featured && (
+            <>
+              <img
+                class="hero__cover"
+                src={featured.data.cover ?? '/covers/python-intro.svg'}
+                alt={featured.data.title}
+                width="600"
+                height="800"
+              />
+              <span class="hero__badge">
+                {tr.featuredTitle} · L{featuredRange[0]}–L{featuredRange[1]}
+              </span>
+            </>
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="levels-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" id="levels-title">{tr.levelsTitle}</h2>
+          <p class="section-lead">{tr.levelsText}</p>
+        </div>
+      </div>
+
+      <div class="levels">
+        {
+          [1, 2, 3, 4].map((lv, i) => (
+            <div class={`level-card level-card--${lv}`}>
+              <span class="level-card__tag">L{lv}</span>
+              <span class="level-card__name">{levels[i]}</span>
+              <pre class="level-card__snippet"><code>{levelSnippets[i]}</code></pre>
+              <p class="level-card__desc">{levelDesc[i]}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="shelf-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" id="shelf-title">{tr.shelfTitle}</h2>
+        </div>
+      </div>
+      <p class="shelf-hint">{tr.shelfHint}</p>
+
+      <ul class="shelf">
+        {
+          tracks.map((track, i) => (
+            <li class="shelf__item">
+              <a
+                class="spine"
+                style={`--hue:${track.hue}`}
+                href={`/${lang}/tracks/${track.id}/`}
+                title={track.name[lang]}
+              >
+                <span class="spine__num">{String(i + 1).padStart(2, '0')}</span>
+                <span class="spine__name">{track.name[lang]}</span>
+                <span class="spine__icon" aria-hidden="true">
+                  {track.icon}
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  {
+    featured && (
+      <section class="section" aria-labelledby="featured-title">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title" id="featured-title">
+                {tr.featuredTitle}
+              </h2>
+              <p class="section-lead">{tr.featuredNote}</p>
+            </div>
+          </div>
+
+          <div class="featured">
+            <a class="featured__cover-link" href={`/${lang}/books/${featuredSlug}/`}>
+              <img
+                class="featured__cover"
+                src={featured.data.cover ?? '/covers/python-intro.svg'}
+                alt={featured.data.title}
+                width="600"
+                height="800"
+              />
+            </a>
+
+            <div>
+              <LevelBadge level={featuredRange[0]} rangeEnd={featuredRange[1]} />
+              <h3 class="featured__title">{featured.data.title}</h3>
+              {featured.data.subtitle && <p class="featured__subtitle">{featured.data.subtitle}</p>}
+              <p class="featured__summary">{featured.data.summary}</p>
+              <div class="featured__meta">
+                <span>
+                  {featuredChapters.length} {tr.chaptersLabel}
+                </span>
+                <span aria-hidden="true">·</span>
+                <span>
+                  {featuredMinutes} {tr.minutesShort}
+                </span>
+                <span aria-hidden="true">·</span>
+                <span>{featured.data.tags.join(' · ')}</span>
+              </div>
+              <div class="featured__actions">
+                <a class="btn btn--primary" href={`/${lang}/books/${featuredSlug}/`}>
+                  {tr.bookStart}
+                </a>
+                {firstChapter && (
+                  <a
+                    class="btn btn--ghost"
+                    href={`/${lang}/books/${featuredSlug}/${firstChapter}/`}
+                  >
+                    {tr.bookToc} →
+                  </a>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section" id="tracks" aria-labelledby="tracks-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" id="tracks-title">{tr.tracksTitle}</h2>
+          <p class="section-lead">{tr.tracksText}</p>
+        </div>
+      </div>
+
+      <ol class="track-index">
+        {
+          tracks.map((track, i) => (
+            <li>
+              <a href={`/${lang}/tracks/${track.id}/`}>
+                <span class="track-index__num">{String(i + 1).padStart(2, '0')}</span>
+                <span class="track-index__name">
+                  <span aria-hidden="true">{track.icon} </span>
+                  {track.name[lang]}
+                </span>
+                <span class="track-index__desc">{track.description[lang]}</span>
+                <span class="track-index__go" aria-hidden="true">
+                  →
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="paths-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" id="paths-title">{tr.pathsTitle}</h2>
+          <p class="section-lead">{tr.pathsText}</p>
+        </div>
+        <a class="section-head__link" href={`/${lang}/paths/`}>{tr.pathsCta}</a>
+      </div>
+
+      <ul class="path-list">
+        {
+          paths.slice(0, 3).map((p) => (
+            <li class="path-card">
+              <span class="path-card__icon" aria-hidden="true">
+                {p.icon}
+              </span>
+              <h3 class="path-card__name">{p.name[lang]}</h3>
+              <p class="path-card__desc">{p.description[lang]}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</BaseLayout>

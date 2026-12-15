@@ -1,0 +1,27 @@
+---
+import { t, type Locale } from '../i18n/ui';
+import { SITE } from '../config';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const tr = t(lang);
+---
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="site-footer__grid">
+      <div>
+        <div class="footer-brand">{tr.siteName} <span class="muted">· BitStudy</span></div>
+        <p class="footer-text">{tr.footerText}</p>
+      </div>
+      <div class="footer-meta">
+        <span>{tr.footerLicense}</span>
+        <a href={SITE.github} rel="noopener">{tr.footerOpen}</a>
+      </div>
+    </div>
+    <div class="footer-legal">© 2026 {tr.siteName} · Content {SITE.licenseContent} · Code {SITE.licenseCode}</div>
+  </div>
+</footer>
