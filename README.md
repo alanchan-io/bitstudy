@@ -178,7 +178,7 @@ npx wrangler d1 execute bitstudy-db --remote --file=migrations/0001_init.sql   #
 npx wrangler deploy
 ```
 
-- `wrangler.jsonc`：`main: worker/index.js`、`assets.directory: ./dist`、D1 binding `DB`、var `AUTH_DEV_MODE`。
+- `wrangler.jsonc`：`main: worker/index.js`、`assets.directory: ./dist`、D1 binding `DB`、`vars.MAIL_FROM`；寄信需 `wrangler secret put RESEND_API_KEY`（未設定時登入功能停用）。
 - 沒有 Cloudflare 登入時可用 `npx wrangler deploy --temporary`（temporary account，60 分鐘內以 claim URL 認領）。
 - 可選登入的設定、API、環境變數詳見 `docs/optional-login.md`。
 - 上線前記得改 `astro.config.mjs` 的 `site` 與 `src/config.ts` 的 `SITE.github`。

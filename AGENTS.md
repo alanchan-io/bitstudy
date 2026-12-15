@@ -33,7 +33,7 @@ python3 scripts/validate-content.py         # 內容結構檢查（frontmatter�
 python3 scripts/validate-translations.py    # 四語譯文與 zh-hant 結構一致
 
 npx wrangler d1 execute bitstudy-db --local --file=migrations/0001_init.sql   # 本機 D1 建表
-npx wrangler dev     # Worker＋D1＋靜態網站（http://localhost:8787；AUTH_DEV_MODE 會回傳驗證碼）
+npx wrangler dev     # Worker＋D1＋靜態網站（http://localhost:8787；未設 RESEND_API_KEY 時 /api/auth/request-code 回 503）
 ```
 
 改完東西**一定要 build 通過**才算完成。`node_modules`、`dist`、`.astro`、`.wrangler`、`.dev.vars` 不要 commit（已在 `.gitignore`）。
@@ -210,7 +210,7 @@ summary: 一句話說明
   4. 讚（`bitstudy:likes`）、收藏（`bitstudy:favorites`）— 只存本機
   5. 閱讀進度條 + 紀錄（`bitstudy:progress`，章節頁有 `<script id="bs-progress" type="application/json">`）
   6. 可選登入同步（`window.BitStudySync`）：登入後 `bitstudy:auth` 記住使用者；`GET/PUT /api/sync` 與 localStorage 合併（讚／收藏取聯集、進度取 ts 較新）；讚／收藏／進度變更後 800ms debounce 上傳
-- 帳號頁 `/[lang]/account/`：Email → `POST /api/auth/request-code` → `POST /api/auth/verify`（HttpOnly cookie `bs_session`）→ 登入／登出／立即同步。測試站有 `AUTH_DEV_MODE=1`，驗證碼直接顯示在畫面上。
+- 帳號頁 `/[lang]/account/`：Email → `POST /api/auth/request-code` → `POST /api/auth/verify`（HttpOnly cookie `bs_session`）→ 登入／登出／立即同步。**`AUTH_DEV_MODE` 已移除**：未設定 `RESEND_API_KEY` 時 request-code 回 503 `email_not_configured`，帳號頁顯示「登入功能尚未開放」。要啟用寄信：`wrangler secret put RESEND_API_KEY`（Resend）＋ `wrangler.jsonc` 的 `vars.MAIL_FROM`。
 - 章節頁「建議修改／這頁有問題」目前連到 `SITE.github` 的 edit / issues URL（`src/config.ts` 的 `SITE.github`，現為 alanchan20121201-prog/bitstudy）——正式 PR／Issue 流程未做。
 - UI 字串：`src/i18n/ui.ts` 的 `ui[locale]`（型別 `UiStrings` 由 zh-hant 推導，新增 key 要四語都補）。
 - 頁面 `altLinks`（語言切換）：每個頁面自己傳 `LOCALES.map(l => ({lang, href}))`。
@@ -228,7 +228,7 @@ summary: 一句話說明
     ```
     （或 remote 已設定；不要 token 寫進 repo 檔案。）
   - commit 後不需要使用者手動做任何事。
-- **Cloudflare**：`wrangler.jsonc`：`name: bitstudy`、`main: worker/index.js`、`assets.directory: ./dist`（binding `ASSETS`）、`d1_databases`（binding `DB`，database `bitstudy-db`，id `18590fb2-57d2-43ff-8757-112f4e15c354`）、`vars.AUTH_DEV_MODE = "1"`。
+- **Cloudflare**：`wrangler.jsonc`：`name: bitstudy`、`main: worker/index.js`、`assets.directory: ./dist`（binding `ASSETS`）、`d1_databases`（binding `DB`，database `bitstudy-db`，id `18590fb2-57d2-43ff-8757-112f4e15c354`）、`vars.MAIL_FROM`（寄件者，要配合 `RESEND_API_KEY` secret）。
   - 使用者帳號：`npx wrangler login` → `npx wrangler deploy`。
   - 沙箱內若沒有 Cloudflare 憑證：`npx wrangler deploy --temporary` 可免登入部署到 temporary account（60 分鐘內要打開 claim URL 認領）。**temporary account 的 `apiToken`／account id 會存在 `~/.config/.wrangler/wrangler-temporary-account.toml`**，可拿來 `CLOUDFLARE_API_TOKEN=… CLOUDFLARE_ACCOUNT_ID=… npx wrangler d1 create bitstudy-db`、`d1 execute --remote` 等（實測可行）。部署後新 URL 可能先回 `error code: 1042` 一兩分鐘才生效。
   - 目前網站部署在 temporary account「Friendly Stretch」：<https://bitstudy.friendly-stretch-f9e.workers.dev>（claim URL 見 `~/.config/.wrangler/wrangler-temporary-account.toml` 的 `[claim]`）。
@@ -247,7 +247,7 @@ summary: 一句話說明
 - `astro build` 157 頁通過；`scripts/validate-*.py` 通過；部署於 <https://bitstudy.friendly-stretch-f9e.workers.dev>。
 
 **下一步（優先順序）**
-1. 設定 Resend 寄信（`wrangler secret put RESEND_API_KEY`、`MAIL_FROM`）、拿掉 `AUTH_DEV_MODE`；設定 `AUTH_PEPPER`。
+1. 設定 Resend 寄信（`wrangler secret put RESEND_API_KEY`、`MAIL_FROM`）；設定 `AUTH_PEPPER`。
 2. 站長 admin 後台（數據儀表板、註冊數、提案審核 diff、使用者、**直接線上編輯書** → GitHub commit）。
 3. GitHub PR 建議修改流程 + Issue 回報。
 4. Durable Objects 即時在線人數 / 即時按讚。

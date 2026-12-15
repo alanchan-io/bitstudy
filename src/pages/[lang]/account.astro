@@ -27,6 +27,7 @@ const tr = t(lang);
       data-msg-sending={tr.accountSending}
       data-msg-dev-code={tr.accountDevCode}
       data-msg-sync-done={tr.accountSyncDone}
+      data-msg-email-not-configured={tr.accountEmailNotConfigured}
     >
       <p class="account-status" data-account-status role="status" aria-live="polite"></p>
 
@@ -176,6 +177,8 @@ const tr = t(lang);
             setStatus(msg('code-sent'));
           }
           if (codeInput) codeInput.focus();
+        } else if (data.error === 'email_not_configured') {
+          setStatus(msg('email-not-configured'));
         } else if (data.error === 'rate_limited') {
           setStatus(msg('rate-limited'));
         } else {

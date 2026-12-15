@@ -286,7 +286,9 @@ const levelSnippets = [
               <span class="path-card__icon" aria-hidden="true">
                 {p.icon}
               </span>
-              <h3 class="path-card__name">{p.name[lang]}</h3>
+              <h3 class="path-card__name">
+                <a href={`/${lang}/paths/#${p.id}`}>{p.name[lang]}</a>
+              </h3>
               <p class="path-card__desc">{p.description[lang]}</p>
             </li>
           ))

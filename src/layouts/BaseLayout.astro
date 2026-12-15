@@ -158,6 +158,7 @@ const uiConfig = {
 
             inputs.forEach((input) => {
               input.disabled = false;
+              input.checked = false; // 正確答案存在 defaultChecked，畫面上先不顯示
               const li = input.closest('li');
               if (li) {
                 const clone = li.cloneNode(true);
@@ -251,7 +252,7 @@ const uiConfig = {
           retryBtn.addEventListener('click', () => {
             questions.forEach((q) => {
               q.inputs.forEach((i) => {
-                i.checked = i.defaultChecked;
+                i.checked = false;
               });
             });
             clearMarks();
@@ -450,6 +451,30 @@ const uiConfig = {
       };
 
       initSync();
+
+      /* ---------- 7) scroll reveal（進場動畫；尊重 prefers-reduced-motion） ---------- */
+      function initReveal() {
+        if (!('IntersectionObserver' in window)) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const targets = Array.from(
+          document.querySelectorAll('.section, .book-hero, .page-head, .account-card')
+        );
+        if (!targets.length) return;
+        targets.forEach((el) => el.classList.add('reveal'));
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-in');
+                io.unobserve(entry.target);
+              }
+            });
+          },
+          { rootMargin: '0px 0px -6% 0px', threshold: 0.06 }
+        );
+        targets.forEach((el) => io.observe(el));
+      }
+      initReveal();
     </script>
   </body>
 </html>

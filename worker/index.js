@@ -6,8 +6,9 @@
  *
  * 需要設定的東西（見 docs/optional-login.md）：
  *   - D1 binding：`DB`（migrations/0001_init.sql 建表）
- *   - 可選 secrets：AUTH_PEPPER（雜湊用鹽）、RESEND_API_KEY + MAIL_FROM（寄信）
- *   - 可選 var：AUTH_DEV_MODE=1 → 沒有寄信服務時，直接把驗證碼回傳給前端（僅供測試）
+ *   - secrets：RESEND_API_KEY（寄信服務；未設定時登入功能停用）＋ MAIL_FROM（寄件者）
+ *   - 可選 secret：AUTH_PEPPER（雜湊用鹽）
+ * 注意：已移除 AUTH_DEV_MODE（以前會把驗證碼回傳前端，任何人都能用别人的 email 登入）。
  */
 
 const SESSION_COOKIE = 'bs_session';
@@ -191,6 +192,12 @@ async function requestCode(request, env) {
   const email = normalizeEmail(body.email);
   if (!email) return json({ ok: false, error: 'invalid_email' }, 400);
 
+  // 冇設定寄信服務（RESEND_API_KEY）→ 登入功能停用。
+  // （以前有個 AUTH_DEV_MODE 捷徑會把驗證碼直接回傳前端，等於任何人都可以用別人的 email 登入，已移除。）
+  if (!env.RESEND_API_KEY) {
+    return json({ ok: false, error: 'email_not_configured' }, 503);
+  }
+
   const pepper = pepperOf(env);
   const emailHash = await sha256Hex(email);
   const ipHash = await ipHashOf(request, env);
@@ -251,17 +258,12 @@ async function requestCode(request, env) {
     if (!resp.ok) console.error('resend error', resp.status, await resp.text());
   }
 
-  // 沒有寄信服務時：只有在 AUTH_DEV_MODE=1 才把驗證碼回傳給前端（方便測試，勿在正式環境開啟）
-  const devMode = env.AUTH_DEV_MODE === '1' || env.AUTH_DEV_MODE === 'true';
-  const exposeCode = !sent && devMode;
+  // 寄信失敗就回報失敗（唔好靜靜雞當成功）
+  if (!sent) {
+    return json({ ok: false, error: 'send_failed' }, 502);
+  }
 
-  return json({
-    ok: true,
-    sent,
-    dev: exposeCode,
-    ...(exposeCode ? { code } : {}),
-    expiresInMinutes: OTP_TTL_MIN,
-  });
+  return json({ ok: true, sent: true, expiresInMinutes: OTP_TTL_MIN });
 }
 
 /* ───────────────────────── auth: verify code ───────────────────────── */

@@ -26,7 +26,7 @@ const tr = t(lang);
     <ul class="path-list">
       {
         paths.map((p) => (
-          <li class="path-card">
+          <li class="path-card" id={p.id}>
             <span class="path-card__icon" aria-hidden="true">
               {p.icon}
             </span>
@@ -34,12 +34,23 @@ const tr = t(lang);
             <p class="path-card__desc">{p.description[lang]}</p>
             <ol class="path-steps">
               {p.steps.map((s) => (
-                <li>{s.title[lang]}</li>
+                <li>
+                  {s.book ? (
+                    <a href={`/${lang}/books/${s.book}/`}>{s.title[lang]}</a>
+                  ) : (
+                    <span class="path-step--soon" title={tr.comingSoon}>
+                      {s.title[lang]}
+                    </span>
+                  )}
+                </li>
               ))}
             </ol>
             <p class="path-card__soon">
               {p.steps.length} {tr.pathsStepCount} · {tr.pathsComing}
             </p>
+            <a class="path-card__track" href={`/${lang}/tracks/${p.track}/`}>
+              {tr.pathsSeeTrack} <span aria-hidden="true">→</span>
+            </a>
           </li>
         ))
       }

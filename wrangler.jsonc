@@ -17,9 +17,10 @@
       "database_id": "18590fb2-57d2-43ff-8757-112f4e15c354"
     }
   ],
-  // 尚未設定寄信服務（RESEND_API_KEY）時，讓 API 直接把驗證碼回傳給前端，方便測試。
-  // 正式上線請移除這個 var，並用 `wrangler secret put RESEND_API_KEY` 設定寄信金鑰。
+  // 寄信（Email OTP）：`wrangler secret put RESEND_API_KEY`（Resend）；寄件者用下面的 MAIL_FROM。
+  // 未設定 RESEND_API_KEY 時，登入 API 會回 503 email_not_configured（登入功能停用；看書不受影響）。
+  // （已移除 AUTH_DEV_MODE：之前它會把驗證碼直接回傳前端，任何人有别人的 email 就可以登入。）
   "vars": {
-    "AUTH_DEV_MODE": "1"
+    "MAIL_FROM": "BitStudy <onboarding@resend.dev>"
   }
 }

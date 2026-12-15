@@ -1,13 +1,16 @@
 import type { Locale } from '../i18n/ui';
 
 export interface PathStep {
-  /** 書的 slug（目前只做說明用；未來會連到實際章節） */
   title: Record<Locale, string>;
+  /** 對應的書（book slug）；有填就變成連到書本頁的連結 */
+  book?: string;
 }
 
 export interface LearningPath {
   id: string;
   icon: string;
+  /** 對應的方向（track id）；用來連到方向頁 */
+  track: string;
   name: Record<Locale, string>;
   description: Record<Locale, string>;
   steps: PathStep[];
@@ -16,6 +19,7 @@ export interface LearningPath {
 export const paths: LearningPath[] = [
   {
     id: 'beginner-14-days',
+    track: 'basics',
     icon: '🚀',
     name: {
       'zh-hant': '電腦新手 14 天',
@@ -37,6 +41,7 @@ export const paths: LearningPath[] = [
   },
   {
     id: 'hardware-diy',
+    track: 'hardware',
     icon: '🛠️',
     name: {
       'zh-hant': '硬體 DIY 玩家',
@@ -58,6 +63,7 @@ export const paths: LearningPath[] = [
   },
   {
     id: 'frontend',
+    track: 'web',
     icon: '🎨',
     name: {
       'zh-hant': '網頁前端工程師',
@@ -80,6 +86,7 @@ export const paths: LearningPath[] = [
   },
   {
     id: 'backend-data',
+    track: 'programming',
     icon: '🗄️',
     name: {
       'zh-hant': '後端與資料庫',
@@ -94,7 +101,8 @@ export const paths: LearningPath[] = [
       ja: 'Python、SQL、バックエンド開発からクラウドデプロイまで。',
     },
     steps: [
-      { title: { 'zh-hant': 'Python 入門', 'zh-hans': 'Python 入门', en: 'Python Basics', ja: 'Python 入門' } },
+      { title: { 'zh-hant': 'Python 入門', 'zh-hans': 'Python 入门', en: 'Python Basics', ja: 'Python 入門' }, book: 'python-intro' },
+      { title: { 'zh-hant': 'Python 進階', 'zh-hans': 'Python 进阶', en: 'Python Advanced', ja: 'Python 応用' }, book: 'python-advanced' },
       { title: { 'zh-hant': 'SQL 與關聯式資料庫', 'zh-hans': 'SQL 与关系型数据库', en: 'SQL & Relational Databases', ja: 'SQL とリレーショナルデータベース' } },
       { title: { 'zh-hant': '後端開發與資料庫', 'zh-hans': '后端开发与数据库', en: 'Back-end Development & Databases', ja: 'バックエンド開発とデータベース' } },
       { title: { 'zh-hant': '雲端平台入門', 'zh-hans': '云平台入门', en: 'Cloud Platforms 101', ja: 'クラウドプラットフォーム入門' } },
@@ -102,6 +110,7 @@ export const paths: LearningPath[] = [
   },
   {
     id: 'security',
+    track: 'security',
     icon: '🛡️',
     name: {
       'zh-hant': '資安入門到實務',
@@ -123,6 +132,7 @@ export const paths: LearningPath[] = [
   },
   {
     id: 'ai-literacy',
+    track: 'ai',
     icon: '🤖',
     name: {
       'zh-hant': 'AI 素養與應用',
@@ -144,6 +154,7 @@ export const paths: LearningPath[] = [
   },
   {
     id: 'sysadmin-cloud',
+    track: 'sysadmin',
     icon: '☁️',
     name: {
       'zh-hant': '伺服器與雲端管理',

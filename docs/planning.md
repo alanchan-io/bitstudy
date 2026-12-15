@@ -847,12 +847,12 @@ bitstudy/
 - API：`/api/health`、`/api/auth/request-code`、`/api/auth/verify`、`/api/auth/logout`、`/api/me`、`/api/sync`（GET／PUT）。
 - 前端：`/[lang]/account/` 帳號頁（Email → 6 位數驗證碼 → 登入）、Header 新增「帳號」；`BaseLayout.astro` 第 6 段 script 自動同步（登入後 pull → merge → push；讚／收藏／進度變更後 debounce push）。
 - 四語 i18n 新增 19 個帳號相關字串。
-- 寄信：可選 Resend（`RESEND_API_KEY`）；目前測試站以 `AUTH_DEV_MODE=1` 在畫面上直接顯示驗證碼（詳見 `docs/optional-login.md`）。
+- 寄信：Resend（`RESEND_API_KEY`）。**已移除 `AUTH_DEV_MODE`**（曾用來把驗證碼直接回傳畫面，等於任何人可用别人的 email 登入）；未設定 `RESEND_API_KEY` 時登入功能停用（503 `email_not_configured`）。詳見 `docs/optional-login.md`。
 - `wrangler.jsonc` 加入 `main`、`assets.binding: ASSETS`、`d1_databases`（temporary account 的資料庫已建好並套用 schema）。
 
 ### 11.4 下一步
 
-1. 設定 Resend 寄信（`wrangler secret put RESEND_API_KEY`）並移除 `AUTH_DEV_MODE`。
+1. 設定 Resend 寄信（`wrangler secret put RESEND_API_KEY`）。
 2. 站長 admin 後台（儀表板、註冊數、提案審核、直接線上編輯書）→ 需 admin 驗證。
 3. GitHub PR 建議修改流程、Issue 回報。
 4. Durable Objects：即時在線人數／即時按讚。

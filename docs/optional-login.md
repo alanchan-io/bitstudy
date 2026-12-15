@@ -9,7 +9,7 @@
    │
    └──(fetch /api/*)──▶ worker/index.js ──▶ D1 (env.DB)
                                 │
-                                └──(寄信) Resend API（可選；沒設定時用 AUTH_DEV_MODE 直接回傳驗證碼）
+                                └──(寄信) Resend API（未設定 RESEND_API_KEY 時登入停用，回 503 email_not_configured）
 ```
 
 - Worker 入口：`worker/index.js`（`wrangler.jsonc` 的 `main`）。
@@ -47,9 +47,15 @@
 | `AUTH_PEPPER` | secret（建議） | 雜湊 IP／驗證碼用的鹽；沒設時用預設值（正式環境請設定） |
 | `RESEND_API_KEY` | secret（可選） | 設定後會用 [Resend](https://resend.com) 寄驗證碼信 |
 | `MAIL_FROM` | var（可選） | 寄件者，例如 `BitStudy <login@你的網域>` |
-| `AUTH_DEV_MODE` | var | `"1"` 時，若沒有寄信服務就把驗證碼直接回傳給前端（**只供測試，正式環境請移除**） |
+| ~~`AUTH_DEV_MODE`~~ | — | **已移除（2026-12-15 晚）**：呢個 var 會令 API 直接把驗證碼回傳前端，等於任何人都可以用別人的 email 登入；現在冇 `RESEND_API_KEY` 就一律回 503 `email_not_configured`（登入功能停用）。 |
 
-> 目前部署的測試站有設 `AUTH_DEV_MODE = "1"`（`wrangler.jsonc`）：按「寄送驗證碼」後，畫面上會直接顯示驗證碼，方便試玩。要真的寄 Email，請設 `RESEND_API_KEY` 並把 `AUTH_DEV_MODE` 拿掉。
+> **目前狀態（2026-12-15 晚）**：`RESEND_API_KEY` 尚未設定，所以測試站的登入功能停用 —— 在帳號頁按「寄送驗證碼」會見到「登入功能尚未開放：站長還沒有設定寄信服務。」（503 `email_not_configured`）。
+>
+> 要開啟真正的 Email 驗證碼：
+> 1. 到 [resend.com](https://resend.com) 註冊（免費，每日 100 封），建立 API key。
+> 2. `npx wrangler secret put RESEND_API_KEY`，貼上 key。
+> 3. （可選）設定寄件者：`wrangler.jsonc` 的 `vars.MAIL_FROM`（用 Resend 測試網域可先用 `BitStudy <onboarding@resend.dev>`，寄去註冊 Resend 那個 email）。
+> 4. `npx wrangler deploy` 重新部署。
 
 ## 第一次部署（或換帳號）的步驟
 
@@ -74,7 +80,7 @@ npx wrangler deploy --temporary   # 會建立／重用 temporary account，印�
 
 ```bash
 npx wrangler d1 execute bitstudy-db --local --file=migrations/0001_init.sql
-npx wrangler dev            # http://localhost:8787 ，AUTH_DEV_MODE 會回傳驗證碼
+npx wrangler dev            # http://localhost:8787 （未設 RESEND_API_KEY 時 /api/auth/request-code 會回 503）
 ```
 
 ## 前端行為

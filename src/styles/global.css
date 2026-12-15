@@ -27,13 +27,18 @@
   --lv3: #6f46bd;
   --lv4: #a82b52;
 
-  /* typography */
-  --font-serif: 'Noto Serif TC', 'Songti TC', 'PMingLiU', 'Hiragino Mincho ProN',
-    'Yu Mincho', Georgia, 'Times New Roman', serif;
-  --font-sans: 'Inter', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei',
-    'Hiragino Sans', 'Yu Gothic UI', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo,
-    Consolas, monospace;
+  /* typography
+     拉丁字先列（Inter／Georgia／JetBrains Mono），CJK 再依 html[lang] 補上（見下方）。
+     注意：
+     - 唔好把 ui-monospace 排在 Consolas 前面：Windows 的 Chrome 會直接對應系統預設字型，
+       中文字機可能變成新細明體／宋體（睇落好似「冇套用等寬字」）。
+     - 唔好再用 PMingLiU（新細明體）做中文標題 fallback：舊點陣字喺大字號會好怪。 */
+  --font-serif: Georgia, 'Times New Roman', 'Noto Serif TC', 'Noto Serif SC', 'Noto Serif JP',
+    serif;
+  --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial,
+    'Noto Sans TC', 'Noto Sans SC', 'Noto Sans JP', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', 'Cascadia Mono', 'SF Mono', Menlo, Consolas,
+    'Liberation Mono', 'Courier New', monospace;
 
   /* shape & motion */
   --radius-sm: 8px;
@@ -49,6 +54,36 @@
   --step-2: clamp(1.45rem, 1.2rem + 1.2vw, 2.05rem);
   --step-3: clamp(2rem, 1.4rem + 2.6vw, 3.4rem);
   --step-4: clamp(2.3rem, 1.4rem + 4vw, 4.6rem);
+}
+
+/* 每個語言用自己語系的字型（依 <html lang>）。
+   Windows 中文機：標題 → Noto Serif TC（有裝先用）→ Songti TC（mac）→ Microsoft JhengHei
+   （唔會再跌落去 PMingLiU 舊點陣明體）；程式碼 → Consolas／Cascadia Code + JhengHei fallback。 */
+html[lang='zh-Hant'] {
+  --font-serif: Georgia, 'Times New Roman', 'Noto Serif TC', 'Source Han Serif TC', 'Songti TC',
+    'STSong', 'Microsoft JhengHei', serif;
+  --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, 'Noto Sans TC', 'PingFang TC',
+    'Microsoft JhengHei', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', 'Cascadia Mono', 'SF Mono', Menlo, Consolas,
+    'Liberation Mono', 'Microsoft JhengHei', 'PingFang TC', monospace;
+}
+
+html[lang='zh-Hans'] {
+  --font-serif: Georgia, 'Times New Roman', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC',
+    'STSong', 'SimSun', 'Microsoft YaHei', serif;
+  --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, 'Noto Sans SC', 'PingFang SC',
+    'Microsoft YaHei', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', 'Cascadia Mono', 'SF Mono', Menlo, Consolas,
+    'Liberation Mono', 'Microsoft YaHei', 'PingFang SC', monospace;
+}
+
+html[lang='ja'] {
+  --font-serif: Georgia, 'Times New Roman', 'Noto Serif JP', 'Hiragino Mincho ProN', 'Yu Mincho',
+    'YuMincho', 'MS PMincho', serif;
+  --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, 'Noto Sans JP', 'Hiragino Sans',
+    'Yu Gothic UI', 'Meiryo', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', 'Cascadia Mono', 'SF Mono', Menlo, Consolas,
+    'Liberation Mono', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic UI', monospace;
 }
 
 [data-theme='dark'] {
@@ -85,6 +120,51 @@ html {
   scroll-behavior: smooth;
 }
 
+/* --- view transitions（Chrome 等支援的瀏覽器會自動 fade；其他瀏覽器忽略） --- */
+@view-transition {
+  navigation: auto;
+}
+
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+::view-transition-old(root) {
+  animation: 140ms ease both vt-fade-out;
+}
+
+::view-transition-new(root) {
+  animation: 220ms ease both vt-fade-in;
+}
+
+/* --- scroll reveal（由 BaseLayout script 動態加 .reveal；冇 JS 或 reduced-motion 时保持可見） --- */
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.55s var(--ease), transform 0.55s var(--ease);
+}
+
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -110,6 +190,15 @@ body {
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+/* 程式碼：關掉連字（Cascadia Code 的 -> ≠ != 等連字會令初學者睇錯） */
+code,
+pre,
+kbd,
+samp {
+  font-variant-ligatures: none;
+  font-feature-settings: 'liga' 0, 'calt' 0;
 }
 
 main {
@@ -648,7 +737,7 @@ h4 {
 /* --- shelf (vertical book spines) ----------------------------------------- */
 
 .shelf-hint {
-  margin: -0.4rem 0 1rem;
+  margin: -0.4rem 0 0.3rem;
   color: var(--ink-soft);
   font-size: 0.9rem;
 }
@@ -658,9 +747,11 @@ h4 {
   align-items: flex-end;
   gap: 6px;
   margin: 0;
-  padding: 0 2px 0;
+  /* 上面留 14px：書脊 hover 時 translateY(-9px) 先唔會俾 overflow 裁走（之前會出垂直滾動條／被切） */
+  padding: 14px 2px 0;
   list-style: none;
   overflow-x: auto;
+  overflow-y: hidden;
   scrollbar-width: thin;
   border-bottom: 10px solid var(--ink);
 }
@@ -933,6 +1024,48 @@ h4 {
   padding-inline-start: 1.2rem;
   color: var(--ink-soft);
   font-size: 0.9rem;
+}
+
+.path-steps a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.18em;
+}
+
+.path-steps a:hover {
+  text-decoration-thickness: 0.12em;
+}
+
+.path-step--soon {
+  color: var(--ink-soft);
+  opacity: 0.72;
+}
+
+.path-card__name a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.path-card__name a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.18em;
+}
+
+.path-card__track {
+  margin-top: auto;
+  align-self: flex-start;
+  padding-top: 0.45rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.path-card__track:hover {
+  text-decoration: underline;
 }
 
 .path-card__soon {
@@ -1604,6 +1737,7 @@ h4 {
   padding: 0.32rem 0.5rem;
   border-radius: 8px;
   border: 1px solid transparent;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
 }
 
 .callout--quiz li:hover,
