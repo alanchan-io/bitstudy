@@ -6,9 +6,9 @@ minutes: 18
 summary: 'Use Thonny or an online browser tool to write your first program print("Hello, world!") — no terminal required at any point.'
 ---
 
-## 1-1 Coding tools that need no terminal
+## 1-1 Step 1: Choose a coding app (no terminal needed)
 
-Beginners **do not need a terminal** (command-line window). Install a graphical coding tool, or use an online tool directly in the browser, and you can start writing Python.
+**The first step is not memorising commands — it is choosing a coding app that suits you.** Beginners **do not need a terminal** (command-line window): install a graphical app or use an online browser tool, and you can start writing Python.
 
 Tools recommended in this course (see the full comparison in the [Tool guide](../../../tools/)):
 

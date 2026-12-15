@@ -104,6 +104,9 @@ const altLinks = LOCALES.map((l) => ({ lang: l, href: `/${l}/books/${bookSlug}/`
         <p class="book-note">
           {book.tags.map((tag) => `#${tag}`).join(' ')}
         </p>
+        <p class="book-note">
+          <a href={withBase(`/${lang}/tools/`)}>{tr.ctaTools} →</a>
+        </p>
       </div>
     </header>
 
