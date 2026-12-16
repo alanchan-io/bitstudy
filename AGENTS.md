@@ -15,13 +15,14 @@
 - 兩本書合起來涵蓋 L1–L4，且跨書難度不倒退（入門 L1–L2 → 進階 L3–L4）。**不可再把 L3–L4 內容放回《Python 入門》**（使用者明確要求：入門只教 L1–L2）。
 - **沒有讀者帳號**：全部內容免登入可讀；讚／收藏／進度存 localStorage。2026-12-16 v3.9 已整組移除讀者登入（Email OTP、`/api/auth/*`、`/api/me`、`/api/sync`）與 D1 同步。
 - **匿名回饋**（免登入）：章節頁「建議修改／回報問題」開啟對話框 → `POST /api/feedback` → D1 `feedback` 表（IP 雜湊限流每日 100 則）。
+- **建議修改 → 自動開 GitHub Pull Request**（v3.13，Worker 0.8.0）：章節頁「建議修改」開啟 Markdown 編輯器（`GET /api/suggest/source`）、送出 `POST /api/suggest` → Worker 用 GitHub API 建 `suggestion/<短碼>` 分支與 PR（需 Worker secret `GITHUB_TOKEN`）；站長後台可看 diff、合併（squash）或關閉（`GET /api/admin/proposals`、`POST /api/admin/proposal-action`）；限流每 IP 每日 5 件、全站每日 30 件（D1 `proposals`，migration `0006_proposals.sql`）。
 - **在線人數**（後台顯示）：前端 `POST /api/presence` 心跳（隨機訪客 ID ＋ 目前路徑，每 2 分鐘；D1 `presence` 表，5 分鐘內視為在線）。不顯示於公開頁面。
 - **站長後台** `/admin/`（`src/pages/admin.astro`，noindex）：以 `ADMIN_TOKEN` 金鑰登入（`POST /api/admin/login` → HttpOnly session `bs_session`，角色 `admin`）；顯示即時在線人數、線上頁面、註冊數、匿名回饋清單（可改狀態 new／reviewed／resolved／spam）與使用者清單。
 - **全站 toast**：回饋的 API 錯誤（429、5xx、網路）以 `window.BitStudyToast` 顯示四語訊息。在線心跳失敗不顯示提示。
 - **GitHub Pages 靜態鏡像備援**（`MIRROR=1`，`base: '/bitstudy/'`，無 API；見 `docs/hosting-fallback.md`）。
 - **站內搜尋** `/[lang]/search/`（四語）：建置時由 `src/pages/[lang]/search-index.json.ts` 產生 `/<lang>/search-index.json`（每語 305 筆，章首／`##`／`###` 為單位，含內文與程式碼）；前端支援多關鍵字（空格＝AND）、範圍（全部／文字／程式碼）、高亮與小節錨點跳轉；零後端，鏡像亦可用。
 - **AI 生成內容聲明**：全站頁尾（`Footer.astro` 的 `aiNoticeShort`）與「關於」頁（`aboutAiTitle`／`aboutAiText`）註明教材與網站內容由 AI 工具協助生成、整理、翻譯，經站長審閱後仍可能有錯誤；四語同步。
-- 尚未實作：GitHub PR 修改建議、即時按讚（Durable Objects）、Turnstile、直接線上編輯書、PDF 下載。
+- 尚未實作：即時按讚（Durable Objects）、Turnstile、直接線上編輯書、PDF 下載。
 - 授權：內容 CC BY-SA 4.0、程式 MIT。
 
 - GitHub repo：<https://github.com/alanchan20121201-prog/bitstudy>（`main`）
@@ -44,13 +45,14 @@ python scripts/validate-content.py         # 內容結構檢查（frontmatter／
 python scripts/validate-translations.py    # 四語譯文與 zh-hant 結構一致
 python scripts/check-content.py            # metadata／track／type／cover／prereq／i18n key／dunder／md 內鏈
 python scripts/check-code.py               # python／json 程式碼區塊語法
-npm run test:worker                        # Worker 測試（node:sqlite 模擬 D1，9 tests）
+npm run test:worker                        # Worker 測試（node:sqlite 模擬 D1＋mock GitHub API，12 tests）
 node scripts/check-links.mjs               # 建置後內部連結＋#id 檢查
 node scripts/check-a11y.mjs                # 建置後靜態無障礙檢查
 
 npx wrangler d1 execute bitstudy-db --local --file=migrations/0001_init.sql   # 本機 D1 建表（已含全部表，含 audit_log）
 npx wrangler d1 execute bitstudy-db --local --file=migrations/0004_admin_audit.sql  # 舊資料庫升級（audit_log）
 npx wrangler d1 execute bitstudy-db --local --file=migrations/0005_feedback_reply.sql  # 舊資料庫升級（feedback_replies）
+npx wrangler d1 execute bitstudy-db --local --file=migrations/0006_proposals.sql  # 舊資料庫升級（proposals）
 npx wrangler dev     # Worker＋D1＋靜態網站（http://localhost:8787；./dev.vars 可設 ADMIN_TOKEN）
 ```
 
@@ -73,7 +75,7 @@ bitstudy/
 │         → /zh-hant/books/python-intro/01-first-program/
 ├─ public/                     favicon.svg、covers/*.svg（書封）、_redirects（舊網址 301）
 ├─ worker/index.js             Cloudflare Worker：/api/*（匿名回饋、在線心跳、站長後台）；其他交給 env.ASSETS
-├─ migrations/0001_init.sql    D1 schema（users / otp_codes / sessions / signup_events / user_data / feedback / presence / audit_log）
+├─ migrations/0001_init.sql    D1 schema（users / otp_codes / sessions / signup_events / user_data / feedback / feedback_replies / presence / audit_log / proposals）；0006_proposals.sql = proposals 增量
 ├─ migrations/0002_feedback.sql、0003_presence.sql、0004_admin_audit.sql  舊資料庫增量升級（0001 已包含）
 ├─ .github/workflows/pages-mirror.yml  GitHub Pages 靜態鏡像自動部署
 ├─ .github/workflows/ci.yml            push／PR：內容檢查 → Worker 測試 → build → 連結／無障礙檢查
@@ -118,7 +120,7 @@ bitstudy/
 │  ├─ preview-home-desktop.png  預覽截圖（另有 mobile、chapter-quiz）
 │  └─ preview-chapter-quiz.png
 ├─ astro.config.mjs             remarkPlugins 設定、site
-├─ wrangler.jsonc               Cloudflare Workers：main=worker/index.js、assets→./dist、D1 binding `DB`
+├─ wrangler.jsonc               Cloudflare Workers：main=worker/index.js、assets→./dist、D1 binding `DB`、vars `GITHUB_REPO`／`GITHUB_BRANCH`
 └─ package.json
 ```
 
@@ -275,17 +277,25 @@ summary: 一句話說明
     ```
     （或 remote 已設定；不要 token 寫進 repo 檔案。）
   - commit 後不需要使用者手動做任何事。
-- **Cloudflare**：`wrangler.jsonc`：`name: bitstudy`、`main: worker/index.js`、`assets.directory: ./dist`（binding `ASSETS`）、`d1_databases`（binding `DB`，database `bitstudy-db`，id `54cc9073-20d0-49f4-af3a-727114349263`）、`vars.MAIL_FROM`（寄件者，要配合 `RESEND_API_KEY` secret）。
+- **Cloudflare**：`wrangler.jsonc`：`name: bitstudy`、`main: worker/index.js`、`assets.directory: ./dist`（binding `ASSETS`）、`d1_databases`（binding `DB`，database `bitstudy-db`，id `54cc9073-20d0-49f4-af3a-727114349263`）、`vars`（`GITHUB_REPO`、`GITHUB_BRANCH`）。Worker secrets：`ADMIN_TOKEN`、`GITHUB_TOKEN`（v3.13「建議修改」自動開 PR；deploy-worker workflow 由 repo secret `BITSTUDY_GITHUB_TOKEN` 推送）。
   - 使用者帳號：`npx wrangler login` → `npx wrangler deploy`。2026-12-16 已透過 OAuth 登入使用者帳號（憑據在 `~/AppData/Roaming/xdg.config/.wrangler/config/default.toml`，勿提交）；同時有多個帳號，部署主站要指定 `CLOUDFLARE_ACCOUNT_ID=4be33144d35bc6fddd51f4bd86bce426`（Plaid Seeker）：
     `CLOUDFLARE_ACCOUNT_ID=4be33144d35bc6fddd51f4bd86bce426 node "C:/Users/alanc/AppData/Local/npm-cache/_npx/32026684e21afda6/node_modules/wrangler/bin/wrangler.js" deploy`
   - 沙箱內若沒有 Cloudflare 憑證：`npx wrangler deploy --temporary` 可免登入部署到 temporary account（60 分鐘內要打開 claim URL 認領）。**temporary account 的 `apiToken`／account id 會存在 `~/.config/.wrangler/wrangler-temporary-account.toml`**，可拿來 `CLOUDFLARE_API_TOKEN=… CLOUDFLARE_ACCOUNT_ID=… npx wrangler d1 create bitstudy-db`、`d1 execute --remote` 等（實測可行）。部署後新 URL 可能先回 `error code: 1042` 一兩分鐘才生效。
   - 目前網站部署在 temporary account「Plaid Seeker」：<https://bitstudy.plaid-seeker.workers.dev>（claim URL 見 `~/.config/.wrangler/wrangler-temporary-account.toml` 的 `[claim]`）。
-  - D1 schema：`migrations/0001_init.sql`（含已無程式使用的歷史登入表 `otp_codes`／`user_data`／`signup_events`）；細節見 `docs/planning.md` §22。
+  - D1 schema：`migrations/0001_init.sql`（含已無程式使用的歷史登入表 `otp_codes`／`user_data`／`signup_events`；v3.13 加 `proposals`，另有 `0006_proposals.sql`）；細節見 `docs/planning.md` §22、§26。
 - **網域**：未定。
 
 ---
 
 ## 7. 目前狀態與下一步
+
+**已完成（2026-12-16，v3.13：讀者「建議修改」→ 自動開 GitHub Pull Request；Worker 0.8.0）**
+- Worker：`GET /api/suggest/source`（讀 `content/books/<book>/<locale>/<chapter>.md` 原文＋sha）、`POST /api/suggest`（驗證＋限流每 IP 每日 5／全站 30＋GitHub API 建 `suggestion/<8 hex>` 分支、PUT Markdown、開 PR、標籤 `suggestion`、寫 D1 `proposals`）、`GET /api/suggest/mine`（GitHub 刷新狀態）；`GET /api/admin/proposals`、`POST /api/admin/proposal-action`（squash merge／close＋留言＋`audit_log`）；`/api/health` 0.8.0＋`features.suggestPr`。
+- DB：`migrations/0006_proposals.sql`（`proposals`）＋ `0001_init.sql` 同步；`wrangler.jsonc` vars `GITHUB_REPO`、`GITHUB_BRANCH`；Worker secret `GITHUB_TOKEN`（deploy-worker.yml 由 repo secret `BITSTUDY_GITHUB_TOKEN` 推上去）。
+- 前端：章節頁「建議修改」→ `<dialog class="suggest-dialog">`（Markdown textarea、LCS 行級 diff、暱稱＋說明、PR 連結、localStorage `bitstudy:proposals` 我的提案狀態）；`src/styles/global.css` 新增 `.suggest-*` 樣式。
+- 後台：`admin.astro` 新增「修改建議（GitHub Pull Request）」卡片（diff 上色、合併並上線、關閉不採用＋留言 dialog）與「待審修改建議」統計。
+- i18n：29 個 `suggest*` key × 4 語；隱私權政策四語補資料說明；changelog v3.13；`docs/planning.md` §26。
+- 測試：`npm run test:worker` **12/12**（新增 GitHub mock 5 個測試）；Playwright E2E（對話框載入／diff／送出／我的提案、admin 登入／合併／關閉）全通過；validate、build 227 頁、check-links 8886、check-a11y 0 警。
 
 **已完成（2026-12-16，v3.9：移除讀者登入與列印樣式、Service Worker 快取修正）**
 - 刪除 `src/pages/[lang]/account.astro`、`LOGIN_ENABLED`、`BitStudySync`、worker `/api/auth/*`／`/api/me`／`/api/sync`、寄信（Resend／Brevo）程式、`vars.MAIL_FROM`、25 個相關 i18n key × 4 語、sitemap 的 `account/`、`docs/optional-login.md`；新增 `POST /api/admin/logout`；`/api/health` 移除 `features.emailLogin`（version 0.7.0）；`privacy.ts` 四語改寫（沒有讀者帳號，只有站長後台 `bs_session`）。
@@ -355,7 +365,7 @@ summary: 一句話說明
 1. Resend 自訂寄件網域：到 resend.com 驗證自有網域 → `wrangler.jsonc` 的 `vars.MAIL_FROM` 改成該網域地址 → 重新 `wrangler deploy`（`RESEND_API_KEY` 已設定；目前測試寄件者只有站長信箱收得到驗證碼）。
 2. GitHub repo secrets：加 `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`（`4be33144d35bc6fddd51f4bd86bce426`），啟用每週 D1 備份。
 3. 內容：下一本《Python 專案實戰：自動化、資料與 API》（`docs/next-book-plan.md`，10 章 L2–L3 × 四語）與其他方向的書（`docs/book-plan.md`）。
-4. 可選：站長後台線上編輯書／GitHub PR 流程、即時按讚（Durable Objects）、推薦系統、PWA／RSS、搜尋同義詞等（見 `docs/feature-backlog.md`）。
+4. 可選：站長後台線上編輯書、即時按讚（Durable Objects）等（見 `docs/feature-backlog.md`；GitHub PR 建議已於 v3.13 實作）。
 
 **使用者第三輪回饋（已全部處理，詳見 docs/planning.md §12）**
 - 跟進第二輪待做：①匿名回饋 ②API 錯誤 toast ③GitHub Pages 靜態鏡像 ④學習順序由易到難（參考官方順序）⑤保持輕量。

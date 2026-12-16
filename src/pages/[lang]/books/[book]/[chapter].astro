@@ -237,7 +237,7 @@ const chapterJsonLd = {
           {
             API_ENABLED ? (
               <>
-                <button type="button" class="link-btn" data-feedback-open="edit">
+                <button type="button" class="link-btn" data-suggest-open>
                   {tr.suggestEdit}
                 </button>
                 <button type="button" class="link-btn" data-feedback-open="issue">
@@ -331,6 +331,110 @@ const chapterJsonLd = {
             </button>
             <button type="submit" class="btn btn--primary btn--small" data-feedback-submit>
               {tr.feedbackSubmit}
+            </button>
+          </div>
+        </form>
+      </dialog>
+    )
+  }
+
+  {
+    API_ENABLED && (
+      <dialog
+        class="feedback-dialog suggest-dialog"
+        data-suggest-dialog
+        aria-labelledby="suggest-title"
+        aria-describedby="suggest-intro"
+        data-chapter={chapterPath}
+        data-api-base={withBase('/api')}
+        data-msg-loading={tr.suggestLoading}
+        data-msg-load-failed={tr.suggestLoadFailed}
+        data-msg-sending={tr.suggestSending}
+        data-msg-note-required={tr.suggestNoteRequired}
+        data-msg-no-change={tr.suggestNoChange}
+        data-msg-sent={tr.suggestSent}
+        data-msg-view-pr={tr.suggestViewPr}
+        data-msg-rate-limited={tr.suggestRateLimited}
+        data-msg-outdated={tr.suggestOutdated}
+        data-msg-too-long={tr.suggestTooLong}
+        data-msg-unavailable={tr.suggestUnavailable}
+        data-msg-server={tr.toastServerError}
+        data-msg-network={tr.toastNetworkError}
+        data-msg-mine-title={tr.suggestMineTitle}
+        data-msg-mine-open={tr.suggestMineOpen}
+        data-msg-mine-merged={tr.suggestMineMerged}
+        data-msg-mine-closed={tr.suggestMineClosed}
+      >
+        <form class="feedback-form" data-suggest-form novalidate>
+          <div class="feedback-head">
+            <h2 class="feedback-title" id="suggest-title">{tr.suggestTitle}</h2>
+            <button
+              type="button"
+              class="feedback-close"
+              data-suggest-close
+              aria-label={tr.feedbackClose}
+            >
+              ×
+            </button>
+          </div>
+          <p class="feedback-intro" id="suggest-intro">{tr.suggestIntro}</p>
+          <p class="feedback-status" data-suggest-load role="status" aria-live="polite"></p>
+
+          <label class="feedback-field">
+            <span>{tr.suggestEditorLabel}</span>
+            <textarea
+              class="suggest-editor"
+              data-suggest-editor
+              rows="14"
+              spellcheck="false"
+            ></textarea>
+          </label>
+
+          <details class="suggest-diff" data-suggest-diff>
+            <summary>
+              {tr.suggestDiffToggle}
+              <span class="suggest-diff__count" data-suggest-diff-count></span>
+            </summary>
+            <pre class="suggest-diff__pre" data-suggest-diff-content></pre>
+          </details>
+
+          <label class="feedback-field">
+            <span>{tr.suggestNoteLabel}</span>
+            <textarea
+              name="note"
+              rows="3"
+              maxlength="2000"
+              data-suggest-note
+              placeholder={tr.suggestNotePlaceholder}
+            />
+          </label>
+
+          <label class="feedback-field">
+            <span>{tr.suggestNicknameLabel}</span>
+            <input
+              type="text"
+              name="nickname"
+              maxlength="40"
+              autocomplete="nickname"
+              data-suggest-nickname
+              placeholder={tr.suggestNicknamePlaceholder}
+            />
+          </label>
+
+          <p class="feedback-status" data-suggest-status role="status" aria-live="polite"></p>
+          <p class="suggest-result" data-suggest-result role="status" hidden></p>
+
+          <details class="suggest-mine" data-suggest-mine hidden>
+            <summary>{tr.suggestMineTitle}</summary>
+            <ul class="suggest-mine__list" data-suggest-mine-list></ul>
+          </details>
+
+          <div class="feedback-actions">
+            <button type="button" class="btn btn--ghost btn--small" data-suggest-close>
+              {tr.feedbackClose}
+            </button>
+            <button type="submit" class="btn btn--primary btn--small" data-suggest-submit disabled>
+              {tr.suggestSubmit}
             </button>
           </div>
         </form>
@@ -460,5 +564,396 @@ const chapterJsonLd = {
         submitBtn.disabled = false;
       }
     });
+  }
+</script>
+
+<script>
+  {
+    const dialog = document.querySelector('[data-suggest-dialog]');
+    if (dialog) {
+      const apiBase = dialog.getAttribute('data-api-base') || '/api';
+      const chapter = dialog.getAttribute('data-chapter') || '';
+      const form = dialog.querySelector('[data-suggest-form]');
+      const editor = dialog.querySelector('[data-suggest-editor]');
+      const noteEl = dialog.querySelector('[data-suggest-note]');
+      const nicknameEl = dialog.querySelector('[data-suggest-nickname]');
+      const loadStatusEl = dialog.querySelector('[data-suggest-load]');
+      const statusEl = dialog.querySelector('[data-suggest-status]');
+      const submitBtn = dialog.querySelector('[data-suggest-submit]');
+      const resultEl = dialog.querySelector('[data-suggest-result]');
+      const diffDetails = dialog.querySelector('[data-suggest-diff]');
+      const diffContentEl = dialog.querySelector('[data-suggest-diff-content]');
+      const diffCountEl = dialog.querySelector('[data-suggest-diff-count]');
+      const mineDetails = dialog.querySelector('[data-suggest-mine]');
+      const mineListEl = dialog.querySelector('[data-suggest-mine-list]');
+      const attr = (key) => dialog.getAttribute('data-msg-' + key) || '';
+      const toast = (text) => {
+        if (typeof window.BitStudyToast === 'function') window.BitStudyToast(text);
+      };
+      const STORAGE_KEY = 'bitstudy:proposals';
+
+      let original = '';
+      let baseSha = '';
+      let sourceLoaded = false;
+      let sourceLoading = false;
+      let lastTrigger = null;
+      let diffTimer = 0;
+
+      const setStatus = (el, text, state) => {
+        if (!el) return;
+        el.textContent = text || '';
+        if (state) el.dataset.state = state;
+        else el.removeAttribute('data-state');
+      };
+
+      const restoreFocus = () => {
+        if (lastTrigger && document.contains(lastTrigger)) {
+          try {
+            lastTrigger.focus();
+          } catch (e) {}
+        }
+        lastTrigger = null;
+      };
+
+      /* ---- line diff (LCS on the changed middle section) ---- */
+
+      function computeOps(a, b) {
+        const oldLines = a.split('\n');
+        const newLines = b.split('\n');
+        let pre = 0;
+        while (
+          pre < oldLines.length &&
+          pre < newLines.length &&
+          oldLines[pre] === newLines[pre]
+        ) {
+          pre += 1;
+        }
+        let suf = 0;
+        while (
+          suf < oldLines.length - pre &&
+          suf < newLines.length - pre &&
+          oldLines[oldLines.length - 1 - suf] === newLines[newLines.length - 1 - suf]
+        ) {
+          suf += 1;
+        }
+        const am = oldLines.slice(pre, oldLines.length - suf);
+        const bm = newLines.slice(pre, newLines.length - suf);
+        const ops = [];
+        for (let i = 0; i < pre; i += 1) ops.push({ type: 'same', text: oldLines[i] });
+
+        const n = am.length;
+        const m = bm.length;
+        if (n * m > 2500000) {
+          for (const line of am) ops.push({ type: 'del', text: line });
+          for (const line of bm) ops.push({ type: 'add', text: line });
+        } else if (n === 0) {
+          for (const line of bm) ops.push({ type: 'add', text: line });
+        } else if (m === 0) {
+          for (const line of am) ops.push({ type: 'del', text: line });
+        } else {
+          const w = m + 1;
+          const dp = new Uint32Array((n + 1) * w);
+          for (let i = n - 1; i >= 0; i -= 1) {
+            for (let j = m - 1; j >= 0; j -= 1) {
+              dp[i * w + j] =
+                am[i] === bm[j]
+                  ? dp[(i + 1) * w + j + 1] + 1
+                  : Math.max(dp[(i + 1) * w + j], dp[i * w + j + 1]);
+            }
+          }
+          let i = 0;
+          let j = 0;
+          while (i < n && j < m) {
+            if (am[i] === bm[j]) {
+              ops.push({ type: 'same', text: am[i] });
+              i += 1;
+              j += 1;
+            } else if (dp[(i + 1) * w + j] >= dp[i * w + j + 1]) {
+              ops.push({ type: 'del', text: am[i] });
+              i += 1;
+            } else {
+              ops.push({ type: 'add', text: bm[j] });
+              j += 1;
+            }
+          }
+          while (i < n) ops.push({ type: 'del', text: am[i++] });
+          while (j < m) ops.push({ type: 'add', text: bm[j++] });
+        }
+
+        for (let k = oldLines.length - suf; k < oldLines.length; k += 1) {
+          ops.push({ type: 'same', text: oldLines[k] });
+        }
+        return ops;
+      }
+
+      function renderDiff() {
+        if (!diffContentEl || !editor) return;
+        const ops = computeOps(original, editor.value);
+        let added = 0;
+        let removed = 0;
+        ops.forEach((op) => {
+          if (op.type === 'add') added += 1;
+          if (op.type === 'del') removed += 1;
+        });
+        if (diffCountEl) {
+          diffCountEl.textContent = added || removed ? `+${added} −${removed}` : '';
+        }
+        diffContentEl.textContent = '';
+        if (!added && !removed) {
+          const empty = document.createElement('div');
+          empty.className = 'suggest-diff__empty';
+          empty.textContent = attr('no-change');
+          diffContentEl.append(empty);
+          return;
+        }
+        const keep = new Uint8Array(ops.length);
+        ops.forEach((op, idx) => {
+          if (op.type === 'same') return;
+          const from = Math.max(0, idx - 3);
+          const to = Math.min(ops.length - 1, idx + 3);
+          for (let k = from; k <= to; k += 1) keep[k] = 1;
+        });
+        let lastKept = -1;
+        ops.forEach((op, idx) => {
+          if (!keep[idx]) return;
+          if (lastKept !== -1 && idx > lastKept + 1) {
+            const gap = document.createElement('div');
+            gap.className = 'suggest-diff__gap';
+            gap.textContent = '⋯';
+            diffContentEl.append(gap);
+          }
+          const line = document.createElement('div');
+          line.className = 'suggest-diff__line suggest-diff__line--' + op.type;
+          line.textContent =
+            (op.type === 'add' ? '+ ' : op.type === 'del' ? '− ' : '  ') + op.text;
+          diffContentEl.append(line);
+          lastKept = idx;
+        });
+      }
+
+      const scheduleDiff = () => {
+        if (!diffDetails || !diffDetails.open) return;
+        window.clearTimeout(diffTimer);
+        diffTimer = window.setTimeout(renderDiff, 200);
+      };
+
+      if (diffDetails) {
+        diffDetails.addEventListener('toggle', () => {
+          if (diffDetails.open) renderDiff();
+        });
+      }
+      if (editor) editor.addEventListener('input', scheduleDiff);
+
+      /* ---- source / mine ---- */
+
+      async function loadSource() {
+        if (sourceLoading || sourceLoaded || !editor) return;
+        sourceLoading = true;
+        setStatus(loadStatusEl, attr('loading'));
+        try {
+          const res = await fetch(
+            apiBase + '/suggest/source?chapter=' + encodeURIComponent(chapter),
+            { credentials: 'same-origin' }
+          );
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data.ok) {
+            original = typeof data.content === 'string' ? data.content : '';
+            baseSha = data.sha || '';
+            editor.value = original;
+            sourceLoaded = true;
+            setStatus(loadStatusEl, '');
+            if (submitBtn) submitBtn.disabled = false;
+            if (dialog.open) editor.focus();
+          } else if (res.status === 503 || data.error === 'suggest_not_configured') {
+            setStatus(loadStatusEl, attr('unavailable'), 'error');
+          } else {
+            setStatus(loadStatusEl, attr('load-failed'), 'error');
+          }
+        } catch (err) {
+          setStatus(loadStatusEl, attr('network'), 'error');
+        } finally {
+          sourceLoading = false;
+        }
+      }
+
+      function readStoredNumbers() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          const list = raw ? JSON.parse(raw) : [];
+          return Array.isArray(list)
+            ? list.filter((n) => Number.isInteger(n) && n > 0).slice(0, 20)
+            : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function rememberNumber(number) {
+        try {
+          const list = readStoredNumbers().filter((n) => n !== number);
+          list.unshift(number);
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 20)));
+        } catch (e) {}
+      }
+
+      async function loadMine() {
+        if (!mineDetails || !mineListEl) return;
+        const ids = readStoredNumbers();
+        if (!ids.length) {
+          mineDetails.hidden = true;
+          mineListEl.textContent = '';
+          return;
+        }
+        try {
+          const res = await fetch(apiBase + '/suggest/mine?ids=' + ids.join(','), {
+            credentials: 'same-origin',
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) return;
+          const items = Array.isArray(data.items) ? data.items : [];
+          mineListEl.textContent = '';
+          if (!items.length) {
+            mineDetails.hidden = true;
+            return;
+          }
+          items.forEach((item) => {
+            const li = document.createElement('li');
+            const link = document.createElement('a');
+            link.href = item.url || '#';
+            link.target = '_blank';
+            link.rel = 'noopener';
+            link.textContent = `#${item.number}`;
+            const statusKey =
+              item.status === 'merged'
+                ? 'mine-merged'
+                : item.status === 'closed'
+                  ? 'mine-closed'
+                  : 'mine-open';
+            const status = document.createElement('span');
+            status.className = 'suggest-mine__status';
+            status.textContent = attr(statusKey);
+            li.append(link, ' ', status);
+            mineListEl.append(li);
+          });
+          mineDetails.hidden = false;
+        } catch (e) {}
+      }
+
+      function showResult(data) {
+        if (!resultEl) return;
+        resultEl.hidden = false;
+        resultEl.textContent = '';
+        const label = document.createElement('span');
+        label.textContent = attr('sent') + ' ';
+        const link = document.createElement('a');
+        link.href = data.url || '#';
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.textContent = `#${data.number} · ${attr('view-pr')}`;
+        resultEl.append(label, link);
+      }
+
+      /* ---- dialog open / close ---- */
+
+      const openDialog = (trigger) => {
+        lastTrigger = trigger || null;
+        setStatus(statusEl, '');
+        if (resultEl) {
+          resultEl.hidden = true;
+          resultEl.textContent = '';
+        }
+        if (typeof dialog.showModal === 'function') {
+          if (!dialog.open) dialog.showModal();
+        } else {
+          dialog.setAttribute('open', '');
+        }
+        loadSource();
+        loadMine();
+        if (sourceLoaded && editor) editor.focus();
+      };
+
+      const closeDialog = () => {
+        if (typeof dialog.close === 'function' && dialog.open) dialog.close();
+        else dialog.removeAttribute('open');
+        restoreFocus();
+      };
+
+      dialog.addEventListener('close', restoreFocus);
+      dialog.addEventListener('cancel', () => {
+        window.setTimeout(restoreFocus, 0);
+      });
+
+      document.querySelectorAll('[data-suggest-open]').forEach((btn) => {
+        btn.addEventListener('click', () => openDialog(btn));
+      });
+      dialog.querySelectorAll('[data-suggest-close]').forEach((btn) => {
+        btn.addEventListener('click', closeDialog);
+      });
+      dialog.addEventListener('click', (ev) => {
+        if (ev.target === dialog) closeDialog();
+      });
+
+      /* ---- submit ---- */
+
+      form.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        if (!sourceLoaded) return;
+        const content = editor.value;
+        const note = (noteEl.value || '').trim();
+        const nickname = (nicknameEl.value || '').trim();
+        if (content.replace(/\s+$/, '') === original.replace(/\s+$/, '')) {
+          setStatus(statusEl, attr('no-change'), 'error');
+          return;
+        }
+        if (note.length < 5) {
+          setStatus(statusEl, attr('note-required'), 'error');
+          noteEl.focus();
+          return;
+        }
+
+        submitBtn.disabled = true;
+        setStatus(statusEl, attr('sending'));
+        try {
+          const res = await fetch(apiBase + '/suggest', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ chapter, content, note, nickname, baseSha }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data.ok) {
+            original = content;
+            setStatus(statusEl, '');
+            showResult(data);
+            rememberNumber(data.number);
+            loadMine();
+            toast(attr('sent') + ' #' + data.number);
+            if (diffDetails && diffDetails.open) renderDiff();
+          } else if (res.status === 429 || data.error === 'rate_limited') {
+            setStatus(statusEl, attr('rate-limited'), 'error');
+          } else if (data.error === 'outdated') {
+            setStatus(statusEl, attr('outdated'), 'error');
+          } else if (data.error === 'no_change') {
+            setStatus(statusEl, attr('no-change'), 'error');
+          } else if (data.error === 'note_too_short') {
+            setStatus(statusEl, attr('note-required'), 'error');
+          } else if (res.status === 413 || data.error === 'content_too_long') {
+            setStatus(statusEl, attr('too-long'), 'error');
+          } else if (res.status === 503 || data.error === 'suggest_not_configured') {
+            setStatus(statusEl, attr('unavailable'), 'error');
+          } else if (res.status >= 500) {
+            setStatus(statusEl, attr('server'), 'error');
+            toast(attr('server'));
+          } else {
+            setStatus(statusEl, attr('unavailable'), 'error');
+          }
+        } catch (err) {
+          setStatus(statusEl, attr('network'), 'error');
+          toast(attr('network'));
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
+    }
   }
 </script>

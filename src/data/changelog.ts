@@ -11,6 +11,38 @@ export interface ChangelogEntry {
 /** 網站更新日誌（最新在前）。 */
 export const changelog: ChangelogEntry[] = [
   {
+    version: 'v3.13',
+    date: '2026-12-16',
+    title: {
+      'zh-hant': '讀者建議修改：線上編輯並自動開 GitHub Pull Request',
+      'zh-hans': '读者建议修改：在线编辑并自动开 GitHub Pull Request',
+      en: 'Suggest edits: edit online and open a GitHub Pull Request automatically',
+      ja: '読者の編集提案：オンラインで編集し GitHub Pull Request を自動作成',
+    },
+    items: {
+      'zh-hant': [
+        '章節頁「建議修改」現在會開啟 Markdown 編輯器：直接修改原文、查看行級差異、填寫暱稱與修改說明後送出，系統自動在 GitHub 建立 `suggestion/<短碼>` 分支與 Pull Request，免登入。',
+        '站長後台新增「修改建議（GitHub Pull Request）」：可檢視 diff、一鍵合併（squash，合併後自動重新部署）或關閉（可留留言），並新增待審修改建議統計。',
+        '同一裝置送出的提案會記在瀏覽器（`bitstudy:proposals`），在對話框可查看待審核／已合併／已關閉狀態。',
+      ],
+      'zh-hans': [
+        '章节页“建议修改”现在会打开 Markdown 编辑器：直接修改原文、查看行级差异、填写昵称与修改说明后提交，系统自动在 GitHub 创建 `suggestion/<短码>` 分支与 Pull Request，无需登录。',
+        '站长后台新增“修改建议（GitHub Pull Request）”：可查看 diff、一键合并（squash，合并后自动重新部署）或关闭（可留留言），并新增待审核修改建议统计。',
+        '同一设备提交的提案会记在浏览器（`bitstudy:proposals`），在对话框可查看待审核／已合并／已关闭状态。',
+      ],
+      en: [
+        'The “Suggest an edit” link on chapter pages now opens a Markdown editor: edit the source, view a line diff, add a display name and a note, and submit — a `suggestion/<short id>` branch and Pull Request are created on GitHub automatically, with no sign-in.',
+        'New admin section “Edit suggestions (GitHub Pull Requests)”: review the diff, merge with one click (squash; the site redeploys automatically) or close with an optional comment, plus a pending-suggestions stat.',
+        'Proposals sent from a device are recorded in the browser (`bitstudy:proposals`) so the dialog can show their pending / merged / closed status.',
+      ],
+      ja: [
+        '章ページの「編集を提案」が Markdown エディターを開くようになりました。原文を編集し、行単位の差分を確認し、ニックネームと説明を入力して送信すると、GitHub に `suggestion/<短いID>` ブランチと Pull Request が自動作成されます（ログイン不要）。',
+        '管理者向けに「編集提案（GitHub Pull Request）」セクションを追加：差分の確認、ワンクリックでのマージ（squash、マージ後は自動で再デプロイ）、任意のコメント付きクローズ、確認待ち件数の表示。',
+        '同じ端末から送った提案はブラウザー（`bitstudy:proposals`）に記録され、ダイアログで「確認待ち／マージ済み／クローズ済み」の状態を確認できます。',
+      ],
+    },
+  },
+  {
     version: 'v3.12',
     date: '2026-12-16',
     title: {

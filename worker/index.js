@@ -1,12 +1,14 @@
 /**
  * BitStudy Worker
  *
- * - `/api/*` → 匿名回饋、在線心跳、站長後台（Cloudflare D1）
+ * - `/api/*` → 匿名回饋、在線心跳、站長後台（Cloudflare D1）、讀者「建議修改」自動開 GitHub PR
  * - 其他路徑 → env.ASSETS（Astro 產生的靜態網站）
  *
  * 需要設定的東西：
  *   - D1 binding：`DB`（migrations/0001_init.sql 建表）
  *   - secret `ADMIN_TOKEN`：站長後台 `/admin/` 的管理金鑰
+ *   - secret `GITHUB_TOKEN`：讀者「建議修改」→ 自動開 Pull Request 用（需 contents:write、pull_requests:write；公開 repo 用 classic token 的 public_repo 亦可）
+ *   - 可選 vars：`GITHUB_REPO`（owner/name，預設 alanchan20121201-prog/bitstudy）、`GITHUB_BRANCH`（預設 main）
  *   - 可選 secret：AUTH_PEPPER（IP 雜湊用的鹽）
  *
  * 2026-12-16：讀者用的可選登入（Email OTP、跨裝置同步、`/api/auth/*`、`/api/me`、`/api/sync`）
@@ -99,16 +101,23 @@ function cookieHeader(token, maxAgeSeconds, isHttps) {
   return `${SESSION_COOKIE}=${token}; Path=/; HttpOnly${secure}; SameSite=Lax; Max-Age=${maxAgeSeconds}`;
 }
 
-async function readJsonBody(request) {
+async function readJsonBody(request, maxBytes = 150000) {
   const ctype = request.headers.get('content-type') || '';
   if (!ctype.includes('application/json')) {
     throw new ApiError(415, 'bad_content_type');
   }
   const len = Number(request.headers.get('content-length') || 0);
-  if (len > 150000) throw new ApiError(413, 'payload_too_large');
+  if (len > maxBytes) throw new ApiError(413, 'payload_too_large');
+  let text;
+  try {
+    text = await request.text();
+  } catch {
+    throw new ApiError(400, 'bad_json');
+  }
+  if (text.length > maxBytes) throw new ApiError(413, 'payload_too_large');
   let body;
   try {
-    body = await request.json();
+    body = JSON.parse(text);
   } catch {
     throw new ApiError(400, 'bad_json');
   }
@@ -164,12 +173,18 @@ async function handleApi(request, env, url) {
     return json({
       ok: true,
       time: new Date().toISOString(),
-      version: '0.7.0',
+      version: '0.8.0',
+      features: { suggestPr: Boolean(env.GITHUB_TOKEN) },
     });
   }
 
   // 匿名回饋：不需要登入；同一個 IP 24 小時內最多 100 則。
   if (path === '/api/feedback' && method === 'POST') return feedbackPost(request, env);
+
+  // 讀者「建議修改」：讀原文 → 送出 → 自動在 GitHub 開 Pull Request（不需登入）。
+  if (path === '/api/suggest/source' && method === 'GET') return suggestSource(request, env, url);
+  if (path === '/api/suggest' && method === 'POST') return suggestPost(request, env);
+  if (path === '/api/suggest/mine' && method === 'GET') return suggestMine(request, env, url);
 
   // 在線人數心跳：不需要登入，只記錄隨機訪客 ID（localStorage）與目前頁面。
   if (path === '/api/presence' && method === 'POST') return presencePing(request, env);
@@ -190,6 +205,8 @@ async function handleApi(request, env, url) {
   if (path === '/api/admin/users' && method === 'GET') return adminUsers(request, env, url);
   if (path === '/api/admin/user-action' && method === 'POST') return adminUserAction(request, env);
   if (path === '/api/admin/audit' && method === 'GET') return adminAudit(request, env, url);
+  if (path === '/api/admin/proposals' && method === 'GET') return adminProposals(request, env);
+  if (path === '/api/admin/proposal-action' && method === 'POST') return adminProposalAction(request, env);
 
   return json({ ok: false, error: 'not_found' }, 404);
 }
@@ -251,6 +268,355 @@ async function feedbackPost(request, env) {
     .run();
 
   return json({ ok: true, id: result?.meta?.last_row_id ?? null });
+}
+
+/* ───────────────────────── reader edit suggestions → GitHub PR ───────────────────────── */
+
+const GITHUB_API = 'https://api.github.com';
+const DEFAULT_GITHUB_REPO = 'alanchan20121201-prog/bitstudy';
+const DEFAULT_GITHUB_BRANCH = 'main';
+const SITE_PUBLIC_URL = 'https://bitstudy.plaid-seeker.workers.dev';
+const SUGGEST_CHAPTER_RE = /^\/(zh-hant|zh-hans|en|ja)\/books\/([a-z0-9][a-z0-9-]*)\/([a-z0-9][a-z0-9-]*)\/$/;
+const SUGGEST_DAILY_LIMIT = 5;
+const SUGGEST_GLOBAL_DAILY_LIMIT = 30;
+const SUGGEST_CONTENT_MAX = 60000;
+const SUGGEST_BODY_MAX = 400000;
+const SUGGEST_NOTE_MIN = 5;
+const SUGGEST_NOTE_MAX = 2000;
+const SUGGEST_NICKNAME_MAX = 40;
+const SUGGEST_MINE_MAX = 20;
+const SUGGEST_ADMIN_LIST_MAX = 20;
+const SUGGEST_PATCH_MAX = 12000;
+
+function parseChapterPath(chapter) {
+  const m = SUGGEST_CHAPTER_RE.exec(String(chapter || ''));
+  if (!m) return null;
+  const [, locale, book, file] = m;
+  return {
+    locale,
+    book,
+    chapter: file,
+    path: `content/books/${book}/${locale}/${file}.md`,
+  };
+}
+
+function githubRepoOf(env) {
+  return env.GITHUB_REPO || DEFAULT_GITHUB_REPO;
+}
+
+function githubBranchOf(env) {
+  return env.GITHUB_BRANCH || DEFAULT_GITHUB_BRANCH;
+}
+
+/** 逐段編碼路徑，保留 `/`（GitHub API 的 path 參數必須維持斜線）。 */
+function encodeRepoPath(repoPath) {
+  return String(repoPath).split('/').map(encodeURIComponent).join('/');
+}
+
+function b64ToUtf8(b64) {
+  const bin = atob(String(b64 || '').replace(/\s+/g, ''));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+
+function utf8ToB64(text) {
+  const bytes = encoder.encode(String(text));
+  let bin = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    bin += String.fromCharCode(...bytes.subarray(i, i + chunk));
+  }
+  return btoa(bin);
+}
+
+/** 呼叫 GitHub REST API；沒有設定 GITHUB_TOKEN 時丟 503。連線失敗丟 502。 */
+async function githubApi(env, method, apiPath, body) {
+  const token = env.GITHUB_TOKEN;
+  if (!token) throw new ApiError(503, 'suggest_not_configured');
+  let res;
+  try {
+    res = await fetch(`${GITHUB_API}${apiPath}`, {
+      method,
+      headers: {
+        authorization: `Bearer ${token}`,
+        accept: 'application/vnd.github+json',
+        'x-github-api-version': '2022-11-28',
+        'user-agent': 'bitstudy-worker',
+        ...(body !== undefined ? { 'content-type': 'application/json' } : {}),
+      },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+  } catch (err) {
+    console.error('bitstudy github fetch failed:', err);
+    throw new ApiError(502, 'github_error');
+  }
+  let data = null;
+  const text = await res.text().catch(() => '');
+  if (text) {
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = null;
+    }
+  }
+  return { status: res.status, ok: res.ok, data };
+}
+
+async function githubGetFile(env, repoPath) {
+  const res = await githubApi(
+    env,
+    'GET',
+    `/repos/${githubRepoOf(env)}/contents/${encodeRepoPath(repoPath)}?ref=${encodeURIComponent(githubBranchOf(env))}`
+  );
+  if (res.status === 404) return null;
+  if (!res.ok || !res.data || res.data.type !== 'file') {
+    throw new ApiError(502, 'github_error');
+  }
+  return { sha: res.data.sha, content: b64ToUtf8(res.data.content) };
+}
+
+/** 從 Markdown frontmatter 取 title（找不到回傳空字串）。 */
+function frontmatterTitle(markdown) {
+  const m = /^---\r?\n([\s\S]*?)\r?\n---/.exec(String(markdown || ''));
+  if (!m) return '';
+  const line = /^title:\s*(.*)$/m.exec(m[1]);
+  if (!line) return '';
+  let value = line[1].trim();
+  if (
+    (value.startsWith("'") && value.endsWith("'")) ||
+    (value.startsWith('"') && value.endsWith('"'))
+  ) {
+    value = value.slice(1, -1);
+  }
+  return cleanText(value, 120);
+}
+
+function normalizeMarkdown(text) {
+  return String(text || '')
+    .replace(/\r\n/g, '\n')
+    .replace(/\s+$/, '');
+}
+
+async function deleteSuggestionBranch(env, branch) {
+  try {
+    await githubApi(env, 'DELETE', `/repos/${githubRepoOf(env)}/git/refs/heads/${branch}`);
+  } catch {
+    // 清掉失敗的分支只是盡力而為
+  }
+}
+
+/** GET /api/suggest/source?chapter=/zh-hant/books/<book>/<chapter>/ → 目前正式內容的 Markdown 原文。 */
+async function suggestSource(request, env, url) {
+  const info = parseChapterPath(url.searchParams.get('chapter') || '');
+  if (!info) return json({ ok: false, error: 'invalid_chapter' }, 400);
+  const file = await githubGetFile(env, info.path);
+  if (!file) return json({ ok: false, error: 'not_found' }, 404);
+  return json({ ok: true, path: info.path, sha: file.sha, content: file.content });
+}
+
+/** POST /api/suggest → 建立 suggestion/<短碼> 分支、提交修改、開 Pull Request。 */
+async function suggestPost(request, env) {
+  const body = await readJsonBody(request, SUGGEST_BODY_MAX);
+  const chapter = String(body.chapter || '');
+  const info = parseChapterPath(chapter);
+  if (!info) return json({ ok: false, error: 'invalid_chapter' }, 400);
+
+  const content = String(body.content ?? '').replace(/\r\n/g, '\n');
+  if (content.trim().length < 1) return json({ ok: false, error: 'content_too_short' }, 400);
+  if (content.length > SUGGEST_CONTENT_MAX) return json({ ok: false, error: 'content_too_long' }, 400);
+
+  const note = cleanText(body.note, SUGGEST_NOTE_MAX + 1);
+  if (note.length < SUGGEST_NOTE_MIN) return json({ ok: false, error: 'note_too_short' }, 400);
+  if (note.length > SUGGEST_NOTE_MAX) return json({ ok: false, error: 'note_too_long' }, 400);
+
+  const nickname = cleanText(body.nickname, SUGGEST_NICKNAME_MAX + 1);
+  if (nickname.length > SUGGEST_NICKNAME_MAX) return json({ ok: false, error: 'nickname_too_long' }, 400);
+
+  const now = Date.now();
+  const nowIso = new Date(now).toISOString();
+  const dayAgo = new Date(now - 24 * 60 * 60 * 1000).toISOString();
+  const ipHash = await ipHashOf(request, env);
+  if (ipHash) {
+    const recent = await env.DB.prepare(
+      'SELECT COUNT(*) AS n FROM proposals WHERE ip_hash = ? AND created_at > ?'
+    )
+      .bind(ipHash, dayAgo)
+      .first();
+    if ((recent?.n || 0) >= SUGGEST_DAILY_LIMIT) {
+      return json({ ok: false, error: 'rate_limited' }, 429);
+    }
+  }
+  const globalRecent = await env.DB.prepare(
+    'SELECT COUNT(*) AS n FROM proposals WHERE created_at > ?'
+  )
+    .bind(dayAgo)
+    .first();
+  if ((globalRecent?.n || 0) >= SUGGEST_GLOBAL_DAILY_LIMIT) {
+    return json({ ok: false, error: 'rate_limited' }, 429);
+  }
+
+  const file = await githubGetFile(env, info.path);
+  if (!file) return json({ ok: false, error: 'not_found' }, 404);
+  if (body.baseSha && String(body.baseSha) !== file.sha) {
+    return json({ ok: false, error: 'outdated' }, 409);
+  }
+  if (normalizeMarkdown(content) === normalizeMarkdown(file.content)) {
+    return json({ ok: false, error: 'no_change' }, 400);
+  }
+
+  const repo = githubRepoOf(env);
+  const baseBranch = githubBranchOf(env);
+  const chapterTitle = frontmatterTitle(file.content) || info.chapter;
+  let bookTitle = info.book;
+  try {
+    const bookFile = await githubGetFile(env, `content/books/${info.book}/${info.locale}/book.md`);
+    bookTitle = frontmatterTitle(bookFile?.content || '') || info.book;
+  } catch {
+    // 書名取不到就用 slug，不影響提案
+  }
+  const displayName = nickname || '匿名讀者';
+
+  const refRes = await githubApi(
+    env,
+    'GET',
+    `/repos/${repo}/git/ref/heads/${encodeRepoPath(baseBranch)}`
+  );
+  const headSha = refRes?.ok ? refRes.data?.object?.sha : '';
+  if (!headSha) throw new ApiError(502, 'github_error');
+
+  const branch = `suggestion/${randomHex(4)}`;
+  const refCreate = await githubApi(env, 'POST', `/repos/${repo}/git/refs`, {
+    ref: `refs/heads/${branch}`,
+    sha: headSha,
+  });
+  if (refCreate.status !== 201) throw new ApiError(502, 'github_error');
+
+  const putRes = await githubApi(env, 'PUT', `/repos/${repo}/contents/${encodeRepoPath(info.path)}`, {
+    message: `建議修改：${bookTitle}／${chapterTitle} — ${displayName}`,
+    content: utf8ToB64(content),
+    sha: file.sha,
+    branch,
+  });
+  if (!putRes.ok) {
+    await deleteSuggestionBranch(env, branch);
+    if (putRes.status === 409 || putRes.status === 422) {
+      return json({ ok: false, error: 'outdated' }, 409);
+    }
+    throw new ApiError(502, 'github_error');
+  }
+
+  const title = `[建議修改] ${bookTitle}／${chapterTitle} — ${displayName}`.slice(0, 250);
+  const prBody = [
+    `**暱稱**：${displayName}`,
+    `**頁面**：${SITE_PUBLIC_URL}${chapter}`,
+    '**修改說明**：',
+    '',
+    note,
+    '',
+    '---',
+    '此 Pull Request 由 BitStudy 網站的「建議修改」功能自動建立；合併前不會影響正式內容。',
+  ].join('\n');
+
+  const prRes = await githubApi(env, 'POST', `/repos/${repo}/pulls`, {
+    title,
+    head: branch,
+    base: baseBranch,
+    body: prBody,
+  });
+  if (prRes.status !== 201 || !prRes.data?.number) {
+    await deleteSuggestionBranch(env, branch);
+    throw new ApiError(502, 'github_error');
+  }
+  const pr = prRes.data;
+
+  // 標籤是加分項，失敗不影響提案
+  await githubApi(env, 'POST', `/repos/${repo}/issues/${pr.number}/labels`, {
+    labels: ['suggestion'],
+  }).catch(() => {});
+
+  await env.DB.prepare(
+    `INSERT INTO proposals (pr_number, branch, path, locale, book, chapter, nickname, note, ip_hash, status, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', ?)`
+  )
+    .bind(
+      pr.number,
+      branch,
+      info.path,
+      info.locale,
+      info.book,
+      info.chapter,
+      displayName,
+      note,
+      ipHash,
+      nowIso
+    )
+    .run();
+
+  return json({
+    ok: true,
+    number: pr.number,
+    url: pr.html_url || `https://github.com/${repo}/pull/${pr.number}`,
+    branch,
+  });
+}
+
+/** GET /api/suggest/mine?ids=1,2 → 這台裝置送過的提案狀態（以 GitHub 為準）。 */
+async function suggestMine(request, env, url) {
+  const ids = [];
+  for (const part of String(url.searchParams.get('ids') || '').split(',')) {
+    const n = Number(part.trim());
+    if (Number.isInteger(n) && n > 0 && !ids.includes(n)) ids.push(n);
+    if (ids.length >= SUGGEST_MINE_MAX) break;
+  }
+  if (!ids.length) return json({ ok: true, items: [] });
+
+  const placeholders = ids.map(() => '?').join(', ');
+  const res = await env.DB.prepare(
+    `SELECT pr_number, status, locale, book, chapter, created_at
+       FROM proposals WHERE pr_number IN (${placeholders})`
+  )
+    .bind(...ids)
+    .all();
+  const rows = res?.results || [];
+  const repo = githubRepoOf(env);
+  const hasToken = Boolean(env.GITHUB_TOKEN);
+
+  const items = await Promise.all(
+    rows.map(async (row) => {
+      let status = row.status || 'open';
+      if (hasToken) {
+        try {
+          const pr = await githubApi(env, 'GET', `/repos/${repo}/pulls/${row.pr_number}`);
+          if (pr.ok && pr.data) {
+            status = pr.data.merged_at
+              ? 'merged'
+              : pr.data.state === 'open'
+                ? 'open'
+                : 'closed';
+            if (status !== row.status) {
+              await env.DB.prepare('UPDATE proposals SET status = ? WHERE pr_number = ?')
+                .bind(status, row.pr_number)
+                .run();
+            }
+          }
+        } catch {
+          // GitHub 暫時失敗 → 用 D1 記錄的狀態
+        }
+      }
+      return {
+        number: row.pr_number,
+        status,
+        locale: row.locale,
+        book: row.book,
+        chapter: row.chapter,
+        createdAt: row.created_at,
+        url: `https://github.com/${repo}/pull/${row.pr_number}`,
+      };
+    })
+  );
+  items.sort((a, b) => b.number - a.number);
+  return json({ ok: true, items });
 }
 
 /* ───────────────────────── presence (online count) ───────────────────────── */
@@ -426,6 +792,9 @@ async function adminOverview(request, env, url) {
   const feedbackNewRow = await env.DB.prepare(
     "SELECT COUNT(*) AS n FROM feedback WHERE status = 'new'"
   ).first();
+  const proposalsPendingRow = await env.DB.prepare(
+    "SELECT COUNT(*) AS n FROM proposals WHERE status = 'open'"
+  ).first();
   const feedbackFilteredRow = await env.DB.prepare(
     `SELECT COUNT(*) AS n FROM feedback ${filter.whereSql}`
   )
@@ -457,6 +826,7 @@ async function adminOverview(request, env, url) {
       signups24h: signups24Row?.n || 0,
       feedbackTotal: feedbackTotalRow?.n || 0,
       feedbackNew: feedbackNewRow?.n || 0,
+      proposalsPending: proposalsPendingRow?.n || 0,
     },
     feedback: feedbackRes?.results || [],
     feedbackMeta: {
@@ -726,6 +1096,198 @@ async function adminAudit(request, env, url) {
     entries: res?.results || [],
     meta: { total: totalRow?.n || 0, limit, offset },
   });
+}
+
+/* ───────────────────────── admin: edit proposals (GitHub PRs) ───────────────────────── */
+
+async function adminProposals(request, env) {
+  const auth = await requireAdmin(request, env);
+  if (auth.error) return auth.error;
+
+  const repo = githubRepoOf(env);
+  const res = await env.DB.prepare(
+    `SELECT id, pr_number, branch, path, locale, book, chapter, nickname, note, status, created_at
+       FROM proposals WHERE status = 'open' ORDER BY id DESC LIMIT ?`
+  )
+    .bind(SUGGEST_ADMIN_LIST_MAX)
+    .all();
+  const rows = res?.results || [];
+  const hasToken = Boolean(env.GITHUB_TOKEN);
+  const proposals = [];
+
+  if (hasToken) {
+    await Promise.all(
+      rows.map(async (row) => {
+        const url = `https://github.com/${repo}/pull/${row.pr_number}`;
+        let pr = null;
+        try {
+          const prRes = await githubApi(env, 'GET', `/repos/${repo}/pulls/${row.pr_number}`);
+          if (prRes.ok) pr = prRes.data;
+        } catch {
+          // 下列以 error 標示 GitHub 暫時失敗
+        }
+        if (pr) {
+          const status = pr.merged_at ? 'merged' : pr.state === 'open' ? 'open' : 'closed';
+          if (status !== 'open') {
+            // 站長在 GitHub 網頁直接合併／關閉了 → 同步 D1 狀態，不再列為待審
+            await env.DB.prepare('UPDATE proposals SET status = ? WHERE pr_number = ?')
+              .bind(status, row.pr_number)
+              .run();
+            return;
+          }
+        }
+        let files = [];
+        if (pr) {
+          try {
+            const filesRes = await githubApi(env, 'GET', `/repos/${repo}/pulls/${row.pr_number}/files`);
+            if (filesRes.ok && Array.isArray(filesRes.data)) {
+              files = filesRes.data.map((f) => ({
+                filename: f.filename,
+                status: f.status,
+                additions: f.additions ?? 0,
+                deletions: f.deletions ?? 0,
+                patch: String(f.patch || '').slice(0, SUGGEST_PATCH_MAX),
+              }));
+            }
+          } catch {
+            // 沒 diff 也照樣列出，最少可合併／關閉
+          }
+        }
+        proposals.push({
+          number: row.pr_number,
+          url,
+          title: pr?.title || '',
+          branch: row.branch,
+          path: row.path,
+          locale: row.locale,
+          book: row.book,
+          chapter: row.chapter,
+          nickname: row.nickname,
+          note: row.note,
+          createdAt: row.created_at,
+          files,
+          error: pr ? '' : 'github_unavailable',
+        });
+      })
+    );
+  } else {
+    for (const row of rows) {
+      proposals.push({
+        number: row.pr_number,
+        url: `https://github.com/${repo}/pull/${row.pr_number}`,
+        title: '',
+        branch: row.branch,
+        path: row.path,
+        locale: row.locale,
+        book: row.book,
+        chapter: row.chapter,
+        nickname: row.nickname,
+        note: row.note,
+        createdAt: row.created_at,
+        files: [],
+        error: 'suggest_not_configured',
+      });
+    }
+  }
+
+  proposals.sort((a, b) => b.number - a.number);
+  const pending = await env.DB.prepare(
+    "SELECT COUNT(*) AS n FROM proposals WHERE status = 'open'"
+  ).first();
+  return json({
+    ok: true,
+    proposals,
+    pending: pending?.n || 0,
+    configured: hasToken,
+  });
+}
+
+async function adminProposalAction(request, env) {
+  const auth = await requireAdmin(request, env);
+  if (auth.error) return auth.error;
+
+  const body = await readJsonBody(request);
+  const number = Number(body.number);
+  const action = String(body.action || '');
+  if (!Number.isInteger(number) || number <= 0) {
+    return json({ ok: false, error: 'bad_number' }, 400);
+  }
+  if (action !== 'merge' && action !== 'close') {
+    return json({ ok: false, error: 'bad_action' }, 400);
+  }
+
+  const repo = githubRepoOf(env);
+  const nowIso = new Date().toISOString();
+  const row = await env.DB.prepare(
+    'SELECT pr_number, path, nickname FROM proposals WHERE pr_number = ?'
+  )
+    .bind(number)
+    .first();
+
+  if (action === 'merge') {
+    const res = await githubApi(env, 'PUT', `/repos/${repo}/pulls/${number}/merge`, {
+      merge_method: 'squash',
+    });
+    if (res.status === 404) return json({ ok: false, error: 'not_found' }, 404);
+    if (res.status === 405 || res.status === 409) {
+      return json({ ok: false, error: 'not_mergeable' }, 409);
+    }
+    if (!res.ok) return json({ ok: false, error: 'github_error' }, 502);
+
+    await env.DB.prepare(
+      "UPDATE proposals SET status = 'merged', reviewed_at = ? WHERE pr_number = ?"
+    )
+      .bind(nowIso, number)
+      .run();
+    await env.DB.prepare(
+      'INSERT INTO audit_log (actor_id, action, target_type, target_id, detail, created_at) VALUES (?, ?, ?, ?, ?, ?)'
+    )
+      .bind(
+        auth.user.id,
+        'proposal.merge',
+        'proposal',
+        String(number),
+        JSON.stringify({ path: row?.path || '', nickname: row?.nickname || '' }),
+        nowIso
+      )
+      .run();
+    return json({ ok: true, status: 'merged' });
+  }
+
+  const comment = cleanText(body.comment ?? '', 2000);
+  if (comment) {
+    const commentRes = await githubApi(env, 'POST', `/repos/${repo}/issues/${number}/comments`, {
+      body: comment,
+    });
+    if (commentRes.status === 404) return json({ ok: false, error: 'not_found' }, 404);
+    if (!commentRes.ok) return json({ ok: false, error: 'github_error' }, 502);
+  }
+  const res = await githubApi(env, 'PATCH', `/repos/${repo}/pulls/${number}`, { state: 'closed' });
+  if (res.status === 404) return json({ ok: false, error: 'not_found' }, 404);
+  if (!res.ok) return json({ ok: false, error: 'github_error' }, 502);
+
+  await env.DB.prepare(
+    "UPDATE proposals SET status = 'closed', reviewed_at = ?, review_note = ? WHERE pr_number = ?"
+  )
+    .bind(nowIso, comment, number)
+    .run();
+  await env.DB.prepare(
+    'INSERT INTO audit_log (actor_id, action, target_type, target_id, detail, created_at) VALUES (?, ?, ?, ?, ?, ?)'
+  )
+    .bind(
+      auth.user.id,
+      'proposal.close',
+      'proposal',
+      String(number),
+      JSON.stringify({
+        path: row?.path || '',
+        nickname: row?.nickname || '',
+        comment,
+      }),
+      nowIso
+    )
+    .run();
+  return json({ ok: true, status: 'closed' });
 }
 
 /* ───────────────────────── admin: logout ───────────────────────── */

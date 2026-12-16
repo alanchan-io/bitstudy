@@ -187,6 +187,7 @@ summary: 一句話說明
 - 深色模式、語言切換（記住選擇）、閱讀進度條、閱讀進度紀錄、讚／收藏（存 localStorage）。
 - **沒有讀者帳號**（v3.9 起已移除登入與雲端同步）：全部內容免登入可讀；讚、收藏與閱讀進度只儲存在瀏覽器（localStorage）。
 - **匿名回饋**（免登入）：章節頁「建議修改／回報問題」→ `POST /api/feedback` → D1 `feedback` 表（同 IP 每日 100 則）。
+- **建議修改 → GitHub Pull Request**（免登入，v3.13）：章節頁「建議修改」可編輯 Markdown 原文、檢視差異、填寫暱稱與說明，送出後自動建立 `suggestion/<短碼>` 分支與 Pull Request，由站長審核合併；站長後台可看 diff、合併或關閉。需要 Worker secret `GITHUB_TOKEN`（D1 `proposals` 表，migration 0006）。
 - **站長後台** `/admin/`：以 `ADMIN_TOKEN` 登入；顯示即時在線人數（`POST /api/presence` 心跳）、匿名回饋管理（伺服器端每頁 20 筆分頁、狀態篩選、關鍵字搜尋、筆數統計、一鍵複製、CSV 匯出）、使用者管理（分頁、搜尋、角色／狀態篩選；停權／恢復、設為站長／取消站長，保護站長本人）與操作紀錄（稽核日誌）。
 - **站內搜尋** `/[lang]/search/`：建置時產生 manifest（`/<lang>/search-index.json`）與每書分片（`/<lang>/search-index/<book>.json`），首次只載 manifest，搜尋時按類型篩選並以最多 6 並行載入分片（記憶體快取）；支援多關鍵字（空格分隔）、範圍（全部／文字／程式碼）、教材類型、按書分組結果、命中高亮、跳到小節、按 `/` 聚焦、↑↓ 移動；零後端、零外部服務，鏡像也可用。
 - **書庫目錄** `/[lang]/books/`：全部已上架書卡片（封面、等級、類型、摘要、章數／時間），可搜尋與按方向／類型／等級／閱讀狀態（未開始／閱讀中／已完成）篩選；沒有封面圖的書由 `BookCover.astro` 自動產生漸層文字封面。
@@ -210,7 +211,7 @@ summary: 一句話說明
 
 ### 還沒有（下一階段）
 
-直接線上編輯書（GitHub commit）、GitHub PR 修改建議流程、即時按讚（Durable Objects）、Turnstile、PDF 下載、其他方向的書（下一本規劃見 `docs/next-book-plan.md`；冊數規劃見 `docs/book-plan.md`；功能待辦見 `docs/feature-backlog.md`）。詳見 `docs/planning.md` 第 12–22 節。
+直接線上編輯書（GitHub commit）、即時按讚（Durable Objects）、Turnstile、PDF 下載、其他方向的書（下一本規劃見 `docs/next-book-plan.md`；冊數規劃見 `docs/book-plan.md`；功能待辦見 `docs/feature-backlog.md`）。詳見 `docs/planning.md` 第 12–26 節。
 
 ---
 

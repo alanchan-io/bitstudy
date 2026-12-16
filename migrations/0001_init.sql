@@ -95,3 +95,23 @@ CREATE TABLE IF NOT EXISTS audit_log (
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_log (created_at);
+
+-- 讀者「建議修改」→ 自動開 GitHub Pull Request 的提案紀錄（舊資料庫升級用 migrations/0006_proposals.sql）。
+CREATE TABLE IF NOT EXISTS proposals (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  pr_number INTEGER NOT NULL UNIQUE,
+  branch TEXT NOT NULL DEFAULT '',
+  path TEXT NOT NULL DEFAULT '',
+  locale TEXT NOT NULL DEFAULT '',
+  book TEXT NOT NULL DEFAULT '',
+  chapter TEXT NOT NULL DEFAULT '',
+  nickname TEXT NOT NULL DEFAULT '',
+  note TEXT NOT NULL DEFAULT '',
+  ip_hash TEXT,
+  status TEXT NOT NULL DEFAULT 'open',
+  created_at TEXT NOT NULL,
+  reviewed_at TEXT,
+  review_note TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS idx_proposals_ip ON proposals (ip_hash, created_at);
+CREATE INDEX IF NOT EXISTS idx_proposals_status ON proposals (status, created_at);

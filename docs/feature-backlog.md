@@ -3,6 +3,16 @@
 > 2026-12-16 建立、同日更新（v3.7 功能批次、v3.8 功能批次）。此檔只列「網站功能」，教材撰寫規劃見 `docs/book-plan.md`、`docs/next-book-plan.md`。
 > 動手前先取得使用者同意，並遵守 `AGENTS.md` 的先本地驗證→commit→push→部署流程。
 
+## 已實作（2026-12-16 v3.13：讀者「建議修改」→ 自動開 GitHub Pull Request）
+
+| # | 項目 | 內容摘要 |
+| --- | --- | --- |
+| 1 | Worker `/api/suggest*` | `GET /api/suggest/source`（讀原文＋sha）、`POST /api/suggest`（驗證、限流每 IP 每日 5 件／全站 30 件、GitHub API 建 `suggestion/<8 hex>` 分支、PUT Markdown、開 PR＋標籤 `suggestion`、寫 D1 `proposals`）、`GET /api/suggest/mine`（以 GitHub 刷新狀態）；Worker 0.8.0、`features.suggestPr` |
+| 2 | 站長後台審核 | `GET /api/admin/proposals`（D1 待審＋GitHub diff patch；順便同步在 GitHub 側已合併／關閉的狀態）、`POST /api/admin/proposal-action`（squash merge／close＋留言，寫 `audit_log` `proposal.merge`／`proposal.close`）；`admin.astro` 新增「修改建議（GitHub Pull Request）」卡片＋「待審修改建議」統計＋留言 dialog |
+| 3 | 閱讀頁編輯器 | 章節頁「建議修改」改開 `<dialog>`：載入 Markdown 原文、textarea 編輯、行級 LCS diff（`+N −M`）、暱稱／修改說明、送出後顯示 PR 連結；localStorage `bitstudy:proposals` 記錄並顯示待審核／已合併／已關閉 |
+| 4 | D1／設定 | `migrations/0006_proposals.sql`（`proposals` 表）＋ `0001_init.sql` 同步；`wrangler.jsonc` vars `GITHUB_REPO`、`GITHUB_BRANCH`；Worker secret `GITHUB_TOKEN`（deploy-worker workflow 由 repo secret `BITSTUDY_GITHUB_TOKEN` 推送） |
+| 5 | i18n／文件／測試 | `ui.ts` 29 個 `suggest*` key × 4 語；隱私權政策四語補資料說明；changelog v3.13、planning §26；`test-worker` 12/12（mock GitHub）；Playwright E2E 全通過 |
+
 ## 已實作（2026-12-16 v3.9：移除讀者登入與列印樣式、快取修正）
 
 | # | 項目 | 內容摘要 |
@@ -55,7 +65,7 @@
 1. ~~Email OTP／讀者登入~~：2026-12-16 v3.9 已整組移除（見 `docs/planning.md` §22）。
 2. **D1 每週備份**：repo secrets 已設好；上一次 `D1 weekly backup` 在 secrets 更新之前跑（Export 步驟被 skip），新 token 之後仍未驗證——到 Actions →「D1 weekly backup」→ Run workflow 跑一次。
 3. ~~正式 D1 遷移（`migrations/0004_admin_audit.sql`、`0005_feedback_reply.sql`）~~：已完成並已部署。
-4. **仍待使用者／憑據**：Turnstile、線上編輯書（GitHub commit，需要 Worker 內的 GitHub token）、即時按讚（Durable Objects，需 Cloudflare 部署設定）、GitHub PR 流程、PDF 下載。
+4. **仍待使用者／憑據**：Turnstile、線上編輯書（GitHub commit，需要 Worker 內的 GitHub token）、即時按讚（Durable Objects，需 Cloudflare 部署設定）、PDF 下載。（~~GitHub PR 流程~~：v3.13 已實作，需要 Worker secret `GITHUB_TOKEN`。）
 5. **內容**：下一本《Python 專案實戰：自動化、資料與 API》（`docs/next-book-plan.md`）及其他方向的書（`docs/book-plan.md`）。
 
 ## 已實作（2026-12-16 第一批，v3.6）

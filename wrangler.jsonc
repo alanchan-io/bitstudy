@@ -9,7 +9,7 @@
     "binding": "ASSETS",
     "not_found_handling": "404-page"
   },
-  // D1：匿名回饋、在線心跳、站長後台（ADMIN_TOKEN）。database_id 用 `wrangler d1 create bitstudy-db` 的結果替換。
+  // D1：匿名回饋、在線心跳、站長後台（ADMIN_TOKEN）、讀者「建議修改」紀錄。
   // 本機 `wrangler dev` / `wrangler d1 execute --local` 不需要真實 id。
   "d1_databases": [
     {
@@ -17,5 +17,10 @@
       "database_name": "bitstudy-db",
       "database_id": "54cc9073-20d0-49f4-af3a-727114349263"
     }
-  ]
+  ],
+  // 讀者「建議修改」→ 自動開 GitHub Pull Request（秘密 GITHUB_TOKEN 用 `wrangler secret put GITHUB_TOKEN` 設定）。
+  "vars": {
+    "GITHUB_REPO": "alanchan20121201-prog/bitstudy",
+    "GITHUB_BRANCH": "main"
+  }
 }

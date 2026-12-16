@@ -1173,3 +1173,21 @@ bitstudy/
 - 《Python 入門》與《Python 進階》的 20 章，**每章各加一個 `:::tip[💡 小技巧]`**（放在該章 `:::exam` 之前、四語同步）：`map(int, input().split())`、`+=` 簡寫、連鎖比較、`for ... else`、`divmod`、`extend`、`import ... as`、`json.load(f)`、`except (A, B)`、`@functools.total_ordering`、生成器表達式、`dataclasses.asdict()` / `replace()`、`pytest.approx`、`__slots__` 與 `sys.getsizeof`、`Future.result()`、`asyncio.create_task()`、`collections.deque`、`match / case` 結構化比對、`__main__.py`。
 - `src/data/changelog.ts` 加 v3.12；`HANDOFF.md` 同步。
 - 驗證：`validate-content`／`validate-translations` 通過（四語 callout 數量一致）、build、check-links、check-a11y、test:worker 通過。
+
+## 26. v3.13：讀者「建議修改」→ 自動開 GitHub Pull Request（2026-12-16）
+
+實作 §3.3／§5.6 的核心特色（原本列在「尚未實作」）。
+
+- **Worker 0.8.0**（`worker/index.js`）：
+  - `GET /api/suggest/source?chapter=/<lang>/books/<book>/<chapter>/`：以 GitHub Contents API 讀取 `content/books/<book>/<locale>/<chapter>.md`（含 sha），供閱讀頁編輯器載入原文。
+  - `POST /api/suggest`：驗證章節路徑、內容大小（≤60000 字元）、修改說明（5–2000 字）、暱稱（≤40 字）、`baseSha`（原文已被更新回 409 `outdated`）、內容有變更（否則 `no_change`）；限流每 IP 每日 5 件＋全站每日 30 件（D1 `proposals`）；用 GitHub API 建 `suggestion/<8 hex>` 分支 → PUT 修改後 Markdown → 開 Pull Request（標題 `[建議修改] <書名>／<章節> — <暱稱>`，內文含頁面網址、修改說明、暱稱；標籤 `suggestion` 盡力而為）；D1 記錄提案。
+  - `GET /api/suggest/mine?ids=…`：用 GitHub API 刷新提案狀態（open／merged／closed），回傳給「我的修改建議」。
+  - `GET /api/admin/proposals`／`POST /api/admin/proposal-action`：列出 D1 待審提案＋GitHub diff patch（順便把在 GitHub 網頁已合併／關閉的同步回 D1）；合併用 squash merge、關閉可附留言；寫 `audit_log`（`proposal.merge`／`proposal.close`）。
+  - `/api/health` → `version: '0.8.0'`、`features.suggestPr`（是否已設 `GITHUB_TOKEN`）。
+  - 設定：Worker secret `GITHUB_TOKEN`（contents:write＋pull_requests:write；classic token `public_repo` 亦可）；`wrangler.jsonc` vars `GITHUB_REPO`、`GITHUB_BRANCH`。
+  - 新 migration `migrations/0006_proposals.sql`（`proposals` 表）＋ `0001_init.sql` 同步加入。
+- **閱讀頁**（`src/pages/[lang]/books/[book]/[chapter].astro`）：章節頁「建議修改」按鈕改開新的 `<dialog>`（`data-suggest-dialog`）：載入原文 → textarea 編輯 → `<details>` 行級 diff（LCS，附 +N −M）→ 暱稱＋修改說明 → 送出 → 顯示 PR 連結；localStorage `bitstudy:proposals` 記 PR 編號並顯示狀態。樣式加在 `src/styles/global.css`。
+- **站長後台**（`src/pages/admin.astro`）：新增「修改建議（GitHub Pull Request）」卡片（待審清單、diff 上色、合併並上線／關閉不採用＋留言 dialog）與「待審修改建議」統計卡；操作紀錄可顯示 `proposal.merge`／`proposal.close`。
+- **i18n**：`src/i18n/ui.ts` 新增 29 個 `suggest*` key × 4 語；隱私權政策四語補「建議修改（Pull Request）」資料說明；changelog v3.13。
+- **測試**：`scripts/test-worker.mjs` 加 5 個測試（共 12/12，mock GitHub API）：source、建分支／commit／PR、限流與 mine 狀態、admin 列表＋合併／關閉＋審計＋非站長 403、GitHub 側狀態同步；另以 Playwright + 本機 mock server 做 E2E（對話框載入／diff／送出／我的提案；admin 登入／合併／關閉）全通過。
+- 驗證：validate 通過、build 227 頁、check-links 8886、check-a11y 0 警、test:worker 12/12。

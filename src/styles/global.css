@@ -2548,6 +2548,87 @@ h4 {
   gap: 0.6rem;
 }
 
+/* --- suggest edit dialog -------------------------------------------------- */
+
+.suggest-dialog {
+  width: min(46rem, calc(100vw - 2rem));
+}
+
+.feedback-field textarea.suggest-editor {
+  min-height: 16rem;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.55;
+  white-space: pre;
+  tab-size: 2;
+}
+
+.suggest-diff summary,
+.suggest-mine summary {
+  cursor: pointer;
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+}
+
+.suggest-diff__count {
+  color: var(--accent-strong);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+}
+
+.suggest-diff__pre {
+  margin: 0.5rem 0 0;
+  max-height: 18rem;
+  overflow: auto;
+  padding: 0.6rem 0.75rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.suggest-diff__line {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.suggest-diff__line--add {
+  background: color-mix(in srgb, var(--lv1) 14%, transparent);
+}
+
+.suggest-diff__line--del {
+  background: color-mix(in srgb, var(--lv4) 14%, transparent);
+}
+
+.suggest-diff__line--same,
+.suggest-diff__gap,
+.suggest-diff__empty {
+  color: var(--ink-soft);
+}
+
+.suggest-result {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.suggest-result a {
+  word-break: break-all;
+  color: var(--accent-strong);
+}
+
+.suggest-mine__list {
+  margin: 0.4rem 0 0;
+  padding-left: 1.1rem;
+  font-size: 0.88rem;
+}
+
+.suggest-mine__status {
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+}
+
 /* --- global toast --------------------------------------------------------- */
 
 .toast {

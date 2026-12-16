@@ -576,3 +576,400 @@ test('reader login and sync endpoints were removed', async () => {
     assert.equal(res.data.error, 'not_found');
   }
 });
+
+/* ─────────────────────────── GitHub mock for suggestion tests ─────────────────────────── */
+
+function installGithubMock(options = {}) {
+  const originalFetch = globalThis.fetch;
+  const state = {
+    files: { ...(options.files || {}) },
+    refs: { main: 'main-head-sha' },
+    branches: new Set(),
+    pulls: new Map(),
+    comments: [],
+    labels: [],
+    commits: [],
+    deletedBranches: [],
+    nextPull: options.nextPull || 1,
+    calls: [],
+  };
+  const b64 = (text) => Buffer.from(text, 'utf8').toString('base64');
+  const jsonRes = (status, data) =>
+    new Response(JSON.stringify(data), {
+      status,
+      headers: { 'content-type': 'application/json' },
+    });
+  const shaOf = (filePath) => `sha-${filePath}`;
+
+  globalThis.fetch = async (input, init = {}) => {
+    const url = new URL(typeof input === 'string' ? input : input.url || String(input));
+    if (url.hostname !== 'api.github.com') return originalFetch(input, init);
+    const method = (init.method || 'GET').toUpperCase();
+    const body = init.body ? JSON.parse(init.body) : undefined;
+    const path = decodeURIComponent(url.pathname);
+    state.calls.push({ method, path, body });
+    let m;
+
+    if (method === 'GET' && (m = /^\/repos\/[^/]+\/[^/]+\/contents\/(.+)$/.exec(path))) {
+      const content = state.files[m[1]];
+      if (content === undefined) return jsonRes(404, { message: 'Not Found' });
+      return jsonRes(200, { type: 'file', sha: shaOf(m[1]), encoding: 'base64', content: b64(content) });
+    }
+    if (method === 'PUT' && (m = /^\/repos\/[^/]+\/[^/]+\/contents\/(.+)$/.exec(path))) {
+      if (!state.branches.has(body.branch)) return jsonRes(422, { message: 'branch missing' });
+      if (body.sha !== shaOf(m[1])) return jsonRes(409, { message: 'sha mismatch' });
+      state.commits.push({ path: m[1], message: body.message, content: Buffer.from(body.content, 'base64').toString('utf8') });
+      return jsonRes(200, { content: { sha: 'new-sha' } });
+    }
+    if (method === 'GET' && (m = /^\/repos\/[^/]+\/[^/]+\/git\/ref\/heads\/(.+)$/.exec(path))) {
+      const sha = state.refs[m[1]];
+      if (!sha) return jsonRes(404, { message: 'Not Found' });
+      return jsonRes(200, { ref: `refs/heads/${m[1]}`, object: { sha } });
+    }
+    if (method === 'POST' && /^\/repos\/[^/]+\/[^/]+\/git\/refs$/.test(path)) {
+      const name = String(body.ref || '').replace(/^refs\/heads\//, '');
+      state.branches.add(name);
+      state.refs[name] = body.sha;
+      return jsonRes(201, { ref: body.ref, object: { sha: body.sha } });
+    }
+    if (method === 'DELETE' && (m = /^\/repos\/[^/]+\/[^/]+\/git\/refs\/heads\/(.+)$/.exec(path))) {
+      state.branches.delete(m[1]);
+      state.deletedBranches.push(m[1]);
+      return jsonRes(204, {});
+    }
+    if (method === 'POST' && /^\/repos\/[^/]+\/[^/]+\/pulls$/.test(path)) {
+      const number = state.nextPull++;
+      const pull = {
+        number,
+        title: body.title,
+        body: body.body,
+        state: 'open',
+        merged_at: null,
+        html_url: `https://github.com/alanchan20121201-prog/bitstudy/pull/${number}`,
+        head: { ref: body.head },
+        base: { ref: body.base },
+      };
+      state.pulls.set(number, pull);
+      return jsonRes(201, pull);
+    }
+    if (method === 'GET' && (m = /^\/repos\/[^/]+\/[^/]+\/pulls\/(\d+)$/.exec(path))) {
+      const pull = state.pulls.get(Number(m[1]));
+      if (!pull) return jsonRes(404, { message: 'Not Found' });
+      return jsonRes(200, pull);
+    }
+    if (method === 'GET' && (m = /^\/repos\/[^/]+\/[^/]+\/pulls\/(\d+)\/files$/.exec(path))) {
+      return jsonRes(200, [
+        {
+          filename: 'content/books/python-intro/zh-hant/01-first-program.md',
+          status: 'modified',
+          additions: 1,
+          deletions: 1,
+          patch: '@@ -1 +1 @@\n-old line\n+new line',
+        },
+      ]);
+    }
+    if (method === 'PUT' && (m = /^\/repos\/[^/]+\/[^/]+\/pulls\/(\d+)\/merge$/.exec(path))) {
+      const pull = state.pulls.get(Number(m[1]));
+      if (!pull) return jsonRes(404, { message: 'Not Found' });
+      if (pull.state !== 'open') return jsonRes(405, { message: 'Pull Request is not mergeable' });
+      pull.state = 'closed';
+      pull.merged_at = new Date().toISOString();
+      return jsonRes(200, { merged: true, sha: 'merge-sha' });
+    }
+    if (method === 'PATCH' && (m = /^\/repos\/[^/]+\/[^/]+\/pulls\/(\d+)$/.exec(path))) {
+      const pull = state.pulls.get(Number(m[1]));
+      if (!pull) return jsonRes(404, { message: 'Not Found' });
+      pull.state = body.state || pull.state;
+      return jsonRes(200, pull);
+    }
+    if (method === 'POST' && (m = /^\/repos\/[^/]+\/[^/]+\/issues\/(\d+)\/comments$/.exec(path))) {
+      state.comments.push({ number: Number(m[1]), body: body.body });
+      return jsonRes(201, { id: state.comments.length });
+    }
+    if (method === 'POST' && (m = /^\/repos\/[^/]+\/[^/]+\/issues\/(\d+)\/labels$/.exec(path))) {
+      state.labels.push({ number: Number(m[1]), labels: body.labels });
+      return jsonRes(200, []);
+    }
+    if (method === 'POST' && /^\/repos\/[^/]+\/[^/]+\/labels$/.test(path)) {
+      return jsonRes(201, body);
+    }
+    return jsonRes(404, { message: `unmocked ${method} ${path}` });
+  };
+
+  return {
+    state,
+    restore() {
+      globalThis.fetch = originalFetch;
+    },
+  };
+}
+
+const SAMPLE_CHAPTER_PATH = 'content/books/python-intro/zh-hant/01-first-program.md';
+const SAMPLE_CHAPTER_MD = [
+  '---',
+  'title: 安裝 Python 與第一行程式',
+  'order: 1',
+  'level: 1',
+  'minutes: 12',
+  '---',
+  '',
+  '# 安裝 Python 與第一行程式',
+  '',
+  'Hello world.',
+  '',
+].join('\n');
+const SAMPLE_BOOK_MD = ['---', 'kind: book', 'title: Python 入門', '---', ''].join('\n');
+
+function makeGitHubEnv() {
+  const env = makeEnv({
+    GITHUB_TOKEN: 'gh-test-token',
+    GITHUB_REPO: 'alanchan20121201-prog/bitstudy',
+    GITHUB_BRANCH: 'main',
+  });
+  const mock = installGithubMock({
+    files: {
+      [SAMPLE_CHAPTER_PATH]: SAMPLE_CHAPTER_MD,
+      'content/books/python-intro/zh-hant/book.md': SAMPLE_BOOK_MD,
+    },
+  });
+  return { env, mock };
+}
+
+test('suggest source requires GITHUB_TOKEN configuration', async () => {
+  const env = makeEnv();
+  const res = await call(env, 'GET', '/api/suggest/source?chapter=/zh-hant/books/python-intro/01-first-program/');
+  assert.equal(res.status, 503);
+  assert.equal(res.data.error, 'suggest_not_configured');
+  const health = await call(env, 'GET', '/api/health');
+  assert.equal(health.data.features.suggestPr, false);
+});
+
+test('suggest source returns markdown for valid chapter paths only', async () => {
+  const { env, mock } = makeGitHubEnv();
+  try {
+    const ok = await call(env, 'GET', '/api/suggest/source?chapter=/zh-hant/books/python-intro/01-first-program/');
+    assert.equal(ok.status, 200);
+    assert.equal(ok.data.ok, true);
+    assert.equal(ok.data.content, SAMPLE_CHAPTER_MD);
+    assert.equal(ok.data.sha, `sha-${SAMPLE_CHAPTER_PATH}`);
+    assert.equal(ok.data.path, SAMPLE_CHAPTER_PATH);
+
+    const bad = await call(env, 'GET', '/api/suggest/source?chapter=https://evil.example/x');
+    assert.equal(bad.status, 400);
+    assert.equal(bad.data.error, 'invalid_chapter');
+
+    const traversal = await call(env, 'GET', '/api/suggest/source?chapter=/zh-hant/books/../secret/x/');
+    assert.equal(traversal.status, 400);
+
+    const missing = await call(env, 'GET', '/api/suggest/source?chapter=/zh-hant/books/nope/nope/');
+    assert.equal(missing.status, 404);
+    assert.equal(missing.data.error, 'not_found');
+  } finally {
+    mock.restore();
+  }
+});
+
+test('suggest creates a branch, commits the edit and opens a Pull Request', async () => {
+  const { env, mock } = makeGitHubEnv();
+  try {
+    const edited = SAMPLE_CHAPTER_MD.replace('Hello world.', 'Hello, world!');
+    const chapter = '/zh-hant/books/python-intro/01-first-program/';
+
+    const shortNote = await call(env, 'POST', '/api/suggest', {
+      body: { chapter, content: edited, note: '改' },
+    });
+    assert.equal(shortNote.status, 400);
+    assert.equal(shortNote.data.error, 'note_too_short');
+
+    const same = await call(env, 'POST', '/api/suggest', {
+      body: { chapter, content: SAMPLE_CHAPTER_MD, note: '這只是沒有改動的測試' },
+    });
+    assert.equal(same.status, 400);
+    assert.equal(same.data.error, 'no_change');
+
+    const outdated = await call(env, 'POST', '/api/suggest', {
+      body: { chapter, content: edited, note: '內容已過期', baseSha: 'stale-sha' },
+    });
+    assert.equal(outdated.status, 409);
+    assert.equal(outdated.data.error, 'outdated');
+
+    const res = await call(env, 'POST', '/api/suggest', {
+      body: { chapter, content: edited, note: '修正英文標點', nickname: '小明', baseSha: `sha-${SAMPLE_CHAPTER_PATH}` },
+      headers: { 'CF-Connecting-IP': '203.0.113.9' },
+    });
+    assert.equal(res.status, 200);
+    assert.equal(res.data.ok, true);
+    assert.equal(res.data.number, 1);
+    assert.match(res.data.branch, /^suggestion\/[0-9a-f]{8}$/);
+    assert.equal(res.data.url, 'https://github.com/alanchan20121201-prog/bitstudy/pull/1');
+
+    const pull = mock.state.pulls.get(1);
+    assert.equal(pull.title, '[建議修改] Python 入門／安裝 Python 與第一行程式 — 小明');
+    assert.match(pull.body, /修正英文標點/);
+    assert.match(pull.body, /\/zh-hant\/books\/python-intro\/01-first-program\//);
+    assert.equal(pull.head.ref, res.data.branch);
+    assert.equal(pull.base.ref, 'main');
+    assert.ok(mock.state.labels.some((l) => l.labels.includes('suggestion')));
+    assert.equal(mock.state.commits[0].content, edited);
+    assert.match(mock.state.commits[0].message, /建議修改：Python 入門／安裝 Python 與第一行程式 — 小明/);
+
+    const row = await env.DB.prepare('SELECT * FROM proposals WHERE pr_number = 1').first();
+    assert.equal(row.status, 'open');
+    assert.equal(row.nickname, '小明');
+    assert.equal(row.locale, 'zh-hant');
+    assert.equal(row.chapter, '01-first-program');
+    assert.ok(row.ip_hash && row.ip_hash !== '203.0.113.9');
+
+    // 匿名暱稱預設
+    const res2 = await call(env, 'POST', '/api/suggest', {
+      body: { chapter, content: edited + '\n更多內容\n', note: '再補充一行文字' },
+      headers: { 'CF-Connecting-IP': '203.0.113.10' },
+    });
+    assert.equal(res2.status, 200);
+    assert.match(mock.state.pulls.get(2).title, /匿名讀者/);
+  } finally {
+    mock.restore();
+  }
+});
+
+test('suggest enforces per-IP daily rate limit and reports mine status', async () => {
+  const { env, mock } = makeGitHubEnv();
+  try {
+    const chapter = '/zh-hant/books/python-intro/01-first-program/';
+    const ip = '198.51.100.77';
+    for (let i = 0; i < 5; i += 1) {
+      const res = await call(env, 'POST', '/api/suggest', {
+        body: { chapter, content: SAMPLE_CHAPTER_MD + `\nextra ${i}\n`, note: `修改說明 ${i}` },
+        headers: { 'CF-Connecting-IP': ip },
+      });
+      assert.equal(res.status, 200, `proposal ${i}`);
+    }
+    const limited = await call(env, 'POST', '/api/suggest', {
+      body: { chapter, content: SAMPLE_CHAPTER_MD + '\nextra overflow\n', note: '第六次送出' },
+      headers: { 'CF-Connecting-IP': ip },
+    });
+    assert.equal(limited.status, 429);
+    assert.equal(limited.data.error, 'rate_limited');
+
+    const mine = await call(env, 'GET', '/api/suggest/mine?ids=1,2,999');
+    assert.equal(mine.status, 200);
+    assert.equal(mine.data.items.length, 2);
+    assert.equal(mine.data.items[0].number, 2);
+    assert.equal(mine.data.items[0].status, 'open');
+
+    const pull = mock.state.pulls.get(1);
+    pull.state = 'closed';
+    pull.merged_at = new Date().toISOString();
+    const mine2 = await call(env, 'GET', '/api/suggest/mine?ids=1');
+    assert.equal(mine2.data.items[0].status, 'merged');
+    const row = await env.DB.prepare('SELECT status FROM proposals WHERE pr_number = 1').first();
+    assert.equal(row.status, 'merged');
+  } finally {
+    mock.restore();
+  }
+});
+
+test('admin can list proposals with diffs, merge and close them', async () => {
+  const { env, mock } = makeGitHubEnv();
+  try {
+    const chapter = '/zh-hant/books/python-intro/01-first-program/';
+    const res = await call(env, 'POST', '/api/suggest', {
+      body: { chapter, content: SAMPLE_CHAPTER_MD + '\n新增段落\n', note: '補充一段說明文字', nickname: '小華' },
+      headers: { 'CF-Connecting-IP': '203.0.113.50' },
+    });
+    assert.equal(res.status, 200);
+    const res2 = await call(env, 'POST', '/api/suggest', {
+      body: { chapter, content: SAMPLE_CHAPTER_MD + '\n另一段\n', note: '另一項修改內容' },
+      headers: { 'CF-Connecting-IP': '203.0.113.51' },
+    });
+    assert.equal(res2.status, 200);
+    const res3 = await call(env, 'POST', '/api/suggest', {
+      body: { chapter, content: SAMPLE_CHAPTER_MD + '\n第三段\n', note: '第三項修改內容' },
+      headers: { 'CF-Connecting-IP': '203.0.113.52' },
+    });
+    assert.equal(res3.status, 200);
+
+    const login = await call(env, 'POST', '/api/admin/login', { body: { token: 'test-admin-token' } });
+    const cookie = login.cookie;
+
+    const overview = await call(env, 'GET', '/api/admin/overview', { cookie });
+    assert.equal(overview.data.stats.proposalsPending, 3);
+
+    const list = await call(env, 'GET', '/api/admin/proposals', { cookie });
+    assert.equal(list.status, 200);
+    assert.equal(list.data.proposals.length, 3);
+    assert.equal(list.data.configured, true);
+    const first = list.data.proposals.find((p) => p.number === 1);
+    assert.ok(first);
+    assert.equal(first.nickname, '小華');
+    assert.equal(first.note, '補充一段說明文字');
+    assert.equal(first.files.length, 1);
+    assert.match(first.files[0].patch, /@@/);
+    assert.equal(first.url, 'https://github.com/alanchan20121201-prog/bitstudy/pull/1');
+
+    const merged = await call(env, 'POST', '/api/admin/proposal-action', {
+      cookie,
+      body: { number: 1, action: 'merge' },
+    });
+    assert.equal(merged.status, 200);
+    assert.equal(merged.data.status, 'merged');
+    assert.ok(mock.state.pulls.get(1).merged_at);
+    assert.equal((await env.DB.prepare('SELECT status FROM proposals WHERE pr_number = 1').first()).status, 'merged');
+
+    const closed = await call(env, 'POST', '/api/admin/proposal-action', {
+      cookie,
+      body: { number: 2, action: 'close', comment: '這個改動不適合，謝謝。' },
+    });
+    assert.equal(closed.status, 200);
+    assert.equal(closed.data.status, 'closed');
+    assert.equal(mock.state.pulls.get(2).state, 'closed');
+    assert.equal(mock.state.comments[0].number, 2);
+    assert.equal(mock.state.comments[0].body, '這個改動不適合，謝謝。');
+    const row2 = await env.DB.prepare('SELECT * FROM proposals WHERE pr_number = 2').first();
+    assert.equal(row2.status, 'closed');
+    assert.equal(row2.review_note, '這個改動不適合，謝謝。');
+
+    const again = await call(env, 'POST', '/api/admin/proposal-action', {
+      cookie,
+      body: { number: 1, action: 'merge' },
+    });
+    assert.equal(again.status, 409);
+    assert.equal(again.data.error, 'not_mergeable');
+
+    const notFound = await call(env, 'POST', '/api/admin/proposal-action', {
+      cookie,
+      body: { number: 999, action: 'merge' },
+    });
+    assert.equal(notFound.status, 404);
+
+    const audit = await call(env, 'GET', '/api/admin/audit', { cookie });
+    const actions = audit.data.entries.map((e) => e.action);
+    assert.ok(actions.includes('proposal.merge'));
+    assert.ok(actions.includes('proposal.close'));
+
+    const after = await call(env, 'GET', '/api/admin/proposals', { cookie });
+    assert.equal(after.data.proposals.length, 1);
+    assert.equal(after.data.proposals[0].number, 3);
+
+    // 站長在 GitHub 網頁直接合併 → 下一次列表會自動同步狀態
+    mock.state.pulls.get(3).state = 'closed';
+    mock.state.pulls.get(3).merged_at = new Date().toISOString();
+    const synced = await call(env, 'GET', '/api/admin/proposals', { cookie });
+    assert.equal(synced.data.proposals.length, 0);
+    assert.equal((await env.DB.prepare('SELECT status FROM proposals WHERE pr_number = 3').first()).status, 'merged');
+
+    // 非站長不能存取
+    const env2 = makeEnv();
+    await seedUser(env2, { id: 'user-x', name: 'reader' });
+    const readerCookie = await seedSession(env2, 'user-x', 'reader-token');
+    const forbidden = await call(env2, 'GET', '/api/admin/proposals', { cookie: readerCookie });
+    assert.equal(forbidden.status, 403);
+    const forbidden2 = await call(env2, 'POST', '/api/admin/proposal-action', {
+      cookie: readerCookie,
+      body: { number: 1, action: 'merge' },
+    });
+    assert.equal(forbidden2.status, 403);
+  } finally {
+    mock.restore();
+  }
+});
