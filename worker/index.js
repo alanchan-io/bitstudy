@@ -1,24 +1,19 @@
 /**
  * BitStudy Worker
  *
- * - `/api/*` → 可選登入（Email OTP）＋ 讚／收藏／閱讀進度同步（Cloudflare D1）
+ * - `/api/*` → 匿名回饋、在線心跳、站長後台（Cloudflare D1）
  * - 其他路徑 → env.ASSETS（Astro 產生的靜態網站）
  *
- * 需要設定的東西（見 docs/optional-login.md）：
+ * 需要設定的東西：
  *   - D1 binding：`DB`（migrations/0001_init.sql 建表）
- *   - 寄信（二選一，免費方案都可以）：
- *       • Brevo：secret `BREVO_API_KEY` ＋ var/secret `BREVO_FROM`（可用已驗證的 Gmail 寄件者，免自有網域）
- *       • Resend：secret `RESEND_API_KEY` ＋ `MAIL_FROM`（免費方案要先驗證自有網域；測試寄件者只可寄站長信箱）
- *     兩者都未設定時登入功能停用（`/api/auth/request-code` 回 503 `email_not_configured`）
- *   - 可選 secret：AUTH_PEPPER（雜湊用鹽）
- * 注意：已移除 AUTH_DEV_MODE（以前會把驗證碼回傳前端，任何人都能用别人的 email 登入）。
+ *   - secret `ADMIN_TOKEN`：站長後台 `/admin/` 的管理金鑰
+ *   - 可選 secret：AUTH_PEPPER（IP 雜湊用的鹽）
+ *
+ * 2026-12-16：讀者用的可選登入（Email OTP、跨裝置同步、`/api/auth/*`、`/api/me`、`/api/sync`）
+ * 已整組移除；D1 內舊有 `otp_codes`／`user_data`／`signup_events` 表只作歷史資料保留。
  */
 
 const SESSION_COOKIE = 'bs_session';
-const SESSION_DAYS = 30;
-const OTP_TTL_MIN = 10;
-const OTP_MAX_ATTEMPTS = 5;
-const EMAIL_MAX = 254;
 
 class ApiError extends Error {
   constructor(status, code) {
@@ -86,30 +81,6 @@ function randomHex(bytes = 32) {
   const arr = new Uint8Array(bytes);
   crypto.getRandomValues(arr);
   return [...arr].map((b) => b.toString(16).padStart(2, '0')).join('');
-}
-
-function randomCode() {
-  const n = crypto.getRandomValues(new Uint32Array(1))[0] % 1000000;
-  return String(n).padStart(6, '0');
-}
-
-/** Email 正規化：小寫、去空白、去掉 +別名；Gmail 另外去掉點號。 */
-function normalizeEmail(raw) {
-  const email = String(raw || '').trim().toLowerCase();
-  if (email.length > EMAIL_MAX) return null;
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return null;
-  let [local, domain] = email.split('@');
-  if (!local || !domain) return null;
-  if (domain === 'googlemail.com') domain = 'gmail.com';
-  local = local.split('+')[0];
-  if (domain === 'gmail.com') local = local.replace(/\./g, '');
-  if (!local) return null;
-  return `${local}@${domain}`;
-}
-
-function emailHint(email) {
-  const [local, domain] = email.split('@');
-  return `${local.slice(0, 1)}***@${domain}`;
 }
 
 function getCookie(request, name) {
@@ -193,18 +164,9 @@ async function handleApi(request, env, url) {
     return json({
       ok: true,
       time: new Date().toISOString(),
-      version: '0.6.0',
-      features: { emailLogin: Boolean(env.RESEND_API_KEY || env.BREVO_API_KEY) },
+      version: '0.7.0',
     });
   }
-
-  if (path === '/api/auth/request-code' && method === 'POST') return requestCode(request, env);
-  if (path === '/api/auth/verify' && method === 'POST') return verifyCode(request, env, url);
-  if (path === '/api/auth/logout' && method === 'POST') return logout(request, env, url);
-  if (path === '/api/me' && method === 'GET') return me(request, env);
-
-  if (path === '/api/sync' && method === 'GET') return syncGet(request, env);
-  if (path === '/api/sync' && method === 'PUT') return syncPut(request, env);
 
   // 匿名回饋：不需要登入；同一個 IP 24 小時內最多 100 則。
   if (path === '/api/feedback' && method === 'POST') return feedbackPost(request, env);
@@ -214,6 +176,7 @@ async function handleApi(request, env, url) {
 
   // 站長後台：以 ADMIN_TOKEN 換取 HttpOnly session（role=admin）。
   if (path === '/api/admin/login' && method === 'POST') return adminLogin(request, env, url);
+  if (path === '/api/admin/logout' && method === 'POST') return adminLogout(request, env, url);
   if (path === '/api/admin/overview' && method === 'GET') return adminOverview(request, env, url);
   if (path === '/api/admin/feedback-export' && method === 'GET') {
     return adminFeedbackExport(request, env, url);
@@ -765,224 +728,9 @@ async function adminAudit(request, env, url) {
   });
 }
 
-/* ───────────────────────── auth: request code ───────────────────────── */
+/* ───────────────────────── admin: logout ───────────────────────── */
 
-/** 解析 "Name <email>" 或純 email。 */
-function parseMailFrom(value) {
-  const raw = String(value || '').trim();
-  const m = /^(.*)<([^<>]+)>$/.exec(raw);
-  if (m) return { name: m[1].trim() || 'BitStudy', email: m[2].trim() };
-  return { name: 'BitStudy', email: raw };
-}
-
-/**
- * 寄出登入驗證碼。兩個免費寄信服務二選一：
- * - Brevo：BREVO_API_KEY ＋ BREVO_FROM（可用已驗證的 Gmail 寄件者，不用自有網域）
- * - Resend：RESEND_API_KEY ＋ MAIL_FROM（測試寄件者只可寄站長信箱）
- */
-async function sendOtpEmail(env, email, code) {
-  const subject = `BitStudy 登入驗證碼：${code}`;
-  const text = `你的 BitStudy 登入驗證碼是 ${code}，${OTP_TTL_MIN} 分鐘內有效。\n\n如果不是你本人操作，忽略這封信即可。`;
-
-  if (env.BREVO_API_KEY) {
-    const from = parseMailFrom(env.BREVO_FROM || env.MAIL_FROM || '');
-    const resp = await fetch('https://api.brevo.com/v3/smtp/email', {
-      method: 'POST',
-      headers: {
-        'api-key': env.BREVO_API_KEY,
-        'content-type': 'application/json',
-      },
-      body: JSON.stringify({
-        sender: { name: from.name, email: from.email },
-        to: [{ email }],
-        subject,
-        textContent: text,
-      }),
-    });
-    if (!resp.ok) console.error('brevo error', resp.status, await resp.text());
-    return resp.ok;
-  }
-
-  if (env.RESEND_API_KEY) {
-    const from = env.MAIL_FROM || 'BitStudy <onboarding@resend.dev>';
-    const resp = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        authorization: `Bearer ${env.RESEND_API_KEY}`,
-        'content-type': 'application/json',
-      },
-      body: JSON.stringify({ from, to: [email], subject, text }),
-    });
-    if (!resp.ok) console.error('resend error', resp.status, await resp.text());
-    return resp.ok;
-  }
-
-  return false;
-}
-
-async function requestCode(request, env) {
-  const body = await readJsonBody(request);
-  const email = normalizeEmail(body.email);
-  if (!email) return json({ ok: false, error: 'invalid_email' }, 400);
-
-  // 尚未設定任何寄信服務（BREVO_API_KEY 或 RESEND_API_KEY）時，登入功能停用。
-  // （過去的 AUTH_DEV_MODE 會將驗證碼直接回傳前端，任何人都能以他人的電子郵件登入，現已移除。）
-  if (!env.RESEND_API_KEY && !env.BREVO_API_KEY) {
-    return json({ ok: false, error: 'email_not_configured' }, 503);
-  }
-
-  const pepper = pepperOf(env);
-  const emailHash = await sha256Hex(email);
-  const ipHash = await ipHashOf(request, env);
-  const now = Date.now();
-  const nowIso = new Date(now).toISOString();
-  const tenMinAgo = new Date(now - 10 * 60 * 1000).toISOString();
-  const oneHourAgo = new Date(now - 60 * 60 * 1000).toISOString();
-
-  // 限流：同一個 email 10 分鐘內最多 3 次
-  const recentEmail = await env.DB.prepare(
-    'SELECT COUNT(*) AS n FROM otp_codes WHERE email_hash = ? AND created_at > ?'
-  )
-    .bind(emailHash, tenMinAgo)
-    .first();
-  if ((recentEmail?.n || 0) >= 3) {
-    return json({ ok: false, error: 'rate_limited' }, 429);
-  }
-
-  // 限流：同一個 IP 1 小時內最多 10 次
-  if (ipHash) {
-    const recentIp = await env.DB.prepare(
-      'SELECT COUNT(*) AS n FROM otp_codes WHERE ip_hash = ? AND created_at > ?'
-    )
-      .bind(ipHash, oneHourAgo)
-      .first();
-    if ((recentIp?.n || 0) >= 10) {
-      return json({ ok: false, error: 'rate_limited' }, 429);
-    }
-  }
-
-  const code = randomCode();
-  const codeHash = await sha256Hex(`${emailHash}:${code}:${pepper}`);
-  const expiresAt = new Date(now + OTP_TTL_MIN * 60 * 1000).toISOString();
-
-  await env.DB.prepare(
-    'INSERT INTO otp_codes (email_hash, code_hash, ip_hash, expires_at, created_at) VALUES (?, ?, ?, ?, ?)'
-  )
-    .bind(emailHash, codeHash, ipHash, expiresAt, nowIso)
-    .run();
-
-  const sent = await sendOtpEmail(env, email, code);
-
-  // 寄信失敗時回報失敗，不可靜默視為成功。
-  if (!sent) {
-    return json({ ok: false, error: 'send_failed' }, 502);
-  }
-
-  return json({ ok: true, sent: true, expiresInMinutes: OTP_TTL_MIN });
-}
-
-/* ───────────────────────── auth: verify code ───────────────────────── */
-
-async function verifyCode(request, env, url) {
-  const body = await readJsonBody(request);
-  const email = normalizeEmail(body.email);
-  if (!email) return json({ ok: false, error: 'invalid_email' }, 400);
-
-  const pepper = pepperOf(env);
-  const emailHash = await sha256Hex(email);
-  const nowIso = new Date().toISOString();
-
-  const row = await env.DB.prepare(
-    `SELECT id, code_hash, attempts, expires_at
-       FROM otp_codes
-      WHERE email_hash = ? AND used_at IS NULL
-      ORDER BY id DESC LIMIT 1`
-  )
-    .bind(emailHash)
-    .first();
-
-  if (!row) return json({ ok: false, error: 'no_code' }, 400);
-  if (row.expires_at < nowIso) return json({ ok: false, error: 'expired' }, 400);
-  if ((row.attempts || 0) >= OTP_MAX_ATTEMPTS) {
-    return json({ ok: false, error: 'too_many_attempts' }, 429);
-  }
-
-  const given = String(body.code || '').trim();
-  const givenHash = await sha256Hex(`${emailHash}:${given}:${pepper}`);
-
-  if (givenHash !== row.code_hash) {
-    await env.DB.prepare('UPDATE otp_codes SET attempts = attempts + 1 WHERE id = ?')
-      .bind(row.id)
-      .run();
-    return json({ ok: false, error: 'bad_code' }, 400);
-  }
-
-  await env.DB.prepare('UPDATE otp_codes SET used_at = ? WHERE id = ?')
-    .bind(nowIso, row.id)
-    .run();
-
-  let user = await env.DB.prepare(
-    'SELECT id, email_hash, email_hint, display_name, role, status FROM users WHERE email_hash = ?'
-  )
-    .bind(emailHash)
-    .first();
-
-  let isNew = false;
-  if (!user) {
-    isNew = true;
-    const id = crypto.randomUUID();
-    const local = email.split('@')[0].replace(/[._-]+/g, ' ').trim().slice(0, 40) || 'reader';
-    const hint = emailHint(email);
-    await env.DB.prepare(
-      'INSERT INTO users (id, email_hash, email_hint, display_name, created_at) VALUES (?, ?, ?, ?, ?)'
-    )
-      .bind(id, emailHash, hint, local, nowIso)
-      .run();
-    user = { id, email_hash: emailHash, email_hint: hint, display_name: local, role: 'user', status: 'active' };
-
-    // 註冊事件（防濫用分析用；只存雜湊）
-    const ipHash = await ipHashOf(request, env);
-    await env.DB.prepare(
-      'INSERT INTO signup_events (user_id, email_hash, ip_hash, created_at) VALUES (?, ?, ?, ?)'
-    )
-      .bind(user.id, emailHash, ipHash, nowIso)
-      .run();
-
-    // 新帳號冷卻：標記為 pending（之後可限制按讚／提案次數；目前只記錄）
-    await env.DB.prepare("UPDATE users SET status = 'active' WHERE id = ?").bind(user.id).run();
-  }
-
-  if (user.status === 'suspended') return json({ ok: false, error: 'suspended' }, 403);
-
-  await env.DB.prepare('UPDATE users SET last_login_at = ? WHERE id = ?')
-    .bind(nowIso, user.id)
-    .run();
-
-  const token = randomHex(32);
-  const tokenHash = await sha256Hex(token);
-  const expiresAt = new Date(Date.now() + SESSION_DAYS * 86400 * 1000).toISOString();
-
-  await env.DB.prepare(
-    'INSERT INTO sessions (token_hash, user_id, created_at, expires_at, user_agent) VALUES (?, ?, ?, ?, ?)'
-  )
-    .bind(tokenHash, user.id, nowIso, expiresAt, (request.headers.get('user-agent') || '').slice(0, 200))
-    .run();
-
-  await env.DB.prepare('INSERT OR IGNORE INTO user_data (user_id, updated_at) VALUES (?, ?)')
-    .bind(user.id, nowIso)
-    .run();
-
-  const isHttps = url.protocol === 'https:';
-  return json(
-    { ok: true, user: publicUser(user), isNew },
-    200,
-    { 'set-cookie': cookieHeader(token, SESSION_DAYS * 86400, isHttps) }
-  );
-}
-
-/* ───────────────────────── auth: logout / me ───────────────────────── */
-
-async function logout(request, env, url) {
+async function adminLogout(request, env, url) {
   const token = getCookie(request, SESSION_COOKIE);
   if (token) {
     const tokenHash = await sha256Hex(token);
@@ -990,101 +738,4 @@ async function logout(request, env, url) {
   }
   const isHttps = url.protocol === 'https:';
   return json({ ok: true }, 200, { 'set-cookie': cookieHeader('', 0, isHttps) });
-}
-
-async function me(request, env) {
-  const user = await currentUser(request, env);
-  return json({ ok: true, user: user ? publicUser(user) : null });
-}
-
-/* ───────────────────────── sync: likes / favorites / progress ───────────────────────── */
-
-function safeParse(value, fallback) {
-  try {
-    const parsed = JSON.parse(value);
-    return parsed ?? fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-function plainObject(value) {
-  return value && typeof value === 'object' && !Array.isArray(value) ? value : null;
-}
-
-async function syncGet(request, env) {
-  const user = await currentUser(request, env);
-  if (!user) return json({ ok: false, error: 'unauthorized' }, 401);
-
-  const row = await env.DB.prepare(
-    'SELECT likes, favorites, progress, updated_at FROM user_data WHERE user_id = ?'
-  )
-    .bind(user.id)
-    .first();
-
-  return json({
-    ok: true,
-    likes: row ? safeParse(row.likes, {}) : {},
-    favorites: row ? safeParse(row.favorites, []) : [],
-    progress: row ? safeParse(row.progress, {}) : {},
-    updatedAt: row ? row.updated_at : null,
-  });
-}
-
-async function syncPut(request, env) {
-  const user = await currentUser(request, env);
-  if (!user) return json({ ok: false, error: 'unauthorized' }, 401);
-
-  const body = await readJsonBody(request);
-
-  const likes = plainObject(body.likes) || {};
-  const favorites = Array.isArray(body.favorites) ? body.favorites : [];
-  const progress = plainObject(body.progress) || {};
-
-  // 簡單的形狀檢查與大小限制（擋掉太誇張的 payload）
-  const cleanLikes = {};
-  for (const key of Object.keys(likes).slice(0, 500)) {
-    const k = String(key).trim().slice(0, 120);
-    if (k && likes[key]) cleanLikes[k] = true;
-  }
-  const cleanFavorites = favorites
-    .filter((x) => typeof x === 'string' && x.trim())
-    .slice(0, 500)
-    .map((x) => x.trim().slice(0, 120))
-    .filter(Boolean);
-  const cleanProgress = {};
-  for (const key of Object.keys(progress).slice(0, 2000)) {
-    const k = String(key).trim().slice(0, 200);
-    if (!k) continue;
-    const item = progress[key];
-    if (item && typeof item === 'object') {
-      cleanProgress[k] = {
-        ...item,
-        pct: Math.max(0, Math.min(100, Number(item.pct) || 0)),
-        ts: Number(item.ts) || 0,
-      };
-    }
-  }
-
-  const likesJson = JSON.stringify(cleanLikes);
-  const favoritesJson = JSON.stringify(cleanFavorites);
-  const progressJson = JSON.stringify(cleanProgress);
-  if (likesJson.length + favoritesJson.length + progressJson.length > 120000) {
-    return json({ ok: false, error: 'payload_too_large' }, 413);
-  }
-
-  const nowIso = new Date().toISOString();
-  await env.DB.prepare(
-    `INSERT INTO user_data (user_id, likes, favorites, progress, updated_at)
-     VALUES (?, ?, ?, ?, ?)
-     ON CONFLICT(user_id) DO UPDATE SET
-       likes = excluded.likes,
-       favorites = excluded.favorites,
-       progress = excluded.progress,
-       updated_at = excluded.updated_at`
-  )
-    .bind(user.id, likesJson, favoritesJson, progressJson, nowIso)
-    .run();
-
-  return json({ ok: true, updatedAt: nowIso });
 }

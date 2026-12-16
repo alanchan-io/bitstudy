@@ -1117,3 +1117,26 @@ bitstudy/
 - 已寫好嘅登入 code（Email OTP、D1 同步、Brevo 支援）**保留唔刪**，日後有實際需求（固定讀者／有人願意 setup 免費寄信）再開返。
 - 介面跟進：`src/config.ts` 加 `LOGIN_ENABLED = false`；帳號頁只顯示「登入功能目前暫停開放…」提示（`accountLoginPaused` 四語），頁首導覽移除「帳號」連結（`LOGIN_ENABLED` 為 true 時會自動返回）；標題列頁面 lead 只在 loginLive 時顯示。
 - 未變：v3.8 新功能要上主站仍需使用者更新 `CLOUDFLARE_API_TOKEN` 權限（同登入無關）；GitHub Pages 鏡像已更新。
+
+---
+
+## 22. v3.9：移除讀者登入與列印樣式、修正快取（2026-12-16）
+
+使用者指示：「可直接刪登入功能」「把列印取消，因為已經有離線模式」「首先先改問題」。§21 的「登入 code 保留唔刪」由本節取代。
+
+- **刪除讀者登入（整組）**：
+  - 刪除 `src/pages/[lang]/account.astro`、`docs/optional-login.md`。
+  - `src/config.ts` 移除 `LOGIN_ENABLED`；`src/components/Header.astro` 移除帳號連結；`src/layouts/BaseLayout.astro` 移除 `BitStudySync`（同步程式）、`apiErrorText` 及相關 UI 字串；同步的 `scheduleSync()` 呼叫一併移除。
+  - `worker/index.js`（0.7.0）移除 `/api/auth/request-code`、`/api/auth/verify`、`/api/auth/logout`、`/api/me`、`/api/sync` 與寄信（Resend／Brevo）程式；新增 `POST /api/admin/logout`（後台登出改用）；`/api/health` 移除 `features.emailLogin`；只供登入用的 helper（`normalizeEmail`、`randomCode`、`emailHint`）一併刪除。
+  - `wrangler.jsonc` 移除 `vars.MAIL_FROM`。
+  - `src/i18n/ui.ts` 四語各移除 25 個登入／同步相關 key（`account*`、`navAccount`、`toastUnauthorized`、`toastSyncFailed`、`toastRateLimited`），並改寫 `privacyLead`、`mirrorReadOnly`。
+  - `src/pages/sitemap.xml.ts` 移除 `account/`。
+  - `src/data/privacy.ts` 四語改寫：沒有讀者帳號；唯一 Cookie 是站長後台 `bs_session`；移除 Resend 與驗證碼說明。
+  - `src/pages/admin.astro` 登出改打 `/api/admin/logout`；鏡像提示移除「登入、同步」字眼；刪除 account 頁專用 CSS（保留 admin 用的 `.account-field`／`.account-actions`／`.account-muted`）。
+  - `scripts/test-worker.mjs`：移除 4 個登入／寄信測試與 Resend／Brevo mock；以直接寫入 users／sessions 的 helper 改寫 admin users／audit 測試；新增「已移除端點回 404」測試；共 7 tests。
+  - D1 舊表 `otp_codes`、`user_data`、`signup_events` 已無程式使用（保留作歷史資料，未 DROP）。
+- **移除列印樣式**：`src/styles/global.css` 刪除整個 `@media print` 區塊。
+- **Service Worker 快取修正**：`public/sw.js` `CACHE` 由 `bitstudy-v1` → `bitstudy-v2`；cache-first 只限 content-hash 的 `/_astro/`；`covers/`、`icons/`、`favicon.svg`、`manifest.webmanifest` 改為 network-first（舊快取會在 activate 時刪除）。
+- **更新日誌**：`src/data/changelog.ts` 補 v3.8.1、新增 v3.9（四語）。
+- **文件**：`HANDOFF.md`、`NEXT-STEPS-zh-TW.md`、`AGENTS.md`、`README.md`、`docs/feature-backlog.md`、`docs/roadmap.md`、本節。
+- **驗證**：`npm run validate`、`npm run build` = **182 頁**（少 4 個 account 頁）、check-links 6559、check-a11y 0 警、`npm run test:worker` 7/7。

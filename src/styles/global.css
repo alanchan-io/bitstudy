@@ -2233,31 +2233,7 @@ h4 {
   background: color-mix(in srgb, var(--paper-raised) 70%, transparent);
 }
 
-/* --- account page (optional login) --------------------------------------- */
-
-.account-card {
-  margin-top: 1.2rem;
-  padding: 1.4rem 1.5rem;
-  background: var(--paper-raised);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-}
-
-.account-status {
-  min-height: 1.4em;
-  margin: 0 0 0.6rem;
-  color: var(--accent-strong);
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-.account-status:empty {
-  display: none;
-}
-
-.account-form {
-  display: grid;
-  gap: 0.9rem;
-}
+/* --- shared form bits (admin) -------------------------------------------- */
 
 .account-field {
   display: grid;
@@ -2297,26 +2273,6 @@ h4 {
 .account-muted {
   color: var(--ink-soft);
   font-size: 0.92rem;
-}
-
-.account-user {
-  display: grid;
-  gap: 0.6rem;
-}
-
-.account-userline {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  align-items: baseline;
-  margin: 0 0 0.4rem;
-}
-.account-userline strong {
-  font-size: 1.05rem;
-}
-
-.account-card [hidden] {
-  display: none !important;
 }
 
 /* --- tools guide ---------------------------------------------------------- */
@@ -2944,65 +2900,4 @@ html[data-fontsize='lg'] {
 .book-card__cover.book-cover-fallback {
   border-radius: 0;
   box-shadow: none;
-}
-
-@media print {
-  .site-header,
-  .site-footer,
-  .reader__sidebar,
-  .mobile-toc,
-  .page-toc,
-  .chapter-help,
-  .reading-progress,
-  .quiz-controls,
-  .quiz-best,
-  .code-copy,
-  .reader-tools,
-  .chapter-nav,
-  .book-actions,
-  .books-filters,
-  .glossary-toolbar,
-  .skip-link,
-  .toast,
-  .feedback-dialog {
-    display: none !important;
-  }
-  body {
-    background: #fff;
-    color: #000;
-  }
-  .wrap {
-    max-width: none;
-    padding-inline: 0;
-  }
-  .reader {
-    display: block;
-  }
-  .reader__main {
-    max-width: none;
-  }
-  .prose {
-    max-width: none;
-    font-size: 11pt;
-    line-height: 1.6;
-  }
-  .prose pre {
-    white-space: pre-wrap;
-    word-break: break-word;
-    border: 1px solid #bbb;
-    background: #fff !important;
-    color: #000 !important;
-  }
-  .prose pre code {
-    color: #000 !important;
-  }
-  .prose a {
-    color: #000;
-    text-decoration: underline;
-  }
-  .callout {
-    break-inside: avoid;
-    border: 1px solid #999;
-    background: #fff;
-  }
 }

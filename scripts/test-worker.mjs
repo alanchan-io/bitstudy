@@ -114,55 +114,24 @@ function sha256(text) {
   return crypto.createHash('sha256').update(text).digest('hex');
 }
 
-function installResendMock() {
-  const state = { emails: [], fail: false };
-  const original = globalThis.fetch;
-  globalThis.fetch = async (url, init) => {
-    if (String(url).startsWith('https://api.resend.com/')) {
-      if (state.fail) {
-        return new Response('{"message":"fail"}', { status: 500 });
-      }
-      const payload = JSON.parse(init.body);
-      state.emails.push(payload);
-      return new Response('{"id":"email_test"}', {
-        status: 200,
-        headers: { 'content-type': 'application/json' },
-      });
-    }
-    return original(url, init);
-  };
-  state.restore = () => {
-    globalThis.fetch = original;
-  };
-  return state;
+function seedUser(env, { id, name, role = 'user', status = 'active' }) {
+  const nowIso = new Date().toISOString();
+  return env.DB.prepare(
+    'INSERT INTO users (id, email_hash, email_hint, display_name, role, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)'
+  )
+    .bind(id, `hash-${id}`, '', name, role, status, nowIso)
+    .run();
 }
 
-function installBrevoMock() {
-  const state = { emails: [], fail: false };
-  const original = globalThis.fetch;
-  globalThis.fetch = async (url, init) => {
-    if (String(url).startsWith('https://api.brevo.com/')) {
-      if (state.fail) {
-        return new Response('{"message":"fail"}', { status: 401 });
-      }
-      state.emails.push(JSON.parse(init.body));
-      return new Response('{"messageId":"test"}', {
-        status: 201,
-        headers: { 'content-type': 'application/json' },
-      });
-    }
-    return original(url, init);
-  };
-  state.restore = () => {
-    globalThis.fetch = original;
-  };
-  return state;
-}
-
-function codeFromEmail(email) {
-  const m = /(\d{6})/.exec(email.text || '');
-  assert.ok(m, 'email text should contain a 6-digit code');
-  return m[1];
+async function seedSession(env, userId, token) {
+  const nowIso = new Date().toISOString();
+  const expiresAt = new Date(Date.now() + 3600 * 1000).toISOString();
+  await env.DB.prepare(
+    'INSERT INTO sessions (token_hash, user_id, created_at, expires_at, user_agent) VALUES (?, ?, ?, ?, ?)'
+  )
+    .bind(sha256(token), userId, nowIso, expiresAt, 'test')
+    .run();
+  return `bs_session=${token}`;
 }
 
 async function seedFeedback(env, rows) {
@@ -193,7 +162,6 @@ test('health endpoint and static asset security headers', async () => {
   assert.equal(health.status, 200);
   assert.equal(health.data.ok, true);
   assert.ok(health.data.version);
-  assert.equal(health.data.features.emailLogin, false);
 
   const page = await call(env, 'GET', '/zh-hant/');
   assert.equal(page.status, 200);
@@ -203,171 +171,6 @@ test('health endpoint and static asset security headers', async () => {
   const missing = await call(env, 'GET', '/api/unknown');
   assert.equal(missing.status, 404);
   assert.equal(missing.data.error, 'not_found');
-});
-
-test('request-code without mail service returns 503 and validates email', async () => {
-  const env = makeEnv();
-  const bad = await call(env, 'POST', '/api/auth/request-code', { body: { email: 'not-an-email' } });
-  assert.equal(bad.status, 400);
-  assert.equal(bad.data.error, 'invalid_email');
-
-  const off = await call(env, 'POST', '/api/auth/request-code', {
-    body: { email: 'reader@example.com' },
-  });
-  assert.equal(off.status, 503);
-  assert.equal(off.data.error, 'email_not_configured');
-
-  const badType = await call(env, 'POST', '/api/auth/request-code', {
-    rawBody: 'email=x',
-    contentType: 'text/plain',
-  });
-  assert.equal(badType.status, 415);
-});
-
-test('email OTP login, session, sync and logout', async () => {
-  const env = makeEnv({ RESEND_API_KEY: 're_test_key', MAIL_FROM: 'BitStudy <no-reply@example.com>' });
-  const resend = installResendMock();
-  try {
-    // Gmail normalisation: dots + plus alias removed; googlemail -> gmail
-    const sent = await call(env, 'POST', '/api/auth/request-code', {
-      body: { email: '  Reader.Name+news@googlemail.com ' },
-    });
-    assert.equal(sent.status, 200);
-    assert.equal(sent.data.ok, true);
-    assert.equal(resend.emails.length, 1);
-    assert.deepEqual(resend.emails[0].to, ['readername@gmail.com']);
-    assert.equal(resend.emails[0].from, 'BitStudy <no-reply@example.com>');
-    const code = codeFromEmail(resend.emails[0]);
-
-    const wrong = await call(env, 'POST', '/api/auth/verify', {
-      body: { email: 'readername@gmail.com', code: '000000' === code ? '111111' : '000000' },
-    });
-    assert.equal(wrong.status, 400);
-    assert.equal(wrong.data.error, 'bad_code');
-
-    const verified = await call(env, 'POST', '/api/auth/verify', {
-      body: { email: 'readername@gmail.com', code },
-    });
-    assert.equal(verified.status, 200);
-    assert.equal(verified.data.ok, true);
-    assert.equal(verified.data.isNew, true);
-    assert.equal(verified.data.user.role, 'user');
-    assert.equal(verified.data.user.emailHint, 'r***@gmail.com');
-    assert.match(verified.setCookie, /HttpOnly/);
-    assert.match(verified.setCookie, /SameSite=Lax/);
-    assert.match(verified.setCookie, /Secure/);
-    const cookie = verified.cookie;
-
-    // same code cannot be reused
-    const reused = await call(env, 'POST', '/api/auth/verify', {
-      body: { email: 'readername@gmail.com', code },
-    });
-    assert.equal(reused.status, 400);
-    assert.equal(reused.data.error, 'no_code');
-
-    const me = await call(env, 'GET', '/api/me', { cookie });
-    assert.equal(me.status, 200);
-    assert.equal(me.data.user.emailHint, 'r***@gmail.com');
-
-    const noAuthSync = await call(env, 'GET', '/api/sync');
-    assert.equal(noAuthSync.status, 401);
-
-    const emptySync = await call(env, 'GET', '/api/sync', { cookie });
-    assert.equal(emptySync.status, 200);
-    assert.deepEqual(emptySync.data.likes, {});
-    assert.deepEqual(emptySync.data.favorites, []);
-    assert.deepEqual(emptySync.data.progress, {});
-
-    const put = await call(env, 'PUT', '/api/sync', {
-      cookie,
-      body: {
-        likes: { 'python-intro': true, '': true },
-        favorites: ['python-intro', 42, 'python-advanced'],
-        progress: { 'zh-hant/python-intro/01-first-program': { pct: 150, ts: 123, quizzes: { 0: { best: 2, total: 3 } } } },
-      },
-    });
-    assert.equal(put.status, 200);
-    const after = await call(env, 'GET', '/api/sync', { cookie });
-    assert.deepEqual(after.data.likes, { 'python-intro': true });
-    assert.deepEqual(after.data.favorites, ['python-intro', 'python-advanced']);
-    const prog = after.data.progress['zh-hant/python-intro/01-first-program'];
-    assert.equal(prog.pct, 100);
-    assert.deepEqual(prog.quizzes, { 0: { best: 2, total: 3 } });
-
-    const logout = await call(env, 'POST', '/api/auth/logout', { cookie, body: {} });
-    assert.equal(logout.status, 200);
-    assert.match(logout.setCookie, /Max-Age=0/);
-    const afterLogout = await call(env, 'GET', '/api/me', { cookie });
-    assert.equal(afterLogout.data.user, null);
-    const syncAfterLogout = await call(env, 'GET', '/api/sync', { cookie });
-    assert.equal(syncAfterLogout.status, 401);
-  } finally {
-    resend.restore();
-  }
-});
-
-test('request-code sends via Brevo when BREVO_API_KEY is set (free Gmail sender path)', async () => {
-  const env = makeEnv({
-    BREVO_API_KEY: 'xkeysib-test',
-    BREVO_FROM: 'BitStudy <owner@gmail.com>',
-    AUTH_PEPPER: 'test-pepper',
-  });
-  const health = await call(env, 'GET', '/api/health');
-  assert.equal(health.data.features.emailLogin, true);
-
-  const brevo = installBrevoMock();
-  try {
-    const res = await call(env, 'POST', '/api/auth/request-code', {
-      body: { email: 'reader@gmail.com' },
-    });
-    assert.equal(res.status, 200);
-    assert.equal(res.data.sent, true);
-    assert.equal(brevo.emails.length, 1);
-    const mail = brevo.emails[0];
-    assert.equal(mail.sender.name, 'BitStudy');
-    assert.equal(mail.sender.email, 'owner@gmail.com');
-    assert.deepEqual(mail.to, [{ email: 'reader@gmail.com' }]);
-    assert.match(mail.textContent, /\d{6}/);
-
-    brevo.fail = true;
-    const failed = await call(env, 'POST', '/api/auth/request-code', {
-      body: { email: 'another@gmail.com' },
-    });
-    assert.equal(failed.status, 502);
-    assert.equal(failed.data.error, 'send_failed');
-  } finally {
-    brevo.restore();
-  }
-});
-
-test('request-code rate limits and send failure handling', async () => {
-  const env = makeEnv({ RESEND_API_KEY: 're_test_key' });
-  const resend = installResendMock();
-  try {
-    for (let i = 0; i < 3; i += 1) {
-      const r = await call(env, 'POST', '/api/auth/request-code', {
-        body: { email: 'limit@example.com' },
-        headers: { 'CF-Connecting-IP': '203.0.113.5' },
-      });
-      assert.equal(r.status, 200);
-    }
-    const fourth = await call(env, 'POST', '/api/auth/request-code', {
-      body: { email: 'limit@example.com' },
-      headers: { 'CF-Connecting-IP': '203.0.113.5' },
-    });
-    assert.equal(fourth.status, 429);
-    assert.equal(fourth.data.error, 'rate_limited');
-
-    resend.fail = true;
-    const failed = await call(env, 'POST', '/api/auth/request-code', {
-      body: { email: 'other@example.com' },
-      headers: { 'CF-Connecting-IP': '203.0.113.6' },
-    });
-    assert.equal(failed.status, 502);
-    assert.equal(failed.data.error, 'send_failed');
-  } finally {
-    resend.restore();
-  }
 });
 
 test('anonymous feedback validation, storage and daily rate limit', async () => {
@@ -609,189 +412,167 @@ test('admin login, feedback filtering/pagination, status update, CSV export and 
   assert.equal(replyCount.n, 0);
 
   // logout invalidates admin session
-  await call(env, 'POST', '/api/auth/logout', { cookie, body: {} });
+  await call(env, 'POST', '/api/admin/logout', { cookie, body: {} });
   const afterLogout = await call(env, 'GET', '/api/admin/overview', { cookie });
   assert.equal(afterLogout.status, 401);
 });
 
 test('admin user listing, suspend/activate, promote/demote, guardrails and audit log', async () => {
-  const env = makeEnv({ RESEND_API_KEY: 're_test_key' });
-  const resend = installResendMock();
-  try {
-    await call(env, 'POST', '/api/auth/request-code', { body: { email: 'alice@example.com' } });
-    let code = codeFromEmail(resend.emails[resend.emails.length - 1]);
-    const verified = await call(env, 'POST', '/api/auth/verify', {
-      body: { email: 'alice@example.com', code },
-    });
-    assert.equal(verified.status, 200);
-    const aliceId = verified.data.user.id;
-    const aliceCookie = verified.cookie;
+  const env = makeEnv();
+  await seedUser(env, { id: 'user-alice', name: 'alice' });
+  await seedUser(env, { id: 'user-bob', name: 'Bob' });
+  const aliceCookie = await seedSession(env, 'user-alice', 'alice-token');
 
-    const nowIso = new Date().toISOString();
-    await env.DB.prepare(
-      'INSERT INTO users (id, email_hash, email_hint, display_name, role, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)'
-    )
-      .bind('user-bob', 'hash-bob', 'b***@example.com', 'Bob', 'user', 'active', nowIso)
-      .run();
+  const login = await call(env, 'POST', '/api/admin/login', { body: { token: 'test-admin-token' } });
+  const adminCookie = login.cookie;
+  assert.equal((await call(env, 'GET', '/api/admin/users')).status, 401);
+  assert.equal((await call(env, 'GET', '/api/admin/audit')).status, 401);
 
-    const login = await call(env, 'POST', '/api/admin/login', { body: { token: 'test-admin-token' } });
-    const adminCookie = login.cookie;
-    assert.equal((await call(env, 'GET', '/api/admin/users')).status, 401);
-    assert.equal((await call(env, 'GET', '/api/admin/audit')).status, 401);
+  const list = await call(env, 'GET', '/api/admin/users?limit=2&offset=0', { cookie: adminCookie });
+  assert.equal(list.status, 200);
+  assert.equal(list.data.meta.total, 3);
+  assert.equal(list.data.users.length, 2);
+  assert.equal(list.data.meta.limit, 2);
+  assert.equal(list.data.meta.offset, 0);
 
-    const list = await call(env, 'GET', '/api/admin/users?limit=2&offset=0', { cookie: adminCookie });
-    assert.equal(list.status, 200);
-    assert.equal(list.data.meta.total, 3);
-    assert.equal(list.data.users.length, 2);
-    assert.equal(list.data.meta.limit, 2);
-    assert.equal(list.data.meta.offset, 0);
+  const q = await call(env, 'GET', '/api/admin/users?q=alice', { cookie: adminCookie });
+  assert.equal(q.data.users.length, 1);
+  assert.equal(q.data.users[0].id, 'user-alice');
+  const noneSuspended = await call(env, 'GET', '/api/admin/users?status=suspended', {
+    cookie: adminCookie,
+  });
+  assert.equal(noneSuspended.data.users.length, 0);
+  const admins = await call(env, 'GET', '/api/admin/users?role=admin', { cookie: adminCookie });
+  assert.equal(admins.data.users.length, 1);
+  assert.equal(admins.data.users[0].id, 'admin-local');
+  assert.equal((await call(env, 'GET', '/api/admin/overview', { cookie: aliceCookie })).status, 403);
 
-    const q = await call(env, 'GET', '/api/admin/users?q=alice', { cookie: adminCookie });
-    assert.equal(q.data.users.length, 1);
-    assert.equal(q.data.users[0].id, aliceId);
-    const noneSuspended = await call(env, 'GET', '/api/admin/users?status=suspended', {
+  // suspend alice -> existing sessions invalidated
+  const sus = await call(env, 'POST', '/api/admin/user-action', {
+    cookie: adminCookie,
+    body: { id: 'user-alice', action: 'suspend' },
+  });
+  assert.equal(sus.status, 200);
+  assert.equal(sus.data.changed, true);
+  assert.equal(sus.data.user.status, 'suspended');
+  assert.equal((await call(env, 'GET', '/api/admin/overview', { cookie: aliceCookie })).status, 401);
+  const noChange = await call(env, 'POST', '/api/admin/user-action', {
+    cookie: adminCookie,
+    body: { id: 'user-alice', action: 'suspend' },
+  });
+  assert.equal(noChange.status, 200);
+  assert.equal(noChange.data.changed, false);
+
+  // activate -> a new session works again (regular reader role, still not admin)
+  const act = await call(env, 'POST', '/api/admin/user-action', {
+    cookie: adminCookie,
+    body: { id: 'user-alice', action: 'activate' },
+  });
+  assert.equal(act.data.user.status, 'active');
+  const aliceCookie2 = await seedSession(env, 'user-alice', 'alice-token-2');
+  assert.equal((await call(env, 'GET', '/api/admin/overview', { cookie: aliceCookie2 })).status, 403);
+
+  // promote alice -> admin access, but guardrails hold
+  const promote = await call(env, 'POST', '/api/admin/user-action', {
+    cookie: adminCookie,
+    body: { id: 'user-alice', action: 'promote' },
+  });
+  assert.equal(promote.data.user.role, 'admin');
+  assert.equal((await call(env, 'GET', '/api/admin/users?limit=1', { cookie: aliceCookie2 })).status, 200);
+  const self = await call(env, 'POST', '/api/admin/user-action', {
+    cookie: aliceCookie2,
+    body: { id: 'user-alice', action: 'demote' },
+  });
+  assert.equal(self.status, 400);
+  assert.equal(self.data.error, 'cannot_modify_self');
+  const protect = await call(env, 'POST', '/api/admin/user-action', {
+    cookie: aliceCookie2,
+    body: { id: 'admin-local', action: 'demote' },
+  });
+  assert.equal(protect.status, 400);
+  assert.equal(protect.data.error, 'protected_user');
+  const protect2 = await call(env, 'POST', '/api/admin/user-action', {
+    cookie: aliceCookie2,
+    body: { id: 'admin-local', action: 'suspend' },
+  });
+  assert.equal(protect2.data.error, 'protected_user');
+
+  // demote alice -> admin access revoked immediately
+  const demote = await call(env, 'POST', '/api/admin/user-action', {
+    cookie: adminCookie,
+    body: { id: 'user-alice', action: 'demote' },
+  });
+  assert.equal(demote.data.user.role, 'user');
+  assert.equal((await call(env, 'GET', '/api/admin/users', { cookie: aliceCookie2 })).status, 403);
+
+  // validation
+  const badAction = await call(env, 'POST', '/api/admin/user-action', {
+    cookie: adminCookie,
+    body: { id: 'user-alice', action: 'explode' },
+  });
+  assert.equal(badAction.data.error, 'bad_action');
+  assert.equal(
+    (await call(env, 'POST', '/api/admin/user-action', {
       cookie: adminCookie,
-    });
-    assert.equal(noneSuspended.data.users.length, 0);
-    const admins = await call(env, 'GET', '/api/admin/users?role=admin', { cookie: adminCookie });
-    assert.equal(admins.data.users.length, 1);
-    assert.equal(admins.data.users[0].id, 'admin-local');
-    assert.equal((await call(env, 'GET', '/api/admin/overview', { cookie: aliceCookie })).status, 403);
-
-    // suspend alice -> session invalidated, new login rejected
-    const sus = await call(env, 'POST', '/api/admin/user-action', {
+      body: { id: 'nobody', action: 'suspend' },
+    })).status,
+    404
+  );
+  assert.equal(
+    (await call(env, 'POST', '/api/admin/user-action', {
       cookie: adminCookie,
-      body: { id: aliceId, action: 'suspend' },
-    });
-    assert.equal(sus.status, 200);
-    assert.equal(sus.data.changed, true);
-    assert.equal(sus.data.user.status, 'suspended');
-    assert.equal((await call(env, 'GET', '/api/me', { cookie: aliceCookie })).data.user, null);
-    assert.equal((await call(env, 'GET', '/api/sync', { cookie: aliceCookie })).status, 401);
-    await call(env, 'POST', '/api/auth/request-code', { body: { email: 'alice@example.com' } });
-    code = codeFromEmail(resend.emails[resend.emails.length - 1]);
-    const blocked = await call(env, 'POST', '/api/auth/verify', {
-      body: { email: 'alice@example.com', code },
-    });
-    assert.equal(blocked.status, 403);
-    assert.equal(blocked.data.error, 'suspended');
-    const noChange = await call(env, 'POST', '/api/admin/user-action', {
-      cookie: adminCookie,
-      body: { id: aliceId, action: 'suspend' },
-    });
-    assert.equal(noChange.status, 200);
-    assert.equal(noChange.data.changed, false);
-
-    // activate -> can log in again
-    const act = await call(env, 'POST', '/api/admin/user-action', {
-      cookie: adminCookie,
-      body: { id: aliceId, action: 'activate' },
-    });
-    assert.equal(act.data.user.status, 'active');
-    await call(env, 'POST', '/api/auth/request-code', { body: { email: 'alice@example.com' } });
-    code = codeFromEmail(resend.emails[resend.emails.length - 1]);
-    const verified2 = await call(env, 'POST', '/api/auth/verify', {
-      body: { email: 'alice@example.com', code },
-    });
-    assert.equal(verified2.status, 200);
-    const aliceCookie2 = verified2.cookie;
-
-    // promote alice -> admin access, but guardrails hold
-    const promote = await call(env, 'POST', '/api/admin/user-action', {
-      cookie: adminCookie,
-      body: { id: aliceId, action: 'promote' },
-    });
-    assert.equal(promote.data.user.role, 'admin');
-    assert.equal((await call(env, 'GET', '/api/admin/users?limit=1', { cookie: aliceCookie2 })).status, 200);
-    const self = await call(env, 'POST', '/api/admin/user-action', {
+      body: { id: '', action: 'suspend' },
+    })).data.error,
+    'bad_id'
+  );
+  assert.equal(
+    (await call(env, 'POST', '/api/admin/user-action', {
       cookie: aliceCookie2,
-      body: { id: aliceId, action: 'demote' },
-    });
-    assert.equal(self.status, 400);
-    assert.equal(self.data.error, 'cannot_modify_self');
-    const protect = await call(env, 'POST', '/api/admin/user-action', {
-      cookie: aliceCookie2,
-      body: { id: 'admin-local', action: 'demote' },
-    });
-    assert.equal(protect.status, 400);
-    assert.equal(protect.data.error, 'protected_user');
-    const protect2 = await call(env, 'POST', '/api/admin/user-action', {
-      cookie: aliceCookie2,
-      body: { id: 'admin-local', action: 'suspend' },
-    });
-    assert.equal(protect2.data.error, 'protected_user');
+      body: { id: 'user-bob', action: 'suspend' },
+    })).status,
+    403
+  );
 
-    // demote alice -> admin access revoked immediately
-    const demote = await call(env, 'POST', '/api/admin/user-action', {
-      cookie: adminCookie,
-      body: { id: aliceId, action: 'demote' },
-    });
-    assert.equal(demote.data.user.role, 'user');
-    assert.equal((await call(env, 'GET', '/api/admin/users', { cookie: aliceCookie2 })).status, 403);
-
-    // validation
-    const badAction = await call(env, 'POST', '/api/admin/user-action', {
-      cookie: adminCookie,
-      body: { id: aliceId, action: 'explode' },
-    });
-    assert.equal(badAction.data.error, 'bad_action');
-    assert.equal(
-      (await call(env, 'POST', '/api/admin/user-action', {
-        cookie: adminCookie,
-        body: { id: 'nobody', action: 'suspend' },
-      })).status,
-      404
-    );
-    assert.equal(
-      (await call(env, 'POST', '/api/admin/user-action', {
-        cookie: adminCookie,
-        body: { id: '', action: 'suspend' },
-      })).data.error,
-      'bad_id'
-    );
-    assert.equal(
-      (await call(env, 'POST', '/api/admin/user-action', {
-        cookie: aliceCookie2,
-        body: { id: 'user-bob', action: 'suspend' },
-      })).status,
-      403
-    );
-
-    // audit log: suspend, activate, promote, demote = 4 entries (noChange not logged)
-    const audit = await call(env, 'GET', '/api/admin/audit?limit=2&offset=0', { cookie: adminCookie });
-    assert.equal(audit.status, 200);
-    assert.equal(audit.data.meta.total, 4);
-    assert.equal(audit.data.entries.length, 2);
-    assert.equal(audit.data.entries[0].action, 'user.demote');
-    assert.equal(audit.data.entries[0].actor_id, 'admin-local');
-    assert.equal(audit.data.entries[0].actor_name, '站長');
-    assert.equal(audit.data.entries[0].target_id, aliceId);
-    assert.equal(audit.data.entries[0].target_name, 'alice');
-    assert.deepEqual(JSON.parse(audit.data.entries[0].detail), { from: 'admin', to: 'user' });
-    const audit2 = await call(env, 'GET', '/api/admin/audit?limit=2&offset=2', { cookie: adminCookie });
-    assert.equal(audit2.data.entries.length, 2);
-    assert.equal(audit2.data.entries[1].action, 'user.suspend');
-  } finally {
-    resend.restore();
-  }
+  // audit log: suspend, activate, promote, demote = 4 entries (noChange not logged)
+  const audit = await call(env, 'GET', '/api/admin/audit?limit=2&offset=0', { cookie: adminCookie });
+  assert.equal(audit.status, 200);
+  assert.equal(audit.data.meta.total, 4);
+  assert.equal(audit.data.entries.length, 2);
+  assert.equal(audit.data.entries[0].action, 'user.demote');
+  assert.equal(audit.data.entries[0].actor_id, 'admin-local');
+  assert.equal(audit.data.entries[0].actor_name, '站長');
+  assert.equal(audit.data.entries[0].target_id, 'user-alice');
+  assert.equal(audit.data.entries[0].target_name, 'alice');
+  assert.deepEqual(JSON.parse(audit.data.entries[0].detail), { from: 'admin', to: 'user' });
+  const audit2 = await call(env, 'GET', '/api/admin/audit?limit=2&offset=2', { cookie: adminCookie });
+  assert.equal(audit2.data.entries.length, 2);
+  assert.equal(audit2.data.entries[1].action, 'user.suspend');
 });
 
-test('normal logged-in user is forbidden from admin endpoints', async () => {
-  const env = makeEnv({ RESEND_API_KEY: 're_test_key' });
-  const resend = installResendMock();
-  try {
-    await call(env, 'POST', '/api/auth/request-code', { body: { email: 'user@example.com' } });
-    const code = codeFromEmail(resend.emails[0]);
-    const verified = await call(env, 'POST', '/api/auth/verify', {
-      body: { email: 'user@example.com', code },
-    });
-    assert.equal(verified.status, 200);
-    const overview = await call(env, 'GET', '/api/admin/overview', { cookie: verified.cookie });
-    assert.equal(overview.status, 403);
-    assert.equal(overview.data.error, 'forbidden');
-    const exportRes = await call(env, 'GET', '/api/admin/feedback-export', { cookie: verified.cookie });
-    assert.equal(exportRes.status, 403);
-  } finally {
-    resend.restore();
+test('non-admin user session is forbidden from admin endpoints', async () => {
+  const env = makeEnv();
+  await seedUser(env, { id: 'user-1', name: 'reader' });
+  const cookie = await seedSession(env, 'user-1', 'reader-token');
+  const overview = await call(env, 'GET', '/api/admin/overview', { cookie });
+  assert.equal(overview.status, 403);
+  assert.equal(overview.data.error, 'forbidden');
+  const exportRes = await call(env, 'GET', '/api/admin/feedback-export', { cookie });
+  assert.equal(exportRes.status, 403);
+});
+
+test('reader login and sync endpoints were removed', async () => {
+  const env = makeEnv();
+  const removed = [
+    ['POST', '/api/auth/request-code'],
+    ['POST', '/api/auth/verify'],
+    ['POST', '/api/auth/logout'],
+    ['GET', '/api/me'],
+    ['GET', '/api/sync'],
+    ['PUT', '/api/sync'],
+  ];
+  for (const [method, urlPath] of removed) {
+    const res = await call(env, method, urlPath, method === 'GET' ? {} : { body: {} });
+    assert.equal(res.status, 404, `${method} ${urlPath}`);
+    assert.equal(res.data.error, 'not_found');
   }
 });

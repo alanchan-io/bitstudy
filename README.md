@@ -3,7 +3,7 @@
 > 開放的電腦知識電子書庫：12 個方向、4 個等級（L1 入門 → L4 專業）、4 種語言（繁中／簡中／英文／日文）。
 > 內容 CC BY-SA 4.0・程式碼 MIT。
 
-目前是 **v3.8 功能版（2026-12-16）**：Astro 靜態網站 + 《Python 入門》10 章（L1–L2，四語）+ 《Python 進階》10 章（L3–L4，四語）＋ 分片式站內搜尋（文字＋程式碼，可按教材類型篩選；四語同義詞）＋ 書庫目錄 `/[lang]/books/`＋術語字典 `/[lang]/glossary/`＋測驗成績保存／閱讀工具（程式碼複製、字體大小、繼續閱讀、列印）＋ 書本先修依賴圖＋ 相關書本／為你推薦＋ 更新日誌 `/[lang]/changelog/` 與 RSS `/[lang]/feed.xml`＋ PWA 離線閱讀＋ Cloudflare Worker 的可選登入（Email OTP）、D1 同步、匿名回饋與站長後台（回饋分頁／篩選／CSV／回覆紀錄；使用者管理／停權／角色調整＋操作紀錄）＋ 學習路徑進度＋隱私權政策頁＋SEO（sitemap／robots／JSON-LD）＋ CSP 安全標頭＋ GitHub Pages 靜態鏡像。全站頁尾與「關於」頁附 **AI 生成內容聲明**。主站：<https://bitstudy.plaid-seeker.workers.dev>；鏡像：<https://alanchan20121201-prog.github.io/bitstudy/>
+目前是 **v3.9 功能版（2026-12-16）**：Astro 靜態網站 + 《Python 入門》10 章（L1–L2，四語）+ 《Python 進階》10 章（L3–L4，四語）＋ 分片式站內搜尋（文字＋程式碼，可按教材類型篩選；四語同義詞）＋ 書庫目錄 `/[lang]/books/`＋術語字典 `/[lang]/glossary/`＋測驗成績保存／閱讀工具（程式碼複製、字體大小、繼續閱讀）＋ 書本先修依賴圖＋ 相關書本／為你推薦＋ 更新日誌 `/[lang]/changelog/` 與 RSS `/[lang]/feed.xml`＋ PWA 離線閱讀＋ Cloudflare Worker 的匿名回饋與站長後台（回饋分頁／篩選／CSV／回覆紀錄；使用者管理／停權／角色調整＋操作紀錄）＋ 學習路徑進度＋隱私權政策頁＋SEO（sitemap／robots／JSON-LD）＋ CSP 安全標頭＋ GitHub Pages 靜態鏡像。全站頁尾與「關於」頁附 **AI 生成內容聲明**。主站：<https://bitstudy.plaid-seeker.workers.dev>；鏡像：<https://alanchan20121201-prog.github.io/bitstudy/>
 
 > 預覽圖：`docs/preview-home-desktop.png`、`docs/preview-home-mobile.png`、`docs/preview-chapter-quiz.png`
 
@@ -16,12 +16,12 @@
 ```bash
 npm install
 npm run dev          # 本機開發： http://localhost:4321
-npm run build        # 產出 dist/（186 頁＋CSP 的 dist/_headers＋搜尋 manifest/分片＋sitemap／robots＋feed.xml＋sw.js）
+npm run build        # 產出 dist/（182 頁＋CSP 的 dist/_headers＋搜尋 manifest/分片＋sitemap／robots＋feed.xml＋sw.js）
 npm run build:mirror # GitHub Pages 靜態鏡像（base=/bitstudy/，停用 API）
 npm run preview      # 預覽 build 結果
 ```
 
-建置成功會產出 `dist/`（186 頁；另含 `/<lang>/search-index.json` manifest 與 `/<lang>/search-index/<book>.json` 分片、`/<lang>/feed.xml`、`/sw.js`、`/manifest.webmanifest`、`/_headers`（含 CSP hash）、`/sitemap.xml`、`/robots.txt`）。
+建置成功會產出 `dist/`（182 頁；另含 `/<lang>/search-index.json` manifest 與 `/<lang>/search-index/<book>.json` 分片、`/<lang>/feed.xml`、`/sw.js`、`/manifest.webmanifest`、`/_headers`（含 CSP hash）、`/sitemap.xml`、`/robots.txt`）。
 
 ```bash
 python scripts/validate-content.py        # 內容結構檢查
@@ -60,8 +60,8 @@ bitstudy/
 │  ├─ .nojekyll                     # GitHub Pages 停用 Jekyll
 │  ├─ _redirects                    # 舊章節網址 301
 │  └─ covers/python-intro.svg, python-advanced.svg
-├─ worker/index.js                  # Cloudflare Worker：/api/*（可選登入＋同步＋匿名回饋）
-├─ migrations/0001_init.sql … 0004_admin_audit.sql  # D1 schema（含 audit_log）
+├─ worker/index.js                  # Cloudflare Worker：/api/*（匿名回饋、在線心跳、站長後台）
+├─ migrations/0001_init.sql … 0005_feedback_reply.sql  # D1 schema（含 audit_log、feedback_replies）
 ├─ scripts/  # validate-*.py、check-content.py、check-code.py、check-links.mjs、check-a11y.mjs、test-worker.mjs、postbuild-headers.mjs、new-book.mjs、new-chapter.mjs、content-report.py、build-mirror.mjs
 ├─ src/
 │  ├─ config.ts                     # SITE、BASE／withBase()、API_ENABLED
@@ -78,19 +78,18 @@ bitstudy/
 │  │  ├─ privacy.astro              # 隱私權政策與資料說明
 │  │  ├─ paths/index.astro          # 學習路徑（含本機進度追蹤）
 │  │  ├─ library.astro              # 我的收藏（本機）
-│  │  ├─ account.astro              # 我的帳號（可選登入）
 │  │  └─ about.astro                # 關於（含 AI 生成內容聲明）
 │  ├─ pages/sitemap.xml.ts, robots.txt.ts  # SEO 端點
 │  ├─ pages/admin.astro             # 站長後台（分頁、篩選、搜尋、複製、CSV）
 │  ├─ data/privacy.ts               # 四語隱私權政策內容
 │  ├─ components/  Header / Footer / LevelBadge / BookCover（無封面時自動文字封面）
-│  ├─ layouts/BaseLayout.astro      # head、hreflang、全站 script（測驗、toast、同步）
+│  ├─ layouts/BaseLayout.astro      # head、hreflang、全站 script（測驗、toast、PWA）
 │  ├─ data/tracks.ts, paths.ts      # 12 方向、7 路徑（四語）
 │  ├─ i18n/ui.ts                    # 介面字串（四語）
 │  ├─ plugins/remark-callouts.mjs   # :::tip / :::quiz … 外掛
 │  ├─ lib/content.ts、search.ts、plan.ts  # 內容查詢／搜尋解析／book-plan 規劃解析
 │  └─ styles/global.css             # 設計系統
-├─ docs/planning.md, learning-map.md, optional-login.md, hosting-fallback.md, next-book-plan.md, roadmap.md
+├─ docs/planning.md, learning-map.md, hosting-fallback.md, next-book-plan.md, roadmap.md
 ├─ astro.config.mjs
 ├─ wrangler.jsonc                   # Workers：main + assets + D1 binding
 └─ package.json
@@ -178,28 +177,28 @@ summary: 一句話說明
 
 ## 目前有什麼
 
-- 4 語系首頁（含「所有書本」）、方向頁（12 方向皆有）、書本頁、章節閱讀頁、學習路徑頁、我的收藏頁、帳號頁、關於頁。
+- 4 語系首頁（含「所有書本」）、方向頁（12 方向皆有）、書本頁、章節閱讀頁、學習路徑頁、我的收藏頁、關於頁。
 - 《Python 入門》10 章 × 4 語（40 篇）：L1 3 章、L2 7 章，依官方 Python 教學順序（第一程式 → 變數 → I/O → 控制流程 → 資料結構 → 模組 → 檔案 → 例外）。
 - 《Python 進階》10 章 × 4 語（40 篇）：L3 4 章、L4 6 章（類別 → 迭代器 → 型別 → 測試 → CPython → 並行 → 非同步 → 效能 → 直譯器 → CLI 專案）。
 - 難度順序：入門 L1–L2 → 進階 L3–L4，書內與跨書皆由易到難。
 - 每章：例題（每節至少 2 個）、小技巧、常見錯誤、試試看、挑戰題、名詞卡、互動小測、大測（12 題）。
 - 全站文案採標準書面語（繁中／簡中）。
 - 深色模式、語言切換（記住選擇）、閱讀進度條、閱讀進度紀錄、讚／收藏（存 localStorage）。
-- **可選登入**（Email 6 位數驗證碼）＋ Cloudflare D1 同步：讚、收藏、閱讀進度可跨裝置；不登入仍可看全部內容。
+- **沒有讀者帳號**（v3.9 起已移除登入與雲端同步）：全部內容免登入可讀；讚、收藏與閱讀進度只儲存在瀏覽器（localStorage）。
 - **匿名回饋**（免登入）：章節頁「建議修改／回報問題」→ `POST /api/feedback` → D1 `feedback` 表（同 IP 每日 100 則）。
 - **站長後台** `/admin/`：以 `ADMIN_TOKEN` 登入；顯示即時在線人數（`POST /api/presence` 心跳）、匿名回饋管理（伺服器端每頁 20 筆分頁、狀態篩選、關鍵字搜尋、筆數統計、一鍵複製、CSV 匯出）、使用者管理（分頁、搜尋、角色／狀態篩選；停權／恢復、設為站長／取消站長，保護站長本人）與操作紀錄（稽核日誌）。
 - **站內搜尋** `/[lang]/search/`：建置時產生 manifest（`/<lang>/search-index.json`）與每書分片（`/<lang>/search-index/<book>.json`），首次只載 manifest，搜尋時按類型篩選並以最多 6 並行載入分片（記憶體快取）；支援多關鍵字（空格分隔）、範圍（全部／文字／程式碼）、教材類型、按書分組結果、命中高亮、跳到小節、按 `/` 聚焦、↑↓ 移動；零後端、零外部服務，鏡像也可用。
 - **書庫目錄** `/[lang]/books/`：全部已上架書卡片（封面、等級、類型、摘要、章數／時間），可搜尋與按方向／類型／等級／閱讀狀態（未開始／閱讀中／已完成）篩選；沒有封面圖的書由 `BookCover.astro` 自動產生漸層文字封面。
 - **術語字典** `/[lang]/glossary/`：建置時彙整全部 `:::key` 名詞卡（目前每語 150 個術語），可用關鍵字與書本篩選，附原文出處連結；頁尾有連結。
 - **先修依賴圖**：書本頁顯示先修書與「讀完可以接著讀」；學習路徑頁新增「書本先修關係」總覽；`check-content.py` 驗證 prereq。
-- **互動測驗成績**：小測／大測核對後保存最佳成績（本機 `bitstudy:quiz-results`＋章節進度 `quizzes`，登入可同步），章節頁顯示章內測驗最佳。
-- **閱讀工具**：程式碼區塊複製按鈕、字體大小 A−／A／A+（記憶於本機）、書本頁「繼續閱讀」與目錄已讀狀態、列印樣式。
+- **互動測驗成績**：小測／大測核對後保存最佳成績（本機 `bitstudy:quiz-results`＋章節進度 `quizzes`），章節頁顯示章內測驗最佳。
+- **閱讀工具**：程式碼區塊複製按鈕、字體大小 A−／A／A+（記憶於本機）、書本頁「繼續閱讀」與目錄已讀狀態。
 - **學習路徑進度**：`/[lang]/paths/` 每步可勾選完成，顯示各路徑進度條與百分比、可重設；存於 localStorage。
 - **書本頁資訊**：先修書名為可點擊連結；可顯示適用版本（`appliesTo`）與最後審閱日期（`reviewedAt`）；含 `Book`／`LearningResource` JSON-LD。
-- **隱私權政策**：`/[lang]/privacy/`（四語）說明匿名回饋、在線心跳、可選帳號、localStorage 與第三方服務的資料處理方式；頁尾有連結。
+- **隱私權政策**：`/[lang]/privacy/`（四語）說明匿名回饋、在線心跳、localStorage 與第三方服務的資料處理方式；頁尾有連結。
 - **SEO／安全**：`/sitemap.xml`、`/robots.txt`、全站 `WebSite` JSON-LD；`npm run build` 由 `scripts/postbuild-headers.mjs` 產生 `dist/_headers`：`X-Content-Type-Options`、`Referrer-Policy`、`X-Frame-Options`、`Permissions-Policy`、HSTS 與 `Content-Security-Policy`（inline script sha256 hash）；GitHub Actions：CI（push/PR）、每 6 小時健康檢查、每週 D1 備份（需 secrets）、鏡像自動部署。
 - **AI 生成內容聲明**：全站頁尾與「關於」頁註明教材與網站內容由 AI 工具協助生成、整理、翻譯並經站長審閱，仍可能存在錯誤，歡迎回報。
-- **全站錯誤 toast**：同步、登入、回饋的 429／5xx／網路錯誤會顯示四語提示。
+- **全站錯誤 toast**：回饋的 429／5xx／網路錯誤會顯示四語提示。
 - **GitHub Pages 靜態鏡像**：`npm run build:mirror`（無 API，閱讀、測驗、收藏、進度可用）；詳見 `docs/hosting-fallback.md`。
 - **搜尋同義詞**：`/[lang]/search/` 自動把同義詞一併搜尋（四語，例：函式↔函數↔function）。
 - **推薦**：書本頁「相關書本」；書庫目錄「為你推薦」（依收藏／閱讀進度，在裝置端計算）。
@@ -210,7 +209,7 @@ summary: 一句話說明
 
 ### 還沒有（下一階段）
 
-直接線上編輯書（GitHub commit）、GitHub PR 修改建議流程、即時按讚（Durable Objects）、Turnstile／OAuth、作者署名與 PDF 下載列印（長期方案）、Resend 自訂寄件網域（目前用測試寄件者 `onboarding@resend.dev`，只有站長信箱收得到驗證碼）、啟用 D1 自動備份（需在 GitHub 加 secrets）、其他方向的書（下一本規劃見 `docs/next-book-plan.md`；冊數規劃見 `docs/book-plan.md`；功能待辦見 `docs/feature-backlog.md`）。詳見 `docs/planning.md` 第 12–19 節與 `docs/optional-login.md`。
+直接線上編輯書（GitHub commit）、GitHub PR 修改建議流程、即時按讚（Durable Objects）、Turnstile、PDF 下載、其他方向的書（下一本規劃見 `docs/next-book-plan.md`；冊數規劃見 `docs/book-plan.md`；功能待辦見 `docs/feature-backlog.md`）。詳見 `docs/planning.md` 第 12–22 節。
 
 ---
 
@@ -223,11 +222,10 @@ npx wrangler d1 execute bitstudy-db --remote --file=migrations/0002_feedback.sql
 npx wrangler deploy
 ```
 
-- `wrangler.jsonc`：`main: worker/index.js`、`assets.directory: ./dist`、D1 binding `DB`、`vars.MAIL_FROM`；寄信需 `wrangler secret put RESEND_API_KEY`（未設定時登入功能停用）。2026-12-16 起 `RESEND_API_KEY` 已設定，但 `MAIL_FROM` 仍是測試寄件者，只有站長信箱收得到驗證碼；在 Resend 驗證自有網域後改 `MAIL_FROM`，並重新 `wrangler deploy`，才能開放給所有讀者。
+- `wrangler.jsonc`：`main: worker/index.js`、`assets.directory: ./dist`、D1 binding `DB`；站長後台需 secret `ADMIN_TOKEN`（`wrangler secret put ADMIN_TOKEN`）、可選 `AUTH_PEPPER`（IP 雜湊鹽）。
 - 靜態鏡像：推送到 `main` 會觸發 `.github/workflows/pages-mirror.yml` 部署 GitHub Pages（需在 repo Settings → Pages → Source 選 GitHub Actions）；詳見 `docs/hosting-fallback.md`。
 - 沒有 Cloudflare 登入時可用 `npx wrangler deploy --temporary`（temporary account，60 分鐘內以 claim URL 認領）。
 - GitHub Actions 自動部署 Worker：`.github/workflows/deploy-worker.yml`（push `main` 或手動 Run workflow）會套用 `migrations/*.sql`、建置並 `wrangler deploy`；需要 repo secrets `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`（與每週 D1 備份相同），未設定時 warning 略過。
-- 可選登入的設定、API、環境變數詳見 `docs/optional-login.md`。免費寄信（不用買網域）：可用 Brevo 免費方案（`BREVO_API_KEY`＋`BREVO_FROM`，已驗證 Gmail 寄件者；詳見同一文件）。
 - 上線前記得改 `astro.config.mjs` 的 `site` 與 `src/config.ts` 的 `SITE.github`。
 
 ---

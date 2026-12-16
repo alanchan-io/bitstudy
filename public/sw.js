@@ -5,13 +5,15 @@
  * 策略：
  *   - 導覽請求（HTML 頁面）：network-first；成功就存入快取，離線時使用快取，
  *     找不到就顯示該語系的離線頁。
- *   - 靜態資源（/_astro/、/covers/、/icons/、/favicon.svg、manifest）：cache-first。
- *   - 其他同源 GET（例如搜尋索引）：network-first + 快取後備。
+ *   - 內容雜湊過的靜態資源（/_astro/）：cache-first（檔名含內容雜湊，永不變更）。
+ *   - 固定檔名的資源（/covers/、/icons/、/favicon.svg、manifest）與其他同源 GET：
+ *     network-first + 快取後備（避免更新後仍顯示舊封面）。
  *   - 不處理：非 GET、跨來源、/api/、/admin/。
  * 路徑全部依 registration.scope 計算，支援 GitHub Pages 鏡像的 /bitstudy/ 基底路徑。
+ * 注意：`CACHE` 名稱有改動時，activate 會自動刪除舊快取。
  */
 
-const CACHE = 'bitstudy-v1';
+const CACHE = 'bitstudy-v2';
 const LOCALES = ['zh-hant', 'zh-hans', 'en', 'ja'];
 const MAX_ENTRIES = 400;
 
@@ -19,13 +21,7 @@ const scopeUrl = new URL(self.registration.scope);
 const BASE = scopeUrl.pathname.replace(/\/$/, ''); // '' 或 '/bitstudy'
 
 function isStaticAsset(path) {
-  return (
-    path.startsWith(`${BASE}/_astro/`) ||
-    path.startsWith(`${BASE}/covers/`) ||
-    path.startsWith(`${BASE}/icons/`) ||
-    path === `${BASE}/favicon.svg` ||
-    path === `${BASE}/manifest.webmanifest`
-  );
+  return path.startsWith(`${BASE}/_astro/`);
 }
 
 function skipRequest(url) {

@@ -475,7 +475,7 @@ const fallbackUrl = 'https://alanchan20121201-prog.github.io/bitstudy/';
                     href={fallbackUrl}
                     target="_blank"
                     rel="noopener">{fallbackUrl}</a
-                  >（不含登入、同步與回饋功能）。
+                  >（不含匿名回饋功能）。
                 </p>
               </section>
             </div>
@@ -1205,7 +1205,7 @@ const fallbackUrl = 'https://alanchan20121201-prog.github.io/bitstudy/';
 
         $('admin-refresh').addEventListener('click', loadOverview);
         $('admin-logout').addEventListener('click', async () => {
-          await api('/auth/logout', { method: 'POST', body: '{}' });
+          await api('/admin/logout', { method: 'POST', body: '{}' });
           currentAdminId = null;
           usersOffset = 0;
           auditOffset = 0;

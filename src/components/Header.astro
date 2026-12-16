@@ -1,6 +1,6 @@
 ---
 import { LOCALES, LOCALE_META, t, type Locale } from '../i18n/ui';
-import { withBase, LOGIN_ENABLED } from '../config';
+import { withBase } from '../config';
 
 interface Props {
   lang: Locale;
@@ -45,16 +45,6 @@ const isActive = (path: string) => {
       <a href={withBase(`/${lang}/library/`)} aria-current={isActive('library/') ? 'page' : undefined}>
         {tr.navLibrary}
       </a>
-      {
-        LOGIN_ENABLED && (
-          <a
-            href={withBase(`/${lang}/account/`)}
-            aria-current={isActive('account/') ? 'page' : undefined}
-          >
-            {tr.navAccount}
-          </a>
-        )
-      }
       <a href={withBase(`/${lang}/about/`)} aria-current={isActive('about/') ? 'page' : undefined}>
         {tr.navAbout}
       </a>

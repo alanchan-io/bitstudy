@@ -5,7 +5,7 @@ import { tracks } from '../data/tracks';
 import { splitId } from '../lib/content';
 import { BASE } from '../config';
 
-const STATIC_PAGES = ['', 'paths/', 'books/', 'glossary/', 'changelog/', 'tools/', 'search/', 'library/', 'about/', 'privacy/', 'account/'];
+const STATIC_PAGES = ['', 'paths/', 'books/', 'glossary/', 'changelog/', 'tools/', 'search/', 'library/', 'about/', 'privacy/'];
 
 export const GET: APIRoute = async ({ site }) => {
   const origin = (site ?? new URL('https://bitstudy.plaid-seeker.workers.dev')).origin;

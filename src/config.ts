@@ -21,14 +21,8 @@ export const CONTENT_DIR = 'content/books';
  */
 export const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
 
-/** 靜態鏡像（MIRROR=1）沒有 Worker API：登入、同步與匿名回饋均停用。 */
+/** 靜態鏡像（MIRROR=1）沒有 Worker API：匿名回饋與在線心跳均停用。 */
 export const API_ENABLED = import.meta.env.PUBLIC_NO_API !== '1';
-
-/**
- * 介面上是否顯示登入表單（2026-12-16 決定登入功能暫緩 → false）。
- * 改 true 可重新開放帳號頁的登入／同步介面（需要寄信服務設定好才真正可用）。
- */
-export const LOGIN_ENABLED = false;
 
 /** 將站內絕對路徑加上部署基底路徑。 */
 export function withBase(path: string): string {

@@ -51,9 +51,6 @@ const uiConfig = {
   toastDismiss: tr.toastDismiss,
   toastServerError: tr.toastServerError,
   toastNetworkError: tr.toastNetworkError,
-  toastRateLimited: tr.toastRateLimited,
-  toastUnauthorized: tr.toastUnauthorized,
-  toastSyncFailed: tr.toastSyncFailed,
   apiBase: withBase('/api'),
   apiEnabled: API_ENABLED,
 };
@@ -404,7 +401,6 @@ const uiConfig = {
                 ts: Date.now(),
               };
               store.set('bitstudy:progress', all);
-              scheduleSync();
               updateChapterQuizSummary();
             }
             showBest();
@@ -512,15 +508,7 @@ const uiConfig = {
 
       window.BitStudyToast = showToast;
 
-      function apiErrorText(res, fallbackKey) {
-        if (!res) return cfg.toastNetworkError || '';
-        if (res.status === 401) return cfg.toastUnauthorized || cfg[fallbackKey] || '';
-        if (res.status === 429) return cfg.toastRateLimited || '';
-        if (res.status >= 500) return cfg.toastServerError || '';
-        return cfg[fallbackKey] || cfg.toastServerError || '';
-      }
-
-      /* ---------- 4) like + favorite (local only until Phase 2 API) ---------- */
+      /* ---------- 4) like + favorite (local only) ---------- */
       function initToggles() {
         document.querySelectorAll('[data-like-book]').forEach((btn) => {
           const slug = btn.getAttribute('data-like-book');
@@ -543,7 +531,6 @@ const uiConfig = {
             else likes[slug] = true;
             store.set('bitstudy:likes', likes);
             render();
-            scheduleSync();
           });
         });
 
@@ -567,7 +554,6 @@ const uiConfig = {
             else favs = [...favs, slug];
             store.set('bitstudy:favorites', favs);
             render();
-            scheduleSync();
           });
         });
       }
@@ -599,7 +585,6 @@ const uiConfig = {
             const prevPct = Number(prev.pct) || 0;
             all[meta.key] = { ...prev, ...meta, pct: Math.max(prevPct, maxPct), ts: Date.now() };
             store.set('bitstudy:progress', all);
-            scheduleSync();
           };
           window.setTimeout(save, 2000);
           window.addEventListener('pagehide', save);
@@ -609,120 +594,9 @@ const uiConfig = {
         } catch (e) {}
       }
 
-      /* ---------- 6) optional login sync (Cloudflare D1) ---------- */
-      const AUTH_KEY = 'bitstudy:auth';
-      let syncTimer = 0;
+      /* ---------- 6) API base path ---------- */
       const apiBase = cfg.apiBase || '/api';
 
-      function getAuthUser() {
-        return store.get(AUTH_KEY, null);
-      }
-
-      function collectLocal() {
-        let likes = store.get('bitstudy:likes', {});
-        if (!likes || typeof likes !== 'object' || Array.isArray(likes)) likes = {};
-        let favorites = store.get('bitstudy:favorites', []);
-        if (!Array.isArray(favorites)) favorites = [];
-        let progress = store.get('bitstudy:progress', {});
-        if (!progress || typeof progress !== 'object' || Array.isArray(progress)) progress = {};
-        return { likes, favorites, progress };
-      }
-
-      function mergeState(a, b) {
-        const likes = { ...(a.likes || {}), ...(b.likes || {}) };
-        const favorites = Array.from(new Set([...(a.favorites || []), ...(b.favorites || [])]));
-        const progress = { ...(a.progress || {}) };
-        for (const [k, v] of Object.entries(b.progress || {})) {
-          const cur = progress[k];
-          if (!cur || (Number(v && v.ts) || 0) > (Number(cur.ts) || 0)) progress[k] = v;
-        }
-        return { likes, favorites, progress };
-      }
-
-      async function pushState(state) {
-        if (!cfg.apiEnabled || !getAuthUser()) return false;
-        try {
-          const res = await fetch(`${apiBase}/sync`, {
-            method: 'PUT',
-            credentials: 'same-origin',
-            headers: { 'content-type': 'application/json' },
-            body: JSON.stringify(state),
-          });
-          if (!res.ok) {
-            showToast(apiErrorText(res, 'toastSyncFailed'));
-            if (res.status === 401) store.set(AUTH_KEY, null);
-            return false;
-          }
-          return true;
-        } catch (e) {
-          showToast(cfg.toastNetworkError || '');
-          return false;
-        }
-      }
-
-      async function pullAndMerge() {
-        if (!cfg.apiEnabled || !getAuthUser()) return false;
-        try {
-          const res = await fetch(`${apiBase}/sync`, { credentials: 'same-origin' });
-          if (!res.ok) {
-            showToast(apiErrorText(res, 'toastSyncFailed'));
-            if (res.status === 401) store.set(AUTH_KEY, null);
-            return false;
-          }
-          const data = await res.json();
-          const merged = mergeState(collectLocal(), data);
-          store.set('bitstudy:likes', merged.likes);
-          store.set('bitstudy:favorites', merged.favorites);
-          store.set('bitstudy:progress', merged.progress);
-          await pushState(merged);
-          return true;
-        } catch (e) {
-          showToast(cfg.toastNetworkError || '');
-          return false;
-        }
-      }
-
-      function scheduleSync() {
-        if (!getAuthUser()) return;
-        window.clearTimeout(syncTimer);
-        syncTimer = window.setTimeout(() => {
-          pushState(collectLocal()).catch(() => {});
-        }, 800);
-      }
-
-      async function initSync() {
-        if (!getAuthUser()) return;
-        try {
-          if (sessionStorage.getItem('bitstudy:sync-pulled')) return;
-          sessionStorage.setItem('bitstudy:sync-pulled', '1');
-        } catch (e) {}
-        const before = JSON.stringify(collectLocal());
-        const ok = await pullAndMerge();
-        if (ok && JSON.stringify(collectLocal()) !== before) {
-          // 合併後畫面上的按鈕狀態要重讀，直接重新載入一次
-          location.reload();
-        }
-      }
-
-      window.BitStudySync = {
-        getUser: getAuthUser,
-        setUser(user) {
-          store.set(AUTH_KEY, user);
-          try {
-            sessionStorage.removeItem('bitstudy:sync-pulled');
-          } catch (e) {}
-        },
-        clear() {
-          try {
-            localStorage.removeItem(AUTH_KEY);
-            sessionStorage.removeItem('bitstudy:sync-pulled');
-          } catch (e) {}
-        },
-        pull: pullAndMerge,
-        schedule: scheduleSync,
-      };
-
-      initSync();
 
       /* ---------- 6b) online presence heartbeat（站長後台在線人數用） ---------- */
       function getVisitorId() {
@@ -769,7 +643,7 @@ const uiConfig = {
         if (!('IntersectionObserver' in window)) return;
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         const targets = Array.from(
-          document.querySelectorAll('.section, .book-hero, .page-head, .account-card')
+          document.querySelectorAll('.section, .book-hero, .page-head')
         );
         if (!targets.length) return;
         targets.forEach((el) => el.classList.add('reveal'));

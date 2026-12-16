@@ -11,6 +11,70 @@ export interface ChangelogEntry {
 /** 網站更新日誌（最新在前）。 */
 export const changelog: ChangelogEntry[] = [
   {
+    version: 'v3.9',
+    date: '2026-12-16',
+    title: {
+      'zh-hant': '移除登入與列印樣式、修正離線快取',
+      'zh-hans': '移除登录与打印样式、修正离线缓存',
+      en: 'Sign-in and print styles removed; offline cache fixes',
+      ja: 'ログインと印刷用スタイルを廃止、オフラインキャッシュを修正',
+    },
+    items: {
+      'zh-hant': [
+        '移除讀者登入功能：不再有帳號頁、Email 驗證碼與雲端同步；讚、收藏與閱讀進度只儲存在你的瀏覽器。',
+        '移除列印專用樣式（離線閱讀與 PWA 安裝仍可使用）。',
+        '修正：已安裝 PWA 的讀者更新後不再看到舊封面或舊圖示。',
+        '更新隱私權政策：本站沒有讀者帳號，只保留站長後台的工作階段 Cookie。',
+      ],
+      'zh-hans': [
+        '移除读者登录功能：不再有账号页、Email 验证码与云端同步；赞、收藏与阅读进度只保存在你的浏览器。',
+        '移除打印专用样式（离线阅读与 PWA 安装仍可使用）。',
+        '修正：已安装 PWA 的读者更新后不再看到旧封面或旧图标。',
+        '更新隐私权政策：本站没有读者账号，只保留站长后台的会话 Cookie。',
+      ],
+      en: [
+        'Reader sign-in has been removed: no account page, email codes or sync — likes, favourites and reading progress stay in your browser.',
+        'Print-specific styles removed (offline reading and PWA install remain).',
+        'Fix: installed PWAs no longer show old covers or icons after an update.',
+        'Privacy policy updated: there are no reader accounts; only the owner admin session cookie remains.',
+      ],
+      ja: [
+        '読者ログイン機能を廃止しました：アカウントページ、メール認証コード、同期はなくなり、いいね・保存・読書の進捗はブラウザ内にのみ保存されます。',
+        '印刷専用のスタイルを削除しました（オフライン閲覧・PWA インストールは引き続き利用できます）。',
+        '修正：PWA をインストールしている場合、更新後に古い表紙やアイコンが表示され続ける問題を解消しました。',
+        'プライバシーポリシーを更新：読者アカウントはなく、運営者用のセッション Cookie のみが残ります。',
+      ],
+    },
+  },
+  {
+    version: 'v3.8.1',
+    date: '2026-12-16',
+    title: {
+      'zh-hant': '作者署名與登入暫停',
+      'zh-hans': '作者署名与登录暂停',
+      en: 'Author credit and sign-in paused',
+      ja: '著者クレジットとログインの一時停止',
+    },
+    items: {
+      'zh-hant': [
+        '全站加上作者署名：Alan Chan（頁尾、首頁、關於頁、書本頁與封面）。',
+        '登入功能暫停：收起帳號入口（其後於 v3.9 完全移除）。',
+      ],
+      'zh-hans': [
+        '全站加上作者署名：Alan Chan（页尾、首页、关于页、书本页与封面）。',
+        '登录功能暂停：收起账号入口（其后于 v3.9 完全移除）。',
+      ],
+      en: [
+        'Author credit added across the site: Alan Chan (footer, home page, About page, book pages and covers).',
+        'Sign-in paused: the account link was hidden (later fully removed in v3.9).',
+      ],
+      ja: [
+        'サイト全体に著者クレジット「Alan Chan」を追加しました（フッター、ホーム、About ページ、書籍ページ、表紙）。',
+        'ログイン機能を一時停止し、アカウントへの入口を隠しました（のちに v3.9 で完全に廃止）。',
+      ],
+    },
+  },
+  {
     version: 'v3.8',
     date: '2026-12-16',
     title: {

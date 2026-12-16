@@ -2,6 +2,7 @@
 
 > 給接手的第二位 AI。先讀 `AGENTS.md`、`HANDOFF.md`，再讀本檔。
 > 原則：保持輕量、先本地驗證後部署、不主動擴張功能、不碰書本內容除非使用者明確指示。
+> **2026-12-16 v3.9**：已移除讀者登入（Email OTP／D1 同步）與列印樣式；Worker 0.7.0；`npm run build` = 182 頁。下列「啟用可選登入」等屬舊計劃，已作廢（見 `docs/planning.md` §22）。
 > **2026-12-16 更新**：專案已到 v3.7（`npm run build` = 178 頁；主站已改用使用者自己的 Cloudflare 帳號，account「Plaid Seeker」）。`RESEND_API_KEY` 已設定，但 `MAIL_FROM` 仍是測試寄件者，只有站長信箱收得到驗證碼；其餘進度見 `docs/planning.md` §16–18。
 
 ## 1. 現況基線（2026-12-15，commit `b834fc9`）

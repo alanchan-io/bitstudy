@@ -1,0 +1,65 @@
+# BitStudy 交接文件（2026-12-16 v3.9）
+
+給下一個接手嘅 AI／開發者。專案＝「位元書房 BitStudy」：開放的電腦知識電子書庫。
+背景細節見 `AGENTS.md`、`docs/planning.md`（§1–§22）、`docs/feature-backlog.md`。
+
+## 一、現在狀態（2026-12-16 v3.9）
+
+- GitHub repo：<https://github.com/alanchan20121201-prog/bitstudy>（public，`main`）
+- 主站（Cloudflare Worker）：<https://bitstudy.plaid-seeker.workers.dev>；Worker 版本 **0.7.0**（v3.9）；`/api/health` 回 `version: 0.7.0`（已移除 `features.emailLogin`）
+- 鏡像：<https://alanchan20121201-prog.github.io/bitstudy/>（每次 push 自動更新）
+- 建置：`npm run build` = **182 頁**（含 `dist/_headers` CSP、`/<lang>/search-index/*.json`、`/<lang>/feed.xml`、`/sw.js`、`manifest.webmanifest`）
+- 內容：《Python 入門》10 章 × 4 語（L1–L2）、《Python 進階》10 章 × 4 語（L3–L4）
+- 版本紀錄：`docs/planning.md` §16–§22（v3.5→v3.9）
+- **沒有讀者帳號**：v3.9 已整組移除讀者登入（帳號頁、Email OTP、D1 同步、`/api/auth/*`、`/api/me`、`/api/sync`）。匿名回饋＋本機收藏／進度為準；站長後台（`/admin/`，用 `ADMIN_TOKEN`）照舊。舊 D1 表 `otp_codes`／`user_data`／`signup_events` 只留歷史資料。
+
+## 二、自動化（以後唔使手動）
+
+push `main` 會觸發 3 個 GitHub Actions：
+
+- `.github/workflows/ci.yml`：validate、check-content、check-code、worker tests、build、check-links、check-a11y
+- `.github/workflows/pages-mirror.yml`：`npm run build:mirror` → GitHub Pages
+- `.github/workflows/deploy-worker.yml`：`npm ci` → 套用 `migrations/*.sql`（全部 IF NOT EXISTS，可重跑）→ `npm run build` → `wrangler deploy`；需要 repo secrets `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`（已設好）
+
+其他 workflows：`health-check.yml`（每 6 小時）、`d1-backup.yml`（每週一 03:00 UTC，D1 export → artifact 保留 90 天）。
+想手動 deploy：GitHub → Actions →「Deploy Worker to Cloudflare」→ Run workflow；或本機 `npm run deploy`。
+
+## 三、Cloudflare / GitHub 資料
+
+- **現時主站 account**：`4be33144d35bc6fddd51f4bd86bce426`（Plaid Seeker）→ `bitstudy.plaid-seeker.workers.dev`
+- **舊 account（唔好搞錯）**：`1b1b96f58bdd78024fba111925929bec`（Cooked Guarantee）→ `bitstudy.cooked-guarantee.workers.dev`（舊版）
+- 其他 accounts：`d9a009487297d10d32a69ec13e500d9c`（Edit Cloudflare Workers）、`b57431ae711652b29d650769307715ea`（Alanchan20121201@gmail.com's Account）
+- D1：`bitstudy-db`，id `54cc9073-20d0-49f4-af3a-727114349263`；migrations `0001`–`0005` 已套用（`0005` = `feedback_replies`）
+- GitHub repo secrets：`CLOUDFLARE_API_TOKEN`（Workers Scripts Edit + D1 Edit + Account read）、`CLOUDFLARE_ACCOUNT_ID`
+- 本機 secrets（勿 commit；`.secrets/` 已 gitignore）：
+  - `Desktop\BitStudy\.secrets\github_token`（scope `public_repo,workflow`）
+- push 範例：`TOKEN=$(cat .secrets/github_token); git push "https://x-access-token:${TOKEN}@github.com/alanchan20121201-prog/bitstudy.git" main`
+- 敏感資料提示：Cloudflare token、GitHub token 唔好貼去公開地方或寫入文件。
+
+## 四、v3.9 做咗嘅改動（2026-12-16）
+
+- **刪除讀者登入**：刪 `src/pages/[lang]/account.astro`；`src/config.ts` 移除 `LOGIN_ENABLED`；Header 移除帳號連結；`BaseLayout.astro` 移除 `BitStudySync` 同步程式；`worker/index.js` 移除 `/api/auth/*`、`/api/me`、`/api/sync` 及寄信（Resend／Brevo）程式，新增 `POST /api/admin/logout`（後台登出改用它）；`wrangler.jsonc` 移除 `vars.MAIL_FROM`；`src/i18n/ui.ts` 移除 25 個登入相關 key × 4 語；`sitemap.xml.ts` 移除 `account/`；隱私權政策四語改寫（沒有讀者帳號，只有站長後台 session cookie）；`scripts/test-worker.mjs` 改寫（7 tests：health、feedback、presence、admin login/回饋、admin users/audit、非 admin 403、已移除端點 404）。刪 `docs/optional-login.md`。
+- **移除列印樣式**：`src/styles/global.css` 刪 `@media print` 整段（已有離線閱讀／PWA）。
+- **修正 Service Worker 快取**：`public/sw.js` `CACHE` 由 `bitstudy-v1` → `bitstudy-v2`；cache-first 只保留 content-hash 的 `/_astro/`，`covers/`、`icons/`、`favicon.svg`、`manifest.webmanifest` 改為 network-first（解決更新後見到舊封面）。
+- **changelog**：`src/data/changelog.ts` 補 v3.8.1、新增 v3.9 條目（四語）。
+- **文件**：本檔、`docs/planning.md` §22、`docs/feature-backlog.md`、`AGENTS.md`、`README.md`、`docs/roadmap.md`、`NEXT-STEPS-zh-TW.md` 同步。
+- 驗證：`npm run validate`、`npm run build` = **182 頁**、check-links、check-a11y 0 警、`npm run test:worker` 7/7。
+
+## 五、仍待做／注意
+
+- **內容**：下一本《Python 專案實戰：自動化、資料與 API》（`docs/next-book-plan.md`，L2–L3，10 章）尚未開始；其餘 11 個方向未寫（`docs/book-plan.md`）。
+- **可選功能未做**：Turnstile、線上編輯書（GitHub commit）、GitHub PR 建議、即時按讚（Durable Objects）、PDF 下載。
+- **D1 每週備份**：secrets 已齊；上次手動 run 在 secrets 更新前（Export 被 skip），新 token 之後要再手動 dispatch 一次驗證。
+- **舊 D1 表**：`otp_codes`、`user_data`、`signup_events` 已無程式使用（保留歷史資料，未 DROP）。
+- 每個新 session 的沙箱可能見唔到之前嘅 token → 由已連接的 `Desktop/BitStudy/.secrets/github_token` 讀。
+- Cloudflare 有 4 個 account，部署／設 token 唔好揀錯（要 4be33… Plaid Seeker）。
+- 本機 build：`Desktop\BitStudy` 冇 `node_modules`，先 `npm install`。
+
+## 六、快速交接清單
+
+1. `cd C:\Users\alanc\Desktop\BitStudy`
+2. `npm install`（一次）
+3. `npm run validate && npm run build`（182 頁）、`npm run test:worker`（7/7）
+4. `git log --oneline -5`
+5. 改完 → commit → push（用 `.secrets/github_token`）→ 等 GitHub Actions（CI、mirror、deploy-worker）
+6. 線上驗證：<https://bitstudy.plaid-seeker.workers.dev/api/health>（version 0.7.0）

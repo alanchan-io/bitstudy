@@ -12,15 +12,15 @@
 - 《Python 入門》`python-intro`：**10 章 × 4 語，只含 L1–L2**（依官方 Python 教學順序：第一行程式 → 變數 → 輸出輸入 → 條件 → 迴圈 → 函式 → 資料結構 → 模組套件 → 檔案與資料 → 例外除錯）。
 - 《Python 進階》`python-advanced`：**10 章 × 4 語，只含 L3–L4**（類別 → 迭代器／生成器 → 型別註記 → 測試 → CPython 內部 → 並行 → 非同步 → 效能 → 直譯器 → CLI 專案）。
 - 兩本書合起來涵蓋 L1–L4，且跨書難度不倒退（入門 L1–L2 → 進階 L3–L4）。**不可再把 L3–L4 內容放回《Python 入門》**（使用者明確要求：入門只教 L1–L2）。
-- 免登入可看全部內容；讚／收藏／進度存 localStorage。**可選登入（Email OTP）＋ Cloudflare D1 同步**（`worker/index.js`、`/[lang]/account/`）。
+- **沒有讀者帳號**：全部內容免登入可讀；讚／收藏／進度存 localStorage。2026-12-16 v3.9 已整組移除讀者登入（Email OTP、`/api/auth/*`、`/api/me`、`/api/sync`）與 D1 同步。
 - **匿名回饋**（免登入）：章節頁「建議修改／回報問題」開啟對話框 → `POST /api/feedback` → D1 `feedback` 表（IP 雜湊限流每日 100 則）。
 - **在線人數**（後台顯示）：前端 `POST /api/presence` 心跳（隨機訪客 ID ＋ 目前路徑，每 2 分鐘；D1 `presence` 表，5 分鐘內視為在線）。不顯示於公開頁面。
 - **站長後台** `/admin/`（`src/pages/admin.astro`，noindex）：以 `ADMIN_TOKEN` 金鑰登入（`POST /api/admin/login` → HttpOnly session `bs_session`，角色 `admin`）；顯示即時在線人數、線上頁面、註冊數、匿名回饋清單（可改狀態 new／reviewed／resolved／spam）與使用者清單。
-- **全站 toast**：同步／登入／回饋的 API 錯誤（429、5xx、網路）以 `window.BitStudyToast` 顯示四語訊息。在線心跳失敗不顯示提示。
+- **全站 toast**：回饋的 API 錯誤（429、5xx、網路）以 `window.BitStudyToast` 顯示四語訊息。在線心跳失敗不顯示提示。
 - **GitHub Pages 靜態鏡像備援**（`MIRROR=1`，`base: '/bitstudy/'`，無 API；見 `docs/hosting-fallback.md`）。
 - **站內搜尋** `/[lang]/search/`（四語）：建置時由 `src/pages/[lang]/search-index.json.ts` 產生 `/<lang>/search-index.json`（每語 305 筆，章首／`##`／`###` 為單位，含內文與程式碼）；前端支援多關鍵字（空格＝AND）、範圍（全部／文字／程式碼）、高亮與小節錨點跳轉；零後端，鏡像亦可用。
 - **AI 生成內容聲明**：全站頁尾（`Footer.astro` 的 `aiNoticeShort`）與「關於」頁（`aboutAiTitle`／`aboutAiText`）註明教材與網站內容由 AI 工具協助生成、整理、翻譯，經站長審閱後仍可能有錯誤；四語同步。
-- 尚未實作：GitHub PR 修改建議、即時按讚（Durable Objects）、推薦系統、獨立術語字典頁、直接線上編輯書。
+- 尚未實作：GitHub PR 修改建議、即時按讚（Durable Objects）、Turnstile、直接線上編輯書、PDF 下載。
 - 授權：內容 CC BY-SA 4.0、程式 MIT。
 
 - GitHub repo：<https://github.com/alanchan20121201-prog/bitstudy>（`main`）
@@ -50,7 +50,7 @@ node scripts/check-a11y.mjs                # 建置後靜態無障礙檢查
 npx wrangler d1 execute bitstudy-db --local --file=migrations/0001_init.sql   # 本機 D1 建表（已含全部表，含 audit_log）
 npx wrangler d1 execute bitstudy-db --local --file=migrations/0004_admin_audit.sql  # 舊資料庫升級（audit_log）
 npx wrangler d1 execute bitstudy-db --local --file=migrations/0005_feedback_reply.sql  # 舊資料庫升級（feedback_replies）
-npx wrangler dev     # Worker＋D1＋靜態網站（http://localhost:8787；未設 RESEND_API_KEY 時 /api/auth/request-code 回 503）
+npx wrangler dev     # Worker＋D1＋靜態網站（http://localhost:8787；./dev.vars 可設 ADMIN_TOKEN）
 ```
 
 > Windows 注意：本交接包的 `node_modules` 可能來自 Linux；在 Windows 請先執行 `npm install` 取得 win32 二進位（esbuild／rollup／sharp），或直接使用 `node node_modules/astro/astro.js build`（需已具備對應平台套件）。
@@ -71,7 +71,7 @@ bitstudy/
 │     例：content/books/python-intro/zh-hant/01-first-program.md
 │         → /zh-hant/books/python-intro/01-first-program/
 ├─ public/                     favicon.svg、covers/*.svg（書封）、_redirects（舊網址 301）
-├─ worker/index.js             Cloudflare Worker：/api/*（可選登入＋同步）；其他交給 env.ASSETS
+├─ worker/index.js             Cloudflare Worker：/api/*（匿名回饋、在線心跳、站長後台）；其他交給 env.ASSETS
 ├─ migrations/0001_init.sql    D1 schema（users / otp_codes / sessions / signup_events / user_data / feedback / presence / audit_log）
 ├─ migrations/0002_feedback.sql、0003_presence.sql、0004_admin_audit.sql  舊資料庫增量升級（0001 已包含）
 ├─ .github/workflows/pages-mirror.yml  GitHub Pages 靜態鏡像自動部署
@@ -101,9 +101,8 @@ bitstudy/
 │  ├─ pages/[lang]/paths/index.astro     學習路徑
 │  ├─ pages/[lang]/library.astro         我的收藏（localStorage）
 │  ├─ pages/[lang]/about.astro
-│  ├─ pages/[lang]/account.astro         我的帳號（可選登入／同步）
 │  ├─ components/  Header.astro / Footer.astro / LevelBadge.astro / BookCover.astro（無封面時自動文字封面）
-│  ├─ layouts/BaseLayout.astro   head、hreflang、全站 <script>（測驗、toast、同步）
+│  ├─ layouts/BaseLayout.astro   head、hreflang、全站 <script>（測驗、toast、PWA）
 │  ├─ data/tracks.ts            12 方向（四語名稱／描述、hue、icon）
 │  ├─ data/paths.ts             7 條學習路徑（四語）
 │  ├─ i18n/ui.ts                介面字串（四語）＋ LOCALES、LEVEL_NAMES…
@@ -115,7 +114,6 @@ bitstudy/
 ├─ docs/
 │  ├─ planning.md               規劃方案 v3.1（第 10 節：可選登入/後台/多帳號/內容深度/MVP）
 │  ├─ learning-map.md           學習地圖（12 方向書單、7 路徑）
-│  ├─ optional-login.md         可選登入（D1＋Email OTP）設定、API、前端行為
 │  ├─ preview-home-desktop.png  預覽截圖（另有 mobile、chapter-quiz）
 │  └─ preview-chapter-quiz.png
 ├─ astro.config.mjs             remarkPlugins 設定、site
@@ -250,10 +248,10 @@ summary: 一句話說明
   3. 小測／大測互動（選擇 → 對答案 → 分數）
   4. 讚（`bitstudy:likes`）、收藏（`bitstudy:favorites`）— 只存本機
   5. 閱讀進度條 + 紀錄（`bitstudy:progress`，章節頁有 `<script id="bs-progress" type="application/json">`）
-  6. 可選登入同步（`window.BitStudySync`）：登入後 `bitstudy:auth` 記住使用者；`GET/PUT /api/sync` 與 localStorage 合併（讚／收藏取聯集、進度取 ts 較新）；讚／收藏／進度變更後 800ms debounce 上傳
-- 帳號頁 `/[lang]/account/`：Email → `POST /api/auth/request-code` → `POST /api/auth/verify`（HttpOnly cookie `bs_session`）→ 登入／登出／立即同步。**`AUTH_DEV_MODE` 已移除**：未設定 `RESEND_API_KEY` 時 request-code 回 503 `email_not_configured`，帳號頁顯示「登入功能尚未開放」。2026-12-16：`RESEND_API_KEY` 已設定，但 `MAIL_FROM` 仍是 Resend 測試寄件者 `onboarding@resend.dev`，只有站長信箱收得到驗證碼；其他讀者寄信失敗時 API 回 502 `send_failed`，帳號頁顯示 `accountSendFailed` 四語訊息（「登入功能目前僅限站長測試」）。驗證自有網域後改 `vars.MAIL_FROM` 即可開放。
+  6. ~~可選登入同步~~：2026-12-16 v3.9 已移除（`window.BitStudySync`、`/api/sync`、`/api/me` 與相關 i18n key 全部刪除）。
+- 帳號頁 `/[lang]/account/`、Email OTP、`/api/auth/*` 與 D1 同步已於 2026-12-16 v3.9 **整組刪除**（見 `docs/planning.md` §22）；站長後台改用 `POST /api/admin/logout` 登出。
 - 章節頁「建議修改／回報問題」為**匿名回饋 dialog**（`POST /api/feedback`，免登入；限流：同 IP 每日 100 則），不再連到 GitHub edit／issues。回饋存於 D1 `feedback` 表，由站長於 `/admin/` 審核。`aboutP2`／`aboutOpenText` 已同步改為匿名回饋說明。
-- API 錯誤提示：`BaseLayout.astro` 提供 `window.BitStudyToast(message)` 與底部 toast（`#bs-toast`）；`pushState`／`pullAndMerge`／帳號頁／回饋表單在 429、5xx、401、網路失敗時顯示四語訊息（8 秒內相同訊息去重）。
+- API 錯誤提示：`BaseLayout.astro` 提供 `window.BitStudyToast(message)` 與底部 toast（`#bs-toast`）；回饋表單在 429、5xx、網路失敗時顯示四語訊息（8 秒內相同訊息去重）。
 - base 路徑：`src/config.ts` 的 `withBase()` 處理所有站內連結與資源（含 `/favicon.svg`、封面 `/covers/*.svg`、`progress.url`、`/api` 前綴）；`altLinks()` 已使用 `withBase`。
 - 靜態鏡像模式：`API_ENABLED=false`（`PUBLIC_NO_API=1`）；章節頁不顯示回饋按鈕（改顯示 `mirrorReadOnly` 提示），帳號頁顯示唯讀提示；同步與回饋 fetch 均停用。
 - UI 字串：`src/i18n/ui.ts` 的 `ui[locale]`（型別 `UiStrings` 由 zh-hant 推導，新增 key 要四語都補）。
@@ -277,12 +275,17 @@ summary: 一句話說明
     `CLOUDFLARE_ACCOUNT_ID=4be33144d35bc6fddd51f4bd86bce426 node "C:/Users/alanc/AppData/Local/npm-cache/_npx/32026684e21afda6/node_modules/wrangler/bin/wrangler.js" deploy`
   - 沙箱內若沒有 Cloudflare 憑證：`npx wrangler deploy --temporary` 可免登入部署到 temporary account（60 分鐘內要打開 claim URL 認領）。**temporary account 的 `apiToken`／account id 會存在 `~/.config/.wrangler/wrangler-temporary-account.toml`**，可拿來 `CLOUDFLARE_API_TOKEN=… CLOUDFLARE_ACCOUNT_ID=… npx wrangler d1 create bitstudy-db`、`d1 execute --remote` 等（實測可行）。部署後新 URL 可能先回 `error code: 1042` 一兩分鐘才生效。
   - 目前網站部署在 temporary account「Plaid Seeker」：<https://bitstudy.plaid-seeker.workers.dev>（claim URL 見 `~/.config/.wrangler/wrangler-temporary-account.toml` 的 `[claim]`）。
-  - D1 schema：`migrations/0001_init.sql`；細節見 `docs/optional-login.md`。
+  - D1 schema：`migrations/0001_init.sql`（含已無程式使用的歷史登入表 `otp_codes`／`user_data`／`signup_events`）；細節見 `docs/planning.md` §22。
 - **網域**：未定。
 
 ---
 
 ## 7. 目前狀態與下一步
+
+**已完成（2026-12-16，v3.9：移除讀者登入與列印樣式、Service Worker 快取修正）**
+- 刪除 `src/pages/[lang]/account.astro`、`LOGIN_ENABLED`、`BitStudySync`、worker `/api/auth/*`／`/api/me`／`/api/sync`、寄信（Resend／Brevo）程式、`vars.MAIL_FROM`、25 個相關 i18n key × 4 語、sitemap 的 `account/`、`docs/optional-login.md`；新增 `POST /api/admin/logout`；`/api/health` 移除 `features.emailLogin`（version 0.7.0）；`privacy.ts` 四語改寫（沒有讀者帳號，只有站長後台 `bs_session`）。
+- 移除列印樣式（`global.css` 的 `@media print`）；`public/sw.js` `CACHE` → `bitstudy-v2`，`_astro/` 才 cache-first，`covers/`／`icons/`／`favicon.svg`／manifest 改 network-first。
+- `changelog.ts` 補 v3.8.1＋v3.9（四語）；`test-worker` 7/7；`npm run build` = **182 頁**；check-links 6559、check-a11y 0 警。
 
 **已完成（2026-12-16 晚，v3.8：搜尋同義詞、推薦、更新日誌／RSS、回饋回覆、PWA 離線、axe 修錯）**
 - 搜尋同義詞：`src/data/search-synonyms.ts`（40 組四語同義詞）、`search.astro` 詞組展開、四語 `searchSynonymHint`。
@@ -378,11 +381,10 @@ summary: 一句話說明
 - 新增章節若只放部分語系，該語系的書本頁只會列到已存在的章節；其他語系 404。**四語要一起加**。
 - `content/books/<book>/<locale>/book.md` 不存在 → 該語系的 `/books/<book>/` 與其章節都不會產出（`getBookEntry` 找不到會 throw）。
 - `npm run build` 時 Astro 會先 sync content；frontmatter 出錯的訊息會指到檔案行號。
-- 未登入時：所有讚／收藏／進度只在當前瀏覽器有效（localStorage）；登入後才有 D1 同步。
+- 沒有讀者帳號（v3.9 起）：所有讚／收藏／進度只在當前瀏覽器有效（localStorage），沒有 D1 同步。
 - 搜尋索引：`search-index.json.ts` 的 `cleanInline()` 不要移除反引號再處理 `__xxx__`（會把 `__main__`、`__slots__` 吃成粗體）；標題 slug 要模擬 Astro「去掉結尾一個 `-`」；內容標題中的 dunder 名稱務必用反引號包起來（`` `__slots__` ``），否則 Markdown 會把雙底線當粗體且錨點會對不上。
 - 搜尋索引端點是建置時產物，不提交；若 `dist` 缺少 `/<lang>/search-index.json` 請確認 build 有成功跑完。
 - wrangler：`node "C:/Users/alanc/AppData/Local/npm-cache/_npx/32026684e21afda6/node_modules/wrangler/bin/wrangler.js" whoami/login/deploy`（需先 OAuth 登入；CLI 與瀏覽器 dashboard 登入是分開的）。
-- Account 頁在沒有後端（例如純靜態伺服器）時會停在訪客畫面（fetch 失敗被 catch）。
 - `wrangler dev` 的 D1 local 資料在 `.wrangler/state/`；`d1 execute --local` 要先用 migration 建表。
 - Node 需 18+（本次 Node 22）。Windows 上 emoji 正常；headless 截圖環境可能顯示 □（字型問題，非 bug）。
 - 截圖驗證可用 playwright（沙箱可用；`docs/` 有預覽圖）。

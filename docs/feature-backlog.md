@@ -3,6 +3,16 @@
 > 2026-12-16 建立、同日更新（v3.7 功能批次、v3.8 功能批次）。此檔只列「網站功能」，教材撰寫規劃見 `docs/book-plan.md`、`docs/next-book-plan.md`。
 > 動手前先取得使用者同意，並遵守 `AGENTS.md` 的先本地驗證→commit→push→部署流程。
 
+## 已實作（2026-12-16 v3.9：移除讀者登入與列印樣式、快取修正）
+
+| # | 項目 | 內容摘要 |
+| --- | --- | --- |
+| 1 | 移除讀者登入（整組） | 刪 `src/pages/[lang]/account.astro`、`LOGIN_ENABLED`、`BitStudySync`、worker `/api/auth/*`、`/api/me`、`/api/sync`、寄信（Resend／Brevo）程式、`wrangler.jsonc` 的 `vars.MAIL_FROM`、25 個相關 i18n key × 4 語、sitemap 的 `account/`、`docs/optional-login.md`；新增 `POST /api/admin/logout`；`/api/health` 移除 `features.emailLogin`（version 0.7.0）；`privacy.ts` 四語改寫（沒有讀者帳號，只保留站長後台 `bs_session`） |
+| 2 | 移除列印樣式 | `src/styles/global.css` 刪除整個 `@media print`（已有離線閱讀／PWA） |
+| 3 | Service Worker 快取修正 | `CACHE` v1 → v2；只有 content-hash 的 `/_astro/` 是 cache-first；`covers/`、`icons/`、`favicon.svg`、`manifest.webmanifest` 改為 network-first |
+| 4 | 更新日誌與文件 | `src/data/changelog.ts` 補 v3.8.1＋v3.9（四語）；HANDOFF、NEXT-STEPS、AGENTS、README、roadmap、planning §22 |
+| 5 | Worker 測試 | `scripts/test-worker.mjs` 7/7：移除 4 個登入／寄信測試，改用 DB seed helper 測 admin users／audit，新增「已移除端點回 404」測試 |
+
 ## 已實作（2026-12-16 晚，v3.8.1：免費寄信＋作者署名）
 
 | # | 項目 | 內容摘要 |
@@ -42,11 +52,11 @@
 
 ## 仍待辦（需要使用者提供或決定）
 
-1. **Email OTP 開放給所有讀者（2026-12-16 晚決定：暫緩）**：`RESEND_API_KEY` 已設定（存在 `.secrets/resend_api_key`）；Brevo 免費方案 code 已備（見 §v3.8.1），但決定**唔再追** Brevo／網域／OTP 對外開放——先以匿名回饋＋本機收藏／進度為主（見 `docs/planning.md` §21）。登入 code 保留，日後有需要再開。
-2. **D1 備份啟用**：在 GitHub repo Secrets 加 `CLOUDFLARE_API_TOKEN`（D1 讀寫）與 `CLOUDFLARE_ACCOUNT_ID`（`4be33144d35bc6fddd51f4bd86bce426`），手動 dispatch `D1 weekly backup` 驗證。
-3. ~~正式 D1 遷移（`migrations/0004_admin_audit.sql`）~~：已完成（已套用到正式 D1）。
-4. **部署 v3.8 前**：先對正式 D1 執行 `migrations/0005_feedback_reply.sql`（新增 `feedback_replies` 表），再 `wrangler deploy`（Worker 的 `adminOverview`／CSV／回覆端點需要此表）。
-5. **仍待使用者／憑據**：Turnstile／OAuth、線上編輯書（GitHub commit，需要 Worker 內的 GitHub token）、即時按讚（Durable Objects，需 Cloudflare 部署設定）、GitHub PR 流程、作者署名與 PDF 下載列印（使用者列為長期方案，暫緩）。
+1. ~~Email OTP／讀者登入~~：2026-12-16 v3.9 已整組移除（見 `docs/planning.md` §22）。
+2. **D1 每週備份**：repo secrets 已設好；上一次 `D1 weekly backup` 在 secrets 更新之前跑（Export 步驟被 skip），新 token 之後仍未驗證——到 Actions →「D1 weekly backup」→ Run workflow 跑一次。
+3. ~~正式 D1 遷移（`migrations/0004_admin_audit.sql`、`0005_feedback_reply.sql`）~~：已完成並已部署。
+4. **仍待使用者／憑據**：Turnstile、線上編輯書（GitHub commit，需要 Worker 內的 GitHub token）、即時按讚（Durable Objects，需 Cloudflare 部署設定）、GitHub PR 流程、PDF 下載。
+5. **內容**：下一本《Python 專案實戰：自動化、資料與 API》（`docs/next-book-plan.md`）及其他方向的書（`docs/book-plan.md`）。
 
 ## 已實作（2026-12-16 第一批，v3.6）
 
