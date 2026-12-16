@@ -78,15 +78,22 @@ A pivot table needs "clean data": a header row, no merged cells, no blank rows. 
 - [ ] Removing the background from pictures
 - [ ] Sending email
 
+> Explanation: The main function of a pivot table is to group data and calculate a summary for each group.
+
 **2. Which kind of data is best for a pivot table?**
 - [x] A tidy data table with a header row
 - [ ] A scanned picture
 - [ ] A Word document
 
+> Explanation: A pivot table needs a tidy table with a header row.
+
 **3. If you were about to use `SUMIF` to total by category, what else could you consider using?**
 - [x] A pivot table
 - [ ] Conditional formatting
 - [ ] Freeze Panes
+
+> Explanation: When SUMIF is used to total by category, a pivot table can actually be faster.
+
 :::
 
 ## 9-2 Building your first pivot table
@@ -147,15 +154,22 @@ Putting a field in the wrong area is the most common problem for beginners. For 
 - [ ] Values
 - [ ] Filters
 
+> Explanation: A field you want to group by goes in "Rows".
+
 **2. A number to be calculated, such as "Amount", should go in which area?**
 - [x] Values
 - [ ] Rows
 - [ ] Columns
 
+> Explanation: A number to be calculated goes in "Values".
+
 **3. To see two dimensions at once in a pivot table (month and product), what should you do?**
 - [x] Put one in "Rows" and the other in "Columns"
 - [ ] Put them all in "Values"
 - [ ] Make two tables
+
+> Explanation: Put one in "Rows" and the other in "Columns", and it becomes a cross table.
+
 :::
 
 ## 9-3 Changing the calculation, filtering and grouping
@@ -214,15 +228,22 @@ If the date column is messy cell by cell (for example spaces or text), "Group" w
 - [ ] Sum
 - [ ] Max
 
+> Explanation: To count entries, use "Count".
+
 **2. To roll daily dates up into "each month", which feature do you use?**
 - [x] Group
 - [ ] Filter
 - [ ] Conditional formatting
 
+> Explanation: "Group" can group dates by month, quarter or year.
+
 **3. To see only the data for one region, where should you put the "Region" field?**
 - [x] Filters
 - [ ] Values
 - [ ] Columns
+
+> Explanation: Put the field in "Filters" and you can view only one region.
+
 :::
 
 ## 9-4 Refreshing, pivot charts and reminders
@@ -281,15 +302,22 @@ Typing numbers directly into a pivot table doesn't work and may cause errors. A 
 - [ ] Reopening the file updates it automatically
 - [ ] No need to do anything
 
+> Explanation: After the data changes, right-click the pivot table → Refresh.
+
 **2. What happens if you type numbers directly into a pivot table cell?**
 - [x] It can't be changed; go back to the original data to change it
 - [ ] It syncs automatically
 - [ ] It deletes the whole table
 
+> Explanation: A pivot table is a summarized view; make changes in the original data.
+
 **3. To make a pivot table expand automatically with new data, it is best to first turn the original data into...?**
 - [x] A table
 - [ ] A copy
 - [ ] Hidden
+
+> Explanation: First turn the original data range into a "Table", and the pivot table will expand with it.
+
 :::
 
 :::try[🧪 Try it]
@@ -310,48 +338,69 @@ Make a "each salesperson × each product" pivot table and add a filter (for exam
 - [ ] Making slides
 - [ ] Editing pictures
 
+> Explanation: Grouping and summarizing large amounts of data.
+
 **2. The "Month" field is to be used for grouping. Which area should it go in?**
 - [x] Rows
 - [ ] Values
 - [ ] Filters
+
+> Explanation: Put Month in "Rows".
 
 **3. The "Amount" field is to be calculated. Which area should it go in?**
 - [x] Values
 - [ ] Rows
 - [ ] Columns
 
+> Explanation: Put Amount in "Values".
+
 **4. To see a "month × product" cross table, where should the product field go?**
 - [x] Columns
 - [ ] Values
 - [ ] Filters
+
+> Explanation: Put Product in "Columns" to form a cross table.
 
 **5. To work out "how many orders each salesperson has", which calculation should the Values area use?**
 - [x] Count
 - [ ] Sum
 - [ ] Max
 
+> Explanation: Use "Count".
+
 **6. To roll daily dates up into "each month", which feature do you use?**
 - [x] Group
 - [ ] Filter
 - [ ] Data validation
+
+> Explanation: Use "Group".
 
 **7. To see only the data for one region, where should "Region" go?**
 - [x] Filters
 - [ ] Values
 - [ ] Columns
 
+> Explanation: Put Region in "Filters".
+
 **8. After the original data is updated, how do you update an Excel pivot table?**
 - [x] Right-click → Refresh
 - [ ] Type everything in again
 - [ ] Shut down and restart
+
+> Explanation: Right-click → Refresh.
 
 **9. Before making a pivot table, what condition should the data meet?**
 - [x] A header row, no merged cells, no blank rows
 - [ ] It must be colored
 - [ ] It must have a chart
 
+> Explanation: A header row, no merged cells and no blank rows.
+
 **10. What happens if you type numbers directly into a pivot table cell?**
 - [x] You can't change them; go back to the original data
 - [ ] It syncs automatically
 - [ ] It changes color
+
+> Explanation: You can't change them; change the original data first.
+
 :::

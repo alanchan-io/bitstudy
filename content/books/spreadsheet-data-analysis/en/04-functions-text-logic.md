@@ -82,15 +82,22 @@ Text inside IF must be wrapped in double quotes (`"Pass"`). If you forget them, 
 - [ ] Add 60 to B2
 - [ ] Find out whether B2 equals 60
 
+> Explanation: `IF` tests the condition first: if it is true it shows "Pass", otherwise it shows "Fail".
+
 **2. Inside IF, how should the word "Pass" be written?**
 - [x] Wrapped in double quotation marks
 - [ ] Written directly, with no symbols
 - [ ] Wrapped in parentheses
 
+> Explanation: Text inside IF must be wrapped in double quotation marks to be treated as text.
+
 **3. Which symbol means "not equal to"?**
 - [x] `<>`
 - [ ] `!=`
 - [ ] `><`
+
+> Explanation: The "not equal to" symbol in a spreadsheet is `<>`.
+
 :::
 
 ## 4-2 Conditional statistics: COUNTIF, SUMIF, AVERAGEIF
@@ -149,15 +156,22 @@ Writing `>=60` without quotes makes the spreadsheet report an error. As soon as 
 - [ ] `AVERAGE`
 - [ ] `MAX`
 
+> Explanation: `COUNTIF` counts how many items meet a condition.
+
 **2. What does `=SUMIF(A2:A20, "Apple", C2:C20)` do?**
 - [x] Adds up the column C amounts for the rows where column A is "Apple"
 - [ ] Adds all of column A and column C together
 - [ ] Counts how many "Apple" entries there are
 
+> Explanation: `SUMIF` takes, in order, the condition range, the condition and the range to add up; it totals the amounts for "Apple".
+
 **3. When the condition is written `">=60"`, why are double quotes needed?**
 - [x] Because the condition contains a comparison symbol and has to be treated as a text condition
 - [ ] There is no special reason
 - [ ] Because 60 is a number
+
+> Explanation: When a condition contains a comparison symbol, it has to be wrapped in double quotes as a text condition, or it will produce an error.
+
 :::
 
 ## 4-3 Text functions: joining, extracting and cleaning
@@ -216,15 +230,22 @@ When joining with `&`, to put a space in the middle write `" "` (one space betwe
 - [ ] `+`
 - [ ] `*`
 
+> Explanation: `&` joins the text from two cells into one piece.
+
 **2. What does `=LEFT(A2, 3)` take out?**
 - [x] The 3 characters furthest to the left in A2
 - [ ] The 3 characters furthest to the right in A2
 - [ ] The 3rd character in A2
 
+> Explanation: `LEFT(A2, 3)` takes the 3 characters furthest to the left.
+
 **3. Which function removes extra spaces at the front and back of text?**
 - [x] `TRIM`
 - [ ] `UPPER`
 - [ ] `LEN`
+
+> Explanation: `TRIM` removes extra spaces at the front and back of text.
+
 :::
 
 ## 4-4 Dates and times
@@ -284,15 +305,22 @@ If you type a date as plain text like "December 16", the spreadsheet can't subtr
 - [ ] `NOW`
 - [ ] `DATE`
 
+> Explanation: `TODAY()` returns today's date; the parentheses cannot be left out.
+
 **2. What does `=A2-TODAY()` work out?**
 - [x] The number of days between the date in A2 and today
 - [ ] The year in A2
 - [ ] Today's date
 
+> Explanation: A date is a number in a spreadsheet, so subtracting dates gives the number of days between them.
+
 **3. Which function takes the "month" out of a date?**
 - [x] `MONTH`
 - [ ] `YEAR`
 - [ ] `DAY`
+
+> Explanation: `MONTH` takes the month out of a date.
+
 :::
 
 :::try[🧪 Try it]
@@ -313,48 +341,69 @@ Make a "product sales record": column A product, column B amount, column C date.
 - [ ] Stores the numbers to be added up
 - [ ] Shows the title
 
+> Explanation: The first argument of IF is the condition to test.
+
 **2. In `=IF(B2>=60, "Pass", "Fail")`, why does `"Pass"` need double quotes?**
 - [x] To show that it is a piece of text
 - [ ] Because it is a number
 - [ ] There is no reason
+
+> Explanation: Double quotation marks show that this is a piece of text.
 
 **3. Which function should you use to count the number of people whose score is greater than 90?**
 - [x] `COUNTIF`
 - [ ] `SUM`
 - [ ] `AVERAGE`
 
+> Explanation: For a conditional count, use `COUNTIF`.
+
 **4. What does `=SUMIF(A2:A20, "Apple", C2:C20)` mean?**
 - [x] Adds up the column C amounts of the rows where column A is Apple
 - [ ] Adds all of column A and column C together
 - [ ] Counts how many apples there are
+
+> Explanation: SUMIF takes the condition range, the condition and the range to total, and adds up the amounts that meet the condition.
 
 **5. Why does the condition `">=60"` need quotes?**
 - [x] Because the condition contains a comparison symbol and is written as text
 - [ ] Because the number 60 is large
 - [ ] Because it has to be displayed as text
 
+> Explanation: A condition that contains a comparison symbol has to be written as text inside quotes.
+
 **6. Which function can join the text in two cells?**
 - [x] Use the `&` operator
 - [ ] Use `SUM`
 - [ ] Use `MAX`
+
+> Explanation: `&` is the operator for joining text.
 
 **7. What does `=LEFT("Good day", 2)` give?**
 - [x] "Go"
 - [ ] "ay"
 - [ ] "Good day"
 
+> Explanation: Taking the 2 characters furthest to the left gives "Go".
+
 **8. To clear the spaces at the start and end of a string, which do you use?**
 - [x] `TRIM`
 - [ ] `LEN`
 - [ ] `UPPER`
+
+> Explanation: The job of `TRIM` is to remove extra spaces.
 
 **9. Which way of writing today's date is correct?**
 - [x] `=TODAY()`
 - [ ] `=TODAY`
 - [ ] `=today's date`
 
+> Explanation: A function must always be followed by parentheses `()`.
+
 **10. What does `=DATEDIF(A2, TODAY(), "Y")` work out?**
 - [x] How many full years have passed from A2 to today
 - [ ] What day of the week A2 is
 - [ ] How many hours are left until today
+
+> Explanation: The third argument of `DATEDIF`, Y, means years, so it works out how many full years have passed from A2 to today.
+
 :::

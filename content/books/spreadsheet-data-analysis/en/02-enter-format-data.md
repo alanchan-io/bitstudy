@@ -77,15 +77,22 @@ Don't insert blank rows in the middle of the data "to make it look nice", and do
 - [ ] The total
 - [ ] Nothing
 
+> Explanation: The first row holds the title of each column, and each row below it represents one record.
+
 **2. In a spreadsheet, what does one row usually represent?**
 - [x] One record
 - [ ] One worksheet
 - [ ] One file
 
+> Explanation: One row represents one record — the most basic rule of a data table.
+
 **3. Why is merging cells not recommended?**
 - [x] It makes sorting, filtering and pivot tables go wrong
 - [ ] It makes the file smaller
 - [ ] It makes the text smaller
+
+> Explanation: Merged cells make sorting, filtering and pivot tables go wrong.
+
 :::
 
 ## 2-2 Numbers, text and dates
@@ -147,15 +154,22 @@ When some cells in a column are numbers and some are text, they look the same, b
 - [ ] Left
 - [ ] Center
 
+> Explanation: Numbers are right-aligned and text is left-aligned by default; this is the first clue to a cell's data type.
+
 **2. You type "001" and it becomes "1". How do you solve it?**
 - [x] Set the column to Text format
 - [ ] Restart the computer
 - [ ] Make the font bigger
 
+> Explanation: A leading 0 is dropped when the value is treated as a number; setting the column to Text format keeps it.
+
 **3. What is a date, really, in a spreadsheet?**
 - [x] A number
 - [ ] A picture
 - [ ] Text
+
+> Explanation: A date is really a number in a spreadsheet, which is why you can subtract dates to get the number of days.
+
 :::
 
 ## 2-3 Formatting: column width, fonts, borders and number formats
@@ -221,15 +235,22 @@ Using font and color as "data" (for example using red text to mean "needs paying
 - [ ] 50
 - [ ] 500
 
+> Explanation: Percentage format only changes how a number is displayed; the cell actually stores 0.5.
+
 **2. What is the fastest way to make a column just wide enough for its content?**
 - [x] Double-click the border of the column letter
 - [ ] Make the font smaller
 - [ ] Delete the column
 
+> Explanation: Double-click the border of the column letter and the column width adjusts automatically to fit the content.
+
 **3. What is "Format Painter" used for?**
 - [x] Copying one cell's appearance to other cells
 - [ ] Clearing all the data
 - [ ] Adding up the numbers
+
+> Explanation: Format Painter copies a cell's appearance (font, color, borders) to other cells.
+
 :::
 
 ## 2-4 Freezing the first row, gridlines and conditional formatting
@@ -287,15 +308,22 @@ If you freeze the wrong row, the whole screen gets stuck. Choose "Unfreeze Panes
 - [ ] Wrap Text
 - [ ] Format Painter
 
+> Explanation: Freeze Panes keeps the header row fixed in place so it stays visible while you scroll.
+
 **2. What does conditional formatting do?**
 - [x] Makes cells that meet a condition change color automatically
 - [ ] Adds up the amounts automatically
 - [ ] Deletes duplicate data
 
+> Explanation: Conditional formatting changes color automatically based on a condition, without changing the data itself.
+
 **3. After hiding gridlines, which setting do you use to add borders to the table?**
 - [x] Borders
 - [ ] Font color
 - [ ] Column width
+
+> Explanation: Borders let you draw the edges your table needs.
+
 :::
 
 :::try[🧪 Try it]
@@ -316,48 +344,69 @@ Find a list where you have 10 or more entries (for example a shopping record). F
 - [ ] The total
 - [ ] Nothing
 
+> Explanation: The first row holds the title of each column.
+
 **2. Why is merging cells not recommended?**
 - [x] It makes sorting, filtering and pivot tables go wrong
 - [ ] It makes the file bigger
 - [ ] It makes the numbers smaller
+
+> Explanation: Merged cells make sorting, filtering and pivot tables fail.
 
 **3. Which side are numbers aligned to by default?**
 - [x] Right
 - [ ] Left
 - [ ] Center
 
+> Explanation: Numbers are right-aligned by default.
+
 **4. The leading 0 of a phone number you typed disappeared. What should you do?**
 - [x] Set the column to Text format
 - [ ] Switch to bold text
 - [ ] Recalculate again
+
+> Explanation: Set the column to Text format and a leading 0 is not dropped.
 
 **5. A cell shows "50%". What number is actually stored?**
 - [x] 0.5
 - [ ] 50
 - [ ] 500
 
+> Explanation: Under percentage format, the value actually stored is 0.5.
+
 **6. What is the fastest way to make a column just wide enough for its content?**
 - [x] Double-click the border of the column letter
 - [ ] Make the font smaller
 - [ ] Hide the gridlines
+
+> Explanation: Double-click the border of the column letter to adjust the column width automatically.
 
 **7. Which feature keeps the header row visible when you scroll down?**
 - [x] Freeze Panes
 - [ ] Conditional formatting
 - [ ] Wrap Text
 
+> Explanation: Freeze Panes keeps the header row fixed.
+
 **8. What is the main purpose of conditional formatting?**
 - [x] Making cells that meet a condition change color automatically
 - [ ] Calculating the average automatically
 - [ ] Deleting duplicate data automatically
+
+> Explanation: Conditional formatting makes cells change color automatically according to a rule.
 
 **9. What does "Format Painter" do?**
 - [x] Copies a cell's appearance to other cells
 - [ ] Formats numbers
 - [ ] Saves the file
 
+> Explanation: Format Painter is used to copy a cell's appearance.
+
 **10. Which of these is a rule of a "good table"?**
 - [x] One row represents one record
 - [ ] Cells may be merged for the sake of looks
 - [ ] One kind of data may be spread across several columns
+
+> Explanation: One row represents one record — the basic rule of a good table.
+
 :::

@@ -62,15 +62,22 @@ A 100% stacked column chart requires each row's data to add up to the whole; if 
 - [ ] Pie chart
 - [ ] Scatter plot
 
+> Explanation: A line chart is best for change over time.
+
 **2. Which chart is best for comparing the sales volume of five products?**
 - [x] Column chart
 - [ ] Line chart
 - [ ] Pie chart
 
+> Explanation: A column chart is best for comparing sizes across categories.
+
 **3. In which situation is a pie chart least suitable?**
 - [x] When there are many categories, more than 6
 - [ ] Showing the share of each part
 - [ ] When there are only three categories
+
+> Explanation: A pie chart with too many slices is hard to read; with more than 6 categories, use a column chart instead.
+
 :::
 
 ## 8-2 Making a column chart
@@ -132,15 +139,22 @@ If you include the "Total" row when selecting the range, the chart gets one very
 - [ ] Make the font bigger first
 - [ ] Save first
 
+> Explanation: Select the data range you want to chart first, then insert the chart.
+
 **2. To show the numbers directly on the bars, which element do you add?**
 - [x] Data labels
 - [ ] Legend
 - [ ] Gridlines
 
+> Explanation: Data labels show the values directly on the chart.
+
 **3. Why shouldn't you include the "Total" row when selecting the data?**
 - [x] The chart gets one extra very long bar and becomes hard to read
 - [ ] The spreadsheet will crash
 - [ ] The file will get bigger
+
+> Explanation: The total is much larger than any single category, so the chart gets one extra very long bar.
+
 :::
 
 ## 8-3 Line charts and pie charts
@@ -202,15 +216,22 @@ If the dates are not in order, the line chart jumps up and down. Sort by date be
 - [ ] Comparing the sizes of different categories
 - [ ] The correlation between two sets of data
 
+> Explanation: A line chart is good for showing a trend that changes over time.
+
 **2. What is the most common reason a line chart goes up and down in a zigzag?**
 - [x] The data is not sorted in time order
 - [ ] The line color is too gray
 - [ ] No title was added
 
+> Explanation: If the data is not sorted in time order, the line jumps up and down.
+
 **3. To make a pie chart show the percentage of each part, which do you use?**
 - [x] Data Labels → Show percentage
 - [ ] Title
 - [ ] Legend
+
+> Explanation: The data labels of a pie chart can be set to show percentages.
+
 :::
 
 ## 8-4 Don't let charts lie
@@ -265,15 +286,22 @@ Setting the y-axis to start in the middle or adding 3D effects "to make it look 
 - [ ] It looks nicer
 - [ ] The system requires it
 
+> Explanation: Starting at 0 makes the bar lengths proportional to the numbers, so the gap is not exaggerated.
+
 **2. Which of these makes a chart "lie"?**
 - [x] Starting the y-axis in the middle
 - [ ] Adding a clear title
 - [ ] Using a 2D chart
 
+> Explanation: Starting the y-axis in the middle makes the gap look bigger than it really is.
+
 **3. For the market share of 20 products, which chart is more suitable?**
 - [x] Column chart
 - [ ] Pie chart
 - [ ] Scatter plot
+
+> Explanation: When there are many categories, a column chart is clearer than a pie chart.
+
 :::
 
 :::try[🧪 Try it]
@@ -294,48 +322,69 @@ Find a chart in a newspaper or on a website and check three things: where does t
 - [ ] Pie chart
 - [ ] Scatter plot
 
+> Explanation: A line chart is good for showing a trend over time.
+
 **2. Which chart is best for comparing the sales volume of five products?**
 - [x] Column chart
 - [ ] Line chart
 - [ ] Pie chart
+
+> Explanation: A column chart is good for comparing sizes across categories.
 
 **3. When is a pie chart not suitable?**
 - [x] When there are too many categories — more than 5–6
 - [ ] Showing the share of each part
 - [ ] When there are only 3 categories
 
+> Explanation: A pie chart is not suitable when there are more than 5–6 categories.
+
 **4. To show the numbers on the bars of a column chart, which element do you add?**
 - [x] Data labels
 - [ ] Legend
 - [ ] Gridlines
+
+> Explanation: Data labels show the values on the bars.
 
 **5. When selecting chart data, why shouldn't you include the "Total"?**
 - [x] It adds one very long bar that is hard to read
 - [ ] It makes the spreadsheet crash
 - [ ] A total can't be displayed
 
+> Explanation: The total adds one extra very long bar to the chart.
+
 **6. What is the most common reason a line chart jumps up and down?**
 - [x] The data is not sorted by time
 - [ ] The line color is wrong
 - [ ] There is no legend
+
+> Explanation: The data is not sorted by time.
 
 **7. To make a pie chart show percentages, what do you set?**
 - [x] Data Labels → Show percentage
 - [ ] Legend
 - [ ] Chart title
 
+> Explanation: Data Labels → Show percentage.
+
 **8. Which of these is a visual trap in a chart?**
 - [x] Starting the y-axis at 90 so the gap looks bigger
 - [ ] Adding a y-axis title
 - [ ] Using a 2D chart
+
+> Explanation: Starting the y-axis at 90 exaggerates the gap.
 
 **9. For the market share of 20 products, which chart is best?**
 - [x] Column chart
 - [ ] Pie chart
 - [ ] Scatter plot
 
+> Explanation: A column chart is clearer.
+
 **10. To see whether two sets of numbers are related, which chart should you use?**
 - [x] Scatter plot
 - [ ] Line chart
 - [ ] Pie chart
+
+> Explanation: A scatter plot is used to see whether two sets of numbers are related.
+
 :::

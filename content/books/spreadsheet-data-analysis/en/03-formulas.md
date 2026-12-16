@@ -76,15 +76,22 @@ If you forget to type the equals sign `=` first, the spreadsheet treats "A2+B2" 
 - [ ] `+`
 - [ ] `#`
 
+> Explanation: Only when what you type starts with `=` does the spreadsheet treat it as a formula and calculate it.
+
 **2. After you type `=A2+B2` in C2, what does C2 show?**
 - [x] The result of adding the numbers in A2 and B2
 - [ ] The text "A2+B2"
 - [ ] Nothing
 
+> Explanation: The formula calculates the sum of A2 and B2 instead of displaying that text.
+
 **3. Where can you see which formula a cell uses?**
 - [x] In the formula bar at the top
 - [ ] In the status bar at the bottom left
 - [ ] In the window title
+
+> Explanation: Click a cell and the formula bar at the top shows the formula it uses.
+
 :::
 
 ## 3-2 Addition, subtraction, multiplication, division and parentheses
@@ -149,15 +156,22 @@ The multiplication sign must be the asterisk `*`, not `×` as you would write wi
 - [ ] `×`
 - [ ] `x`
 
+> Explanation: The multiplication sign in a spreadsheet is the asterisk `*`, not `×`.
+
 **2. What is the result of `=2+3*4`?**
 - [x] 14
 - [ ] 20
 - [ ] 9
 
+> Explanation: Multiplication is done before addition: 3×4 = 12, then add 2 to get 14.
+
 **3. To take 20% off the number in A2, how do you write the formula?**
 - [x] `=A2*0.8`
 - [ ] `=A2+0.8`
 - [ ] `=A2-8`
+
+> Explanation: 20% off means multiplying by 0.8, so the formula is `=A2*0.8`.
+
 :::
 
 ## 3-3 References and copying: relative references
@@ -216,15 +230,22 @@ After writing a formula, don't move it with Cut — drag-fill or copy and paste 
 - [ ] `=A2+B2`
 - [ ] `=A2+B3`
 
+> Explanation: A relative reference shifts with the row, so C3 becomes `=A3+B3`.
+
 **2. When dragging to fill a formula down, which part of the cell do you grab?**
 - [x] The small square in the bottom-right corner
 - [ ] The top-left corner
 - [ ] The exact center of the cell
 
+> Explanation: The fill handle is the small square in the bottom-right corner of the cell; when the cursor becomes a black cross, you can drag it.
+
 **3. What is a "relative reference"?**
 - [x] When you copy a formula, the address shifts relative to where it moves
 - [ ] An address that never changes
 - [ ] A formula that can never be wrong
+
+> Explanation: A relative reference means that when you copy the formula, the address shifts relative to where it moves.
+
 :::
 
 ## 3-4 Common functions and understanding error messages
@@ -290,15 +311,22 @@ Seeing `###` does not mean the data is wrong — the column is just not wide eno
 - [ ] `=AVERAGE(B2:B10)`
 - [ ] `=SUM(B2+B10)`
 
+> Explanation: A range is joined with a colon (B2:B10), and `SUM` adds it up.
+
 **2. What does `#DIV/0!` mean?**
 - [x] Division by 0
 - [ ] A function name is misspelled
 - [ ] The column is too narrow
 
+> Explanation: `#DIV/0!` means the divisor is 0 or blank.
+
 **3. What does it mean when a cell shows `###`?**
 - [x] The column is too narrow
 - [ ] The formula is wrong
 - [ ] The number was too big and got deleted
+
+> Explanation: `###` is not a data error — it just means the column is too narrow; widen it.
+
 :::
 
 :::try[🧪 Try it]
@@ -319,48 +347,69 @@ Make a "shopping list" with the columns "Item, Unit price, Quantity, Subtotal". 
 - [ ] A plus sign `+`
 - [ ] A hash sign `#`
 
+> Explanation: A formula must start with an equals sign `=`.
+
 **2. In a spreadsheet, which symbol is used for multiplication?**
 - [x] `*`
 - [ ] `×`
 - [ ] `x`
+
+> Explanation: The multiplication symbol is the asterisk `*`.
 
 **3. What is the result of `=(2+3)*4`?**
 - [x] 20
 - [ ] 14
 - [ ] 24
 
+> Explanation: Do the parentheses first: 2+3 = 5, then multiply by 4 to get 20.
+
 **4. If you copy `=A2+B2` from C2 down to C4, what does the formula in C4 become?**
 - [x] `=A4+B4`
 - [ ] `=A2+B2`
 - [ ] `=A2+B4`
+
+> Explanation: The relative reference shifts with the row number, so it becomes `=A4+B4`.
 
 **5. Which function do you use to calculate the average of B2 to B20?**
 - [x] `AVERAGE`
 - [ ] `SUM`
 - [ ] `COUNT`
 
+> Explanation: The function for the average is `AVERAGE`.
+
 **6. To fix an address so it doesn't change, which symbol do you put `$` in front of?**
 - [x] The column letter or the row number
 - [ ] The equals sign
 - [ ] The colon
+
+> Explanation: Putting `$` in front of the column letter or the row number fixes that part of the address.
 
 **7. What kind of problem does `#VALUE!` usually mean?**
 - [x] A wrong type — text may have been used in a calculation
 - [ ] The column is too narrow
 - [ ] The cell is locked
 
+> Explanation: `#VALUE!` usually means a wrong type — for example, text was used in a calculation.
+
 **8. When a cell shows `###`, what should you do first?**
 - [x] Widen the column
 - [ ] Delete the column
 - [ ] Restart the computer
+
+> Explanation: `###` means the column is too narrow; just widen the column.
 
 **9. What is the fastest way to fill a formula down automatically?**
 - [x] Double-click the small square in the bottom-right corner
 - [ ] Type the formula again
 - [ ] Press Ctrl+S
 
+> Explanation: Double-click the small square in the bottom-right corner and the formula fills down automatically.
+
 **10. What does the formula `=SUM(C2:C10)` do?**
 - [x] Adds up the numbers from C2 to C10
 - [ ] Multiplies C2 by C10
 - [ ] Finds the largest value from C2 to C10
+
+> Explanation: `SUM` adds up the numbers in the range.
+
 :::

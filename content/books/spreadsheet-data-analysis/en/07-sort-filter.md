@@ -68,15 +68,22 @@ Sorting after selecting only one column makes "Name" and "Score" out of step. If
 - [ ] Sorting is faster that way
 - [ ] The spreadsheet requires it
 
+> Explanation: Sorting moves whole rows; selecting only one column makes the data no longer line up.
+
 **2. What does "multi-column sort" mean?**
 - [x] Sort by the primary condition first, then by the secondary condition when they are the same
 - [ ] Sort several sheets at once
 - [ ] Swap the order of the columns
 
+> Explanation: Sort by the primary condition first, then by the secondary condition when the primary values are the same.
+
 **3. What is the benefit of ticking "header row" before sorting?**
 - [x] The header won't get sorted into the middle of the data
 - [ ] It makes the text bigger
 - [ ] It adds things up automatically
+
+> Explanation: Ticking the header row keeps the header from being sorted into the middle of the data.
+
 :::
 
 ## 7-2 Filtering
@@ -135,15 +142,22 @@ If the data has blank rows or a title row in the middle, the filter range stops 
 - [ ] Yes — the hidden ones are gone
 - [ ] It deletes half of it
 
+> Explanation: Filtering only hides the rows that don't match for now; it does not delete data.
+
 **2. To show data where the amount is greater than 500, which filter do you use?**
 - [x] Number Filters → Greater Than
 - [ ] Text Filters
 - [ ] Filter by Color
 
+> Explanation: Number Filters let you set "Greater Than 500".
+
 **3. To get all the data showing again, what should you do?**
 - [x] Clear the filter
 - [ ] Delete the worksheet
 - [ ] Reopen the file
+
+> Explanation: Clear Filter cancels all filter conditions.
+
 :::
 
 ## 7-3 SUBTOTAL: a total that follows the filter
@@ -205,15 +219,22 @@ If the SUBTOTAL range is written "inside" the filtered column, it may be counted
 - [ ] Column 9
 - [ ] Find 9 entries
 
+> Explanation: The first argument of SUBTOTAL, 9, means to add up using SUM.
+
 **2. Which function counts only the rows visible after filtering?**
 - [x] `SUBTOTAL`
 - [ ] `SUM`
 - [ ] `MAX`
 
+> Explanation: SUBTOTAL ignores rows hidden by a filter.
+
 **3. You make a total with `SUM` and then apply a filter. What happens?**
 - [x] The total doesn't change and still includes the hidden rows
 - [ ] It counts only the visible rows
 - [ ] It becomes 0
+
+> Explanation: SUM ignores the filter and includes the hidden rows too.
+
 :::
 
 ## 7-4 Tips for making filters easier to use
@@ -265,15 +286,22 @@ Editing visible cells directly while a filter is on may affect other visible row
 - [ ] Greater than 0
 - [ ] Top 10
 
+> Explanation: Choosing "(Blanks)" in the filter finds the rows that were not filled in.
+
 **2. After filtering, what should you do before pasting the data into a new worksheet?**
 - [x] Copy the visible range first
 - [ ] Delete the original sheet first
 - [ ] Save and close first
 
+> Explanation: Copy the visible range first, then paste it into the new worksheet.
+
 **3. For "group the data and total each group", which feature is more convenient than filtering by hand?**
 - [x] Pivot table
 - [ ] Conditional formatting
 - [ ] Data validation
+
+> Explanation: A pivot table is much more convenient than filtering by hand.
+
 :::
 
 :::try[🧪 Try it]
@@ -294,48 +322,69 @@ Design a "class fund income and spending sheet" with the columns date, item, cat
 - [ ] The file gets corrupted
 - [ ] It backs up automatically
 
+> Explanation: The other columns don't move with it, so the data no longer lines up.
+
 **2. To sort by "Score" from largest to smallest, what should you choose?**
 - [x] Primary condition Score, order "Largest to smallest"
 - [ ] Primary condition Name
 - [ ] No sorting needed
+
+> Explanation: Choose Score as the primary condition and "Largest to smallest" as the order.
 
 **3. How does a multi-column sort work?**
 - [x] By the primary condition first, then by the secondary condition when they are the same
 - [ ] Only one column can be sorted at a time
 - [ ] It swaps the columns with each other
 
+> Explanation: By the primary condition first, then by the secondary condition when they are the same.
+
 **4. What does filtering do?**
 - [x] Temporarily shows only the rows that meet a condition
 - [ ] Permanently deletes the data
 - [ ] Hides the columns
+
+> Explanation: Filtering only temporarily shows the rows that meet a condition.
 
 **5. To find data where the amount is greater than 500, which filter should you use?**
 - [x] Number Filters → Greater Than
 - [ ] Text Filters
 - [ ] Data validation
 
+> Explanation: Use Number Filters → Greater Than 500.
+
 **6. What does 9 mean in `=SUBTOTAL(9, C2:C100)`?**
 - [x] Add up using SUM
 - [ ] Column 9
 - [ ] The top 9 entries
+
+> Explanation: 9 means to add up using SUM.
 
 **7. Which function changes with the filtered results?**
 - [x] `SUBTOTAL`
 - [ ] `SUM`
 - [ ] `COUNT`
 
+> Explanation: SUBTOTAL changes with the filtered results.
+
 **8. To find the rows where the "Phone" column is not filled in, what should the filter condition be?**
 - [x] (Blanks)
 - [ ] Greater than 0
 - [ ] Does not contain "0"
+
+> Explanation: Choose "(Blanks)" as the filter condition.
 
 **9. How do you cancel all filter conditions?**
 - [x] Data → Clear Filter
 - [ ] Delete the header row
 - [ ] Reopen the file
 
+> Explanation: Data → Clear Filter.
+
 **10. What is a "pivot table" best used for?**
 - [x] Grouping data and calculating the total for each group
 - [ ] Coloring cells
 - [ ] Setting a password
+
+> Explanation: A pivot table is best for grouping data and calculating the total for each group.
+
 :::

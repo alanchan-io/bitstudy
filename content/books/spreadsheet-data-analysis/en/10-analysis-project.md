@@ -69,15 +69,22 @@ If you chart the data the moment you get it, you often find the chart is empty o
 - [ ] Make a pivot table right away
 - [ ] Draw a chart right away
 
+> Explanation: Understand what each column represents first, so you don't use the data the wrong way.
+
 **2. What is wrong with a question like "how is it doing"?**
 - [x] It is too vague and has to be rewritten as a question data can answer
 - [ ] There is nothing wrong with it
 - [ ] It is too simple
 
+> Explanation: It is too vague; first rewrite it as a specific question that data can answer.
+
 **3. Sales amount = quantity × unit price. The data only has quantity and unit price. What should you do?**
 - [x] Add a column and calculate the amount with a formula
 - [ ] There is no way
 - [ ] Guess
+
+> Explanation: Just add a column and calculate the amount with a formula such as `=C2*D2` (quantity × unit price).
+
 :::
 
 ## 10-2 Cleaning and checking
@@ -144,15 +151,22 @@ If you find the totals don't match, don't just treat it as "not much difference"
 - [ ] `=C2+D2`
 - [ ] `=SUM(C2:D2)`
 
+> Explanation: Quantity is in column C and unit price in column D, so the amount is `=C2*D2`.
+
 **2. How do you confirm that the number of records matches the original?**
 - [x] Use `COUNTA` to count non-blank cells
 - [ ] Use `MAX` to find the largest value
 - [ ] No need to check
 
+> Explanation: `COUNTA` counts the number of non-blank cells.
+
 **3. What should you do when the total amount doesn't match the cash register system?**
 - [x] Find out why first, confirm the data is right, then continue
 - [ ] Go straight on with the analysis
 - [ ] Ignore the difference
+
+> Explanation: Find out why first, confirm the data is right, then continue the analysis.
+
 :::
 
 ## 10-3 Analysis: pivot tables and calculations
@@ -213,15 +227,22 @@ A negative "growth rate" isn't necessarily bad (for example in a slow season) �
 - [ ] Date in Rows, product in Values
 - [ ] Amount in Rows, product in Values
 
+> Explanation: Put Product in "Rows" and Amount in "Values".
+
 **2. To work out the "monthly growth rate", what should the formula look like?**
 - [x] `=(this month − last month)/last month`
 - [ ] `=this month + last month`
 - [ ] `=this month * last month`
 
+> Explanation: Growth rate = (this month − last month) ÷ last month.
+
 **3. B2 is 1000 and B3 is 1200. What is the growth rate?**
 - [x] 20%
 - [ ] 200%
 - [ ] 2%
+
+> Explanation: (1200 − 1000) ÷ 1000 = 0.2, which is 20%.
+
 :::
 
 ## 10-4 Charts and a one-page summary
@@ -285,15 +306,22 @@ Don't just call a chart title "Chart 1". Give it content, for example "Sales by 
 - [ ] Cover, contents, appendix
 - [ ] Color, font, picture
 
+> Explanation: A good summary contains finding, evidence and recommendation.
+
 **2. How should a chart title be written?**
 - [x] Write out the content, for example "Sales by product, first half of 2025"
 - [ ] Just "Chart 1"
 - [ ] No need to write one
 
+> Explanation: The title should state what the chart shows, so readers understand it without reading the body text.
+
 **3. When sharing an analysis report, what should you add so readers can judge how reliable it is?**
 - [x] The data source and the data range
 - [ ] Your age
 - [ ] The brand of your computer
+
+> Explanation: State the data source and the data range so readers can judge how reliable it is.
+
 :::
 
 :::try[🧪 Try it]
@@ -314,48 +342,69 @@ Find a set of real data of your own (for example receipts, how many times you ex
 - [ ] Draw a chart right away
 - [ ] Send it to someone right away
 
+> Explanation: Understand what each column is first.
+
 **2. How should you handle a question like "how is it doing"?**
 - [x] Rewrite it as a specific question that data can answer
 - [ ] Don't deal with it
 - [ ] Just go ahead
+
+> Explanation: Rewrite it as a specific question that data can answer.
 
 **3. Quantity is in column C and unit price in column D. Where should the amount formula go?**
 - [x] `=C2*D2`
 - [ ] `=C2+D2`
 - [ ] `=SUM(C2:D2)`
 
+> Explanation: `=C2*D2`.
+
 **4. How do you quickly confirm the number of records?**
 - [x] Use `COUNTA` to count non-blank cells
 - [ ] Use `AVERAGE` to calculate the average
 - [ ] Use `MAX` to find the largest
+
+> Explanation: `COUNTA` counts non-blank cells.
 
 **5. What should you do when the total amount doesn't match the cash register system?**
 - [x] Find the reason first, confirm the data is right, then continue
 - [ ] Keep going
 - [ ] Change the numbers
 
+> Explanation: Find out why first; confirm the data is right before continuing.
+
 **6. To find "which product has the highest total amount", how do you set up the pivot table?**
 - [x] Product in Rows, amount in Values
 - [ ] Date in Rows, amount in Values
 - [ ] Amount in Rows, unit price in Values
+
+> Explanation: Put Product in Rows and Amount in Values.
 
 **7. B2 is 1000 and B3 is 1200. What is the monthly growth rate?**
 - [x] 20%
 - [ ] 200%
 - [ ] 2%
 
+> Explanation: The growth rate is 20%.
+
 **8. What three parts does a good analysis summary contain?**
 - [x] Finding, evidence, recommendation
 - [ ] Title, cover, contents
 - [ ] Color, font, page number
+
+> Explanation: Finding, evidence, recommendation.
 
 **9. How should a chart title be written?**
 - [x] Write out the chart's content, for example "Sales by product, first half of 2025"
 - [ ] Just "Chart 1"
 - [ ] Don't write one
 
+> Explanation: State what the chart shows, for example sales by product for the first half of the year.
+
 **10. When sharing a report, what should you add so readers can judge how reliable it is?**
 - [x] The data source and the data range
 - [ ] Your birthday
 - [ ] The size of your computer screen
+
+> Explanation: The data source and the data range.
+
 :::

@@ -73,15 +73,22 @@ A spreadsheet only calculates "according to the formula you wrote" — it doesn'
 - [ ] Playing music
 - [ ] Editing videos
 
+> Explanation: A spreadsheet calculates and updates automatically with formulas — that is its biggest difference from a word processor.
+
 **2. Which of these is best done with a spreadsheet?**
 - [x] Recording daily spending and working out the monthly total
 - [ ] Writing a novel
 - [ ] Painting a watercolor picture
 
+> Explanation: Keeping a spending record needs a lot of adding up and calculation, which is exactly what a spreadsheet is good at.
+
 **3. Why do we say a spreadsheet "recalculates automatically"?**
 - [x] Because it uses formulas that refer to cells, so a changed number updates the result
 - [ ] Because it has a built-in calculator button you press yourself
 - [ ] Because it looks answers up on the internet
+
+> Explanation: Formulas refer to cell addresses, so when a number in a cell changes, the result is recalculated.
+
 :::
 
 ## 1-2 Getting to know the screen: workbook, worksheet, column, row and cell
@@ -147,15 +154,22 @@ Put only one thing in a cell. Don't type "name, phone, address" all into one cel
 - [ ] Row C, column 5
 - [ ] The 5th worksheet
 
+> Explanation: A spreadsheet address puts the column letter first and the row number second, so C5 means column C, row 5.
+
 **2. What is a spreadsheet file called?**
 - [x] Workbook
 - [ ] Cell
 - [ ] Column
 
+> Explanation: A spreadsheet file is called a workbook, and it can contain several worksheets.
+
 **3. In a spreadsheet, what is a vertical run of cells called?**
 - [x] Column
 - [ ] Row
 - [ ] Worksheet
+
+> Explanation: A vertical run of cells is a column (labelled with letters), and a horizontal run is a row (labelled with numbers).
+
 :::
 
 ## 1-3 Entering your first data and saving
@@ -220,15 +234,22 @@ When you type a date, if it shows up as a strange number (for example 45566), th
 - [ ] `Tab`
 - [ ] `Esc`
 
+> Explanation: `Enter` moves down and `Tab` moves right; these are the two keys you use most when typing a table.
+
 **2. To save in Excel, which key combination can you press?**
 - [x] `Ctrl+S`
 - [ ] `Ctrl+P`
 - [ ] `Ctrl+F`
 
+> Explanation: `Ctrl+S` saves; `Ctrl+P` prints and `Ctrl+F` finds.
+
 **3. You made a mistake and want to go back one step. What should you do?**
 - [x] Press `Ctrl+Z` to undo
 - [ ] Close the program without saving
 - [ ] Restart the computer
+
+> Explanation: `Ctrl+Z` is undo; it takes you back to the previous action.
+
 :::
 
 ## 1-4 Selecting, copying, moving and inserting
@@ -292,15 +313,22 @@ When you copy a cell, the addresses inside formulas change along with it (Chapte
 - [ ] The row number on the left
 - [ ] The tab at the bottom
 
+> Explanation: The column letters are at the top (A, B, C, ...); click one to select the whole column.
+
 **2. What is the keyboard shortcut for copying data?**
 - [x] `Ctrl+C`
 - [ ] `Ctrl+V`
 - [ ] `Ctrl+X`
 
+> Explanation: `Ctrl+C` copies, `Ctrl+V` pastes and `Ctrl+X` cuts.
+
 **3. How can you add a new worksheet at the bottom?**
 - [x] Click the "+" next to the tabs
 - [ ] Press `Ctrl+S`
 - [ ] Type "new worksheet" in a cell
+
+> Explanation: The `+` next to the tabs at the bottom adds a new worksheet.
+
 :::
 
 :::try[🧪 Try it]
@@ -321,48 +349,69 @@ In a small block of cells from A1 to C4, make a "Shopping list": the columns are
 - [ ] It can play music
 - [ ] It can draw illustrations
 
+> Explanation: Formulas calculate and update automatically, which is the most valuable thing about a spreadsheet.
+
 **2. Which column and row is the address "B2"?**
 - [x] Column B, row 2
 - [ ] Row B, column 2
 - [ ] The 2nd worksheet
+
+> Explanation: The column letter B comes first and the row number 2 comes second, so it is column B, row 2.
 
 **3. How many cells should one student's one score use?**
 - [x] One cell holds only one piece of data
 - [ ] Cram several items into the same cell
 - [ ] Type twice in the same cell
 
+> Explanation: Put only one piece of data in each cell, so that sorting, filtering and calculation work properly.
+
 **4. After finishing a cell, which key moves right to the next cell?**
 - [x] `Tab`
 - [ ] `Enter`
 - [ ] `Esc`
+
+> Explanation: `Tab` moves right and `Enter` moves down.
 
 **5. Which key undoes the last step?**
 - [x] `Ctrl+Z`
 - [ ] `Ctrl+P`
 - [ ] `Ctrl+N`
 
+> Explanation: `Ctrl+Z` is the undo key.
+
 **6. What is a spreadsheet file called?**
 - [x] Workbook
 - [ ] Worksheet
 - [ ] Cell
+
+> Explanation: The file is called a workbook; the tabs inside it are worksheets.
 
 **7. What does a tab at the bottom represent?**
 - [x] One worksheet
 - [ ] One workbook
 - [ ] One column
 
+> Explanation: Each tab at the bottom is one worksheet.
+
 **8. To select a whole row, where should you click?**
 - [x] The row number on the left
 - [ ] The column letter at the top
 - [ ] The tab at the bottom
+
+> Explanation: The row numbers on the left select a whole row.
 
 **9. What happens if you type "dollars" right after a number?**
 - [x] The spreadsheet treats it as text, so it cannot be used in calculations
 - [ ] The spreadsheet adds it up automatically
 - [ ] The spreadsheet deletes it automatically
 
+> Explanation: Typing "dollars" right after a number makes the spreadsheet treat it as text, so it cannot be used in calculations.
+
 **10. What is the undo key `Ctrl+Z` mainly used for?**
 - [x] Going back to the previous action
 - [ ] Saving
 - [ ] Printing
+
+> Explanation: `Ctrl+Z` is used to undo the previous action.
+
 :::

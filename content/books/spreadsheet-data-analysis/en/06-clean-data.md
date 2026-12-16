@@ -70,15 +70,22 @@ Editing the original data directly and forgetting to back it up leaves you unabl
 - [ ] The table has pretty colors
 - [ ] The column titles are bold
 
+> Explanation: Duplicates, blanks and inconsistent formats are dirty data; colors and bold are just formatting.
+
 **2. What should you do before analyzing data?**
 - [x] Clean the data, and keep a copy of the original data
 - [ ] Delete the whole table
 - [ ] Hide all the columns
 
+> Explanation: Clean the data first and keep the original data, so later you can tell what is right and what is wrong.
+
 **3. What does the spreadsheet treat "Apple" and "Apple " as?**
 - [x] Two different pieces of text
 - [ ] The same item
 - [ ] Numbers
+
+> Explanation: One extra space makes it different text, so it is counted as two separate items.
+
 :::
 
 ## 6-2 Finding and removing duplicates
@@ -142,15 +149,22 @@ Before removing duplicates, use `COUNTIF` to see which ones are duplicated and h
 - [ ] Insert → Column
 - [ ] Format → Font
 
+> Explanation: Data → Remove Duplicates deletes whole duplicate records.
+
 **2. What does it mean when `=COUNTIF($A$2:$A$100, A2)` returns more than 1?**
 - [x] This value appears more than once
 - [ ] This value is blank
 - [ ] This cell's column is too narrow
 
+> Explanation: COUNTIF counts how many times the value appears; a result greater than 1 means it appears more than once.
+
 **3. You see two records with the same name. What should you do?**
 - [x] Check whether the other columns are the same too
 - [ ] Delete one of them right away
 - [ ] Hide the column
+
+> Explanation: You have to check whether the other columns (phone, address) are the same too before deciding it is a duplicate.
+
 :::
 
 ## 6-3 Cleaning text and types
@@ -212,15 +226,22 @@ If you don't pay attention to the "match entire cell contents" or "match case" o
 - [ ] `CLEAN`
 - [ ] `LOWER`
 
+> Explanation: `TRIM` clears the extra spaces at the front and back of text.
+
 **2. Which tool splits "Wang Xiaoming,88" into two columns?**
 - [x] Text to Columns
 - [ ] Conditional formatting
 - [ ] AutoSum
 
+> Explanation: Text to Columns can split text by a delimiter such as a comma.
+
 **3. What is the fastest way to change every "Taipei City" in the whole sheet to "Taipei"?**
 - [x] Ctrl+H find and replace
 - [ ] Change them cell by cell
 - [ ] Move them to another worksheet
+
+> Explanation: `Ctrl+H` find and replace can change the text across the whole sheet at once.
+
 :::
 
 ## 6-4 Validation and preventing mistakes
@@ -282,15 +303,22 @@ Data validation only prevents wrong entries from now on; data already entered is
 - [ ] Conditional formatting
 - [ ] Text to Columns
 
+> Explanation: The "List" option in data validation restricts entries to specific choices.
+
 **2. Which function can check how many non-blank records there actually are?**
 - [x] `COUNTA`
 - [ ] `AVERAGE`
 - [ ] `MAX`
 
+> Explanation: `COUNTA` counts how many cells in the range are not blank.
+
 **3. What can data validation prevent?**
 - [x] Wrong entries typed in later on
 - [ ] Typos that were already entered
 - [ ] Losing the file
+
+> Explanation: Data validation only prevents wrong entries typed in later; data already entered is not affected.
+
 :::
 
 :::try[🧪 Try it]
@@ -311,48 +339,69 @@ Design a "class roster" worksheet with the columns seat number, name, gender, bi
 - [ ] Make the font bigger first
 - [ ] Color the table first
 
+> Explanation: Cleaning the data first is the most important first step of analysis.
+
 **2. Which feature deletes whole duplicate records?**
 - [x] Data → Remove Duplicates
 - [ ] Format → Font
 - [ ] View → Freeze Panes
+
+> Explanation: Data → Remove Duplicates.
 
 **3. Which function clears the spaces at the start and end of text?**
 - [x] `TRIM`
 - [ ] `SUM`
 - [ ] `DATE`
 
+> Explanation: `TRIM` is the function that clears extra spaces.
+
 **4. To count how many times a value appears in a range, which do you use?**
 - [x] `COUNTIF`
 - [ ] `COUNT`
 - [ ] `MAX`
+
+> Explanation: `COUNTIF` is a conditional count.
 
 **5. Which tool splits "Wang Xiaoming,88" into two columns?**
 - [x] Text to Columns
 - [ ] Conditional formatting
 - [ ] Data validation
 
+> Explanation: Text to Columns can split it at the comma.
+
 **6. What is the fastest way to fix a typo everywhere in the whole sheet?**
 - [x] Ctrl+H find and replace
 - [ ] Change them by hand one cell at a time
 - [ ] Delete the whole column and retype it
+
+> Explanation: `Ctrl+H` find and replace is the fastest way.
 
 **7. To restrict a column to only "Male" or "Female", which should you use?**
 - [x] The "List" option in data validation
 - [ ] Conditional formatting
 - [ ] AutoFilter
 
+> Explanation: The "List" option in data validation restricts the choices.
+
 **8. Which function can work out how many cells are not blank?**
 - [x] `COUNTA`
 - [ ] `AVERAGE`
 - [ ] `SUM`
+
+> Explanation: `COUNTA` counts non-blank cells.
 
 **9. Numbers copied from a system add up to 0. What is the most likely cause?**
 - [x] Those numbers are stored as text
 - [ ] The numbers are too large
 - [ ] The column is too narrow
 
+> Explanation: If the numbers are stored as text, the total comes out as 0.
+
 **10. Must "duplicate data" always be deleted?**
 - [x] Not necessarily — it depends on whether the other columns are the same too
 - [ ] Always; delete as soon as you see it
 - [ ] Never pay attention to it
+
+> Explanation: Check whether the other columns are the same too; don't delete as soon as you see it.
+
 :::

@@ -64,15 +64,22 @@ If you forget the `$` and copy the formula down, you'll find every row picks up 
 - [ ] Relative reference
 - [ ] Range
 
+> Explanation: Fixing both the column and the row with `$` is called an absolute reference.
+
 **2. If you copy `=B2*$A$2` down to the next row, what does the formula become?**
 - [x] `=B3*$A$2`
 - [ ] `=B3*$A$3`
 - [ ] `=B2*$A$2`
 
+> Explanation: The row number shifts, but the parts locked by `$` do not move, so it becomes `=B3*$A$2`.
+
 **3. What is the benefit of a "named range"?**
 - [x] Using a name instead of a range makes formulas easier to understand
 - [ ] It can delete data automatically
 - [ ] It makes the file smaller
+
+> Explanation: A named range lets a formula use a name instead of an address, which makes it easier to read.
+
 :::
 
 ## 5-2 Getting started with VLOOKUP
@@ -137,15 +144,22 @@ The value you are looking for must be in the first column of the lookup range. I
 - [ ] Approximate match
 - [ ] Return 0
 
+> Explanation: The 4th argument, `0`, means exact match.
+
 **2. In which column of the lookup table does VLOOKUP look for "the value to find"?**
 - [x] The first column of the range
 - [ ] The last column of the range
 - [ ] Any column will do
 
+> Explanation: VLOOKUP always searches the first column of the range.
+
 **3. In `=VLOOKUP(A2, $A$2:$C$100, 3, 0)`, what does `3` mean?**
 - [x] Return the 3rd column in the range
 - [ ] Look for 3 entries
 - [ ] The third row
+
+> Explanation: `3` means return the 3rd column of the range.
+
 :::
 
 ## 5-3 XLOOKUP and INDEX/MATCH
@@ -220,15 +234,22 @@ With XLOOKUP, the range you search and the range you return must be "the same le
 - [ ] The range, the number, the decimal places
 - [ ] The title, the data, the format
 
+> Explanation: XLOOKUP takes, in order, the value to find, the range to search and the range to return.
+
 **2. Which of these lookup methods can look to the left?**
 - [x] XLOOKUP
 - [ ] VLOOKUP
 - [ ] SUMIF
 
+> Explanation: VLOOKUP can only look to the right; XLOOKUP is not limited by direction.
+
 **3. When INDEX is paired with MATCH, what does MATCH do?**
 - [x] Finds which position it is in
 - [ ] Adds up the data
 - [ ] Sorts the table
+
+> Explanation: MATCH finds the position of a value in a range, and INDEX then returns the value at that position.
+
 :::
 
 ## 5-4 When a lookup fails: common errors
@@ -288,15 +309,22 @@ Don't change the data in the lookup table just to match the formula; find out wh
 - [ ] The column is too narrow
 - [ ] Division by 0
 
+> Explanation: `#N/A` means the value cannot be found in the lookup table.
+
 **2. To make it show "Not on file" when it can't be found, which function do you wrap it in?**
 - [x] `IFERROR`
 - [ ] `SUM`
 - [ ] `COUNT`
 
+> Explanation: `IFERROR` lets you show replacement text when the formula gives an error.
+
 **3. Which of these could be the cause of `#N/A`?**
 - [x] There is an extra space in the data on one side
 - [ ] The font is too small
 - [ ] Too many worksheets are open
+
+> Explanation: Extra spaces and inconsistent formats (text versus numbers) are both common causes.
+
 :::
 
 :::try[🧪 Try it]
@@ -317,48 +345,69 @@ Use VLOOKUP to build a "score lookup sheet": type a seat number and it shows the
 - [ ] `A2`
 - [ ] `A$2$`
 
+> Explanation: In `$A$2`, both the column and the row are fixed with `$`.
+
 **2. If you copy `=B2*$A$2` down to the next row, what does it become?**
 - [x] `=B3*$A$2`
 - [ ] `=B3*$A$3`
 - [ ] `=B2*$A$2`
+
+> Explanation: The row number becomes 3 while `$A$2` stays the same, so it becomes `=B3*$A$2`.
 
 **3. In which column of the lookup table does VLOOKUP search?**
 - [x] The first column of the range
 - [ ] The last column of the range
 - [ ] Any column
 
+> Explanation: VLOOKUP searches only the first column of the range.
+
 **4. What does the `3` in `=VLOOKUP(A2, $A$2:$C$100, 3, 0)` mean?**
 - [x] Return the 3rd column in the range
 - [ ] Look for 3 entries
 - [ ] Start from the 3rd row
+
+> Explanation: Return the 3rd column in the range.
 
 **5. What does the final `0` in `=VLOOKUP(...)` mean?**
 - [x] Exact match
 - [ ] Approximate match
 - [ ] Return 0
 
+> Explanation: 0 means exact match.
+
 **6. What are the three arguments of XLOOKUP, in order?**
 - [x] The value to find, the range to search, the range to return
 - [ ] The range, the condition, the result
 - [ ] The value, the number, the format
+
+> Explanation: The value to find, the range to search and the range to return.
 
 **7. Which function can look up data to the left?**
 - [x] XLOOKUP
 - [ ] VLOOKUP
 - [ ] COUNTIF
 
+> Explanation: XLOOKUP can look to the left.
+
 **8. VLOOKUP shows `#N/A`. Which of these is the most likely cause?**
 - [x] The data has extra spaces or inconsistent formats
 - [ ] The column is too narrow
 - [ ] You didn't press Save
+
+> Explanation: The data has extra spaces or inconsistent formats.
 
 **9. To make it show "Not on file" when it can't be found, what should you do?**
 - [x] Wrap the formula in `=IFERROR(..., "Not on file")`
 - [ ] Delete the formula
 - [ ] Switch to `SUM`
 
+> Explanation: Wrap the formula in `IFERROR` and it will show the text you specify when there is an error.
+
 **10. What is a "named range" used for?**
 - [x] Replacing a cell range with an easy-to-read name
 - [ ] Adjusting the column width automatically
 - [ ] Compressing the file
+
+> Explanation: It replaces a cell range with an easy-to-read name.
+
 :::
