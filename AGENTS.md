@@ -11,6 +11,7 @@
 - 12 個方向（Track）、4 個等級（L1 入門 → L4 專業）、4 種語言（繁中 `zh-hant`／簡中 `zh-hans`／English `en`／日本語 `ja`）。
 - 《Python 入門》`python-intro`：**10 章 × 4 語，只含 L1–L2**（依官方 Python 教學順序：第一行程式 → 變數 → 輸出輸入 → 條件 → 迴圈 → 函式 → 資料結構 → 模組套件 → 檔案與資料 → 例外除錯）。
 - 《Python 進階》`python-advanced`：**10 章 × 4 語，只含 L3–L4**（類別 → 迭代器／生成器 → 型別註記 → 測試 → CPython 內部 → 並行 → 非同步 → 效能 → 直譯器 → CLI 專案）。
+- 《Python 專案實戰：自動化、資料與 API》`python-projects`：**10 章 × 4 語，L2–L3**（專案思維 → 檔案自動化 → CSV／Excel → 文字・PDF・正規表達式 → Web API → 網頁擷取 → 自動寄信與排程 → 命令列工具 → Tkinter 與 pytest → 整合專案）。prereq: python-intro。
 - 兩本書合起來涵蓋 L1–L4，且跨書難度不倒退（入門 L1–L2 → 進階 L3–L4）。**不可再把 L3–L4 內容放回《Python 入門》**（使用者明確要求：入門只教 L1–L2）。
 - **沒有讀者帳號**：全部內容免登入可讀；讚／收藏／進度存 localStorage。2026-12-16 v3.9 已整組移除讀者登入（Email OTP、`/api/auth/*`、`/api/me`、`/api/sync`）與 D1 同步。
 - **匿名回饋**（免登入）：章節頁「建議修改／回報問題」開啟對話框 → `POST /api/feedback` → D1 `feedback` 表（IP 雜湊限流每日 100 則）。
@@ -232,6 +233,10 @@ summary: 一句話說明
   `01-oop`(L3)、`02-iterators-generators`(L3)、`03-typing-dataclasses`(L3)、`04-testing`(L3)、`05-cpython`(L4)、
   `06-concurrency`(L4)、`07-asyncio`(L4)、`08-performance`(L4)、`09-interpreter`(L4)、`10-cli-project`(L4)。
 - 舊網址（原 intro 03/04/05/06 重編、intro 08–12 移到進階、advanced 01–05/07/08 移到 intro 或重編）全部列在 `public/_redirects` 301。
+- 《Python 專案實戰：自動化、資料與 API》`python-projects`，**10 章 × 4 語（40 章節檔 + 4 book.md；合計 240 分鐘）**，L2–L3（2026-12-16 v3.11 上架）：
+  `01-project-setup`、`02-files-automation`、`03-csv-excel`、`04-text-pdf-regex`、`05-web-api`、
+  `06-web-scraping`、`07-email-scheduling`、`08-cli-tools`、`09-gui-testing`、`10-capstone-pipeline`。
+  先修：`python-intro`；封面 `/covers/python-projects.svg`；屬於學習路徑「後端與資料庫」第 3 步。
 - 其他 11 個方向的書尚未寫（`docs/learning-map.md`）。
 
 ---

@@ -1151,3 +1151,15 @@ bitstudy/
 - 章節標題（`.prose h2[id]`、`h3[id]`）由全站 script 加「#」按鈕，複製本節連結並 toast；新 i18n key `copySectionLink`／`copiedSectionLink`（四語）。
 - 新增 `LICENSE`（程式碼 MIT、教材內容 CC BY-SA 4.0）。
 - `src/data/changelog.ts` 加 v3.10；`npm run build` = **183 頁**（含 `404.html`）；check-links 6585、a11y 0 警、test:worker 7/7。
+
+---
+
+## 24. v3.11：新書《Python 專案實戰：自動化、資料與 API》（2026-12-16）
+
+- 新增 `content/books/python-projects/{zh-hant,zh-hans,en,ja}/`：`book.md` ＋ 10 章 × 4 語（40 章節檔）。等級 L2–L3、240 分鐘、`prereq: [python-intro]`、`cover: /covers/python-projects.svg`。
+- 章節（四語檔名一致）：`01-project-setup`、`02-files-automation`、`03-csv-excel`、`04-text-pdf-regex`、`05-web-api`、`06-web-scraping`、`07-email-scheduling`、`08-cli-tools`、`09-gui-testing`、`10-capstone-pipeline`。
+- 每章 4 節、每節 2 個例題＋小測 3 題、章末大測 10 題、`:::try`／`:::challenge`／`:::key`、小技巧與常見錯誤；四語結構一致（validate-content／validate-translations 通過）。
+- `public/covers/python-projects.svg`（新封面）；`src/data/paths.ts` 的「後端與資料庫」路徑加入 `python-projects` 作為第 3 步。
+- `src/data/changelog.ts` 加 v3.11；`docs/book-plan.md`、`docs/learning-map.md`、`docs/next-book-plan.md`、README、AGENTS、HANDOFF、NEXT-STEPS 更新。
+- `scripts/check-links.mjs`：掃描 href 前先去掉 `<pre>`／`<code>` 區塊，避免把程式碼範例裡的 `href="…"` 當成壞連結。
+- 驗證：`npm run build` = **227 頁**（183 + 40 章 + 4 書本頁）、check-links 8885、check-a11y 0 警、test:worker 7/7、validate 通過。

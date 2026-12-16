@@ -81,9 +81,13 @@ const samples = [];
 
 for (const file of htmlFiles) {
   const html = readHtml(file);
+  // 程式碼區塊裡的 href="..." 只是範例文字（已被轉義成 &lt;a href=...&gt;），不算連結
+  const scanHtml = html
+    .replace(/<pre\b[\s\S]*?<\/pre>/gi, '')
+    .replace(/<code\b[\s\S]*?<\/code>/gi, '');
   const rel = path.relative(DIST, file).replace(/\\/g, '/');
   let m;
-  while ((m = HREF_RE.exec(html))) {
+  while ((m = HREF_RE.exec(scanHtml))) {
     const raw = m[1].trim().replace(/&amp;/g, '&');
     if (!raw) continue;
     if (/^(https?:|mailto:|tel:|javascript:|data:|blob:)/i.test(raw)) continue;

@@ -11,6 +11,38 @@ export interface ChangelogEntry {
 /** 網站更新日誌（最新在前）。 */
 export const changelog: ChangelogEntry[] = [
   {
+    version: 'v3.11',
+    date: '2026-12-16',
+    title: {
+      'zh-hant': '新書《Python 專案實戰：自動化、資料與 API》',
+      'zh-hans': '新书《Python 项目实战：自动化、数据与 API》',
+      en: 'New book: Python in Practice — Automation, Data & APIs',
+      ja: '新刊『Python プロジェクト実践：自動化・データ・API』',
+    },
+    items: {
+      'zh-hant': [
+        '新書《Python 專案實戰：自動化、資料與 API》上架（10 章 × 4 語，L2–L3）：專案思維、檔案自動化、CSV／Excel、文字與 PDF、Web API、網頁擷取、寄信排程、命令列工具、Tkinter 與 pytest、整合專案。',
+        '學習路徑「後端與資料庫」加入這本書。',
+        '新增封面 `covers/python-projects.svg`。',
+      ],
+      'zh-hans': [
+        '新书《Python 项目实战：自动化、数据与 API》上架（10 章 × 4 语，L2–L3）：项目思维、文件自动化、CSV／Excel、文字与 PDF、Web API、网页抓取、发信排程、命令行工具、Tkinter 与 pytest、整合项目。',
+        '学习路径“后端与数据库”加入这本书。',
+        '新增封面 `covers/python-projects.svg`。',
+      ],
+      en: [
+        'New book: Python in Practice — Automation, Data & APIs (10 chapters × 4 languages, L2–L3): project thinking, file automation, CSV/Excel, text & PDF, web APIs, web scraping, email & scheduling, CLI tools, Tkinter & pytest, and a capstone project.',
+        'Added the book to the “Back-end & Databases” learning path.',
+        'New cover art: `covers/python-projects.svg`.',
+      ],
+      ja: [
+        '新刊『Python プロジェクト実践：自動化・データ・API』（10 章 × 4 言語、L2–L3）を公開：プロジェクト思考、ファイル自動化、CSV／Excel、テキストと PDF、Web API、ウェブ取得、メールとスケジュール、CLI ツール、Tkinter と pytest、総合プロジェクト。',
+        '「バックエンドとデータベース」学習パスにこの本を追加しました。',
+        '表紙 `covers/python-projects.svg` を追加しました。',
+      ],
+    },
+  },
+  {
     version: 'v3.10',
     date: '2026-12-16',
     title: {

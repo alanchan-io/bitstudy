@@ -103,6 +103,7 @@ export const paths: LearningPath[] = [
     steps: [
       { title: { 'zh-hant': 'Python 入門', 'zh-hans': 'Python 入门', en: 'Python Basics', ja: 'Python 入門' }, book: 'python-intro' },
       { title: { 'zh-hant': 'Python 進階', 'zh-hans': 'Python 进阶', en: 'Python Advanced', ja: 'Python 応用' }, book: 'python-advanced' },
+      { title: { 'zh-hant': 'Python 專案實戰', 'zh-hans': 'Python 项目实战', en: 'Python in Practice', ja: 'Python プロジェクト実践' }, book: 'python-projects' },
       { title: { 'zh-hant': 'SQL 與關聯式資料庫', 'zh-hans': 'SQL 与关系型数据库', en: 'SQL & Relational Databases', ja: 'SQL とリレーショナルデータベース' } },
       { title: { 'zh-hant': '後端開發與資料庫', 'zh-hans': '后端开发与数据库', en: 'Back-end Development & Databases', ja: 'バックエンド開発とデータベース' } },
       { title: { 'zh-hant': '雲端平台入門', 'zh-hans': '云平台入门', en: 'Cloud Platforms 101', ja: 'クラウドプラットフォーム入門' } },

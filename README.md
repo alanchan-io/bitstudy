@@ -3,7 +3,7 @@
 > 開放的電腦知識電子書庫：12 個方向、4 個等級（L1 入門 → L4 專業）、4 種語言（繁中／簡中／英文／日文）。
 > 內容 CC BY-SA 4.0・程式碼 MIT。
 
-目前是 **v3.9 功能版（2026-12-16）**：Astro 靜態網站 + 《Python 入門》10 章（L1–L2，四語）+ 《Python 進階》10 章（L3–L4，四語）＋ 分片式站內搜尋（文字＋程式碼，可按教材類型篩選；四語同義詞）＋ 書庫目錄 `/[lang]/books/`＋術語字典 `/[lang]/glossary/`＋測驗成績保存／閱讀工具（程式碼複製、字體大小、繼續閱讀）＋ 書本先修依賴圖＋ 相關書本／為你推薦＋ 更新日誌 `/[lang]/changelog/` 與 RSS `/[lang]/feed.xml`＋ PWA 離線閱讀＋ Cloudflare Worker 的匿名回饋與站長後台（回饋分頁／篩選／CSV／回覆紀錄；使用者管理／停權／角色調整＋操作紀錄）＋ 學習路徑進度＋隱私權政策頁＋SEO（sitemap／robots／JSON-LD）＋ CSP 安全標頭＋ GitHub Pages 靜態鏡像。全站頁尾與「關於」頁附 **AI 生成內容聲明**。主站：<https://bitstudy.plaid-seeker.workers.dev>；鏡像：<https://alanchan20121201-prog.github.io/bitstudy/>
+目前是 **v3.9 功能版（2026-12-16）**：Astro 靜態網站 + 《Python 入門》10 章（L1–L2，四語）+ 《Python 進階》10 章（L3–L4，四語）+ 《Python 專案實戰》10 章（L2–L3，四語）＋ 分片式站內搜尋（文字＋程式碼，可按教材類型篩選；四語同義詞）＋ 書庫目錄 `/[lang]/books/`＋術語字典 `/[lang]/glossary/`＋測驗成績保存／閱讀工具（程式碼複製、字體大小、繼續閱讀）＋ 書本先修依賴圖＋ 相關書本／為你推薦＋ 更新日誌 `/[lang]/changelog/` 與 RSS `/[lang]/feed.xml`＋ PWA 離線閱讀＋ Cloudflare Worker 的匿名回饋與站長後台（回饋分頁／篩選／CSV／回覆紀錄；使用者管理／停權／角色調整＋操作紀錄）＋ 學習路徑進度＋隱私權政策頁＋SEO（sitemap／robots／JSON-LD）＋ CSP 安全標頭＋ GitHub Pages 靜態鏡像。全站頁尾與「關於」頁附 **AI 生成內容聲明**。主站：<https://bitstudy.plaid-seeker.workers.dev>；鏡像：<https://alanchan20121201-prog.github.io/bitstudy/>
 
 > 預覽圖：`docs/preview-home-desktop.png`、`docs/preview-home-mobile.png`、`docs/preview-chapter-quiz.png`
 
@@ -180,6 +180,7 @@ summary: 一句話說明
 - 4 語系首頁（含「所有書本」）、方向頁（12 方向皆有）、書本頁、章節閱讀頁、學習路徑頁、我的收藏頁、關於頁。
 - 《Python 入門》10 章 × 4 語（40 篇）：L1 3 章、L2 7 章，依官方 Python 教學順序（第一程式 → 變數 → I/O → 控制流程 → 資料結構 → 模組 → 檔案 → 例外）。
 - 《Python 進階》10 章 × 4 語（40 篇）：L3 4 章、L4 6 章（類別 → 迭代器 → 型別 → 測試 → CPython → 並行 → 非同步 → 效能 → 直譯器 → CLI 專案）。
+- 《Python 專案實戰：自動化、資料與 API》10 章 × 4 語（40 篇）：L2–L3（專案思維 → 檔案自動化 → CSV／Excel → 文字、PDF 與正規表達式 → Web API → 網頁擷取 → 自動寄信與排程 → 命令列工具 → Tkinter 與 pytest → 整合專案）。
 - 難度順序：入門 L1–L2 → 進階 L3–L4，書內與跨書皆由易到難。
 - 每章：例題（每節至少 2 個）、小技巧、常見錯誤、試試看、挑戰題、名詞卡、互動小測、大測（12 題）。
 - 全站文案採標準書面語（繁中／簡中）。
