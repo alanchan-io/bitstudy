@@ -1004,3 +1004,10 @@ bitstudy/
 
 - 全站頁尾（`Footer.astro`）新增 `aiNoticeShort` 簡短聲明；「關於」頁（`about.astro`）新增「AI 生成內容聲明」卡片（`aboutAiTitle`／`aboutAiText`），說明教材、練習、翻譯與大部分網站文字均由 AI 工具協助生成、整理與翻譯，經站長審閱後發布，仍可能存在錯誤、遺漏或過時資訊，請讀者自行查證並透過頁面回饋回報。
 - 四語字串同步；樣式在 `global.css`（`.footer-ai`、`.about-ai`）。
+
+### 14.6 部署與驗證（2026-12-16）
+
+- 本地：`validate-content.py`、`validate-translations.py` 通過；`astro build` **166 頁**（含四語 `/<lang>/search-index.json`）。建置後驗證：四語索引各 305 筆、全部錨點存在於建置 HTML；`zh-hant`／`en`／`ja`／`zh-hans` 搜尋頁、關於頁 AI 聲明、後台篩選元素與 dunder 標題 id 均存在。
+- Git：提交 `de6808b` 已推送 `main`；GitHub Pages 鏡像 workflow run 成功，鏡像 `/bitstudy/zh-hant/search/` 與 `/bitstudy/zh-hant/search-index.json` 200，索引 URL 帶 `/bitstudy/` 前綴。
+- Cloudflare：以 Cloudflare 帳號（含 Plaid Seeker，account id `4be33144d35bc6fddd51f4bd86bce426`）`wrangler deploy` 成功（Version ID `5f234255-3603-40ed-a4ec-fb96fd535b0f`）；線上驗證四語搜尋頁、搜尋索引、關於頁與頁尾 AI 聲明、後台新元素、章節 dunder 標題 id 均正常；`/api/health` 0.4.0、`/api/admin/login` 200、`/api/admin/overview` 200、`/api/presence` 200。
+- 線上功能測試（部署前）：`/api/health`、`/api/me`、`/api/sync` 401、`/api/auth/request-code` 503 `email_not_configured`、`/api/presence` 驗證、`/api/feedback` 驗證（測試回饋 id 1 已標為 `spam`）、後台登入／概覽／回饋狀態／登出皆正常。
