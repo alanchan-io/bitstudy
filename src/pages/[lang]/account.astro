@@ -33,6 +33,7 @@ const tr = t(lang);
       data-msg-dev-code={tr.accountDevCode}
       data-msg-sync-done={tr.accountSyncDone}
       data-msg-email-not-configured={tr.accountEmailNotConfigured}
+      data-msg-send-failed={tr.accountSendFailed}
     >
       {
         API_ENABLED ? (
@@ -200,6 +201,9 @@ const tr = t(lang);
           if (codeInput) codeInput.focus();
         } else if (data.error === 'email_not_configured') {
           setStatus(msg('email-not-configured'));
+        } else if (data.error === 'send_failed') {
+          setStatus(msg('send-failed'));
+          toast(msg('send-failed'));
         } else if (data.error === 'rate_limited' || status === 429) {
           setStatus(msg('rate-limited'));
           toast(msg('rate-limited'));

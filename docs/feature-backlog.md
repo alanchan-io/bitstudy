@@ -16,17 +16,17 @@
 | 7 | 術語字典 | `/[lang]/glossary/`：建置時解析所有 `:::key` 名詞卡（每語 150 個術語），書本 chips、關鍵字搜尋（`/`、`?q=`）、書本篩選、出處連結；頁尾與 sitemap 加入 |
 | 8 | 先修依賴圖 | 書本頁「讀完可以接著讀」；`/[lang]/paths/` 新增「書本先修關係」；`check-content.py` 驗證 prereq 存在／非自己 |
 | 9 | CSP | `scripts/postbuild-headers.mjs` 掃描 dist 內聯可執行 script 計算 sha256，寫入 `dist/_headers` 的 `Content-Security-Policy`（7 個 hash）；`npm run build` 自動執行 |
-| 10 | Email OTP 準備 | `/api/health` 加 `features.emailLogin`；OTP 全流程測試覆蓋；**仍待使用者提供 Resend API key＋寄件者** |
+| 10 | Email OTP 準備 | `/api/health` 加 `features.emailLogin`；OTP 全流程測試覆蓋；2026-12-16 `RESEND_API_KEY` 已設定、可寄出驗證碼（`emailLogin: true`），但 `MAIL_FROM` 仍為測試寄件者 `onboarding@resend.dev`——只有站長信箱收得到（其他讀者 502 `send_failed`，帳號頁顯示「登入功能目前僅限站長測試」） |
 | 11 | 後台使用者管理＋審計 | `migrations/0004_admin_audit.sql`（`audit_log`）；`GET /api/admin/users`、`POST /api/admin/user-action`（suspend／activate／promote／demote、不可改自己、保護 admin-local、停權即刪 sessions、寫審計）、`GET /api/admin/audit`；後台使用者篩選／分頁／操作按鈕＋操作紀錄卡片 |
 | 12 | 82 本書規模化 | `src/lib/plan.ts` 解析 `book-plan.md` §4；`BookCover.astro` 自動文字封面；新書庫目錄 `/[lang]/books/`（搜尋、方向／類型／等級／閱讀狀態篩選、URL 同步）；首頁只列前 4 本＋連結；方向頁統計與規劃中書目；Header 加「書庫」 |
 | 13 | 閱讀體驗 | 程式碼複製按鈕（`.code-copy`）、字體大小 A−／A／A+（`bitstudy:fontsize`）、書本頁「繼續閱讀」＋目錄已讀標記、列印樣式（白底黑字、隱藏介面） |
 
 ## 仍待辦（需要使用者提供或決定）
 
-1. **Email OTP 啟用**：`wrangler secret put RESEND_API_KEY`＋ `wrangler.jsonc` 的 `MAIL_FROM`（已驗證網域）；完成後線上測試登入並更新帳號頁文案。
+1. **Email OTP 開放給所有讀者**：`RESEND_API_KEY` 已設定（存在 `.secrets/resend_api_key`）；尚餘：到 Resend 驗證自有網域 → 把 `wrangler.jsonc` 的 `MAIL_FROM` 改成該網域地址 → 重新 `wrangler deploy`。完成後線上測試登入並更新帳號頁文案。
 2. **D1 備份啟用**：在 GitHub repo Secrets 加 `CLOUDFLARE_API_TOKEN`（D1 讀寫）與 `CLOUDFLARE_ACCOUNT_ID`（`4be33144d35bc6fddd51f4bd86bce426`），手動 dispatch `D1 weekly backup` 驗證。
-3. **正式 D1 遷移**：部署 v3.7 前先執行 `npx wrangler d1 execute bitstudy-db --remote --file=migrations/0004_admin_audit.sql`。
-4. **可選**：Resend／Turnstile／OAuth、線上編輯書（GitHub commit）、即時按讚（Durable Objects）、推薦系統、PWA／離線閱讀、RSS／更新日誌、搜尋同義詞、後台回饋回覆、完整 Lighthouse／axe 瀏覽器巡檢。
+3. ~~正式 D1 遷移（`migrations/0004_admin_audit.sql`）~~：已完成（已套用到正式 D1）。
+4. **可選**：Turnstile／OAuth、線上編輯書（GitHub commit）、即時按讚（Durable Objects）、推薦系統、PWA／離線閱讀、RSS／更新日誌、搜尋同義詞、後台回饋回覆、完整 Lighthouse／axe 瀏覽器巡檢。
 
 ## 已實作（2026-12-16 第一批，v3.6）
 

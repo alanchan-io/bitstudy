@@ -205,7 +205,7 @@ summary: 一句話說明
 
 ### 還沒有（下一階段）
 
-直接線上編輯書（GitHub commit）、GitHub PR 修改建議流程、即時按讚（Durable Objects）、推薦系統、Turnstile／OAuth、Resend 寄信設定（需 API key）、啟用 D1 自動備份（需在 GitHub 加 secrets）、其他方向的書（下一本規劃見 `docs/next-book-plan.md`；冊數規劃見 `docs/book-plan.md`；功能待辦見 `docs/feature-backlog.md`）。詳見 `docs/planning.md` 第 12–17 節與 `docs/optional-login.md`。
+直接線上編輯書（GitHub commit）、GitHub PR 修改建議流程、即時按讚（Durable Objects）、推薦系統、Turnstile／OAuth、Resend 自訂寄件網域（目前用測試寄件者 `onboarding@resend.dev`，只有站長信箱收得到驗證碼）、啟用 D1 自動備份（需在 GitHub 加 secrets）、其他方向的書（下一本規劃見 `docs/next-book-plan.md`；冊數規劃見 `docs/book-plan.md`；功能待辦見 `docs/feature-backlog.md`）。詳見 `docs/planning.md` 第 12–18 節與 `docs/optional-login.md`。
 
 ---
 
@@ -218,7 +218,7 @@ npx wrangler d1 execute bitstudy-db --remote --file=migrations/0002_feedback.sql
 npx wrangler deploy
 ```
 
-- `wrangler.jsonc`：`main: worker/index.js`、`assets.directory: ./dist`、D1 binding `DB`、`vars.MAIL_FROM`；寄信需 `wrangler secret put RESEND_API_KEY`（未設定時登入功能停用）。
+- `wrangler.jsonc`：`main: worker/index.js`、`assets.directory: ./dist`、D1 binding `DB`、`vars.MAIL_FROM`；寄信需 `wrangler secret put RESEND_API_KEY`（未設定時登入功能停用）。2026-12-16 起 `RESEND_API_KEY` 已設定，但 `MAIL_FROM` 仍是測試寄件者，只有站長信箱收得到驗證碼；在 Resend 驗證自有網域後改 `MAIL_FROM`，並重新 `wrangler deploy`，才能開放給所有讀者。
 - 靜態鏡像：推送到 `main` 會觸發 `.github/workflows/pages-mirror.yml` 部署 GitHub Pages（需在 repo Settings → Pages → Source 選 GitHub Actions）；詳見 `docs/hosting-fallback.md`。
 - 沒有 Cloudflare 登入時可用 `npx wrangler deploy --temporary`（temporary account，60 分鐘內以 claim URL 認領）。
 - 可選登入的設定、API、環境變數詳見 `docs/optional-login.md`。

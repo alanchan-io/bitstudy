@@ -250,7 +250,7 @@ summary: 一句話說明
   4. 讚（`bitstudy:likes`）、收藏（`bitstudy:favorites`）— 只存本機
   5. 閱讀進度條 + 紀錄（`bitstudy:progress`，章節頁有 `<script id="bs-progress" type="application/json">`）
   6. 可選登入同步（`window.BitStudySync`）：登入後 `bitstudy:auth` 記住使用者；`GET/PUT /api/sync` 與 localStorage 合併（讚／收藏取聯集、進度取 ts 較新）；讚／收藏／進度變更後 800ms debounce 上傳
-- 帳號頁 `/[lang]/account/`：Email → `POST /api/auth/request-code` → `POST /api/auth/verify`（HttpOnly cookie `bs_session`）→ 登入／登出／立即同步。**`AUTH_DEV_MODE` 已移除**：未設定 `RESEND_API_KEY` 時 request-code 回 503 `email_not_configured`，帳號頁顯示「登入功能尚未開放」。要啟用寄信：`wrangler secret put RESEND_API_KEY`（Resend）＋ `wrangler.jsonc` 的 `vars.MAIL_FROM`。
+- 帳號頁 `/[lang]/account/`：Email → `POST /api/auth/request-code` → `POST /api/auth/verify`（HttpOnly cookie `bs_session`）→ 登入／登出／立即同步。**`AUTH_DEV_MODE` 已移除**：未設定 `RESEND_API_KEY` 時 request-code 回 503 `email_not_configured`，帳號頁顯示「登入功能尚未開放」。2026-12-16：`RESEND_API_KEY` 已設定，但 `MAIL_FROM` 仍是 Resend 測試寄件者 `onboarding@resend.dev`，只有站長信箱收得到驗證碼；其他讀者寄信失敗時 API 回 502 `send_failed`，帳號頁顯示 `accountSendFailed` 四語訊息（「登入功能目前僅限站長測試」）。驗證自有網域後改 `vars.MAIL_FROM` 即可開放。
 - 章節頁「建議修改／回報問題」為**匿名回饋 dialog**（`POST /api/feedback`，免登入；限流：同 IP 每日 100 則），不再連到 GitHub edit／issues。回饋存於 D1 `feedback` 表，由站長於 `/admin/` 審核。`aboutP2`／`aboutOpenText` 已同步改為匿名回饋說明。
 - API 錯誤提示：`BaseLayout.astro` 提供 `window.BitStudyToast(message)` 與底部 toast（`#bs-toast`）；`pushState`／`pullAndMerge`／帳號頁／回饋表單在 429、5xx、401、網路失敗時顯示四語訊息（8 秒內相同訊息去重）。
 - base 路徑：`src/config.ts` 的 `withBase()` 處理所有站內連結與資源（含 `/favicon.svg`、封面 `/covers/*.svg`、`progress.url`、`/api` 前綴）；`altLinks()` 已使用 `withBase`。
@@ -282,6 +282,10 @@ summary: 一句話說明
 ---
 
 ## 7. 目前狀態與下一步
+
+**已完成（2026-12-16 晚，小修）**
+- 帳號頁：`request-code` 回 502 `send_failed` 時顯示四語訊息 `accountSendFailed`（「驗證碼未能寄出：登入功能目前僅限站長測試…」）＋ toast，不再誤顯示「伺服器繁忙」；`account.astro` 新增 `data-msg-send-failed`。
+- 文件同步：`README.md`、`docs/feature-backlog.md`、`docs/planning.md` §18、`docs/roadmap.md`、`docs/optional-login.md` 更新 Resend 現況（API key 已設定；`MAIL_FROM` 測試寄件者限制）。
 
 **已完成（2026-12-16 第二批，v3.7，commit `9a4098a`，主站 Version `55fc4d21-6552-4ffd-843d-6bf2f5599de0`，`npm run build` = 178 頁）**
 - 內容品質 CI＋寫書工具：`scripts/check-content.py`、`check-code.py`、`check-links.mjs`、`new-chapter.mjs`、升級 `new-book.mjs`／`content-report.py`；`.github/workflows/ci.yml`；修掉 `ui.ts` zhHans 缺 9 個 key。`validate`／`check:content`／`check:links`／`check:a11y`／`test:worker` npm scripts。
@@ -326,13 +330,11 @@ summary: 一句話說明
 - GitHub Pages 靜態鏡像（`npm run build:mirror`、`withBase()`、`.nojekyll`、Actions workflow）。
 - `astro build` 157 頁通過；`scripts/validate-*.py` 通過；Worker 邏輯以 Node 模擬 D1 測試通過。
 
-**下一步（優先順序）**
-1. 部署本輪：套用 D1 `migrations/0002_feedback.sql`（若 feedback 表不存在）→ `npx wrangler deploy`；推送 main（若 repo Settings → Pages → Source 已選 GitHub Actions，會自動部署鏡像；首次可能需以 GitHub API 或網頁啟用 Pages）。
-2. 設定 Resend 寄信（`wrangler secret put RESEND_API_KEY`、`MAIL_FROM`）；設定 `AUTH_PEPPER`。
-3. 內容：其他方向的書（`docs/learning-map.md`）——使用者指示「除了書」。
-4. 設定 Resend 寄信（`RESEND_API_KEY`、`MAIL_FROM`）與 `AUTH_PEPPER`、`ADMIN_TOKEN` secrets（見 `docs/optional-login.md`）。
-5. 站長 admin 後台擴充（並排 diff、直接線上編輯書 → GitHub commit）與 GitHub PR 流程。
-6. 即時按讚（Durable Objects）、Pagefind 搜尋、推薦系統（需另行評估，保持輕量）。
+**下一步（優先順序，2026-12-16 晚更新）**
+1. Resend 自訂寄件網域：到 resend.com 驗證自有網域 → `wrangler.jsonc` 的 `vars.MAIL_FROM` 改成該網域地址 → 重新 `wrangler deploy`（`RESEND_API_KEY` 已設定；目前測試寄件者只有站長信箱收得到驗證碼）。
+2. GitHub repo secrets：加 `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`（`4be33144d35bc6fddd51f4bd86bce426`），啟用每週 D1 備份。
+3. 內容：下一本《Python 專案實戰：自動化、資料與 API》（`docs/next-book-plan.md`，10 章 L2–L3 × 四語）與其他方向的書（`docs/book-plan.md`）。
+4. 可選：站長後台線上編輯書／GitHub PR 流程、即時按讚（Durable Objects）、推薦系統、PWA／RSS、搜尋同義詞等（見 `docs/feature-backlog.md`）。
 
 **使用者第三輪回饋（已全部處理，詳見 docs/planning.md §12）**
 - 跟進第二輪待做：①匿名回饋 ②API 錯誤 toast ③GitHub Pages 靜態鏡像 ④學習順序由易到難（參考官方順序）⑤保持輕量。
@@ -345,8 +347,9 @@ summary: 一句話說明
 
 ---
 
-**交接入口（2026-12-15 最終）**
-- **2026-12-16 第五輪交接（最新）**：提交 `de6808b`；`astro build` = **166 頁**；主站與鏡像已部署驗證；新增站內搜尋（`/[lang]/search/`、`/<lang>/search-index.json`）、後台回饋篩選／搜尋／複製、AI 生成內容聲明（頁尾＋關於頁）、`docs/next-book-plan.md`；Python 兩書四語審查修正（`docs/planning.md` §14）。
+**交接入口（2026-12-16 最新）**
+- **2026-12-16 v3.7 交接（最新）**：提交 `9a4098a`（功能）／`2af8605`（文件）／`144ac21`（Resend 狀態說明）；`npm run build` = **178 頁**；主站與鏡像已部署驗證；v3.7 功能批次見 §7 與 `docs/planning.md` §17；`RESEND_API_KEY` 已設定（測試寄件者限制：只有站長信箱收得到驗證碼）。
+- **2026-12-16 第五輪交接**：提交 `de6808b`；`astro build` = **166 頁**；主站與鏡像已部署驗證；新增站內搜尋（`/[lang]/search/`、`/<lang>/search-index.json`）、後台回饋篩選／搜尋／複製、AI 生成內容聲明（頁尾＋關於頁）、`docs/next-book-plan.md`；Python 兩書四語審查修正（`docs/planning.md` §14）。
 - **2026-12-15 第四輪交接**：提交 `b834fc9`（功能）／`a956a18`（文件）；主站 <https://bitstudy.plaid-seeker.workers.dev>；鏡像 <https://alanchan20121201-prog.github.io/bitstudy/>；後台 `/admin/`（`ADMIN_TOKEN` 值見 `../.secrets/admin_token`）。
 - 本輪新增：`src/pages/admin.astro`（站長後台）、`src/pages/[lang]/tools.astro` ＋ `src/data/tools.ts`（四語工具指南）、`migrations/0003_presence.sql`（在線心跳）、`docs/roadmap.md`（長期計畫）、`docs/hosting-fallback.md`；`src/pages/[lang]/books/[book]/[chapter].astro` 匿名回饋 dialog；`BaseLayout.astro` toast＋presence；`worker/index.js` 0.4.0。
 - 新手路線：《Python 入門》第 1 章四語改為「第一步：選擇寫程式的 App（不用終端機）」（Thonny／線上直譯器），第 8 章 8-3 新增可略過終端機的提示。

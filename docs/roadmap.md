@@ -2,6 +2,7 @@
 
 > 給接手的第二位 AI。先讀 `AGENTS.md`、`HANDOFF.md`，再讀本檔。
 > 原則：保持輕量、先本地驗證後部署、不主動擴張功能、不碰書本內容除非使用者明確指示。
+> **2026-12-16 更新**：專案已到 v3.7（`npm run build` = 178 頁；主站已改用使用者自己的 Cloudflare 帳號，account「Plaid Seeker」）。`RESEND_API_KEY` 已設定，但 `MAIL_FROM` 仍是測試寄件者，只有站長信箱收得到驗證碼；其餘進度見 `docs/planning.md` §16–18。
 
 ## 1. 現況基線（2026-12-15，commit `b834fc9`）
 
@@ -46,7 +47,7 @@
 
 ### 階段 2：帳號、學習體驗與協作（中期，2–6 週；依使用者優先順序）
 
-- **啟用可選登入**：使用者提供 Resend API key 與寄件者後，`wrangler secret put RESEND_API_KEY`、設定 `MAIL_FROM`，驗證 OTP 登入、同步、登出；更新帳號頁文案（目前顯示「登入功能尚未開放」）。
+- **啟用可選登入**（2026-12-16 進度：`RESEND_API_KEY` 已設定、`emailLogin: true`，但 `MAIL_FROM` 仍為測試寄件者，只有站長信箱收得到驗證碼；尚餘 Resend 自有網域驗證 → 改 `MAIL_FROM` → 重新 deploy）。
 - **學習路徑進度**：路徑頁勾選進度（localStorage，可選同步）；維持零外部依賴、小 JS。
 - **工具指南維護**：新增或淘汰工具時四語同步更新 `src/data/tools.ts`，維持「適合對象／等級／安裝／費用／是否需要終端機／步驟」結構。
 - **內容品質工具**：`validate-*.py` 維持為必跑；可加入簡單連結檢查、四語鍵缺漏檢查（不引入大型工具）。

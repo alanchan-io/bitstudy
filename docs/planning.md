@@ -1068,11 +1068,19 @@ bitstudy/
 7. **術語字典** `/[lang]/glossary/`（每語 150 術語，關鍵字／書本篩選）。
 8. **先修依賴圖**：書本頁「讀完可以接著讀」、路徑頁「書本先修關係」、prereq 驗證。
 9. **CSP**：`scripts/postbuild-headers.mjs` 自動產生 `dist/_headers` 的 `Content-Security-Policy`（9 個 inline script sha256 hash）；`npm run build` 整合。
-10. **Email OTP 準備**：`/api/health` 加 `features.emailLogin`；流程由測試覆蓋；**待使用者提供 Resend API key＋寄件者**。
+10. **Email OTP 準備**：`/api/health` 加 `features.emailLogin`；流程由測試覆蓋（2026-12-16 晚：`RESEND_API_KEY` 已設定，`MAIL_FROM` 仍為測試寄件者，見 §18）。
 11. **後台使用者管理＋審計**：`migrations/0004_admin_audit.sql`（已對正式 D1 執行）；`/api/admin/users`、`/api/admin/user-action`、`/api/admin/audit`；後台分頁篩選／操作按鈕／操作紀錄卡片；保護 `admin-local`、不可改自己、停權即刪 sessions。
 12. **82 本書規模化**：`src/lib/plan.ts`（解析 `book-plan.md` §4，12 方向／83 格）、`BookCover.astro` 自動封面、書庫目錄 `/[lang]/books/`、首頁只列前 4 本＋連結、方向頁統計與規劃中書目、Header「書庫」。
 13. **閱讀體驗**：程式碼複製按鈕、字體大小 A−／A／A+、書本頁「繼續閱讀」＋目錄已讀標記、列印樣式。
 
 **驗證**：`npm run build` = **178 頁**（CSP 9 hashes）；validate-content／validate-translations／check-content／check-code／check-links（5935 連結）／check-a11y（178 頁）／test-worker（9/9）全部通過。commit `9a4098a` 已推送；Cloudflare 部署 Version `55fc4d21-6552-4ffd-843d-6bf2f5599de0`；GitHub Actions CI、pages-mirror、health-check、d1-backup（缺 secrets 時正常略過）皆 success；主站與鏡像線上驗證（新頁面、搜尋 manifest/分片、CSP 標頭與 inline hash、admin users／audit／守門、CSV、health 0.5.0、request-code 503）皆正常。
 
-**仍需使用者**：① Resend API key＋寄件者（啟用 Email OTP）；② GitHub repo secrets `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`（啟用每週 D1 備份）。
+**仍需使用者**：① Resend 自有網域驗證＋把 `wrangler.jsonc` 的 `MAIL_FROM` 改成該網域地址（`RESEND_API_KEY` 已設定；目前測試寄件者 `onboarding@resend.dev` 只有站長信箱收得到驗證碼）；② GitHub repo secrets `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`（啟用每週 D1 備份）。
+
+---
+
+## 18. 小修（2026-12-16 晚：登入寄信失敗訊息＋文件同步）
+
+- 帳號頁：`POST /api/auth/request-code` 回 502 `send_failed`（Resend 拒收，例如測試寄件者只准寄站長信箱）時，顯示四語訊息 `accountSendFailed`（「驗證碼未能寄出：登入功能目前僅限站長測試…」）＋ toast，不再誤顯示「伺服器繁忙」；`src/i18n/ui.ts` 新增 key `accountSendFailed`（四語），`account.astro` 新增 `data-msg-send-failed`。
+- 文件同步：README、AGENTS.md、docs/feature-backlog.md、docs/roadmap.md 更新 Resend 現況（`RESEND_API_KEY` 已設定；`MAIL_FROM` 仍是 `onboarding@resend.dev`，只有站長信箱收得到驗證碼；驗證自有網域後改 `MAIL_FROM` 才全面開放）。
+- 驗證：`npm run build` = 178 頁；validate／check 系列、check-links、check-a11y、test-worker 通過。
