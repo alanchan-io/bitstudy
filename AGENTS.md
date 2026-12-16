@@ -271,7 +271,7 @@ summary: 一句話說明
 - 站長後台：`GET /api/admin/overview` 支援 `limit`／`offset`／`status`／`q`、`feedbackMeta`；新增 `GET /api/admin/feedback-export`（CSV、BOM、≤5000 筆）；後台每頁 20 筆分頁、篩選、debounce 搜尋、匯出 CSV。
 - 寫書輔助：`scripts/new-book.mjs`（四語 `book.md` 骨架、`--dry-run`）、`scripts/content-report.py`（四語章節／字數報告）。
 - SEO：`/sitemap.xml`、`/robots.txt`、`WebSite`／`Book`／`LearningResource` JSON-LD（`BaseLayout` 新增可選 `jsonLd` prop）。
-- 安全與運維：Worker 靜態資源 `withSecurityHeaders`（nosniff、Referrer-Policy、X-Frame-Options、Permissions-Policy、HSTS）；`.github/workflows/health-check.yml` 每 6 小時檢查主站／鏡像。
+- 安全與運維：`public/_headers`（Cloudflare 靜態資產實際套用 nosniff、Referrer-Policy、X-Frame-Options、Permissions-Policy、HSTS；`dist/_headers` 由 build 產生、部署必帶）＋ Worker `withSecurityHeaders` 備援（靜態資產直接由邊緣提供，通常不經 Worker）；`.github/workflows/health-check.yml` 每 6 小時檢查主站／鏡像。
 - 教材類型：schema 可選 `type`（`language`／`systems`／`devdata`／`security`／`ai`／`literacy`）；搜尋索引 `ty`；搜尋頁「教材類型」下拉（`?subject=`）。
 - `astro build` = **170 頁**；詳見 `docs/planning.md` §16、`docs/feature-backlog.md`（已實作清單與仍待辦）。
 

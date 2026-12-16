@@ -14,7 +14,7 @@
 | 後台回饋分頁／篩選／CSV | `GET /api/admin/overview` 支援 `limit`（1–200）、`offset`、`status`、`q` 與 `feedbackMeta`；`GET /api/admin/feedback-export`（CSV 含 BOM、≤5000 筆）；後台每頁 20 筆、上一頁／下一頁、250ms debounce 搜尋、匯出按鈕 |
 | SEO | `src/pages/sitemap.xml.ts`、`src/pages/robots.txt.ts`；`BaseLayout` 可選 `jsonLd` prop；`WebSite`／`Book`／`LearningResource` JSON-LD |
 | 健康檢查 | `.github/workflows/health-check.yml`（每 6 小時檢查主站 `/api/health`、搜尋頁、鏡像首頁與鏡像搜尋索引；失敗由 GitHub 通知擁有者） |
-| 安全標頭 | Worker 靜態資源加 `withSecurityHeaders`：`X-Content-Type-Options`、`Referrer-Policy`、`X-Frame-Options`、`Permissions-Policy`、HSTS |
+| 安全標頭 | `public/_headers`（Cloudflare 靜態資產實際套用）＋ Worker `withSecurityHeaders` 備援：`X-Content-Type-Options`、`Referrer-Policy`、`X-Frame-Options`、`Permissions-Policy`、HSTS；已線上 curl 驗證 |
 | 教材類型標籤 | schema 可選 `type`（language／systems／devdata／security／ai／literacy）；Python 兩書 `language`；搜尋索引加 `ty`；搜尋頁「教材類型」下拉（`?subject=`） |
 
 ## 仍待辦

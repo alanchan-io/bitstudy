@@ -1051,6 +1051,6 @@ bitstudy/
 - 站長後台：`GET /api/admin/overview` 支援 `limit`／`offset`／`status`／`q` 與 `feedbackMeta`；新增 `GET /api/admin/feedback-export`（CSV，BOM、最多 5000 筆）；後台每頁 20 筆分頁、伺服器端篩選／搜尋（250ms debounce）、筆數統計、匯出 CSV。
 - SEO：`src/pages/sitemap.xml.ts`、`src/pages/robots.txt.ts`；`BaseLayout` 可選 `jsonLd` prop；全站 `WebSite`、書本頁 `Book`、章節頁 `LearningResource` JSON-LD。
 - 寫書輔助：`scripts/new-book.mjs`（四語 book.md 骨架、`--dry-run`）、`scripts/content-report.py`（各書四語章數／分鐘／字數與不一致警告）。
-- 安全與運維：Worker 靜態資源加 `withSecurityHeaders`（nosniff、Referrer-Policy、X-Frame-Options、Permissions-Policy、HSTS）；`.github/workflows/health-check.yml` 每 6 小時檢查主站 API／搜尋頁與鏡像。
+- 安全與運維：`public/_headers`（Cloudflare 靜態資產實際套用：nosniff、Referrer-Policy、X-Frame-Options、Permissions-Policy、HSTS）＋ Worker `withSecurityHeaders` 備援；`.github/workflows/health-check.yml` 每 6 小時檢查主站 API／搜尋頁與鏡像（GitHub Pages 不支援 `_headers`，故鏡像沒有這些自訂標頭）。
 - 教材類型：schema 可選 `type`（六類）；Python 兩書 `type: language`；搜尋索引 entry 加 `ty`，搜尋頁新增「教材類型」下拉（`?subject=`）。
 - 更新文件：`docs/optional-login.md`（API 參數與 CSV 端點、安全標頭）、`docs/feature-backlog.md`（已實作清單）、README、HANDOFF、記憶檔。

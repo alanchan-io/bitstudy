@@ -59,7 +59,7 @@
 - 使用者：顯示最近 50 筆（名稱、電子郵件提示、角色、狀態、建立與最近登入時間）。
 - 未登入回 `401 unauthorized`；非 admin 帳號回 `403 forbidden`；未設定 `ADMIN_TOKEN` 時登入回 `503 admin_not_configured`。
 - 靜態鏡像（`PUBLIC_NO_API=1`）沒有後台 API，`/admin/` 只顯示提示。
-- 靜態資源安全標頭（`worker/index.js` 的 `withSecurityHeaders`）：`X-Content-Type-Options: nosniff`、`Referrer-Policy: strict-origin-when-cross-origin`、`X-Frame-Options: DENY`、`Permissions-Policy` 關閉相機／麥克風／定位、`Strict-Transport-Security: max-age=31536000`。
+- 靜態資源安全標頭：`public/_headers`（複製到 `dist/_headers`，Cloudflare Workers 靜態資產會套用）：`X-Content-Type-Options: nosniff`、`Referrer-Policy: strict-origin-when-cross-origin`、`X-Frame-Options: DENY`、`Permissions-Policy` 關閉相機／麥克風／定位、`Strict-Transport-Security: max-age=31536000`。`worker/index.js` 的 `withSecurityHeaders()` 保留作為走 Worker 的備援（Cloudflare 靜態資產預設直接由邊緣提供，不經 Worker）。GitHub Pages 鏡像不支援 `_headers`。
 
 - Email 正規化：小寫、去掉 `+別名`；Gmail 另外去掉點號並把 `googlemail.com` 視為 `gmail.com`。
 - 只存 `email_hash`（SHA-256）與 `email_hint`（`a***@example.com`），不存原始 email。
