@@ -11,6 +11,46 @@ export interface ChangelogEntry {
 /** 網站更新日誌（最新在前）。 */
 export const changelog: ChangelogEntry[] = [
   {
+    version: 'v3.23',
+    date: '2026-12-16',
+    title: {
+      'zh-hant': '新書《SQL 與關聯式資料庫》',
+      'zh-hans': '新书《SQL 与关系型数据库》',
+      en: 'New book: SQL & Relational Databases',
+      ja: '新刊『SQL とリレーショナルデータベース』',
+    },
+    items: {
+      'zh-hant': [
+        '新書《SQL 與關聯式資料庫》上架（10 章 × 4 語，L2）：資料庫是什麼 → 建立資料表與寫入資料 → 條件篩選與排序 → 函式、彙總與分組 → 用 JOIN 串起多張表 → 子查詢、CTE 與檢視表 → 新增、修改、刪除與交易 → 資料表設計與正規化 → 索引、效能與 SQL 注入 → 實戰專案：書店資料庫。',
+        '以 SQLite 為主要練習環境（並說明 MySQL／PostgreSQL 的差異）；範例資料庫「書香書店」的五張表貫穿全書，範例 SQL 皆可實際執行。',
+        '每節 2 個例題與小測、章末大測 10 題，每題附「解析」。',
+        '書本歸入「資料與資料庫」方向（type: devdata）；學習路徑「後端與資料庫」第 4 步接上本書；先修：無。',
+        '新增封面 `covers/sql-relational-databases.svg`。',
+      ],
+      'zh-hans': [
+        '新书《SQL 与关系型数据库》上架（10 章 × 4 语，L2）：数据库是什么 → 建立数据表与写入数据 → 条件筛选与排序 → 函数、汇总与分组 → 用 JOIN 串起多张表 → 子查询、CTE 与视图 → 新增、修改、删除与事务 → 数据表设计与规范化 → 索引、性能与 SQL 注入 → 实战项目：书店数据库。',
+        '以 SQLite 为主要练习环境（并说明 MySQL／PostgreSQL 的差异）；示例数据库「书香书店」的五张表贯穿全书，示例 SQL 皆可实际执行。',
+        '每节 2 个例题与小测、章末大测 10 题，每题附“解析”。',
+        '本书归入“数据与数据库”方向（type: devdata）；学习路径“后端与数据库”第 4 步接上本书；先修：无。',
+        '新增封面 `covers/sql-relational-databases.svg`。',
+      ],
+      en: [
+        'New book: SQL & Relational Databases (10 chapters × 4 languages, L2): what a database is → creating tables and writing data → filtering and sorting → functions, aggregates and grouping → joining tables → subqueries, CTEs and views → inserting, updating, deleting and transactions → schema design and normalisation → indexes, performance and SQL injection → a hands-on bookstore database project.',
+        'Practice is done in SQLite (with notes on MySQL / PostgreSQL differences); one sample bookstore database of five tables runs through the whole book, and every SQL example can actually be executed.',
+        'Two worked examples and a quiz in every section, a 10-question exam at the end of each chapter, and an explanation for every question.',
+        'Filed under the Data & Databases track (type: devdata); it is now step 4 of the Back-end & Databases path, with no prerequisites.',
+        'New cover art: `covers/sql-relational-databases.svg`.',
+      ],
+      ja: [
+        '新刊『SQL とリレーショナルデータベース』（10 章 × 4 言語、L2）を公開：データベースとは何か → テーブルの作成とデータの書き込み → 条件による絞り込みと並べ替え → 関数・集計・グループ化 → JOIN で複数のテーブルをつなぐ → サブクエリ・CTE・ビュー → 追加・更新・削除とトランザクション → テーブル設計と正規化 → インデックス・性能・SQL インジェクション → 実践プロジェクト：書店データベース。',
+        '演習は主に SQLite で行い（MySQL／PostgreSQL との違いも解説）、5 つのテーブルからなる書店のサンプルデータベースを全巻で一貫して使います。サンプルの SQL はすべて実際に実行できます。',
+        '各節に例題 2 題と小テスト、章末に大テスト 10 題、各問には「解説」付き。',
+        '「データとデータベース」の方向（type: devdata）に分類。学習パス「バックエンドとデータベース」の第 4 ステップに本書を接続。前提知識は不要です。',
+        '表紙 `covers/sql-relational-databases.svg` を追加しました。',
+      ],
+    },
+  },
+  {
     version: 'v3.20',
     date: '2026-12-16',
     title: {

@@ -1270,3 +1270,19 @@ bitstudy/
 - `src/data/paths.ts`：「電腦新手 14 天」第 3 步「安全上網與防詐入門」接上 `book: 'internet-safety-basics'`；「資安入門到實務」第 1 步「密碼與帳號安全」亦接上本書。
 - `src/data/changelog.ts` 加 v3.21；`docs/book-plan.md`、`docs/learning-map.md`、README、AGENTS、HANDOFF、NEXT-STEPS 更新。
 - 驗證：validate／validate-translations／check-content／check-code 通過、`npm run build` = **969 頁**（含同期未完成新書；本書 44 章節頁＋40 章節測驗頁＋4 書本測驗總覽）、check-a11y 0 警、check-links 的壞連結全部來自同期未完成的 `sql-relational-databases`（本書 0 個）。
+
+---
+
+## 33. v3.19：新書《SQL 與關聯式資料庫》（2026-12-16）
+
+- 使用者選擇寫《SQL 與關聯式資料庫》（`docs/book-plan.md` 方向 7「資料與資料庫」第 2 本、階段 1 入門主幹）。
+- 新增 `content/books/sql-relational-databases/{zh-hant,zh-hans,en,ja}/`：`book.md`＋10 章 × 4 語（40 章節檔）。等級 L2、220 分鐘、`track: data`、`type: devdata`、`order: 7`、`prereq: []`、`cover: /covers/sql-relational-databases.svg`、`appliesTo: 'SQLite 3.35+（主要）／MySQL 8／PostgreSQL 14+'`。封面新增 `public/covers/sql-relational-databases.svg`。
+- 章節（四語檔名一致）：`01-database-basics`、`02-tables-and-data`、`03-filter-and-sort`、`04-functions-and-groups`、`05-joins`、`06-subqueries-views`、`07-modify-and-transactions`、`08-schema-design`、`09-indexes-performance-security`、`10-project-bookstore`。
+- 每章 4 節、每節 2 個例題（每章共 8 個）＋小測 3–4 題、章末大測 10 題、`:::try`／`:::challenge`／`:::key`、小技巧與常見錯誤（四語結構一致）。每題小測／大測都附解析（`> 解析：…`／`> Explanation: …`／`> 解説：…` blockquote，v3.15 格式）。
+- 以 SQLite 為主要練習環境（各章標明 MySQL／PostgreSQL 差異）；第 2 章建好「書香書店」五張表（`categories`、`books`、`customers`、`orders`、`order_items`）的完整資料，之後每章沿用；全書 160 個 `sql` 程式碼區塊已用 sqlite3 逐章實際執行驗證通過。
+- 第 10 章為專案實作：`v_order_totals` 檢視表＋六張報表（分類營收、會員消費排行、每月營收、從未售出的書、庫存警示、客單價）＋CSV 匯出與 Python `sqlite3` 串接。
+- `src/data/paths.ts`：「後端與資料庫」學習路徑第 4 步「SQL 與關聯式資料庫」接上 `book: 'sql-relational-databases'`。
+- `src/data/changelog.ts` 加 v3.23；`docs/book-plan.md`、`docs/learning-map.md`、README、AGENTS、HANDOFF、NEXT-STEPS 更新。
+- 驗證：validate／validate-translations／check-content（0 警告）／check-code 通過；`npm run build` = 975 頁（含同期其他新書），本書 88 頁（4 書本頁＋40 章節頁＋40 章節測驗頁＋4 書本測驗總覽）；check-links 37810 個連結通過；check-a11y 975 頁 0 警。
+
+> 備註：多個 AI session 同時在同一工作目錄寫不同新書，commit 只挑本書檔案（其他 session 的未提交變更不一同提交）。

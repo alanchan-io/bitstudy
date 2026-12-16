@@ -18,6 +18,7 @@
 - 《版本控制與 Git：從第一個 commit 到 GitHub 協作》`git-version-control`：**10 章 × 4 語，L2**（為什麼要版本控制＋開啟終端機 → 第一個儲存庫 → diff／restore／.gitignore → 分支與合併 → GitHub 遠端 → Pull Request 與 Code Review → stash／amend／rebase／reflog → 標籤與 bisect → hooks／Actions／LFS／金鑰安全 → 開源貢獻）。`track: programming`、`type: language`、`prereq: []`。終端機的開啟方式分 Windows／macOS／Linux 說明。
 - 《AI 是什麼：不用數學也能懂》`what-is-ai`：**10 章 × 4 語，L1**（生活裡的 AI → 規則式程式與機器學習 → 資料如何變成答案 → 分類 → 預測 → 模型與訓練 → 神經網路與深度學習 → 生成式 AI 與大型語言模型 → 偏誤、幻覺與安全 → 怎麼和 AI 一起工作）。`track: ai`、`type: ai`、`prereq: []`，全書不使用數學公式。
 - 《安全上網、密碼與防詐入門》`internet-safety-basics`：**10 章 × 4 語，L1**（網路風險與四字口訣 → 密碼與密碼句 → 密碼管理器、兩步驟驗證與通行金鑰 → 釣魚網站與假訊息 → 常見詐騙手法 → 惡意程式與可疑下載 → 個人資料與隱私 → 裝置、Wi-Fi 與備份 → 出事之後的處理 → 每月的安全習慣）。`track: basics`、`extraTracks: [security]`（與方向 8 共用，見下方 `extraTracks`）、`type: literacy`、`prereq: []`。
+- 《SQL 與關聯式資料庫》`sql-relational-databases`：**10 章 × 4 語，L2**（資料庫是什麼 → 建立資料表與寫入資料 → 條件篩選與排序 → 函式、彙總與分組 → JOIN → 子查詢、CTE 與檢視表 → 新增、修改、刪除與交易 → 資料表設計與正規化 → 索引、效能與 SQL 注入 → 實戰專案：書店資料庫）。`track: data`、`type: devdata`、`prereq: []`；範例以 SQLite 為主，附 MySQL／PostgreSQL 差異。
 - 兩本書合起來涵蓋 L1–L4，且跨書難度不倒退（入門 L1–L2 → 進階 L3–L4）。**不可再把 L3–L4 內容放回《Python 入門》**（使用者明確要求：入門只教 L1–L2）。
 - **沒有讀者帳號**：全部內容免登入可讀；讚／收藏／進度存 localStorage。2026-12-16 v3.9 已整組移除讀者登入（Email OTP、`/api/auth/*`、`/api/me`、`/api/sync`）與 D1 同步。
 - **匿名回饋**（免登入）：章節頁「建議修改／回報問題」開啟對話框 → `POST /api/feedback` → D1 `feedback` 表（IP 雜湊限流每日 100 則）。
@@ -284,6 +285,11 @@ summary: 一句話說明
   `01-know-the-risks`、`02-passwords`、`03-password-manager-2fa`、`04-phishing`、`05-scams`、`06-malware`、`07-privacy`、`08-devices`、`09-when-hacked`、`10-habits`。
   方向 `basics`（數位入門與電腦素養）、`type: literacy`、`extraTracks: [security]`（與方向 8 資訊安全與隱私共用）；封面 `/covers/internet-safety-basics.svg`；先修：無；學習路徑「電腦新手 14 天」第 3 步與「資安入門到實務」第 1 步。
   每題小測／大測都附解析（`> 解析：…` blockquote，答完才顯示，v3.15 測驗頁格式）；章末大測 10 題。
+- 《SQL 與關聯式資料庫》`sql-relational-databases`，**10 章 × 4 語（40 章節檔 + 4 book.md；合計 220 分鐘）**，L2（2026-12-16 v3.19 上架）：
+  `01-database-basics`、`02-tables-and-data`、`03-filter-and-sort`、`04-functions-and-groups`、`05-joins`、
+  `06-subqueries-views`、`07-modify-and-transactions`、`08-schema-design`、`09-indexes-performance-security`、`10-project-bookstore`。
+  方向 `data`（資料與資料庫）；封面 `/covers/sql-relational-databases.svg`；`appliesTo: 'SQLite 3.35+（主要）／MySQL 8／PostgreSQL 14+'`；先修：無；學習路徑「後端與資料庫」第 4 步。
+  範例資料庫「書香書店」五張表貫穿全書，所有範例 SQL 皆實際以 SQLite 執行過；每題小測／大測都附解析。
 - 其他方向的書尚未寫（`docs/learning-map.md`）。
 
 ---
