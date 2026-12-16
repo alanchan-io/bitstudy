@@ -627,6 +627,10 @@ Use `dis` to compare the bytecode of `x += 1` and `x = x + 1`, then use `__iadd_
 - [ ] Lists cannot be searched
 :::
 
+:::tip[💡 Tip]
+To find out how much memory a type uses in CPython, compare versions with and without `__slots__` using `sys.getsizeof(obj)`; `__slots__` saves the per-instance `__dict__`.
+:::
+
 :::exam[🏆 Chapter 5 test]
 **1. What does CPython turn the source code into before executing it?**
 - [x] Bytecode

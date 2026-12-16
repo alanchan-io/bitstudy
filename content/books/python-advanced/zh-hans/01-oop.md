@@ -706,6 +706,10 @@ def count_by_author(self):
 - [ ] 删除一本书
 :::
 
+:::tip[💡 小技巧]
+两个对象要能比大小，不必自己写 `__lt__`、`__le__` 等一整套——在类前加 `@functools.total_ordering`，再实现 `__eq__` 和 `__lt__` 就好。
+:::
+
 :::exam[🏆 大测：第 1 章]
 **1. 建立对象的正确写法是？（`Book` 的构造函数需要 `title` 与 `pages` 两个参数）**
 - [x] `b = Book("Python 入门", 320)`

@@ -583,6 +583,10 @@ Write a program: given a list `[1, 2, ..., 20]`, use `ProcessPoolExecutor` to co
 - [ ] It is not limited by the GIL
 :::
 
+:::tip[💡 Tip]
+When there are only a few tasks, you can call `executor.submit(fn, arg)` to get a Future, then use `future.result()` to get the result — more flexible than `map`.
+:::
+
 :::exam[🏆 Chapter 6 test]
 **1. What is the biggest difference between a thread and a process?**
 - [x] Threads share memory; processes are independent

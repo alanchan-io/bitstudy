@@ -583,6 +583,10 @@ with ThreadPoolExecutor(max_workers=2) as ex:
 - [ ] GIL の制限を受けない
 :::
 
+:::tip[💡 ヒント]
+タスクが少ないときは、`executor.submit(fn, arg)` で直接 Future を受け取り、`future.result()` で結果を取り出せます。`map` より柔軟です。
+:::
+
 :::exam[🏆 章末テスト：第 6 章]
 **1. スレッドとプロセスの最も大きな違いは？**
 - [x] スレッドはメモリを共有し、プロセスはそれぞれ独立している

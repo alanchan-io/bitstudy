@@ -1,4 +1,4 @@
-# BitStudy 交接文件（2026-12-16 v3.11）
+# BitStudy 交接文件（2026-12-16 v3.12）
 
 給下一個接手嘅 AI／開發者。專案＝「位元書房 BitStudy」：開放的電腦知識電子書庫。
 背景細節見 `AGENTS.md`、`docs/planning.md`（§1–§22）、`docs/feature-backlog.md`。
@@ -10,7 +10,7 @@
 - 鏡像：<https://alanchan20121201-prog.github.io/bitstudy/>（每次 push 自動更新）
 - 建置：`npm run build` = **227 頁**（含 `404.html`；3 本書 × 10 章 × 4 語）（含 `dist/_headers` CSP、`/<lang>/search-index/*.json`、`/<lang>/feed.xml`、`/sw.js`、`manifest.webmanifest`）
 - 內容：《Python 入門》10 章 × 4 語（L1–L2）、《Python 進階》10 章 × 4 語（L3–L4）、《Python 專案實戰：自動化、資料與 API》10 章 × 4 語（L2–L3，v3.11 新上架）
-- 版本紀錄：`docs/planning.md` §16–§24（v3.5→v3.11）
+- 版本紀錄：`docs/planning.md` §16–§25（v3.5→v3.12）
 - **沒有讀者帳號**：v3.9 已整組移除讀者登入（帳號頁、Email OTP、D1 同步、`/api/auth/*`、`/api/me`、`/api/sync`）。匿名回饋＋本機收藏／進度為準；站長後台（`/admin/`，用 `ADMIN_TOKEN`）照舊。舊 D1 表 `otp_codes`／`user_data`／`signup_events` 只留歷史資料。
 
 ## 二、自動化（以後唔使手動）
@@ -58,6 +58,11 @@ push `main` 會觸發 3 個 GitHub Actions：
 - 新書 `python-projects`《Python 專案實戰：自動化、資料與 API》10 章 × 4 語（L2–L3，240 分鐘）：`01-project-setup` … `10-capstone-pipeline`；封面 `public/covers/python-projects.svg`。
 - `paths.ts`「後端與資料庫」加入 `python-projects` 第 3 步；changelog v3.11；docs 更新；`check-links.mjs` 忽略 `<pre>/<code>` 內的 href。
 - 驗證：build **227 頁**、check-links 8885、a11y 0 警、validate 通過、test:worker 7/7。
+
+## 四之四、v3.12 小技巧（2026-12-16）
+
+- 《Python 入門》與《Python 進階》20 章，每章在 `:::exam` 前加一個 `:::tip[💡 小技巧]`（四語同步，validate-translations 通過）。
+- changelog 加 v3.12。
 
 ## 五、仍待做／注意
 

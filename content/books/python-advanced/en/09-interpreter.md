@@ -763,6 +763,10 @@ Extend Mini with the three logical operators `and`, `or`, `not`: write their gra
 - [ ] Only the Lexer
 :::
 
+:::tip[💡 Tip]
+Python 3.10+'s `match / case` can match node classes and their fields directly: `match node: case BinOp(left, op, right): ...` is clearer than a long chain of `isinstance` checks.
+:::
+
 :::exam[🏆 Chapter 9 test]
 **1. What is the execution order of the interpreter?**
 - [x] tokenize → parse → evaluate

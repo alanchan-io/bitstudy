@@ -636,6 +636,10 @@ asyncio.run(main())
 - [ ] 忽略错误返回 None
 :::
 
+:::tip[💡 小技巧]
+同时跑多个协程，用 `asyncio.create_task()` 先建立任务（马上开始跑），再 `await asyncio.gather(...)` 等全部完成。
+:::
+
 :::exam[🏆 大测：第 7 章]
 **1. `await` 的作用是？**
 - [x] 等待异步操作完成，同时让出控制权给事件循环

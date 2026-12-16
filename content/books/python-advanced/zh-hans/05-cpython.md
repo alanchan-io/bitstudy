@@ -627,6 +627,10 @@ tracemalloc.stop()
 - [ ] list 不能查找
 :::
 
+:::tip[💡 小技巧]
+想知道某个类型在 CPython 占多少内存，可以比较有 `__slots__` 和没有的版本：`sys.getsizeof(obj)`；`__slots__` 能省下每个实例的 `__dict__`。
+:::
+
 :::exam[🏆 大测：第 5 章]
 **1. CPython 执行前会先把源代码变成什么？**
 - [x] 字节码

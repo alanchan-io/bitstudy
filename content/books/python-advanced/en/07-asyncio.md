@@ -636,6 +636,10 @@ Without using any asyncio library, write a **mini event loop**: a queue plus a s
 - [ ] Ignores the error and returns None
 :::
 
+:::tip[💡 Tip]
+To run several coroutines at the same time, create tasks with `asyncio.create_task()` (they start running right away), then `await asyncio.gather(...)` to wait for them all to finish.
+:::
+
 :::exam[🏆 Chapter 7 test]
 **1. What does `await` do?**
 - [x] Waits for the async operation to finish while yielding control to the event loop

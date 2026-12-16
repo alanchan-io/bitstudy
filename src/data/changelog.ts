@@ -11,6 +11,30 @@ export interface ChangelogEntry {
 /** 網站更新日誌（最新在前）。 */
 export const changelog: ChangelogEntry[] = [
   {
+    version: 'v3.12',
+    date: '2026-12-16',
+    title: {
+      'zh-hant': '入門與進階每章新增實用小技巧',
+      'zh-hans': '入门与进阶每章新增实用小技巧',
+      en: 'Practical tips added to every chapter of the intro and advanced books',
+      ja: '入門・応用の各章に実用的なヒントを追加',
+    },
+    items: {
+      'zh-hant': [
+        '《Python 入門》與《Python 進階》每章各新增一則實用小技巧（四語）：例如 `map(int, input().split())`、`divmod`、`for ... else`、生成器表達式、`dataclasses.asdict()`、`pytest.approx`、`collections.deque`、`match / case` 結構化比對等。',
+      ],
+      'zh-hans': [
+        '《Python 入门》与《Python 进阶》每章各新增一则实用小技巧（四语）：例如 `map(int, input().split())`、`divmod`、`for ... else`、生成器表达式、`dataclasses.asdict()`、`pytest.approx`、`collections.deque`、`match / case` 结构化比对等。',
+      ],
+      en: [
+        'Each chapter of Python from Scratch and Python Advanced now has one extra practical tip (all four languages): e.g. `map(int, input().split())`, `divmod`, `for ... else`, generator expressions, `dataclasses.asdict()`, `pytest.approx`, `collections.deque`, and `match / case` structural matching.',
+      ],
+      ja: [
+        '『Python 入門』と『Python 応用』の各章に実用的なヒントを 1 つずつ追加しました（4 言語対応）：`map(int, input().split())`、`divmod`、`for ... else`、ジェネレーター式、`dataclasses.asdict()`、`pytest.approx`、`collections.deque`、`match / case` による構造マッチングなど。',
+      ],
+    },
+  },
+  {
     version: 'v3.11',
     date: '2026-12-16',
     title: {

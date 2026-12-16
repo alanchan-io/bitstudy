@@ -568,6 +568,10 @@ def test_palindrome_mixed_case():
 - [ ] 先にドキュメントを書く
 :::
 
+:::tip[💡 ヒント]
+浮動小数点数の比較に `==` を直接使うのは避け、`pytest.approx` を使いましょう：`assert result == pytest.approx(0.3)` とすれば、わずかな浮動小数点誤差を許容できます。
+:::
+
 :::exam[🏆 章末テスト：第 4 章]
 **1. unittest で 2 つの値が等しいか確認するメソッドは？**
 - [x] `assertEqual`

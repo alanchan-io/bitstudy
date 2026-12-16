@@ -617,6 +617,10 @@ Write a `safe_divide(a, b)` function: use logging to record the arguments and re
 - [ ] There is no particular reason
 :::
 
+:::tip[💡 Tip]
+Several exceptions can share one `except`: `except (ValueError, TypeError) as e:` — when the handling is the same, there is no need to write two separate blocks.
+:::
+
 :::exam[🏆 Chapter 10 test]
 **1. Which keyword begins the block of code that “might go wrong”?**
 - [x] `try`

@@ -595,6 +595,10 @@ Write a small project of “several functions + a cache”: `count_primes(n)` us
 - [ ] Delete the tests
 :::
 
+:::tip[💡 Tip]
+Need to insert or remove at the front of a sequence often? Use `collections.deque`: `appendleft()`/`popleft()` are O(1), while a list's `insert(0, x)` is O(n).
+:::
+
 :::exam[🏆 Chapter 8 test]
 **1. What is the first step of performance optimisation?**
 - [x] Measuring (`timeit` / `cProfile`)

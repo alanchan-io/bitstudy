@@ -531,6 +531,10 @@ print(median(scores))   # 84.0
 - [ ] `re`
 :::
 
+:::tip[💡 小技巧]
+导入时可以取别名：`import math as m`，之后写 `m.sqrt(9)`；也可以只取出需要的函数：`from math import sqrt`。
+:::
+
 :::exam[🏆 大测：第 8 章]
 **1. 哪个是「模块」？**
 - [x] 一个 `.py` 文件

@@ -627,6 +627,10 @@ Rewrite `fib(n)` from Chapter 6 of “Python from Scratch” with `@lru_cache` a
 - [ ] `await`
 :::
 
+:::tip[💡 Tip]
+Writing a generator inside a function call's parentheses saves a pair of parentheses: `sum(x * x for x in numbers)` — that is a generator expression, and it uses less memory than building a list first.
+:::
+
 :::exam[🏆 Chapter 2 test]
 **1. What are the two methods of the iterator protocol?**
 - [x] `__iter__`, `__next__`

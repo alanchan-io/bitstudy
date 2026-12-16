@@ -463,6 +463,10 @@ Without running the program, guess the type and output of these lines: `type(10 
 - [ ] 3.142
 :::
 
+:::tip[💡 Tip]
+Assignment has a shorthand too: `x += 1` is the same as `x = x + 1`, and there are also `-=`, `*=`, `//=`, and so on; `a = b = 0` sets two variables to 0 at once.
+:::
+
 :::exam[🏆 Chapter 2 test]
 **1. What does `x = x + 1` do?**
 - [x] Adds 1 to the value of x and stores it back in x

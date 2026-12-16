@@ -706,6 +706,10 @@ Write a `Vector` class that supports vector addition (`__add__`), length (`__len
 - [ ] Deleting a book
 :::
 
+:::tip[💡 Tip]
+To make two objects comparable, you don't have to write the whole set of `__lt__`, `__le__`, and so on — add `@functools.total_ordering` to the class and implement only `__eq__` and `__lt__`.
+:::
+
 :::exam[🏆 Chapter 1 test]
 **1. What is the correct way to create an object? (`Book`'s constructor takes two arguments, `title` and `pages`)**
 - [x] `b = Book("Python from Scratch", 320)`

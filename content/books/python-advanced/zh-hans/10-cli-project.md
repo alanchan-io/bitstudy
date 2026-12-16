@@ -639,6 +639,10 @@ def version() -> None:
 - [ ] 修订号
 :::
 
+:::tip[💡 小技巧]
+想让包可以用 `python -m mypkg` 执行，在包文件夹放一个 `__main__.py`：执行它就会调用里面的程序。
+:::
+
 :::exam[🏆 大测：第 10 章]
 **1. `argparse` 中 `add_argument("id", type=int)` 会？**
 - [x] 把命令行输入转成整数

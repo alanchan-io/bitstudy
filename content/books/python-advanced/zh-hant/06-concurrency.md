@@ -583,6 +583,10 @@ with ThreadPoolExecutor(max_workers=2) as ex:
 - [ ] 不受 GIL 限制
 :::
 
+:::tip[💡 小技巧]
+只要少量任務時，可以直接用 `executor.submit(fn, arg)` 拿到 Future，再用 `future.result()` 取結果——比 `map` 更有彈性。
+:::
+
 :::exam[🏆 大測：第 6 章]
 **1. 執行緒和行程最大的差別是？**
 - [x] 執行緒共享記憶體，行程各自獨立

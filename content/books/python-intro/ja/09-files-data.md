@@ -572,6 +572,10 @@ print(f"{size / 1024:.1f} KB")
 - [ ] `config`
 :::
 
+:::tip[💡 ヒント]
+`json.load(f)` は開いているファイルから直接 JSON を読み込めます（先に `f.read()` してから `json.loads` する必要はありません）。`Path.glob("*.csv")` を使えば、フォルダ内の一致するファイルを手早く一覧できます。
+:::
+
 :::exam[🏆 章末テスト：第 9 章]
 **1. ファイルを開く標準的な書き方は？**
 - [x] `with open("a.txt", "w", encoding="utf-8") as f:`

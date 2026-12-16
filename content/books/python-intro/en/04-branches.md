@@ -514,6 +514,10 @@ Write a simple calculator: read two numbers and an operator (`+`, `-`, `*`, `/`)
 - [ ] Equals both `"a"` and `"b"` at once
 :::
 
+:::tip[💡 Tip]
+You can chain comparisons for a range: `if 60 <= score < 70:`, with no need to write `score >= 60 and score < 70`.
+:::
+
 :::exam[🏆 Chapter 4 test]
 **1. What is the result of `7 > 3 and 2 > 5`?**
 - [x] `False`

@@ -253,6 +253,10 @@ Without using a terminal, save a file called `about_me.py` in Thonny that prints
 **`print`**: outputs the text inside parentheses to the screen. **Code**: instructions written for the computer. **String**: text wrapped in quotes. **Shell**: the area below Thonny that shows results and errors. **`SyntaxError`**: a syntax error. **`NameError`**: using a name that does not exist.
 :::
 
+:::tip[💡 Tip]
+The Shell below Thonny doubles as a calculator: type `2 ** 10` or `17 * 24` and press Enter — the answer appears right away, with no need to create a new file.
+:::
+
 :::exam[🏆 Chapter 1 test]
 **1. What does this course recommend as the first step for a complete beginner?**
 - [x] Install Thonny or use an online shell

@@ -763,6 +763,10 @@ Mini を `and`、`or`、`not` の 3 つの論理演算子付きに拡張しま�
 - [ ] Lexer だけ変えればいい
 :::
 
+:::tip[💡 ヒント]
+Python 3.10+ の `match / case` は、ノードのクラスとフィールドを直接照合できます：`match node: case BinOp(left, op, right): ...`。長い `isinstance` の連続よりずっとわかりやすいです。
+:::
+
 :::exam[🏆 章末テスト：第 9 章]
 **1. インタプリタの実行順序は？**
 - [x] tokenize → parse → evaluate

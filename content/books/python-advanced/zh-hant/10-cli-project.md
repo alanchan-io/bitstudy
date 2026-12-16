@@ -639,6 +639,10 @@ def version() -> None:
 - [ ] 修訂號
 :::
 
+:::tip[💡 小技巧]
+想讓套件可以用 `python -m mypkg` 執行，在套件資料夾放一個 `__main__.py`：執行它就會呼叫裡面的程式。
+:::
+
 :::exam[🏆 大測：第 10 章]
 **1. `argparse` 中 `add_argument("id", type=int)` 會？**
 - [x] 把命令列輸入轉成整數

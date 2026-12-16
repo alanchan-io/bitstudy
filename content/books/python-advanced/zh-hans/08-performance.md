@@ -595,6 +595,10 @@ def has_duplicates(data):
 - [ ] 删掉测试
 :::
 
+:::tip[💡 小技巧]
+常要在序列开头插入或删除？用 `collections.deque`：`appendleft()`／`popleft()` 是 O(1)，而 list 的 `insert(0, x)` 是 O(n)。
+:::
+
 :::exam[🏆 大测：第 8 章]
 **1. 性能优化的第一步是？**
 - [x] 测量（timeit／cProfile）

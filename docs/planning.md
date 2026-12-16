@@ -1163,3 +1163,13 @@ bitstudy/
 - `src/data/changelog.ts` 加 v3.11；`docs/book-plan.md`、`docs/learning-map.md`、`docs/next-book-plan.md`、README、AGENTS、HANDOFF、NEXT-STEPS 更新。
 - `scripts/check-links.mjs`：掃描 href 前先去掉 `<pre>`／`<code>` 區塊，避免把程式碼範例裡的 `href="…"` 當成壞連結。
 - 驗證：`npm run build` = **227 頁**（183 + 40 章 + 4 書本頁）、check-links 8885、check-a11y 0 警、test:worker 7/7、validate 通過。
+
+
+---
+
+## 25. v3.12：入門與進階每章加實用小技巧（2026-12-16）
+
+- 使用者要求：「在入門和進階的階段可以多一些小技巧，實用的（例如 `print(f"{a}a")` 這類），讓新手掌握另一種方法」。
+- 《Python 入門》與《Python 進階》的 20 章，**每章各加一個 `:::tip[💡 小技巧]`**（放在該章 `:::exam` 之前、四語同步）：`map(int, input().split())`、`+=` 簡寫、連鎖比較、`for ... else`、`divmod`、`extend`、`import ... as`、`json.load(f)`、`except (A, B)`、`@functools.total_ordering`、生成器表達式、`dataclasses.asdict()` / `replace()`、`pytest.approx`、`__slots__` 與 `sys.getsizeof`、`Future.result()`、`asyncio.create_task()`、`collections.deque`、`match / case` 結構化比對、`__main__.py`。
+- `src/data/changelog.ts` 加 v3.12；`HANDOFF.md` 同步。
+- 驗證：`validate-content`／`validate-translations` 通過（四語 callout 數量一致）、build、check-links、check-a11y、test:worker 通過。

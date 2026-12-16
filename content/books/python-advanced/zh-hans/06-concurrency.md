@@ -583,6 +583,10 @@ with ThreadPoolExecutor(max_workers=2) as ex:
 - [ ] 不受 GIL 限制
 :::
 
+:::tip[💡 小技巧]
+只要少量任务时，可以直接用 `executor.submit(fn, arg)` 拿到 Future，再用 `future.result()` 取结果——比 `map` 更有弹性。
+:::
+
 :::exam[🏆 大测：第 6 章]
 **1. 线程和进程最大的差别是？**
 - [x] 线程共享内存，进程各自独立

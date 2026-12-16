@@ -595,6 +595,10 @@ def has_duplicates(data):
 - [ ] テストを削除する
 :::
 
+:::tip[💡 ヒント]
+シーケンスの先頭に挿入したり削除したりすることが多いなら、`collections.deque` を使いましょう：`appendleft()`／`popleft()` は O(1) ですが、list の `insert(0, x)` は O(n) です。
+:::
+
 :::exam[🏆 章末テスト：第 8 章]
 **1. 性能最適化の最初のステップは？**
 - [x] 計測（timeit／cProfile）

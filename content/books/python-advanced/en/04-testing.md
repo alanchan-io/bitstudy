@@ -568,6 +568,10 @@ Write a `WordCounter` class: `add(word)` adds to a count, `top(n)` returns the t
 - [ ] Write the documentation first
 :::
 
+:::tip[💡 Tip]
+Don't compare floats directly with `==`; use `pytest.approx`: `assert result == pytest.approx(0.3)` tolerates tiny floating-point errors.
+:::
+
 :::exam[🏆 Chapter 4 test]
 **1. Which method is used in unittest to check equality?**
 - [x] `assertEqual`

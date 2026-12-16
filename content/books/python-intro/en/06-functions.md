@@ -587,6 +587,10 @@ Write a recursive function `count_down(n)` that counts down from n to 1 and fina
 - [ ] After `return`
 :::
 
+:::tip[💡 Tip]
+To get both the quotient and the remainder, use the built-in `divmod`: `q, r = divmod(17, 5)` → `q=3, r=2`; a function can also `return q, r` to return two values at once.
+:::
+
 :::exam[🏆 Chapter 6 test]
 **1. Which keyword is used to define a function?**
 - [x] `def`

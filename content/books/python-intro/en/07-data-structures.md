@@ -664,6 +664,10 @@ Write a program that takes an English sentence as input, uses a dict to count ho
 - [ ] tuple
 :::
 
+:::tip[💡 Tip]
+`a + b` creates a new list, while `a.extend(b)` appends `b` directly to the end of `a` (modifying it in place); the two produce similar results, but their memory use differs.
+:::
+
 :::exam[🏆 Chapter 7 test]
 **1. `a = [3, 1, 2]` — what is the result of `sorted(a)`?**
 - [x] `[1, 2, 3]`

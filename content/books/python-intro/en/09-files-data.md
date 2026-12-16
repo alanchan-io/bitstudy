@@ -572,6 +572,10 @@ Write a program: read `scores.csv` (columns `Name,Score`), print those who faile
 - [ ] `config`
 :::
 
+:::tip[💡 Tip]
+`json.load(f)` reads JSON straight from an open file (no need to call `f.read()` and then `json.loads`); `Path.glob("*.csv")` quickly lists the matching files in a folder.
+:::
+
 :::exam[🏆 Chapter 9 test]
 **1. What is the standard way to open a file?**
 - [x] `with open("a.txt", "w", encoding="utf-8") as f:`

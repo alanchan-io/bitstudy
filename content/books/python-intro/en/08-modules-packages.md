@@ -531,6 +531,10 @@ Write a small package `greetings/` (with `__init__.py`, `formal.py`, and `casual
 - [ ] `re`
 :::
 
+:::tip[💡 Tip]
+You can give an import an alias: `import math as m`, then write `m.sqrt(9)`; you can also import only the function you need: `from math import sqrt`.
+:::
+
 :::exam[🏆 Chapter 8 test]
 **1. Which of the following is a “module”?**
 - [x] A `.py` file

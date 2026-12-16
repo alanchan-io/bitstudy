@@ -706,6 +706,10 @@ def count_by_author(self):
 - [ ] 刪除一本書
 :::
 
+:::tip[💡 小技巧]
+兩個物件要能比大小，不必自己寫 `__lt__`、`__le__` 等一整套——在類別前加 `@functools.total_ordering`，再實作 `__eq__` 和 `__lt__` 就好。
+:::
+
 :::exam[🏆 大測：第 1 章]
 **1. 建立物件的正確寫法是？（`Book` 的建構子需要 `title` 與 `pages` 兩個參數）**
 - [x] `b = Book("Python 入門", 320)`

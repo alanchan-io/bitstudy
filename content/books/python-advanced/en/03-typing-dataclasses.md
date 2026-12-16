@@ -597,6 +597,10 @@ Combine everything in this chapter: define a `Priority` `Enum` (LOW / MEDIUM / H
 - [ ] Only `isinstance` uses it
 :::
 
+:::tip[💡 Tip]
+To turn a dataclass into a dictionary, use `dataclasses.asdict(obj)`; to make a copy with a small change, use `dataclasses.replace(obj, age=18)`.
+:::
+
 :::exam[🏆 Chapter 3 test]
 **1. What does `def f(x: int) -> str:` do?**
 - [x] It annotates the types of the parameter and the return value

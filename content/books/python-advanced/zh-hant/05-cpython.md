@@ -627,6 +627,10 @@ tracemalloc.stop()
 - [ ] list 不能查找
 :::
 
+:::tip[💡 小技巧]
+想知道某個型別在 CPython 佔多少記憶體，可以比較有 `__slots__` 和沒有的版本：`sys.getsizeof(obj)`；`__slots__` 能省下每個實例的 `__dict__`。
+:::
+
 :::exam[🏆 大測：第 5 章]
 **1. CPython 執行前會先把原始碼變成什麼？**
 - [x] 位元組碼

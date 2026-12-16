@@ -568,6 +568,10 @@ def test_palindrome_mixed_case():
 - [ ] 先寫文件
 :::
 
+:::tip[💡 小技巧]
+浮點數比較不要直接用 `==`，用 `pytest.approx`：`assert result == pytest.approx(0.3)`，可以容忍細微的浮點誤差。
+:::
+
 :::exam[🏆 大測：第 4 章]
 **1. unittest 中用來檢查相等的方法是？**
 - [x] `assertEqual`

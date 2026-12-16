@@ -597,6 +597,10 @@ print(last([]))           # None
 - [ ] 只有 `isinstance` 會用
 :::
 
+:::tip[💡 小技巧]
+想把 dataclass 轉成字典，用 `dataclasses.asdict(obj)`；要複製一份稍作修改，用 `dataclasses.replace(obj, age=18)`。
+:::
+
 :::exam[🏆 大測：第 3 章]
 **1. `def f(x: int) -> str:` 的功能是？**
 - [x] 標註參數與回傳值的型別

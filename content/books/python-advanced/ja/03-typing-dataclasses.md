@@ -597,6 +597,10 @@ print(last([]))           # None
 - [ ] `isinstance` だけが使う
 :::
 
+:::tip[💡 ヒント]
+dataclass を辞書に変換したいときは `dataclasses.asdict(obj)` を、少し変更したコピーを作りたいときは `dataclasses.replace(obj, age=18)` を使います。
+:::
+
 :::exam[🏆 章末テスト：第 3 章]
 **1. `def f(x: int) -> str:` の機能は？**
 - [x] 引数と戻り値の型を注記する

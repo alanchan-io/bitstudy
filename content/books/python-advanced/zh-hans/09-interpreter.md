@@ -763,6 +763,10 @@ while (i < 10) {
 - [ ] 只要改 Lexer
 :::
 
+:::tip[💡 小技巧]
+Python 3.10+ 的 `match / case` 可以直接比对节点类与字段：`match node: case BinOp(left, op, right): ...`，比一长串 `isinstance` 更清楚。
+:::
+
 :::exam[🏆 大测：第 9 章]
 **1. 解释器的执行顺序是？**
 - [x] tokenize → parse → evaluate

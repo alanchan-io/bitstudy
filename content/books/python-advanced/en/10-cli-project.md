@@ -639,6 +639,10 @@ Add a `taskbox search keyword` subcommand to TaskBox: use `core.search(tasks, ke
 - [ ] The patch number
 :::
 
+:::tip[💡 Tip]
+To make a package runnable with `python -m mypkg`, put a `__main__.py` in the package folder: running it calls the code inside.
+:::
+
 :::exam[🏆 Chapter 10 test]
 **1. In `argparse`, what does `add_argument("id", type=int)` do?**
 - [x] Converts the command-line input to an integer

@@ -572,6 +572,10 @@ print(f"{size / 1024:.1f} KB")
 - [ ] `config`
 :::
 
+:::tip[💡 小技巧]
+`json.load(f)` 可以直接从打开的文件读 JSON（不必先 `f.read()` 再 `json.loads`）；`Path.glob("*.csv")` 则能快速列出文件夹里符合的文件。
+:::
+
 :::exam[🏆 大测：第 9 章]
 **1. 打开文件的标准写法是？**
 - [x] `with open("a.txt", "w", encoding="utf-8") as f:`

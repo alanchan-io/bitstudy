@@ -537,6 +537,10 @@ Print all the numbers from 1 to 100 that leave a remainder of 1 when divided by 
 - [ ] `range`
 :::
 
+:::tip[💡 Tip]
+`for ... else`: if the loop is not interrupted by `break`, the code in `else` runs — great for the “print a hint if nothing is found” pattern.
+:::
+
 :::exam[🏆 Chapter 5 test]
 **1. What does `for i in range(4): print(i)` print, in order?**
 - [x] 0, 1, 2, 3
