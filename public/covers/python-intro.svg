@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" role="img" aria-label="Python 入門 — from print() to CPython">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" role="img" aria-label="Python 入門 — from print() to CPython · Alan Chan">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#12453f"/>
@@ -40,7 +40,8 @@
     <text x="78" y="618" fill="#f2c14e">&gt;&gt;&gt; _</text>
   </g>
 
-  <text x="56" y="712" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" fill="#9ed9c8">L1 → L4</text>
-  <text x="544" y="712" text-anchor="end" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" fill="#9ed9c8">12 chapters</text>
+  <text x="56" y="712" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" fill="#9ed9c8">L1 → L2</text>
+  <text x="544" y="712" text-anchor="end" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" fill="#9ed9c8">10 chapters</text>
   <rect x="48" y="744" width="504" height="4" rx="2" fill="#2a645b"/>
+  <text x="544" y="772" text-anchor="end" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="15" fill="#9ed9c8">Alan Chan</text>
 </svg>

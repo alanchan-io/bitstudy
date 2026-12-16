@@ -3,6 +3,14 @@
 > 2026-12-16 建立、同日更新（v3.7 功能批次、v3.8 功能批次）。此檔只列「網站功能」，教材撰寫規劃見 `docs/book-plan.md`、`docs/next-book-plan.md`。
 > 動手前先取得使用者同意，並遵守 `AGENTS.md` 的先本地驗證→commit→push→部署流程。
 
+## 已實作（2026-12-16 晚，v3.8.1：免費寄信＋作者署名）
+
+| # | 項目 | 內容摘要 |
+| --- | --- | --- |
+| 1 | Brevo 免費寄信 | Worker 0.6.0：`sendOtpEmail()` 支援 Brevo（`BREVO_API_KEY` ＋ `BREVO_FROM`，可用已驗證 Gmail 寄件者、免費每日 300 封、不必買網域；Brevo 優先於 Resend）；`features.emailLogin` 改認兩者；test-worker 加 Brevo 測試（共 10 tests）；docs/optional-login.md 補「不用買網域的免費做法」 |
+| 2 | 作者署名 Alan Chan | `SITE.author = 'Alan Chan'`、`SITE.authorUrl`；頁尾 `© 2026 位元書房 BitStudy · Alan Chan`、首頁 hero、關於頁作者卡、書本頁維護者、封面 SVG（修正 L1→L2／L3→L4／10 chapters）、`<meta name="author">`、WebSite／Book JSON-LD author |
+| 3 | 一鍵部署 workflow | `.github/workflows/deploy-worker.yml`（commit `0040869`）：push main／手動 → migrations → build → wrangler deploy；需 repo secrets（已有）；第一次 run：migrations 成功、deploy 失敗（token 缺 Workers Scripts:Edit，待使用者更新） |
+
 ## 已實作（2026-12-16 晚，v3.8）
 
 | # | 項目 | 內容摘要 |

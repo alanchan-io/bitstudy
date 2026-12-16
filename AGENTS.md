@@ -292,6 +292,7 @@ summary: 一句話說明
 - PWA／離線閱讀：`public/manifest.webmanifest`、`public/sw.js`、`public/icons/*`、`/[lang]/offline/`、BaseLayout `<link rel="manifest">`／`apple-touch-icon`／`data-sw-url`、SW 註冊、CSP `worker-src 'self'`。
 - axe 瀏覽器巡檢修錯（Playwright + axe-core 16 頁含深色）：`--lv1` 改 `#1b6a49`、`.spine` 亮度 30%／取消 `.spine__num` opacity、callout tip `#8a6000`／warning `#a04618`、`.path-step--soon` 移除 opacity、`summary` aria-label 加可見語言、字體按鈕 aria-label 加 `A−／A／A+`、移除 `li.reader-tools` 的 `role=group`。
 - 驗證：`npm run build` = **186 頁**（CSP 8 hashes）；validate／check 系列、check-links、check-a11y、`test:worker` 9/9 通過；Playwright 功能＋axe 35/35 通過；鏡像 `/bitstudy/` 路徑與 SW scope 通過。**部署注意**：正式 D1 要先跑 `migrations/0005_feedback_reply.sql` 再 `wrangler deploy`（sandbox 無 Cloudflare 憑據，Worker 尚未部署；鏡像由 push 後 GitHub Actions 更新）。v3.8 另加 `.github/workflows/deploy-worker.yml`：設定好 repo secrets（`CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`）後，push main／手動 workflow 會自動套用 migrations 並 `wrangler deploy`（未設 secrets 時 warning 略過）。
+- **v3.8.1（2026-12-16 晚）**：Worker 0.6.0 加 Brevo 免費寄信（`BREVO_API_KEY`＋`BREVO_FROM`，用已驗證 Gmail sender、免網域；test:worker 10/10）；`SITE.author = 'Alan Chan'` 作者署名（頁尾／首頁／關於／書本頁／封面 SVG／meta／JSON-LD）；`docs/optional-login.md` 有 Brevo 零成本設定步驟；`docs/planning.md` §20。
 
 **已完成（2026-12-16 晚，小修）**
 - 帳號頁：`request-code` 回 502 `send_failed` 時顯示四語訊息 `accountSendFailed`（「驗證碼未能寄出：登入功能目前僅限站長測試…」）＋ toast，不再誤顯示「伺服器繁忙」；`account.astro` 新增 `data-msg-send-failed`。

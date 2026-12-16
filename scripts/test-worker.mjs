@@ -137,6 +137,28 @@ function installResendMock() {
   return state;
 }
 
+function installBrevoMock() {
+  const state = { emails: [], fail: false };
+  const original = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    if (String(url).startsWith('https://api.brevo.com/')) {
+      if (state.fail) {
+        return new Response('{"message":"fail"}', { status: 401 });
+      }
+      state.emails.push(JSON.parse(init.body));
+      return new Response('{"messageId":"test"}', {
+        status: 201,
+        headers: { 'content-type': 'application/json' },
+      });
+    }
+    return original(url, init);
+  };
+  state.restore = () => {
+    globalThis.fetch = original;
+  };
+  return state;
+}
+
 function codeFromEmail(email) {
   const m = /(\d{6})/.exec(email.text || '');
   assert.ok(m, 'email text should contain a 6-digit code');
@@ -281,6 +303,40 @@ test('email OTP login, session, sync and logout', async () => {
     assert.equal(syncAfterLogout.status, 401);
   } finally {
     resend.restore();
+  }
+});
+
+test('request-code sends via Brevo when BREVO_API_KEY is set (free Gmail sender path)', async () => {
+  const env = makeEnv({
+    BREVO_API_KEY: 'xkeysib-test',
+    BREVO_FROM: 'BitStudy <owner@gmail.com>',
+    AUTH_PEPPER: 'test-pepper',
+  });
+  const health = await call(env, 'GET', '/api/health');
+  assert.equal(health.data.features.emailLogin, true);
+
+  const brevo = installBrevoMock();
+  try {
+    const res = await call(env, 'POST', '/api/auth/request-code', {
+      body: { email: 'reader@gmail.com' },
+    });
+    assert.equal(res.status, 200);
+    assert.equal(res.data.sent, true);
+    assert.equal(brevo.emails.length, 1);
+    const mail = brevo.emails[0];
+    assert.equal(mail.sender.name, 'BitStudy');
+    assert.equal(mail.sender.email, 'owner@gmail.com');
+    assert.deepEqual(mail.to, [{ email: 'reader@gmail.com' }]);
+    assert.match(mail.textContent, /\d{6}/);
+
+    brevo.fail = true;
+    const failed = await call(env, 'POST', '/api/auth/request-code', {
+      body: { email: 'another@gmail.com' },
+    });
+    assert.equal(failed.status, 502);
+    assert.equal(failed.data.error, 'send_failed');
+  } finally {
+    brevo.restore();
   }
 });
 

@@ -1,5 +1,5 @@
 ---
-import { withBase } from '../../config';
+import { withBase, SITE } from '../../config';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import LevelBadge from '../../components/LevelBadge.astro';
 import BookCover from '../../components/BookCover.astro';
@@ -71,6 +71,7 @@ const levelSnippets = [
           <a class="btn btn--ghost" href={withBase(`/${lang}/tools/`)}>{tr.ctaTools}</a>
           <a class="btn btn--ghost" href="#tracks">{tr.ctaTracks}</a>
         </div>
+        <p class="hero__author">{tr.homeAuthorNote.replace('{author}', SITE.author)}</p>
       </div>
 
       <div class="hero__art">

@@ -1098,3 +1098,12 @@ bitstudy/
 7. **驗證**：`npm run validate`、`npm run build` = **186 頁**、check-links、check-a11y、`npm run test:worker`（9/9）；Playwright 功能＋axe 全通過；鏡像 build 及 `/bitstudy/` 路徑（含 SW scope）通過。
 
 **部署注意**：Worker 新 API 需要先對正式 D1 執行 `migrations/0005_feedback_reply.sql`；本環境沒有 Cloudflare 憑據，故 Worker 更新未部署（鏡像會在 push 後由 GitHub Actions 更新）。仍需使用者：① Resend 網域；② GitHub repo secrets；③ 部署 Worker 前跑 D1 0005 migration。使用者另提長期方案「下載 PDF 列印＋作者署名」——暫緩，未實作。
+
+---
+
+## 20. v3.8.1：免費寄信（Brevo）＋作者署名 Alan Chan（2026-12-16 晚）
+
+- **免費寄信路線**：使用者沒有預算買網域。Worker（0.6.0）新增 `sendOtpEmail()`：若有 `BREVO_API_KEY`，改用 Brevo HTTP API 寄送（`BREVO_FROM`，可用已驗證的 Gmail 寄件者、免費方案每日 300 封、不用自有網域；Brevo 優先於 Resend）；`features.emailLogin = Boolean(RESEND_API_KEY || BREVO_API_KEY)`；`scripts/test-worker.mjs` 新增 Brevo 測試（10 tests）。文件更新見 `docs/optional-login.md`。
+- **作者署名**：`src/config.ts` 加 `SITE.author = 'Alan Chan'` 與 `SITE.authorUrl`；套用於：頁尾 `© 2026 位元書房 BitStudy · Alan Chan`（en 為 `© 2026 BitStudy · Alan Chan`）、首頁 hero、關於頁作者卡、書本頁「維護者」、封面 SVG（並順手把封面文字修正為 L1→L2／L3→L4／10 chapters）、`<meta name="author">`、WebSite／Book JSON-LD 的 author。四語 keys：`homeAuthorNote`、`aboutAuthorTitle`、`aboutAuthorText`、`bookMaintainer`。
+- **驗證**：validate、build 186 頁、check-links 6823、check-a11y 0 警、test-worker 10/10、Playwright 35/35 通過。
+- **GitHub Actions 部署**：新增 `.github/workflows/deploy-worker.yml`（commit `0040869`）：第一次 run 的 D1 migrations 成功（0005 表已套用到正式 D1），但 `wrangler deploy` 因 repo secret 的 `CLOUDFLARE_API_TOKEN` 缺 Workers Scripts:Edit 權限而失敗（`No access to the specified service`）——待使用者更新 token 後重跑。

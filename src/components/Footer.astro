@@ -8,6 +8,7 @@ interface Props {
 
 const { lang } = Astro.props;
 const tr = t(lang);
+const brand = lang === 'en' ? tr.siteName : `${tr.siteName} BitStudy`;
 ---
 
 <footer class="site-footer">
@@ -26,6 +27,6 @@ const tr = t(lang);
       </div>
     </div>
     <p class="footer-ai">{tr.aiNoticeShort}</p>
-    <div class="footer-legal">© 2026 {tr.siteName} · Content {SITE.licenseContent} · Code {SITE.licenseCode}</div>
+    <div class="footer-legal">© 2026 {brand} · <a href={SITE.authorUrl} rel="noopener">{SITE.author}</a></div>
   </div>
 </footer>

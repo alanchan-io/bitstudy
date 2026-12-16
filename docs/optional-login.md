@@ -21,7 +21,7 @@
 
 | 方法 | 路徑 | 說明 |
 | --- | --- | --- |
-| GET | `/api/health` | 健康檢查：`{ok, time, version, features:{emailLogin}}`（`emailLogin` 表示是否已設定 `RESEND_API_KEY`） |
+| GET | `/api/health` | 健康檢查：`{ok, time, version, features:{emailLogin}}`（`emailLogin` 表示是否已設定 `RESEND_API_KEY` 或 `BREVO_API_KEY`） |
 | POST | `/api/auth/request-code` | `{email}` → 寄 6 位數驗證碼（10 分鐘有效） |
 | POST | `/api/auth/verify` | `{email, code}` → 成功時設定 HttpOnly cookie `bs_session`（30 天） |
 | POST | `/api/auth/logout` | 刪除 session、清除 cookie |
@@ -84,11 +84,15 @@
 | `ADMIN_TOKEN` | secret（後台必要） | 站長後台 `/admin/` 的管理金鑰；建議 32 位元以上隨機字串 |
 | `RESEND_API_KEY` | secret（可選） | 設定後會用 [Resend](https://resend.com) 寄驗證碼信 |
 | `MAIL_FROM` | var（可選） | 寄件者，例如 `BitStudy <login@你的網域>` |
-| ~~`AUTH_DEV_MODE`~~ | — | **已移除（2026-12-15 晚）**：呢個 var 會令 API 直接把驗證碼回傳前端，等於任何人都可以用別人的 email 登入；現在冇 `RESEND_API_KEY` 就一律回 503 `email_not_configured`（登入功能停用）。 |
+| `BREVO_API_KEY` | secret（可選） | 設定後會用 [Brevo](https://www.brevo.com/) 寄驗證碼信（免費方案每日 300 封；可用已驗證的 Gmail 寄件者，**不用自有網域**）。同時設定時 Brevo 優先 |
+| `BREVO_FROM` | var 或 secret（可選） | Brevo 寄件者，例如 `BitStudy <yourname@gmail.com>`（該 Gmail 要先在 Brevo 驗證為 sender）；沒設時 fallback `MAIL_FROM` |
+| ~~`AUTH_DEV_MODE`~~ | — | **已移除（2026-12-15 晚）**：呢個 var 會令 API 直接把驗證碼回傳前端，等於任何人都可以用別人的 email 登入；現在冇 `RESEND_API_KEY`／`BREVO_API_KEY` 就一律回 503 `email_not_configured`（登入功能停用）。 |
 
 > **目前狀態（2026-12-16 更新）**：`RESEND_API_KEY` **已設定**（存在 `.secrets/resend_api_key`，並已用 `wrangler secret put` 上傳到 Worker）；`/api/health` 的 `features.emailLogin` 為 `true`；已實測寄出驗證碼成功（200 `{ok:true,sent:true}`）。
 >
 > **重要限制**：目前 `MAIL_FROM` 仍為 Resend 測試寄件者 `BitStudy <onboarding@resend.dev>`，Resend 只允許寄到帳號擁有者的信箱（`alanchan20121201@gmail.com`）。其他讀者暫時收不到驗證碼（Resend 會拒絕，API 回 502 `send_failed`）。要讓所有讀者都能登入：到 [resend.com](https://resend.com) → Domains 驗證自己的網域（例如 `mail.你的網域`），把 `wrangler.jsonc` 的 `vars.MAIL_FROM` 改成該網域地址（例如 `BitStudy <login@你的網域>`），再執行 `wrangler deploy`。
+>
+> **不用買網域的免費做法（2026-12-16 新增）**：改用 Brevo 免費方案（每日 300 封）＋用你自己的 Gmail 做寄件者：① 到 brevo.com 註冊免費帳號；② Settings → Senders & Domains → Add a sender，輸入你的 Gmail 並完成驗證碼驗證；③ SMTP & API → API Keys → 建立 key；④ 在 Cloudflare dashboard → Workers & Pages → bitstudy → Settings → Variables and Secrets 加 `BREVO_API_KEY`（secret）和 `BREVO_FROM`（例如 `BitStudy <alanchan20121201@gmail.com>`）；⑤ 重新 deploy（或 GitHub Actions「Deploy Worker to Cloudflare」）。Worker 會在有 `BREVO_API_KEY` 時改用 Brevo 寄信。
 
 ## 第一次部署（或換帳號）的步驟
 

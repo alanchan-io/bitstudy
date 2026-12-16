@@ -5,6 +5,9 @@ export const SITE = {
   name: 'BitStudy',
   nameZh: '位元書房',
   github: 'https://github.com/alanchan20121201-prog/bitstudy',
+  /** 站長／維護者署名（全站四語通用；想改名字只需改這裡）。 */
+  author: 'Alan Chan',
+  authorUrl: 'https://github.com/alanchan20121201-prog',
   licenseContent: 'CC BY-SA 4.0',
   licenseCode: 'MIT',
 } as const;

@@ -1,5 +1,5 @@
 ---
-import { withBase } from '../../../../config';
+import { withBase, SITE } from '../../../../config';
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import LevelBadge from '../../../../components/LevelBadge.astro';
 import BookCover from '../../../../components/BookCover.astro';
@@ -112,6 +112,7 @@ const bookJsonLd = {
   isAccessibleForFree: true,
   license: 'https://creativecommons.org/licenses/by-sa/4.0/',
   keywords: book.tags.join(', '),
+  author: { '@type': 'Person', name: SITE.author, url: SITE.authorUrl },
 };
 ---
 
@@ -133,6 +134,9 @@ const bookJsonLd = {
         <p class="book-summary">{book.summary}</p>
 
         <ul class="book-meta">
+          <li>
+            <span>{tr.bookMaintainer}：{SITE.author}</span>
+          </li>
           <li>
             <span>{tr.bookLevelRange}：L{range[0]}–L{range[1]}</span>
           </li>

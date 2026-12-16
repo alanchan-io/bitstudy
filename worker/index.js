@@ -6,7 +6,10 @@
  *
  * 需要設定的東西（見 docs/optional-login.md）：
  *   - D1 binding：`DB`（migrations/0001_init.sql 建表）
- *   - secrets：RESEND_API_KEY（寄信服務；未設定時登入功能停用）＋ MAIL_FROM（寄件者）
+ *   - 寄信（二選一，免費方案都可以）：
+ *       • Brevo：secret `BREVO_API_KEY` ＋ var/secret `BREVO_FROM`（可用已驗證的 Gmail 寄件者，免自有網域）
+ *       • Resend：secret `RESEND_API_KEY` ＋ `MAIL_FROM`（免費方案要先驗證自有網域；測試寄件者只可寄站長信箱）
+ *     兩者都未設定時登入功能停用（`/api/auth/request-code` 回 503 `email_not_configured`）
  *   - 可選 secret：AUTH_PEPPER（雜湊用鹽）
  * 注意：已移除 AUTH_DEV_MODE（以前會把驗證碼回傳前端，任何人都能用别人的 email 登入）。
  */
@@ -190,8 +193,8 @@ async function handleApi(request, env, url) {
     return json({
       ok: true,
       time: new Date().toISOString(),
-      version: '0.5.0',
-      features: { emailLogin: Boolean(env.RESEND_API_KEY) },
+      version: '0.6.0',
+      features: { emailLogin: Boolean(env.RESEND_API_KEY || env.BREVO_API_KEY) },
     });
   }
 
@@ -764,14 +767,67 @@ async function adminAudit(request, env, url) {
 
 /* ───────────────────────── auth: request code ───────────────────────── */
 
+/** 解析 "Name <email>" 或純 email。 */
+function parseMailFrom(value) {
+  const raw = String(value || '').trim();
+  const m = /^(.*)<([^<>]+)>$/.exec(raw);
+  if (m) return { name: m[1].trim() || 'BitStudy', email: m[2].trim() };
+  return { name: 'BitStudy', email: raw };
+}
+
+/**
+ * 寄出登入驗證碼。兩個免費寄信服務二選一：
+ * - Brevo：BREVO_API_KEY ＋ BREVO_FROM（可用已驗證的 Gmail 寄件者，不用自有網域）
+ * - Resend：RESEND_API_KEY ＋ MAIL_FROM（測試寄件者只可寄站長信箱）
+ */
+async function sendOtpEmail(env, email, code) {
+  const subject = `BitStudy 登入驗證碼：${code}`;
+  const text = `你的 BitStudy 登入驗證碼是 ${code}，${OTP_TTL_MIN} 分鐘內有效。\n\n如果不是你本人操作，忽略這封信即可。`;
+
+  if (env.BREVO_API_KEY) {
+    const from = parseMailFrom(env.BREVO_FROM || env.MAIL_FROM || '');
+    const resp = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        'api-key': env.BREVO_API_KEY,
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify({
+        sender: { name: from.name, email: from.email },
+        to: [{ email }],
+        subject,
+        textContent: text,
+      }),
+    });
+    if (!resp.ok) console.error('brevo error', resp.status, await resp.text());
+    return resp.ok;
+  }
+
+  if (env.RESEND_API_KEY) {
+    const from = env.MAIL_FROM || 'BitStudy <onboarding@resend.dev>';
+    const resp = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${env.RESEND_API_KEY}`,
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify({ from, to: [email], subject, text }),
+    });
+    if (!resp.ok) console.error('resend error', resp.status, await resp.text());
+    return resp.ok;
+  }
+
+  return false;
+}
+
 async function requestCode(request, env) {
   const body = await readJsonBody(request);
   const email = normalizeEmail(body.email);
   if (!email) return json({ ok: false, error: 'invalid_email' }, 400);
 
-  // 尚未設定寄信服務（RESEND_API_KEY）時，登入功能停用。
+  // 尚未設定任何寄信服務（BREVO_API_KEY 或 RESEND_API_KEY）時，登入功能停用。
   // （過去的 AUTH_DEV_MODE 會將驗證碼直接回傳前端，任何人都能以他人的電子郵件登入，現已移除。）
-  if (!env.RESEND_API_KEY) {
+  if (!env.RESEND_API_KEY && !env.BREVO_API_KEY) {
     return json({ ok: false, error: 'email_not_configured' }, 503);
   }
 
@@ -815,25 +871,7 @@ async function requestCode(request, env) {
     .bind(emailHash, codeHash, ipHash, expiresAt, nowIso)
     .run();
 
-  let sent = false;
-  if (env.RESEND_API_KEY) {
-    const from = env.MAIL_FROM || 'BitStudy <onboarding@resend.dev>';
-    const resp = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        authorization: `Bearer ${env.RESEND_API_KEY}`,
-        'content-type': 'application/json',
-      },
-      body: JSON.stringify({
-        from,
-        to: [email],
-        subject: `BitStudy 登入驗證碼：${code}`,
-        text: `你的 BitStudy 登入驗證碼是 ${code}，${OTP_TTL_MIN} 分鐘內有效。\n\n如果不是你本人操作，忽略這封信即可。`,
-      }),
-    });
-    sent = resp.ok;
-    if (!resp.ok) console.error('resend error', resp.status, await resp.text());
-  }
+  const sent = await sendOtpEmail(env, email, code);
 
   // 寄信失敗時回報失敗，不可靜默視為成功。
   if (!sent) {
