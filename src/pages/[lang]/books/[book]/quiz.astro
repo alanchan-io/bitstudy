@@ -1,0 +1,122 @@
+---
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import { LOCALES, t, type Locale } from '../../../../i18n/ui';
+import { withBase } from '../../../../config';
+import {
+  allEntries,
+  splitId,
+  getBookEntry,
+  getChapterEntries,
+  chapterSlug,
+} from '../../../../lib/content';
+import { summarizeQuizzes } from '../../../../lib/quiz';
+
+export async function getStaticPaths() {
+  const entries = await allEntries();
+  return entries
+    .filter((e) => splitId(e.id).file === 'book')
+    .map((e) => {
+      const p = splitId(e.id);
+      return { params: { lang: p.locale, book: p.book } };
+    });
+}
+
+const lang = Astro.params.lang as Locale;
+const bookSlug = Astro.params.book as string;
+const tr = t(lang);
+
+const bookEntry = await getBookEntry(lang, bookSlug);
+if (!bookEntry) throw new Error(`Book not found: ${bookSlug} (${lang})`);
+const bookTitle = bookEntry.data.title;
+
+const chapters = await getChapterEntries(lang, bookSlug);
+
+const rows = chapters.map((c, i) => {
+  const s = summarizeQuizzes(c.body ?? '');
+  const slug = chapterSlug(c);
+  const keys = Array.from({ length: s.blockCount }, (_, k) => `${lang}/${bookSlug}/${slug}#${k}`);
+  return {
+    number: i + 1,
+    slug,
+    title: c.data.title,
+    quizCount: s.quizCount,
+    examCount: s.examCount,
+    questionCount: s.questionCount,
+    blockCount: s.blockCount,
+    keys,
+    meta: tr.quizEntryMeta
+      .replace('{quizzes}', String(s.quizCount))
+      .replace('{exams}', String(s.examCount))
+      .replace('{questions}', String(s.questionCount)),
+  };
+});
+
+const totalQuestions = rows.reduce((sum, r) => sum + r.questionCount, 0);
+
+const altLinks = LOCALES.map((l) => ({
+  lang: l,
+  href: withBase(`/${l}/books/${bookSlug}/quiz/`),
+}));
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${bookTitle} · ${tr.quizOverviewTitle}`}
+  description={tr.quizOverviewLead}
+  altLinks={altLinks}
+>
+  <div class="wrap quiz-overview" data-quiz-overview>
+    <nav class="quiz-breadcrumb" aria-label={tr.bookToc}>
+      <a href={withBase(`/${lang}/books/${bookSlug}/`)}>{bookTitle}</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{tr.quizOverviewTitle}</span>
+    </nav>
+
+    <header class="quiz-overview-head">
+      <h1 class="quiz-title">{bookTitle} · {tr.quizOverviewTitle}</h1>
+      <p class="quiz-lead">{tr.quizOverviewLead}</p>
+      <p class="quiz-overview-summary">
+        <span
+          data-quiz-overview-done
+          data-msg-done={tr.quizOverviewSummary}
+          data-total={rows.length}
+        ></span>
+        <span
+          data-quiz-overview-total
+          data-msg-best={tr.quizBest}
+          data-total={totalQuestions}
+        ></span>
+      </p>
+    </header>
+
+    <ol class="quiz-overview-list">
+      {
+        rows.map((r) => (
+          <li
+            class="quiz-overview-row"
+            data-quiz-row
+            data-quiz-keys={JSON.stringify(r.keys)}
+            data-quiz-questions={r.questionCount}
+          >
+            <a
+              class="quiz-overview-row__link"
+              href={withBase(`/${lang}/books/${bookSlug}/${r.slug}/quiz/`)}
+            >
+              <span class="quiz-overview-row__num">{String(r.number).padStart(2, '0')}</span>
+              <span class="quiz-overview-row__title">{r.title}</span>
+              <span class="quiz-overview-row__meta">{r.meta}</span>
+              <span class="quiz-overview-row__best" data-quiz-row-best hidden />
+              <span class="quiz-overview-row__bar" aria-hidden="true">
+                <span data-quiz-row-bar />
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+
+    <p class="quiz-overview-back">
+      <a href={withBase(`/${lang}/books/${bookSlug}/`)}>← {tr.backToBook}</a>
+    </p>
+  </div>
+</BaseLayout>

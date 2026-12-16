@@ -1,8 +1,10 @@
-# BitStudy 下一步指南（2026-12-16 v3.14）
+# BitStudy 下一步指南（2026-12-16 v3.15）
 
 ## 現在狀態
 
-- 主站 <https://bitstudy.plaid-seeker.workers.dev> 與鏡像 <https://alanchan20121201-prog.github.io/bitstudy/> 都已是最新版本 v3.14（Worker 0.8.0）。
+- 主站 <https://bitstudy.plaid-seeker.workers.dev> 與鏡像 <https://alanchan20121201-prog.github.io/bitstudy/> 都已是最新版本 v3.15（Worker 0.8.0）。
+- **測驗已搬出章節閱讀頁**：閱讀頁只留內文，章尾有一張「本章測驗」入口卡；測驗集中在章節測驗頁（`/books/<書>/<章>/quiz/`）與書本測驗總覽（`/books/<書>/quiz/`），作答互動不變，舊成績照樣保留。
+- **每題解析**：在題目選項後寫一段 `> 解析：…`，按「核對答案」後才顯示（只顯示已作答的題目）。現有內容的解析待補（由寫書的 AI 負責）。
 - **讀者登入功能已整組移除**：沒有帳號頁、Email 驗證碼、雲端同步。閱讀、收藏與閱讀進度只儲存在讀者的瀏覽器（localStorage）；匿名回饋照舊可用。
 - **列印專用樣式已移除**：離線閱讀（PWA）與瀏覽器列印仍可使用。
 - 站長後台 `/admin/` 照舊（以 `ADMIN_TOKEN` 登入，顯示在線人數、匿名回饋、使用者與操作紀錄）。

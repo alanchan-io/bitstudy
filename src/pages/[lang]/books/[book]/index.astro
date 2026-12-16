@@ -13,6 +13,7 @@ import {
   chapterSlug,
   splitId,
 } from '../../../../lib/content';
+import { summarizeQuizzes } from '../../../../lib/quiz';
 
 export async function getStaticPaths() {
   const { allEntries, splitId } = await import('../../../../lib/content');
@@ -38,6 +39,10 @@ const range = levelRange(chapters);
 const minutes = totalMinutes(chapters);
 const first = chapters[0];
 const book = bookEntry.data;
+const quizBlocks = chapters.reduce(
+  (sum, c) => sum + summarizeQuizzes(c.body ?? '').blockCount,
+  0
+);
 
 const langBooks = await getBookEntries(lang);
 const prereqItems = (book.prereq || []).map((slug) => {
@@ -199,6 +204,14 @@ const bookJsonLd = {
             first && (
               <a class="btn btn--primary" href={withBase(`/${lang}/books/${bookSlug}/${chapterSlug(first)}/`)}>
                 {tr.bookStart}
+              </a>
+            )
+          }
+          {
+            quizBlocks > 0 && (
+              <a class="btn btn--ghost" href={withBase(`/${lang}/books/${bookSlug}/quiz/`)}>
+                <span aria-hidden="true">🧠</span>
+                <span>{tr.quizOverviewTitle}</span>
               </a>
             )
           }

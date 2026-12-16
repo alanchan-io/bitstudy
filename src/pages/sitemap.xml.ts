@@ -21,8 +21,13 @@ export const GET: APIRoute = async ({ site }) => {
   for (const e of entries) {
     const p = splitId(e.id);
     if (!(LOCALES as readonly string[]).includes(p.locale)) continue;
-    if (p.file === 'book') urls.push(`${root}/${p.locale}/books/${p.book}/`);
-    else urls.push(`${root}/${p.locale}/books/${p.book}/${p.file}/`);
+    if (p.file === 'book') {
+      urls.push(`${root}/${p.locale}/books/${p.book}/`);
+      urls.push(`${root}/${p.locale}/books/${p.book}/quiz/`);
+    } else {
+      urls.push(`${root}/${p.locale}/books/${p.book}/${p.file}/`);
+      urls.push(`${root}/${p.locale}/books/${p.book}/${p.file}/quiz/`);
+    }
   }
 
   const unique = [...new Set(urls)];

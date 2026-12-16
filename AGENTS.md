@@ -210,6 +210,18 @@ summary: 一句話說明
 ```
 
 - `quiz` / `exam` 的選項是 GFM task list；**`- [x]` 是正確答案**，網站前端會把勾選框變成可點擊、按「對答案」後標示對錯與分數（`BaseLayout.astro` 的全站 script）。
+- **測驗已搬出閱讀頁（v3.15）**：`:::quiz`／`:::exam` 在章節閱讀頁不再輸出（`remarkStripQuizzes`）；閱讀頁只有章尾「本章測驗」入口卡同章首／側欄／本頁目錄連結。測驗全部集中在章節測驗頁 `/[lang]/books/<book>/<chapter>/quiz/` 與書本測驗總覽 `/[lang]/books/<book>/quiz/`（建置時由 `src/lib/quiz.ts` 從章節 Markdown 抽出區塊、用同一套 remark 管線渲染）。搜尋索引（`src/lib/search.ts`）不收錄 quiz／exam 區塊。
+- **每題解析（v3.15）**：在該題選項清單（task list）之後**空一行**，加一段 blockquote：
+
+  ```markdown
+  **1. 問題？**
+  - [x] 正確選項
+  - [ ] 錯的選項
+
+  > 解析：為什麼是這個答案。
+  ```
+
+  `remark-callouts.mjs` 會把 `:::quiz`／`:::exam` 內的 blockquote 轉成 `<blockquote class="quiz-explain" hidden>`；前端按「核對答案」後才顯示**已作答**題目的解析，「重新作答」／改選項會再收起。一個 blockquote 對應緊接在它前面（以選項清單為界）的那一題；可寫多段；四語都要有解析（目前舊內容 812 個 quiz/exam 區塊全部未有解析，要補寫）。
 - 每個 `##` 標題 = 一「節」。請讓每節結尾都有一個 `quiz`。
 - 章末用 `:::exam[🏆 大測：第 N 章]`。
 - 不要在 code fence 內寫 `:::`。`:::` 開頭的那一行不能有縮排。
@@ -257,7 +269,7 @@ summary: 一句話說明
 - `BaseLayout.astro` 的 `<script>` 是全站 client script，做：
   1. 深色模式（localStorage `bitstudy:theme`）
   2. 語言記憶（`bitstudy:lang`）
-  3. 小測／大測互動（選擇 → 對答案 → 分數）
+  3. 小測／大測互動（選擇 → 對答案 → 分數 → 每題解析答完才顯示）— 只在章節測驗頁 `/[lang]/books/<book>/<chapter>/quiz/` 出現（該頁用 `<script id="bs-quiz-progress">` 同一組進度 key，不影響閱讀進度）；`refreshQuizUI()` 更新測驗頁 chips／總分、書本測驗總覽同閱讀頁入口卡的最佳成績。測驗成績存 `bitstudy:quiz-results`＋`bitstudy:progress[<lang>/<book>/<chapter>].quizzes`（鍵：`<key>#<boxIndex>`，與 v3.14 前相同）。
   4. 讚（`bitstudy:likes`）、收藏（`bitstudy:favorites`）— 只存本機
   5. 閱讀進度條 + 紀錄（`bitstudy:progress`，章節頁有 `<script id="bs-progress" type="application/json">`）
   6. ~~可選登入同步~~：2026-12-16 v3.9 已移除（`window.BitStudySync`、`/api/sync`、`/api/me` 與相關 i18n key 全部刪除）。
@@ -293,6 +305,17 @@ summary: 一句話說明
 ---
 
 ## 7. 目前狀態與下一步
+
+**已完成（2026-12-16，v3.15：測驗獨立成章節測驗頁＋書本測驗總覽；每題解析答完才顯示）**
+- 閱讀頁 `[lang]/books/[book]/[chapter].astro`：`remarkStripQuizzes` 移走 `:::quiz`／`:::exam`；章尾新增 `.chapter-quiz-card`「本章測驗」入口卡（小測／大測數、題數、最佳成績〔`data-chapter-quiz="best"`〕）；章首 `[data-chapter-quiz]` 改連測驗頁；sidebar 加 `.sidebar-quiz-link`；本頁目錄加 `.page-toc__quiz`。
+- 新頁 `src/pages/[lang]/books/[book]/[chapter]/quiz.astro`：`getChapterQuizzes()` 抽取並渲染全部測驗（`.quiz-block`＋原 `.callout--quiz/.callout--exam`）、chips 跳轉（`[data-quiz-chip]`）、頁首最佳總分、前後章節測驗導覽。
+- 新頁 `src/pages/[lang]/books/[book]/quiz.astro`：書本測驗總覽（每章一列 `[data-quiz-row]`、最佳分、進度條、已完成章數）；書本頁 `book-actions` 加「測驗總覽」按鈕。
+- `src/lib/quiz.ts`（新）：`parseQuizBlocks`／`countQuizQuestions`／`countExplainedQuestions`／`summarizeQuizzes`／`getChapterQuizzes`；unified＋remark-gfm＋remark-directive＋`remarkCallouts`＋remark-rehype＋rehype-stringify＋shiki（`package.json` 新增 unified／remark-parse／remark-rehype／rehype-stringify／shiki 直接相依）。
+- `src/plugins/remark-callouts.mjs`：quiz/exam 內 blockquote → `<blockquote class="quiz-explain" hidden>`；新增 `remarkStripQuizzes`（`astro.config.mjs` 加入，放在 remarkCallouts 之前）。`BaseLayout.astro`：解析「答完才顯示」（`explainEls`，只顯示已作答題目；重作答／改選項收起）、`refreshQuizUI()`、`updateChapterQuizSummary()` 支援多個 `[data-chapter-quiz]` 與 `data-chapter-quiz="best"`（用 `quizBest` 字串）、`readProgressMeta()` 讀 `#bs-progress` 或 `#bs-quiz-progress`。
+- i18n 新增 4 語 key：`quizEntryTitle`、`quizStart`、`quizEntryMeta`、`quizHeading`、`quizBackToChapter`、`quizNextChapter`、`quizOverviewTitle`、`quizOverviewLead`、`quizOverviewSummary`、`quizEmpty`。
+- `src/lib/search.ts`：`parseChapter` 跳過 quiz/exam 區塊；`sitemap.xml.ts` 加章節測驗頁與書本測驗總覽；`changelog.ts` 加 v3.15；`global.css` 加 `.quiz-*`、`.chapter-quiz-card`、`.quiz-explain`、`.sidebar-quiz-link`、`.page-toc__quiz` 樣式。
+- 驗證：`npm run build` = **447 頁**（原 271 + 160 章節測驗頁 + 16 書本測驗總覽）；check-a11y 0 警；validate／check-code／test:worker 通過；Playwright 實測（測驗頁作答→解析顯示→重新作答隱藏→最佳成績顯示喺 chips、閱讀頁入口卡與總覽）通過。
+- 注意：寫書格式「每題解析」見 §4.3；舊內容 812 個 quiz/exam 區塊全部未寫解析（待內容 AI 補）。**同時間另一個 session 喺 Desktop repo 寫新書 `javascript-intro`、`spreadsheet-data-analysis`（未追蹤），commit 時唔好包佢哋嘅檔案。**
 
 **已完成（2026-12-16，v3.13：讀者「建議修改」→ 自動開 GitHub Pull Request；Worker 0.8.0）**
 - Worker：`GET /api/suggest/source`（讀 `content/books/<book>/<locale>/<chapter>.md` 原文＋sha）、`POST /api/suggest`（驗證＋限流每 IP 每日 5／全站 30＋GitHub API 建 `suggestion/<8 hex>` 分支、PUT Markdown、開 PR、標籤 `suggestion`、寫 D1 `proposals`）、`GET /api/suggest/mine`（GitHub 刷新狀態）；`GET /api/admin/proposals`、`POST /api/admin/proposal-action`（squash merge／close＋留言＋`audit_log`）；`/api/health` 0.8.0＋`features.suggestPr`。

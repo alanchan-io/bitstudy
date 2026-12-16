@@ -1203,3 +1203,19 @@ bitstudy/
 - 每章 4 節、每節 2 個例題＋小測 3 題、章末大測 10 題、`:::try`／`:::challenge`／`:::key`、小技巧與常見錯誤（四語結構一致）。
 - `src/data/paths.ts`「電腦新手 14 天」第 1 步加上 `book: 'first-computer-lesson'`；`changelog.ts` 加 v3.14；`docs/book-plan.md`、`docs/learning-map.md`、README、AGENTS、HANDOFF、NEXT-STEPS 更新。
 - 驗證：`npm run build` = **271 頁**（227 + 40 章 + 4 書本頁）、check-links 11206、check-a11y 0 警、test:worker 12/12、validate 通過。
+
+---
+
+## 28. v3.15：測驗獨立成章節測驗頁＋書本測驗總覽；每題解析答完才顯示（2026-12-16）
+
+- 使用者指示：「全部測試單獨拿出來，用戶可專心看書」＋「加解釋，答完才顯示」。經 AskUserQuestion 定案：章節測驗頁＋書本測驗總覽；閱讀頁完全移除測驗、章尾放入口卡；一頁到底作答。
+- `src/lib/quiz.ts`（新）：`parseQuizBlocks`（掃章節 Markdown 頂層 `:::quiz`／`:::exam`，略過 code fence）、`countQuizQuestions`（每組連續 task list = 1 題）、`countExplainedQuestions`、`summarizeQuizzes`（不渲染，計數用）、`getChapterQuizzes`（渲染 HTML：unified＋remark-gfm＋remark-directive＋remarkCallouts＋remark-rehype＋rehype-stringify；程式碼區塊用 shiki `github-dark` 高亮）。
+- `remark-callouts.mjs`：quiz/exam 內 blockquote → `<blockquote class="quiz-explain" hidden>`（每題解析）；新增 export `remarkStripQuizzes`（`astro.config.mjs` remarkPlugins：remarkGfm → remarkDirective → remarkStripQuizzes → remarkCallouts），章節閱讀頁不再輸出 quiz/exam。
+- 閱讀頁 `[lang]/books/[book]/[chapter].astro`：章尾 `.chapter-quiz-card` 入口卡（小測數／大測數／題數＋`data-chapter-quiz="best"` 最佳成績＋「開始測驗」）；章首 `[data-chapter-quiz]` 改成連測驗頁（`[data-chapter-quiz-text]`，有 fallback 文字）；sidebar `.sidebar-quiz-link`；本頁目錄 `.page-toc__quiz`。
+- 新頁 `[lang]/books/[book]/[chapter]/quiz.astro`：標題「第 N 章測驗」、chips 導覽（`[data-quiz-chip]`＋最佳分）、`.quiz-block` 一頁到底、頁首 `[data-quiz-total]` 最佳總分、footer 回章節／下一章測驗（最後一章 → 測驗總覽）。用 `<script id="bs-quiz-progress">`（同 key，不影響閱讀進度）。
+- 新頁 `[lang]/books/[book]/quiz.astro`：書本測驗總覽（每章列 `data-quiz-row`：小測／大測／題數、最佳分、進度條；`data-quiz-overview-done`／`data-quiz-overview-total`）；書本頁 `book-actions` 加「測驗總覽」按鈕。
+- `BaseLayout.astro` script：`initQuizzes()` 增加 `explainEls`（`ul` 之後到下一個 `ul` 之間的 `.quiz-explain`）；按「核對答案」只顯示已作答題目的解析，`clearMarks()`（重新作答／改選項）收起；`refreshQuizUI()` 更新 chips、測驗頁總分、總覽、入口卡；`updateChapterQuizSummary()` 支援多個 `[data-chapter-quiz]`（`data-chapter-quiz="best"` 用 `quizBest`）；`readProgressMeta()` 讀 `#bs-progress` 或 `#bs-quiz-progress`。進度鍵值不變（`bitstudy:quiz-results` 的 `<lang>/<book>/<chapter>#<boxIndex>`、`bitstudy:progress[…] .quizzes`）。
+- i18n：新增 `quizEntryTitle`、`quizStart`、`quizEntryMeta`、`quizHeading`、`quizBackToChapter`、`quizNextChapter`、`quizOverviewTitle`、`quizOverviewLead`、`quizOverviewSummary`、`quizEmpty`（×4 語）。
+- 搜尋：`src/lib/search.ts` `parseChapter` 跳過 quiz/exam 區塊；`sitemap.xml.ts` 加入章節測驗頁與書本測驗總覽 URL；`changelog.ts` 加 v3.15；`global.css` 加 `.quiz-*`／`.chapter-quiz-card`／`.quiz-explain`／`.sidebar-quiz-link`／`.page-toc__quiz` 樣式；`package.json` 加 unified／remark-parse／remark-rehype／rehype-stringify／shiki 直接相依。
+- 寫書格式：在該題選項之後空一行寫 `> 解析：…`（blockquote）；一個 blockquote 屬緊接前一題；四語都要有。現有 812 個 quiz/exam 區塊未有解析（待內容 AI 補）。
+- 驗證：build **447 頁**（271＋160 章節測驗頁＋16 書本測驗總覽；不含同時段其他 session 未完成新書）、check-a11y 0 警、validate／check-code／test:worker 通過；Playwright：解析初始 hidden → 答 1 題按核對答案只有該題解析顯示 → 重新作答全部 hidden → chips 1/4、總分 1/26、閱讀頁入口卡與總覽顯示最佳分。

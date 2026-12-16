@@ -11,6 +11,7 @@ import {
   getChapterEntries,
   chapterSlug,
 } from '../../../../lib/content';
+import { summarizeQuizzes } from '../../../../lib/quiz';
 
 export async function getStaticPaths() {
   const entries = await allEntries();
@@ -61,6 +62,15 @@ const progressMeta = {
 
 const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 
+// 測驗已搬到獨立的章節測驗頁（/…/<chapter>/quiz/）：閱讀頁只留入口。
+const quizSummary = summarizeQuizzes(entry.body ?? '');
+const hasQuiz = quizSummary.blockCount > 0;
+const quizPath = `/${lang}/books/${bookSlug}/${chapterFile}/quiz/`;
+const quizMetaText = tr.quizEntryMeta
+  .replace('{quizzes}', String(quizSummary.quizCount))
+  .replace('{exams}', String(quizSummary.examCount))
+  .replace('{questions}', String(quizSummary.questionCount));
+
 const chapterJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'LearningResource',
@@ -110,6 +120,14 @@ const chapterJsonLd = {
           }
         </ol>
       </nav>
+      {
+        hasQuiz && (
+          <a class="sidebar-quiz-link" href={withBase(quizPath)}>
+            <span aria-hidden="true">🧠</span>
+            <span>{tr.quizEntryTitle}</span>
+          </a>
+        )
+      }
     </aside>
 
     <div class="reader__main">
@@ -154,7 +172,9 @@ const chapterJsonLd = {
               {tr.readingTime}：{entry.data.minutes} {tr.minutesShort}
             </li>
           )}
-          <li data-chapter-quiz hidden></li>
+          <li data-chapter-quiz hidden>
+            <a href={withBase(quizPath)}><span data-chapter-quiz-text>{tr.quizEntryTitle}</span></a>
+          </li>
           <li class="reader-tools">
             <span class="reader-tools__label">{tr.fontSizeLabel}</span>
             <button
@@ -198,10 +218,36 @@ const chapterJsonLd = {
                   </li>
                 ))}
               </ul>
+              {
+                hasQuiz && (
+                  <a class="page-toc__quiz" href={withBase(quizPath)}>
+                    <span aria-hidden="true">🧠</span>
+                    {tr.quizEntryTitle}
+                  </a>
+                )
+              }
             </aside>
           )
         }
       </div>
+
+      {
+        hasQuiz && (
+          <section class="chapter-quiz-card" aria-labelledby="chapter-quiz-card-title">
+            <div class="chapter-quiz-card__body">
+              <h2 class="chapter-quiz-card__title" id="chapter-quiz-card-title">
+                <span aria-hidden="true">🧠</span>
+                {tr.quizEntryTitle}
+              </h2>
+              <p class="chapter-quiz-card__meta">{quizMetaText}</p>
+              <p class="chapter-quiz-card__best" data-chapter-quiz="best" hidden />
+            </div>
+            <a class="btn btn--primary chapter-quiz-card__cta" href={withBase(quizPath)}>
+              {tr.quizStart} →
+            </a>
+          </section>
+        )
+      }
 
       <footer class="chapter-footer">
         <nav class="chapter-nav" aria-label={tr.bookToc}>

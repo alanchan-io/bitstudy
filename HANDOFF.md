@@ -1,14 +1,14 @@
-# BitStudy 交接文件（2026-12-16 v3.14）
+# BitStudy 交接文件（2026-12-16 v3.15）
 
 給下一個接手嘅 AI／開發者。專案＝「位元書房 BitStudy」：開放的電腦知識電子書庫。
 背景細節見 `AGENTS.md`、`docs/planning.md`（§1–§27）、`docs/feature-backlog.md`。
 
-## 一、現在狀態（2026-12-16 v3.14）
+## 一、現在狀態（2026-12-16 v3.15）
 
 - GitHub repo：<https://github.com/alanchan20121201-prog/bitstudy>（public，`main`）
 - 主站（Cloudflare Worker）：<https://bitstudy.plaid-seeker.workers.dev>；Worker 版本 **0.8.0**（v3.13）；`/api/health` 回 `version: 0.8.0`、`features.suggestPr`（是否已設 Worker secret `GITHUB_TOKEN`）
 - 鏡像：<https://alanchan20121201-prog.github.io/bitstudy/>（每次 push 自動更新）
-- 建置：`npm run build` = **271 頁**（含 `404.html`；4 本書 × 10 章 × 4 語）（含 `dist/_headers` CSP、`/<lang>/search-index/*.json`、`/<lang>/feed.xml`、`/sw.js`、`manifest.webmanifest`）
+- 建置：`npm run build` = **447 頁**（含 `404.html`；4 本書 × 10 章 × 4 語＋160 個章節測驗頁 `/[lang]/books/<book>/<chapter>/quiz/`＋16 個書本測驗總覽 `/[lang]/books/<book>/quiz/`）（含 `dist/_headers` CSP、`/<lang>/search-index/*.json`、`/<lang>/feed.xml`、`/sw.js`、`manifest.webmanifest`）
 - 內容：《Python 入門》10 章 × 4 語（L1–L2）、《Python 進階》10 章 × 4 語（L3–L4）、《Python 專案實戰：自動化、資料與 API》10 章 × 4 語（L2–L3，v3.11）、《電腦的第一堂課：從開機到上網》10 章 × 4 語（L1，v3.14 新上架）
 - 版本紀錄：`docs/planning.md` §16–§27（v3.5→v3.14）
 - **沒有讀者帳號**：v3.9 已整組移除讀者登入（帳號頁、Email OTP、D1 同步、`/api/auth/*`、`/api/me`、`/api/sync`）。匿名回饋＋本機收藏／進度為準；站長後台（`/admin/`，用 `ADMIN_TOKEN`）照舊。舊 D1 表 `otp_codes`／`user_data`／`signup_events` 只留歷史資料。
@@ -74,6 +74,16 @@ push `main` 會觸發 3 個 GitHub Actions：
 - i18n 29 個 `suggest*` key × 4 語；隱私權政策四語補資料說明；changelog v3.13；planning §26。
 - 測試：`npm run test:worker` **12/12**（mock GitHub API）；Playwright E2E 全通過；validate、build 227 頁、check-links 8886、check-a11y 0 警。
 - 注意：`GITHUB_TOKEN` 目前用站長的 classic token（scope `public_repo,workflow`）；正式可換 fine-grained token（只限此 repo 的 contents／pull requests）。
+
+## 四之六、v3.15：測驗獨立成章節測驗頁＋書本測驗總覽；每題解析答完才顯示（2026-12-16）
+
+- 閱讀頁：`remarkStripQuizzes` 把 `:::quiz`／`:::exam` 移走；章尾新增「本章測驗」入口卡（小測／大測數、題數、最佳成績）；章首最佳、側欄與本頁目錄加測驗連結。
+- 新頁：章節測驗頁 `/[lang]/books/<book>/<chapter>/quiz/`（一頁到底、chips 跳轉、最佳成績）與書本測驗總覽 `/[lang]/books/<book>/quiz/`（每章最佳分／進度條）；書本頁加「測驗總覽」按鈕。
+- 新模組 `src/lib/quiz.ts`：建置時從章節 Markdown 抽 quiz/exam 區塊，用 unified／remark 管線（＋shiki）渲染；`package.json` 新增 unified／remark-parse／remark-rehype／rehype-stringify／shiki 直接相依。
+- 解析寫法：在該題選項後空一行寫 `> 解析：…`（blockquote → `<blockquote class="quiz-explain" hidden>`，按「核對答案」後只顯示已作答題目的解析；重新作答收起）。現有內容未有解析，待內容 AI 補。
+- 搜尋索引跳過 quiz/exam；sitemap、changelog v3.15、AGENTS.md §4.3／§5／§7、docs/planning.md §28 更新。
+- 驗證：build 447 頁、check-a11y 0 警、validate／check-code／test:worker 通過；Playwright 實測通過。
+- ⚠️ 同時間另一個 session 喺 Desktop repo 寫新書（`javascript-intro`、`spreadsheet-data-analysis`，未追蹤）——commit 要逐個檔案 add，唔好包佢哋。
 
 ## 五、仍待做／注意
 

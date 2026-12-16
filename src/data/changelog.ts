@@ -11,6 +11,46 @@ export interface ChangelogEntry {
 /** 網站更新日誌（最新在前）。 */
 export const changelog: ChangelogEntry[] = [
   {
+    version: 'v3.15',
+    date: '2026-12-16',
+    title: {
+      'zh-hant': '測驗獨立成頁，每題解析答完才顯示',
+      'zh-hans': '测验独立成页，每题解析答完才显示',
+      en: 'Quizzes move to dedicated pages — with explanations shown after you check',
+      ja: 'テストを専用ページに分離し、答え合わせ後に解説を表示',
+    },
+    items: {
+      'zh-hant': [
+        '章節閱讀頁只留內文，不再穿插小測與大測；章尾新增「本章測驗」入口卡，章首、側欄目錄與本頁目錄也加上測驗連結。',
+        '新增章節測驗頁（/books/…/quiz/）：一頁到底作答，可用測驗組標籤跳轉，並顯示每組與整章的最佳成績。',
+        '新增書本測驗總覽（/books/<書>/quiz/）：列出各章小測與大測數量、最佳分與進度條；書本頁加入口按鈕。',
+        '每題可寫「解析」（在該題選項清單後加一段 blockquote）；按「核對答案」後才顯示已作答題目的解析，按「重新作答」會再收起。',
+        '搜尋索引不再收錄測驗區塊；sitemap 加入兩個新頁面。',
+      ],
+      'zh-hans': [
+        '章节阅读页只留正文，不再穿插小测与大测；章尾新增“本章测验”入口卡片，章首、侧栏目录与本页目录也加上测验链接。',
+        '新增章节测验页（/books/…/quiz/）：一页到底作答，可用测验组标签跳转，并显示每组与整章的最佳成绩。',
+        '新增书本测验总览（/books/<书>/quiz/）：列出各章小测与大测数量、最佳分与进度条；书本页加入口按钮。',
+        '每题可写“解析”（在该题选项清单后加一段 blockquote）；按“核对答案”后才显示已作答题目的解析，按“重新作答”会再收起。',
+        '搜索索引不再收录测验区块；sitemap 加入两个新页面。',
+      ],
+      en: [
+        'Chapter reading pages now carry only the text — section quizzes and the chapter exam moved out. A “Chapter quiz” entry card sits at the end of the chapter, with extra links in the header, sidebar and page table of contents.',
+        'New chapter quiz page (/books/…/quiz/): all quizzes and the exam on one page, with jump chips and best scores per quiz and for the whole chapter.',
+        'New book quiz overview (/books/<book>/quiz/) listing each chapter’s quiz count, best score and progress bar, plus an entry button on the book page.',
+        'Each question can include an explanation (a blockquote after its options). Explanations appear only after you press “Check answers”, for the questions you answered, and hide again on “Try again”.',
+        'The search index no longer includes quiz blocks; the sitemap lists the new pages.',
+      ],
+      ja: [
+        '章の本文ページは本文だけになり、小テストと大テストは移動しました。章末に「この章のテスト」への入口カードを置き、章の上部・サイドバー・ページ内目次にもリンクを追加しました。',
+        '章のテストページ（/books/…/quiz/）を新設：すべてのテストを 1 ページにまとめ、テストごとのチップで移動、各テストと章全体のベストスコアを表示します。',
+        '本のテスト一覧（/books/<書>/quiz/）を新設：各章の小テスト・大テストの数、ベストスコア、進捗バーを表示。本のページに入口ボタンを追加しました。',
+        '各問に「解説」を書けるようになりました（選択肢の後に blockquote を追加）。「答え合わせ」を押すと、解答した問題の解説だけが表示され、「もう一度」で再び隠れます。',
+        '検索インデックスはテストのブロックを含めなくなりました。sitemap に新しいページを追加しました。',
+      ],
+    },
+  },
+  {
     version: 'v3.14',
     date: '2026-12-16',
     title: {

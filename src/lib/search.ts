@@ -54,6 +54,7 @@ export function parseChapter(body: string): SearchBlock[] {
   let cur: SearchBlock = { heading: '', level: 'chapter', slug: '', text: [], code: [] };
   let inCode = false;
   let inComment = false;
+  let inQuiz = false;
   let codeBuf: string[] = [];
 
   const flush = () => {
@@ -63,6 +64,11 @@ export function parseChapter(body: string): SearchBlock[] {
   };
 
   for (const raw of lines) {
+    // 測驗（:::quiz / :::exam）已搬到章節測驗頁，唔入搜尋索引（連題目與選項都唔收）。
+    if (inQuiz) {
+      if (raw.trim() === ':::') inQuiz = false;
+      continue;
+    }
     if (inCode) {
       if (raw.startsWith('```')) {
         const code = codeBuf.join('\n').trim();
@@ -85,6 +91,10 @@ export function parseChapter(body: string): SearchBlock[] {
     }
     if (raw.trim().startsWith('<!--')) {
       inComment = !raw.includes('-->');
+      continue;
+    }
+    if (/^:::(?:quiz|exam)(?:\[|\s|$)/.test(raw)) {
+      inQuiz = true;
       continue;
     }
 

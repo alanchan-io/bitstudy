@@ -232,7 +232,9 @@ const uiConfig = {
       const QUIZ_STORE_KEY = 'bitstudy:quiz-results';
 
       function readProgressMeta() {
-        const node = document.getElementById('bs-progress');
+        // 章節閱讀頁用 #bs-progress；章節測驗頁用 #bs-quiz-progress（同一組 key，但唔影響閱讀進度）
+        const node =
+          document.getElementById('bs-progress') || document.getElementById('bs-quiz-progress');
         if (!node) return null;
         try {
           const meta = JSON.parse(node.textContent || '{}');
@@ -243,33 +245,146 @@ const uiConfig = {
       }
 
       function updateChapterQuizSummary() {
-        const el = document.querySelector('[data-chapter-quiz]');
+        const els = document.querySelectorAll('[data-chapter-quiz]');
+        if (!els.length) return;
         const meta = readProgressMeta();
-        if (!el || !meta) return;
+        if (!meta) return;
         const progress = store.get('bitstudy:progress', {});
         const entry = progress && progress[meta.key];
         const quizzes = entry && entry.quizzes;
-        if (!quizzes || typeof quizzes !== 'object') {
-          el.hidden = true;
-          return;
-        }
         let correct = 0;
         let total = 0;
-        Object.keys(quizzes).forEach((k) => {
-          const q = quizzes[k];
-          if (q && Number.isFinite(Number(q.best)) && Number.isFinite(Number(q.total))) {
-            correct += Number(q.best);
-            total += Number(q.total);
-          }
-        });
-        if (!total) {
-          el.hidden = true;
-          return;
+        if (quizzes && typeof quizzes === 'object') {
+          Object.keys(quizzes).forEach((k) => {
+            const q = quizzes[k];
+            if (q && Number.isFinite(Number(q.best)) && Number.isFinite(Number(q.total))) {
+              correct += Number(q.best);
+              total += Number(q.total);
+            }
+          });
         }
-        el.hidden = false;
-        el.textContent = (cfg.quizChapterBest || '{correct} / {total}')
-          .replace('{correct}', String(correct))
-          .replace('{total}', String(total));
+        els.forEach((el) => {
+          if (!total) {
+            el.hidden = true;
+            return;
+          }
+          const textEl = el.querySelector('[data-chapter-quiz-text]') || el;
+          const template =
+            el.getAttribute('data-chapter-quiz') === 'best'
+              ? cfg.quizBest || '{correct} / {total}'
+              : cfg.quizChapterBest || '{correct} / {total}';
+          textEl.textContent = template
+            .replace('{correct}', String(correct))
+            .replace('{total}', String(total));
+          el.hidden = false;
+        });
+      }
+
+      /* 測驗相關 UI：章節測驗頁的 chips／總分、書本測驗總覽的各章最佳分同進度條 */
+      function refreshQuizUI() {
+        updateChapterQuizSummary();
+
+        const savedRaw = store.get(QUIZ_STORE_KEY, {});
+        const saved =
+          savedRaw && typeof savedRaw === 'object' && !Array.isArray(savedRaw) ? savedRaw : {};
+
+        /* 章節測驗頁 */
+        const page = document.querySelector('[data-quiz-page]');
+        if (page) {
+          const key = page.getAttribute('data-quiz-key') || '';
+          const count = Number(page.getAttribute('data-quiz-count')) || 0;
+          let best = 0;
+          let answered = 0;
+          for (let i = 0; i < count; i += 1) {
+            const rec = saved[key + '#' + i];
+            const ok = !!(rec && Number.isFinite(Number(rec.best)));
+            const chip = document.querySelector('[data-quiz-chip="' + i + '"]');
+            if (chip) {
+              const chipBest = chip.querySelector('[data-quiz-chip-best]');
+              if (chipBest) {
+                chipBest.hidden = !ok;
+                chipBest.textContent = ok ? Number(rec.best) + '/' + Number(rec.total || 0) : '';
+              }
+              chip.classList.toggle('is-done', ok);
+            }
+            if (ok) {
+              best += Number(rec.best);
+              answered += 1;
+            }
+          }
+          const total = Number(page.getAttribute('data-quiz-questions')) || 0;
+          const totalEl = page.querySelector('[data-quiz-total]');
+          if (totalEl) {
+            if (answered && total) {
+              totalEl.hidden = false;
+              totalEl.textContent = (cfg.quizBest || '{correct} / {total}')
+                .replace('{correct}', String(best))
+                .replace('{total}', String(total));
+            } else {
+              totalEl.hidden = true;
+            }
+          }
+        }
+
+        /* 書本測驗總覽 */
+        const overview = document.querySelector('[data-quiz-overview]');
+        if (overview) {
+          let doneChapters = 0;
+          let bestAll = 0;
+          let totalAll = 0;
+          let rowCount = 0;
+          overview.querySelectorAll('[data-quiz-row]').forEach((row) => {
+            rowCount += 1;
+            let keys = [];
+            try {
+              keys = JSON.parse(row.getAttribute('data-quiz-keys') || '[]');
+            } catch (e) {
+              keys = [];
+            }
+            if (!Array.isArray(keys)) keys = [];
+            const total = Number(row.getAttribute('data-quiz-questions')) || 0;
+            let best = 0;
+            let done = 0;
+            keys.forEach((k) => {
+              const rec = saved[k];
+              if (rec && Number.isFinite(Number(rec.best))) {
+                best += Number(rec.best);
+                done += 1;
+              }
+            });
+            const rowBest = row.querySelector('[data-quiz-row-best]');
+            const rowBar = row.querySelector('[data-quiz-row-bar]');
+            if (rowBest) {
+              rowBest.hidden = done === 0;
+              rowBest.textContent = done
+                ? (cfg.quizBest || '{correct} / {total}')
+                    .replace('{correct}', String(best))
+                    .replace('{total}', String(total))
+                : '';
+            }
+            if (rowBar) {
+              const pct = total ? Math.min(100, Math.round((best / total) * 100)) : 0;
+              rowBar.style.width = pct + '%';
+            }
+            if (keys.length > 0 && done === keys.length) doneChapters += 1;
+            bestAll += best;
+            totalAll += total;
+          });
+          const doneEl = overview.querySelector('[data-quiz-overview-done]');
+          if (doneEl) {
+            doneEl.textContent = (doneEl.getAttribute('data-msg-done') || '{done} / {total}')
+              .replace('{done}', String(doneChapters))
+              .replace('{total}', String(rowCount));
+          }
+          const totalEl = overview.querySelector('[data-quiz-overview-total]');
+          if (totalEl) {
+            totalEl.textContent = totalAll
+              ? (totalEl.getAttribute('data-msg-best') || '{correct} / {total}')
+                  .replace('{correct}', String(bestAll))
+                  .replace('{total}', String(totalAll))
+              : '';
+          }
+        }
       }
 
       function initQuizzes() {
@@ -303,7 +418,18 @@ const uiConfig = {
               }
             });
 
-            return { ul, inputs, correct };
+            // 解析：在選項清單之後、下一個題目（ul）之前的 blockquote.quiz-explain
+            const explainEls = [];
+            let sib = ul.nextElementSibling;
+            while (
+              sib &&
+              !(sib.tagName === 'UL' && sib.querySelector('input[type="checkbox"]'))
+            ) {
+              if (sib.classList && sib.classList.contains('quiz-explain')) explainEls.push(sib);
+              sib = sib.nextElementSibling;
+            }
+
+            return { ul, inputs, correct, explainEls };
           });
 
           const controls = document.createElement('div');
@@ -348,6 +474,9 @@ const uiConfig = {
               q.ul
                 .querySelectorAll('li')
                 .forEach((li) => li.classList.remove('is-correct', 'is-wrong', 'reveal-correct'));
+              q.explainEls.forEach((el) => {
+                el.hidden = true;
+              });
             });
             result.textContent = '';
             result.removeAttribute('data-state');
@@ -383,6 +512,11 @@ const uiConfig = {
                 if (!li) return;
                 if (i.checked) li.classList.add(i.defaultChecked ? 'is-correct' : 'is-wrong');
                 if (i.defaultChecked && !i.checked) li.classList.add('reveal-correct');
+              });
+
+              // 解析：答完（已作答）的題目才顯示；未作答的保持隱藏
+              q.explainEls.forEach((el) => {
+                el.hidden = chosen.length === 0;
               });
             });
 
@@ -423,7 +557,7 @@ const uiConfig = {
                 ts: Date.now(),
               };
               store.set('bitstudy:progress', all);
-              updateChapterQuizSummary();
+              refreshQuizUI();
             }
             showBest();
           });
@@ -440,7 +574,7 @@ const uiConfig = {
         });
       }
       initQuizzes();
-      updateChapterQuizSummary();
+      refreshQuizUI();
 
       /* ---------- 3c) copy buttons for code blocks ---------- */
       function initCodeCopy() {

@@ -1,0 +1,150 @@
+---
+import BaseLayout from '../../../../../layouts/BaseLayout.astro';
+import { LOCALES, t, type Locale } from '../../../../../i18n/ui';
+import { withBase } from '../../../../../config';
+import {
+  allEntries,
+  splitId,
+  getBookEntry,
+  getChapterEntries,
+  chapterSlug,
+} from '../../../../../lib/content';
+import { getChapterQuizzes } from '../../../../../lib/quiz';
+
+export async function getStaticPaths() {
+  const entries = await allEntries();
+  return entries
+    .filter((e) => splitId(e.id).file !== 'book')
+    .map((e) => {
+      const p = splitId(e.id);
+      return {
+        params: { lang: p.locale, book: p.book, chapter: p.file },
+        props: { entry: e },
+      };
+    });
+}
+
+const lang = Astro.params.lang as Locale;
+const bookSlug = Astro.params.book as string;
+const chapterFile = Astro.params.chapter as string;
+const entry = Astro.props.entry;
+const tr = t(lang);
+
+const bookEntry = await getBookEntry(lang, bookSlug);
+const chapters = await getChapterEntries(lang, bookSlug);
+const idx = chapters.findIndex((c) => splitId(c.id).file === chapterFile);
+const next = idx >= 0 && idx < chapters.length - 1 ? chapters[idx + 1] : undefined;
+
+const quiz = await getChapterQuizzes(entry.body ?? '');
+
+const bookTitle = bookEntry?.data.title ?? bookSlug;
+const chapterTitle = entry.data.title;
+const chapterNumber = idx + 1;
+const quizHeading = tr.quizHeading.replace('{n}', String(chapterNumber));
+const quizMetaText = tr.quizEntryMeta
+  .replace('{quizzes}', String(quiz.quizCount))
+  .replace('{exams}', String(quiz.examCount))
+  .replace('{questions}', String(quiz.questionCount));
+
+const chapterHref = withBase(`/${lang}/books/${bookSlug}/${chapterFile}/`);
+const bookHref = withBase(`/${lang}/books/${bookSlug}/`);
+const quizPath = `/${lang}/books/${bookSlug}/${chapterFile}/quiz/`;
+
+// 讀者在章節頁按「本章測驗」進來：語言切換要對到同一章的測驗頁
+const altLinks = LOCALES.map((l) => ({
+  lang: l,
+  href: withBase(`/${l}/books/${bookSlug}/${chapterFile}/quiz/`),
+}));
+
+// 鍵值與章節閱讀頁相同（進度、最佳成績沿用 bitstudy:quiz-results / bitstudy:progress）；
+// 用獨立的 #bs-quiz-progress（不是 #bs-progress），測驗頁的捲動不會算進章節閱讀進度。
+const progressMeta = {
+  key: `${lang}/${bookSlug}/${chapterFile}`,
+  title: chapterTitle,
+  book: bookTitle,
+  url: chapterHref,
+};
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${quizHeading} · ${chapterTitle}`}
+  description={`${chapterTitle} — ${quizMetaText}`}
+  altLinks={altLinks}
+>
+  <script type="application/json" id="bs-quiz-progress" set:html={JSON.stringify(progressMeta)} />
+
+  <div
+    class="wrap quiz-page"
+    data-quiz-page
+    data-quiz-key={progressMeta.key}
+    data-quiz-count={quiz.blockCount}
+    data-quiz-questions={quiz.questionCount}
+  >
+    <nav class="quiz-breadcrumb" aria-label={tr.bookToc}>
+      <a href={bookHref}>{bookTitle}</a>
+      <span aria-hidden="true">/</span>
+      <a href={chapterHref}>{chapterTitle}</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{tr.quizEntryTitle}</span>
+    </nav>
+
+    <header class="quiz-head">
+      <h1 class="quiz-title">{quizHeading}</h1>
+      <p class="quiz-sub">{chapterTitle}</p>
+      <p class="quiz-lead">{quizMetaText}</p>
+      <p class="quiz-total" data-quiz-total hidden></p>
+    </header>
+
+    {
+      quiz.blockCount > 0 ? (
+        <>
+          <nav class="quiz-chips" aria-label={tr.quizEntryTitle}>
+            {quiz.blocks.map((b, i) => (
+              <a class="quiz-chip" href={`#quiz-block-${i + 1}`} data-quiz-chip={i}>
+                <span class="quiz-chip__title">{b.title}</span>
+                <span class="quiz-chip__best" data-quiz-chip-best hidden />
+              </a>
+            ))}
+          </nav>
+
+          <div class="quiz-blocks">
+            {quiz.blocks.map((b, i) => (
+              <section class="quiz-block" id={`quiz-block-${i + 1}`} data-quiz-block={i}>
+                <Fragment set:html={b.html} />
+              </section>
+            ))}
+          </div>
+        </>
+      ) : (
+        <p class="quiz-empty">{tr.quizEmpty}</p>
+      )
+    }
+
+    <nav class="chapter-nav quiz-nav" aria-label={tr.bookToc}>
+      <a class="chapter-nav__link" href={chapterHref}>
+        <span class="chapter-nav__label">← {tr.quizBackToChapter}</span>
+        <span class="chapter-nav__title">{chapterTitle}</span>
+      </a>
+      {
+        next ? (
+          <a
+            class="chapter-nav__link chapter-nav__link--next"
+            href={withBase(`/${lang}/books/${bookSlug}/${chapterSlug(next)}/quiz/`)}
+          >
+            <span class="chapter-nav__label">{tr.quizNextChapter} →</span>
+            <span class="chapter-nav__title">{next.data.title}</span>
+          </a>
+        ) : (
+          <a
+            class="chapter-nav__link chapter-nav__link--next"
+            href={withBase(`/${lang}/books/${bookSlug}/quiz/`)}
+          >
+            <span class="chapter-nav__label">{tr.quizOverviewTitle} →</span>
+            <span class="chapter-nav__title">{bookTitle}</span>
+          </a>
+        )
+      }
+    </nav>
+  </div>
+</BaseLayout>
