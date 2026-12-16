@@ -13,6 +13,12 @@ const langLinks =
   altLinks && altLinks.length
     ? altLinks
     : LOCALES.map((l) => ({ lang: l, href: `/${l}/` }));
+
+const currentPath = Astro.url.pathname;
+const isActive = (path: string) => {
+  const href = withBase(`/${lang}/${path}`);
+  return currentPath === href || currentPath.startsWith(href);
+};
 ---
 
 <header class="site-header">
@@ -24,12 +30,27 @@ const langLinks =
 
     <nav class="site-nav" aria-label={tr.menuLabel}>
       <a href={withBase(`/${lang}/#tracks`)}>{tr.navTracks}</a>
-      <a href={withBase(`/${lang}/paths/`)}>{tr.navPaths}</a>
-      <a href={withBase(`/${lang}/tools/`)}>{tr.navTools}</a>
-      <a href={withBase(`/${lang}/search/`)}>{tr.navSearch}</a>
-      <a href={withBase(`/${lang}/library/`)}>{tr.navLibrary}</a>
-      <a href={withBase(`/${lang}/account/`)}>{tr.navAccount}</a>
-      <a href={withBase(`/${lang}/about/`)}>{tr.navAbout}</a>
+      <a href={withBase(`/${lang}/books/`)} aria-current={isActive('books/') ? 'page' : undefined}>
+        {tr.navBooks}
+      </a>
+      <a href={withBase(`/${lang}/paths/`)} aria-current={isActive('paths/') ? 'page' : undefined}>
+        {tr.navPaths}
+      </a>
+      <a href={withBase(`/${lang}/tools/`)} aria-current={isActive('tools/') ? 'page' : undefined}>
+        {tr.navTools}
+      </a>
+      <a href={withBase(`/${lang}/search/`)} aria-current={isActive('search/') ? 'page' : undefined}>
+        {tr.navSearch}
+      </a>
+      <a href={withBase(`/${lang}/library/`)} aria-current={isActive('library/') ? 'page' : undefined}>
+        {tr.navLibrary}
+      </a>
+      <a href={withBase(`/${lang}/account/`)} aria-current={isActive('account/') ? 'page' : undefined}>
+        {tr.navAccount}
+      </a>
+      <a href={withBase(`/${lang}/about/`)} aria-current={isActive('about/') ? 'page' : undefined}>
+        {tr.navAbout}
+      </a>
     </nav>
 
     <div class="header-tools">

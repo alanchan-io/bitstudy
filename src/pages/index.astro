@@ -1,6 +1,7 @@
 ---
 // 根路徑：依瀏覽器語言（或上次選擇）導向四語系首頁；沒有 JS 時提供連結。
 import { withBase, BASE } from '../config';
+import '../styles/global.css';
 
 const languages = [
   { label: '繁體中文', href: withBase('/zh-hant/') },
@@ -38,15 +39,19 @@ const languages = [
     </script>
   </head>
   <body>
-    <p>
-      {
-        languages.map((l, i) => (
-          <>
-            {i > 0 && ' · '}
-            <a href={l.href}>{l.label}</a>
-          </>
-        ))
-      }
-    </p>
+    <a class="skip-link" href="#main">跳至主要內容</a>
+    <main id="main" class="wrap" style="padding-block: 2rem">
+      <h1 class="visually-hidden">位元書房 BitStudy</h1>
+      <p>
+        {
+          languages.map((l, i) => (
+            <>
+              {i > 0 && ' · '}
+              <a href={l.href}>{l.label}</a>
+            </>
+          ))
+        }
+      </p>
+    </main>
   </body>
 </html>

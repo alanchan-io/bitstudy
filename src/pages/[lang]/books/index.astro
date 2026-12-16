@@ -1,0 +1,344 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import LevelBadge from '../../../components/LevelBadge.astro';
+import BookCover from '../../../components/BookCover.astro';
+import { withBase } from '../../../config';
+import { LOCALES, altLinks, t, type Locale } from '../../../i18n/ui';
+import { tracks } from '../../../data/tracks';
+import {
+  getBookEntries,
+  getChapterEntries,
+  levelRange,
+  totalMinutes,
+  splitId,
+} from '../../../lib/content';
+
+export async function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Locale;
+const tr = t(lang);
+
+const typeLabels: Record<string, string> = {
+  language: tr.typeLanguage,
+  systems: tr.typeSystems,
+  devdata: tr.typeDevData,
+  security: tr.typeSecurity,
+  ai: tr.typeAi,
+  literacy: tr.typeLiteracy,
+};
+
+const books = await getBookEntries(lang);
+const cards = [];
+for (const b of books) {
+  const slug = splitId(b.id).book;
+  const chapters = await getChapterEntries(lang, slug);
+  const range = levelRange(chapters);
+  const minutes = totalMinutes(chapters);
+  const track = tracks.find((x) => x.id === b.data.track);
+  const type = b.data.type ?? '';
+  cards.push({
+    slug,
+    title: b.data.title,
+    summary: b.data.summary ?? '',
+    cover: b.data.cover,
+    range,
+    count: chapters.length,
+    minutes,
+    type,
+    typeLabel: typeLabels[type] ?? '',
+    track: b.data.track ?? '',
+    trackName: track ? track.name[lang] : b.data.track ?? '',
+    search: [b.data.title, b.data.subtitle ?? '', b.data.summary ?? '', ...(b.data.tags || []), slug]
+      .join(' ')
+      .toLowerCase(),
+  });
+}
+const usedTypes = Object.entries(typeLabels).filter(([id]) => cards.some((c) => c.type === id));
+---
+
+<BaseLayout
+  lang={lang}
+  title={tr.booksTitle}
+  description={tr.booksLead}
+  altLinks={altLinks('/books/')}
+>
+  <div
+    class="wrap books-catalog"
+    id="books-root"
+    data-msg-count={tr.booksCount}
+    data-msg-shown={tr.booksShown}
+    data-msg-read-progress={tr.booksReadProgress}
+    data-msg-read-done={tr.booksReadDone}
+  >
+    <header class="page-head">
+      <h1 class="page-title">{tr.booksTitle}</h1>
+      <p class="page-lead">{tr.booksLead}</p>
+    </header>
+
+    <form class="books-filters" id="books-filters" role="search" novalidate>
+      <label class="books-filter books-filter--grow">
+        <span class="books-filter__label">{tr.booksSearchLabel}</span>
+        <input
+          id="books-search"
+          type="search"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder={tr.booksSearchPlaceholder}
+          aria-keyshortcuts="/"
+        />
+      </label>
+      <label class="books-filter">
+        <span class="books-filter__label">{tr.booksFilterTrack}</span>
+        <select id="books-track">
+          <option value="all">{tr.booksFilterAllTracks}</option>
+          {tracks.map((track) => <option value={track.id}>{track.name[lang]}</option>)}
+        </select>
+      </label>
+      <label class="books-filter">
+        <span class="books-filter__label">{tr.booksFilterType}</span>
+        <select id="books-type">
+          <option value="all">{tr.booksFilterAllTypes}</option>
+          {usedTypes.map(([id, label]) => <option value={id}>{label}</option>)}
+        </select>
+      </label>
+      <label class="books-filter books-filter--narrow">
+        <span class="books-filter__label">{tr.booksFilterLevel}</span>
+        <select id="books-level">
+          <option value="all">{tr.booksFilterAllLevels}</option>
+          {[1, 2, 3, 4].map((lv) => <option value={String(lv)}>L{lv}</option>)}
+        </select>
+      </label>
+      <label class="books-filter">
+        <span class="books-filter__label">{tr.booksStatusLabel}</span>
+        <select id="books-status">
+          <option value="all">{tr.booksStatusAll}</option>
+          <option value="unread">{tr.booksStatusUnread}</option>
+          <option value="reading">{tr.booksStatusReading}</option>
+          <option value="done">{tr.booksStatusDone}</option>
+        </select>
+      </label>
+    </form>
+
+    <p class="books-count" id="books-count" role="status" aria-live="polite">
+      {tr.booksCount.replace('{count}', String(cards.length))}
+    </p>
+    <p class="books-empty" id="books-empty" hidden>{tr.booksEmpty}</p>
+
+    <ul class="book-grid" id="book-grid">
+      {
+        cards.map((card) => (
+          <li
+            class="book-card"
+            data-book={card.slug}
+            data-track={card.track}
+            data-type={card.type}
+            data-min={String(card.range[0])}
+            data-max={String(card.range[1])}
+            data-chapters={String(card.count)}
+            data-search={card.search}
+          >
+            <a
+              class="book-card__cover-link"
+              href={withBase(`/${lang}/books/${card.slug}/`)}
+              tabindex="-1"
+              aria-hidden="true"
+            >
+              <BookCover
+                title={card.title}
+                cover={card.cover}
+                slug={card.slug}
+                className="book-card__cover"
+              />
+            </a>
+            <div class="book-card__body">
+              <div class="book-card__badges">
+                <LevelBadge level={card.range[0]} rangeEnd={card.range[1]} />
+                {card.typeLabel && <span class="book-type-badge">{card.typeLabel}</span>}
+              </div>
+              <h2 class="book-card__title">
+                <a href={withBase(`/${lang}/books/${card.slug}/`)}>{card.title}</a>
+              </h2>
+              {card.summary && <p class="book-card__summary">{card.summary}</p>}
+              <p class="book-card__meta">
+                <span>
+                  {card.count} {tr.chaptersLabel}
+                </span>
+                <span aria-hidden="true">·</span>
+                <span>
+                  {card.minutes} {tr.minutesShort}
+                </span>
+                {card.trackName && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span>{card.trackName}</span>
+                  </>
+                )}
+              </p>
+              <p class="book-card__progress" data-book-progress hidden />
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</BaseLayout>
+
+<script>
+  (function () {
+    const root = document.getElementById('books-root');
+    if (!root) return;
+    const grid = document.getElementById('book-grid');
+    if (!grid) return;
+    const cards = Array.from(grid.querySelectorAll('.book-card'));
+    const search = document.getElementById('books-search');
+    const trackSel = document.getElementById('books-track');
+    const typeSel = document.getElementById('books-type');
+    const levelSel = document.getElementById('books-level');
+    const statusSel = document.getElementById('books-status');
+    const countEl = document.getElementById('books-count');
+    const emptyEl = document.getElementById('books-empty');
+    const tplCount = root.getAttribute('data-msg-count') || '{count}';
+    const tplShown = root.getAttribute('data-msg-shown') || '{shown} / {count}';
+    const tplProgress = root.getAttribute('data-msg-read-progress') || '{done} / {total}';
+    const msgDone = root.getAttribute('data-msg-read-done') || '';
+    const total = cards.length;
+
+    let progress = {};
+    try {
+      progress = JSON.parse(localStorage.getItem('bitstudy:progress') || '{}') || {};
+    } catch (e) {}
+
+    cards.forEach((card) => {
+      const slug = card.getAttribute('data-book') || '';
+      const chapters = Number(card.getAttribute('data-chapters')) || 0;
+      let seen = false;
+      let done = 0;
+      Object.keys(progress).forEach((key) => {
+        const parts = key.split('/');
+        if (parts.length < 3 || parts[parts.length - 2] !== slug) return;
+        const entry = progress[key];
+        if (!entry || typeof entry !== 'object') return;
+        seen = true;
+        if (Number(entry.pct) >= 90) done += 1;
+      });
+      let status = 'unread';
+      if (seen) status = chapters > 0 && done >= chapters ? 'done' : 'reading';
+      card.setAttribute('data-read-status', status);
+      const progEl = card.querySelector('[data-book-progress]');
+      if (progEl) {
+        if (!seen) {
+          progEl.hidden = true;
+        } else {
+          progEl.hidden = false;
+          progEl.textContent =
+            status === 'done'
+              ? msgDone
+              : tplProgress.replace('{done}', String(done)).replace('{total}', String(chapters));
+          progEl.dataset.state = status;
+        }
+      }
+    });
+
+    function syncUrl(terms) {
+      try {
+        const url = new URL(window.location.href);
+        const q = search.value.trim();
+        if (q) url.searchParams.set('q', q);
+        else url.searchParams.delete('q');
+        const map = [
+          ['track', trackSel.value],
+          ['type', typeSel.value],
+          ['level', levelSel.value],
+          ['status', statusSel.value],
+        ];
+        map.forEach(([key, value]) => {
+          if (value && value !== 'all') url.searchParams.set(key, value);
+          else url.searchParams.delete(key);
+        });
+        window.history.replaceState(null, '', url.toString());
+      } catch (e) {}
+    }
+
+    function apply() {
+      const terms = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      const track = trackSel.value;
+      const type = typeSel.value;
+      const level = levelSel.value;
+      const status = statusSel.value;
+      let shown = 0;
+      cards.forEach((card) => {
+        let ok = true;
+        if (track !== 'all' && card.getAttribute('data-track') !== track) ok = false;
+        if (ok && type !== 'all' && card.getAttribute('data-type') !== type) ok = false;
+        if (ok && level !== 'all') {
+          const lv = Number(level);
+          const min = Number(card.getAttribute('data-min'));
+          const max = Number(card.getAttribute('data-max'));
+          if (!(lv >= min && lv <= max)) ok = false;
+        }
+        if (ok && status !== 'all' && card.getAttribute('data-read-status') !== status) ok = false;
+        if (ok && terms.length) {
+          const hay = card.getAttribute('data-search') || '';
+          if (!terms.every((t) => hay.includes(t))) ok = false;
+        }
+        card.hidden = !ok;
+        if (ok) shown += 1;
+      });
+      countEl.textContent = (shown === total ? tplCount : tplShown)
+        .replace('{shown}', String(shown))
+        .replace('{count}', String(total));
+      emptyEl.hidden = shown > 0;
+      syncUrl(terms);
+    }
+
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const q = params.get('q') || '';
+      if (q) search.value = q;
+      const setIfExists = (sel, value) => {
+        if (!value) return;
+        const exists = Array.from(sel.options).some((o) => o.value === value);
+        if (exists) sel.value = value;
+      };
+      setIfExists(trackSel, params.get('track') || '');
+      setIfExists(typeSel, params.get('type') || '');
+      setIfExists(levelSel, params.get('level') || '');
+      setIfExists(statusSel, params.get('status') || '');
+    } catch (e) {}
+
+    search.addEventListener('input', apply);
+    trackSel.addEventListener('change', apply);
+    typeSel.addEventListener('change', apply);
+    levelSel.addEventListener('change', apply);
+    statusSel.addEventListener('change', apply);
+
+    const form = document.getElementById('books-filters');
+    if (form) {
+      form.addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        apply();
+      });
+    }
+
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      const target = ev.target;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      ev.preventDefault();
+      search.focus();
+      search.select();
+    });
+
+    apply();
+  })();
+</script>

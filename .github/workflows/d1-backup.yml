@@ -1,0 +1,59 @@
+name: D1 weekly backup
+
+on:
+  schedule:
+    - cron: '0 3 * * 1' # 每週一 03:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check Cloudflare credentials
+        id: creds
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::warning::CLOUDFLARE_API_TOKEN 或 CLOUDFLARE_ACCOUNT_ID 尚未設定，略過本次 D1 備份。設定方式見 docs/optional-login.md。"
+            echo "skip=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=0" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Export D1 database
+        if: steps.creds.outputs.skip == '0'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx --yes wrangler@4.173.1 d1 export bitstudy-db --remote --skip-confirmation --output=backup.sql
+          ls -lh backup.sql
+          sha256sum backup.sql | tee backup.sha256
+      - name: Write summary
+        if: steps.creds.outputs.skip == '0'
+        run: |
+          {
+            echo "### D1 backup"
+            echo "- Database: \`bitstudy-db\`"
+            echo "- Size: $(wc -c < backup.sql) bytes"
+            echo "- SHA-256: \`$(cut -d' ' -f1 backup.sha256)\`"
+            echo "- 下載本 workflow 的 artifact 可取得 \`backup.sql\`（保留 90 天）。"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload backup artifact
+        if: steps.creds.outputs.skip == '0'
+        uses: actions/upload-artifact@v4
+        with:
+          name: bitstudy-d1-backup-${{ github.run_number }}
+          path: |
+            backup.sql
+            backup.sha256
+          retention-days: 90
+          if-no-files-found: error

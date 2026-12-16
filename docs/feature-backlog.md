@@ -1,39 +1,33 @@
 # 功能待辦與完成紀錄（給功能 AI／下一位開發者）
 
-> 2026-12-16 建立、同日更新。此檔只列「網站功能」，教材撰寫規劃見 `docs/book-plan.md`、`docs/next-book-plan.md`。
+> 2026-12-16 建立、同日更新（v3.7 功能批次）。此檔只列「網站功能」，教材撰寫規劃見 `docs/book-plan.md`、`docs/next-book-plan.md`。
 > 動手前先取得使用者同意，並遵守 `AGENTS.md` 的先本地驗證→commit→push→部署流程。
 
-## 已實作（2026-12-16 功能批次）
+## 已實作（2026-12-16 第二批，v3.7）
 
-| 項目 | 內容 |
-| --- | --- |
-| 隱私權政策頁 | `/[lang]/privacy/`（四語，`src/data/privacy.ts`＋`src/pages/[lang]/privacy.astro`）；頁尾連結 |
-| 書本先修／版本資訊 | `prereq` slug 轉本地化書名連結；schema 可選 `reviewedAt`、`appliesTo`（YAML 日期自動轉字串）；Python 兩書已填 |
-| 學習路徑進度 | `/[lang]/paths/` 每步 checkbox、localStorage `bitstudy:paths-progress`、進度條與百分比、重設按鈕 |
-| 寫書工具 | `scripts/new-book.mjs`（四語 book.md 骨架、`--dry-run`）；`scripts/content-report.py`（各書四語章數／分鐘／字數與不一致警告） |
-| 後台回饋分頁／篩選／CSV | `GET /api/admin/overview` 支援 `limit`（1–200）、`offset`、`status`、`q` 與 `feedbackMeta`；`GET /api/admin/feedback-export`（CSV 含 BOM、≤5000 筆）；後台每頁 20 筆、上一頁／下一頁、250ms debounce 搜尋、匯出按鈕 |
-| SEO | `src/pages/sitemap.xml.ts`、`src/pages/robots.txt.ts`；`BaseLayout` 可選 `jsonLd` prop；`WebSite`／`Book`／`LearningResource` JSON-LD |
-| 健康檢查 | `.github/workflows/health-check.yml`（每 6 小時檢查主站 `/api/health`、搜尋頁、鏡像首頁與鏡像搜尋索引；失敗由 GitHub 通知擁有者） |
-| 安全標頭 | `public/_headers`（Cloudflare 靜態資產實際套用）＋ Worker `withSecurityHeaders` 備援：`X-Content-Type-Options`、`Referrer-Policy`、`X-Frame-Options`、`Permissions-Policy`、HSTS；已線上 curl 驗證 |
-| 教材類型標籤 | schema 可選 `type`（language／systems／devdata／security／ai／literacy）；Python 兩書 `language`；搜尋索引加 `ty`；搜尋頁「教材類型」下拉（`?subject=`） |
+| # | 項目 | 內容摘要 |
+| --- | --- | --- |
+| 1 | 內容品質 CI＋寫書工具 | `scripts/check-content.py`（書本 metadata、track／type、cover 存在、prereq 有效、四語章節檔名一致、`ui.ts` key／placeholder 一致、dunder、md 內鏈）、`scripts/check-code.py`（Python ast／JSON 語法，1704 區塊）、`scripts/check-links.mjs`（建置後 href＋#id）、`scripts/new-chapter.mjs`、升級 `new-book.mjs`／`content-report.py`；`.github/workflows/ci.yml`；修掉 zh-hans 缺 9 個 key（原本 fallback 繁中） |
+| 2 | 可擴展搜尋 | manifest `/<lang>/search-index.json` ＋每書分片 `/<lang>/search-index/<book>.json`；搜尋頁首次只載 manifest，按類型篩選後以 6 並行載入分片並快取、顯示進度、失敗部分提示、結果按書分組（書名＋類型＋筆數）、`/` 聚焦、↑↓ 移動；共用解析 `src/lib/search.ts` |
+| 3 | 互動測驗成績 | 每題組最佳成績存 `bitstudy:quiz-results` 並寫入章節進度 `quizzes`（可同步 D1）；題組顯示最佳成績、章節頁顯示章內測驗最佳；閱讀進度存檔保留 quizzes |
+| 4 | Worker 測試 | `scripts/test-worker.mjs`（`node:test`＋`node:sqlite` D1 mock＋Resend mock），9 個測試涵蓋 auth／OTP／sync／feedback／presence／admin 分頁篩選 CSV／使用者管理／限流；`npm run test:worker`；修正 presence `//` 與 sync 空 key |
+| 5 | D1 備份 | `.github/workflows/d1-backup.yml`（每週一 03:00 UTC＋手動；需 repo secrets `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`；缺 secrets 時 warning 並略過；`wrangler d1 export`、sha256、artifact 保留 90 天） |
+| 6 | 無障礙巡檢 | `scripts/check-a11y.mjs`（174 頁、0 錯 0 警告）：html lang／skip-link／main#main／唯一 h1／img alt／表單 label／按鈕連結名稱／重複 id／dialog 名稱／tabindex；修正 root／admin skip-link、Header `aria-current`、dialog `aria-describedby`＋焦點返回、全域 `[hidden]{display:none!important}`（修復 hidden 按鈕仍顯示） |
+| 7 | 術語字典 | `/[lang]/glossary/`：建置時解析所有 `:::key` 名詞卡（每語 150 個術語），書本 chips、關鍵字搜尋（`/`、`?q=`）、書本篩選、出處連結；頁尾與 sitemap 加入 |
+| 8 | 先修依賴圖 | 書本頁「讀完可以接著讀」；`/[lang]/paths/` 新增「書本先修關係」；`check-content.py` 驗證 prereq 存在／非自己 |
+| 9 | CSP | `scripts/postbuild-headers.mjs` 掃描 dist 內聯可執行 script 計算 sha256，寫入 `dist/_headers` 的 `Content-Security-Policy`（7 個 hash）；`npm run build` 自動執行 |
+| 10 | Email OTP 準備 | `/api/health` 加 `features.emailLogin`；OTP 全流程測試覆蓋；**仍待使用者提供 Resend API key＋寄件者** |
+| 11 | 後台使用者管理＋審計 | `migrations/0004_admin_audit.sql`（`audit_log`）；`GET /api/admin/users`、`POST /api/admin/user-action`（suspend／activate／promote／demote、不可改自己、保護 admin-local、停權即刪 sessions、寫審計）、`GET /api/admin/audit`；後台使用者篩選／分頁／操作按鈕＋操作紀錄卡片 |
+| 12 | 82 本書規模化 | `src/lib/plan.ts` 解析 `book-plan.md` §4；`BookCover.astro` 自動文字封面；新書庫目錄 `/[lang]/books/`（搜尋、方向／類型／等級／閱讀狀態篩選、URL 同步）；首頁只列前 4 本＋連結；方向頁統計與規劃中書目；Header 加「書庫」 |
+| 13 | 閱讀體驗 | 程式碼複製按鈕（`.code-copy`）、字體大小 A−／A／A+（`bitstudy:fontsize`）、書本頁「繼續閱讀」＋目錄已讀標記、列印樣式（白底黑字、隱藏介面） |
 
-## 仍待辦
+## 仍待辦（需要使用者提供或決定）
 
-### P1（高價值）
-1. **Worker 自動化測試放入 repo**：`scripts/test-worker.mjs` 以 Node 模擬 D1，覆蓋 auth／sync／feedback／presence／admin（含新分頁、篩選、CSV）與限流；納入 `package.json` script 與 CI。
-2. **D1 定期備份**：GitHub Actions 每週 `wrangler d1 export` 上傳 artifact（需先取得使用者同意把 Cloudflare API token 放 GitHub Secrets）。
+1. **Email OTP 啟用**：`wrangler secret put RESEND_API_KEY`＋ `wrangler.jsonc` 的 `MAIL_FROM`（已驗證網域）；完成後線上測試登入並更新帳號頁文案。
+2. **D1 備份啟用**：在 GitHub repo Secrets 加 `CLOUDFLARE_API_TOKEN`（D1 讀寫）與 `CLOUDFLARE_ACCOUNT_ID`（`4be33144d35bc6fddd51f4bd86bce426`），手動 dispatch `D1 weekly backup` 驗證。
+3. **正式 D1 遷移**：部署 v3.7 前先執行 `npx wrangler d1 execute bitstudy-db --remote --file=migrations/0004_admin_audit.sql`。
+4. **可選**：Resend／Turnstile／OAuth、線上編輯書（GitHub commit）、即時按讚（Durable Objects）、推薦系統、PWA／離線閱讀、RSS／更新日誌、搜尋同義詞、後台回饋回覆、完整 Lighthouse／axe 瀏覽器巡檢。
 
-### P2（中長期）
-3. **使用者停權／角色管理 API＋後台按鈕**：Worker 的 `currentUser` 已擋 `suspended`，但尚無後台切換 API；需使用者明確要求再做，並防止誤鎖站長自己。
-4. **Email OTP 啟用**（等 Resend API key）：`wrangler secret put RESEND_API_KEY`、設定正式 `MAIL_FROM` 網域、驗證 request-code／verify／login、更新帳號頁四語文案。
-5. **無障礙／效能完整巡檢**：Lighthouse、鍵盤操作、dialog focus trap、色彩對比、列印樣式。
-6. **搜尋增強**：類型標籤同時顯示在書本頁／方向頁；搜尋結果按書／章分組、同義詞或別名表、零結果建議。
-7. **後台使用者搜尋／分頁**（目前仍固定最近 50 筆）。
+## 已實作（2026-12-16 第一批，v3.6）
 
-### P3（可選長期）
-- 術語字典頁 `/[lang]/glossary/`（彙整 `:::key` 名詞卡）。
-- 首頁／書架對 82 本書的規模化：方向頁分組／篩選、每本書封面 `public/covers/*.svg`、最後更新時間。
-- 內容更新 RSS、公開更新日誌、PWA／離線閱讀。
-- 即時按讚／推薦系統（Durable Objects 或額外額度，先評估免費額度，暫不建議）。
-- 內容檢查工具：四語 `ui.ts` key 缺漏自動檢查、缺封面／四語字數落差警告、build 時提醒 draft 書。
-- 隱私政策／AI 內容聲明頁的無障礙與翻譯校對。
+隱私權政策頁、書本先修連結與版本／審閱資訊、學習路徑進度、寫書工具、後台回饋分頁篩選／CSV、SEO（sitemap／robots／JSON-LD）、健康檢查 workflow、安全標頭、教材類型標籤與搜尋篩選。詳見 `docs/planning.md` §16。

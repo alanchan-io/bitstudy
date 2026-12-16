@@ -21,7 +21,7 @@
 
 | 方法 | 路徑 | 說明 |
 | --- | --- | --- |
-| GET | `/api/health` | 健康檢查 |
+| GET | `/api/health` | 健康檢查：`{ok, time, version, features:{emailLogin}}`（`emailLogin` 表示是否已設定 `RESEND_API_KEY`） |
 | POST | `/api/auth/request-code` | `{email}` → 寄 6 位數驗證碼（10 分鐘有效） |
 | POST | `/api/auth/verify` | `{email, code}` → 成功時設定 HttpOnly cookie `bs_session`（30 天） |
 | POST | `/api/auth/logout` | 刪除 session、清除 cookie |
@@ -34,6 +34,9 @@
 | GET | `/api/admin/overview` | 後台資料（需 admin）：在線人數、在線頁面、註冊數、使用者清單（最近 50 筆）；回饋清單支援查詢參數 `limit`（1–200，預設 100）、`offset`（預設 0）、`status`（`new`／`reviewed`／`resolved`／`spam`）、`q`（比對章節／內容／聯絡方式／編號），另回傳 `feedbackMeta {total, limit, offset, status, q}` |
 | GET | `/api/admin/feedback-export` | 匯出回饋 CSV（需 admin，`text/csv; charset=utf-8` 含 BOM）：支援與 overview 相同的 `status`、`q` 篩選，最多 5000 筆；欄位 id／created_at／status／kind／chapter／message／contact；檔名 `bitstudy-feedback-YYYY-MM-DD.csv` |
 | POST | `/api/admin/feedback-status` | 更新回饋狀態（需 admin）：`{id, status}`，status 為 `new`／`reviewed`／`resolved`／`spam` |
+| GET | `/api/admin/users` | 使用者清單（需 admin）：`limit`（1–200，預設 50）、`offset`、`q`（名稱／email 提示／ID）、`status`（`active`／`pending`／`suspended`）、`role`（`user`／`admin`）；回 `{users:[{id,displayName,emailHint,role,status,createdAt,lastLoginAt}], meta:{total,limit,offset,q,status,role}}` |
+| POST | `/api/admin/user-action` | 使用者操作（需 admin）：`{id, action}`，action 為 `suspend`／`activate`／`promote`／`demote`；不可改自己（`cannot_modify_self`）、`admin-local` 不可停權或降級（`protected_user`）、無變化回 `changed:false` 不寫審計；停權會同時刪除該使用者所有 session；每次變更寫入 `audit_log`（`user.suspend` 等、detail 為 `{from,to}`） |
+| GET | `/api/admin/audit` | 操作紀錄（需 admin）：`limit`（1–200，預設 50）、`offset`；回 `{entries:[{id,actor_id,actor_name,action,target_type,target_id,target_name,detail,created_at}], meta:{total,limit,offset}}` |
 
 ### 匿名回饋（`POST /api/feedback`，2026-12-15 新增）
 
@@ -56,10 +59,10 @@
 - 登入：在後台輸入 `ADMIN_TOKEN`；`POST /api/admin/login` 以 SHA-256 比對、設定 HttpOnly cookie（12 小時），並建立／更新 `users` 表內 `admin-local` 帳號（role `admin`）。
 - 儀表板：每 20 秒自動更新在線人數、線上頁面前 10 名、註冊用戶數、近 24 小時新註冊、待處理／總回饋數。
 - 回饋管理：伺服器端分頁（每頁 20 筆，上一頁／下一頁）、狀態篩選、關鍵字搜尋（章節／內容／聯絡方式／編號，250ms debounce）、顯示「顯示 X–Y / 共 Z 筆」、逐則更改狀態、逐則複製、匯出目前篩選條件的 CSV。
-- 使用者：顯示最近 50 筆（名稱、電子郵件提示、角色、狀態、建立與最近登入時間）。
+- 使用者管理：伺服器端分頁（每頁 20 筆）、關鍵字搜尋、角色／狀態篩選；每列可停權／恢復、設為站長／取消站長（`window.confirm` 確認；`admin-local` 顯示「站長本人（受保護）」、自己顯示「目前登入」）；另設「操作紀錄」卡片顯示審計紀錄（每頁 20 筆）。
 - 未登入回 `401 unauthorized`；非 admin 帳號回 `403 forbidden`；未設定 `ADMIN_TOKEN` 時登入回 `503 admin_not_configured`。
 - 靜態鏡像（`PUBLIC_NO_API=1`）沒有後台 API，`/admin/` 只顯示提示。
-- 靜態資源安全標頭：`public/_headers`（複製到 `dist/_headers`，Cloudflare Workers 靜態資產會套用）：`X-Content-Type-Options: nosniff`、`Referrer-Policy: strict-origin-when-cross-origin`、`X-Frame-Options: DENY`、`Permissions-Policy` 關閉相機／麥克風／定位、`Strict-Transport-Security: max-age=31536000`。`worker/index.js` 的 `withSecurityHeaders()` 保留作為走 Worker 的備援（Cloudflare 靜態資產預設直接由邊緣提供，不經 Worker）。GitHub Pages 鏡像不支援 `_headers`。
+- 靜態資源安全標頭：`npm run build` 會執行 `scripts/postbuild-headers.mjs`：掃描 dist HTML 的可執行內聯 script（含 Astro 的內聯 module script）計算 sha256 hash，輸出 `dist/_headers`，包含 `X-Content-Type-Options: nosniff`、`Referrer-Policy: strict-origin-when-cross-origin`、`X-Frame-Options: DENY`、`Permissions-Policy` 關閉相機／麥克風／定位、`Strict-Transport-Security: max-age=31536000` 與 `Content-Security-Policy`（`default-src 'self'; script-src 'self' + 各 sha256; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests`）。若直接跑 `astro build`，要補跑 `node scripts/postbuild-headers.mjs`。`worker/index.js` 的 `withSecurityHeaders()` 保留作為走 Worker 的備援（Cloudflare 靜態資產預設直接由邊緣提供，不經 Worker，實際套用的是 `_headers`）。GitHub Pages 鏡像不支援 `_headers`。
 
 - Email 正規化：小寫、去掉 `+別名`；Gmail 另外去掉點號並把 `googlemail.com` 視為 `gmail.com`。
 - 只存 `email_hash`（SHA-256）與 `email_hint`（`a***@example.com`），不存原始 email。
@@ -96,10 +99,10 @@
 # 1) 建 D1（會印出 database_id，填進 wrangler.jsonc 的 d1_databases[0].database_id）
 npx wrangler d1 create bitstudy-db
 
-# 2) 建表（遠端；0001 已包含 feedback 與 presence，舊資料庫可單獨執行 0002／0003）
+# 2) 建表（遠端；0001 已包含全部表，舊資料庫可單獨執行 0002／0003／0004）
 npx wrangler d1 execute bitstudy-db --remote --file=migrations/0001_init.sql
-npx wrangler d1 execute bitstudy-db --remote --file=migrations/0002_feedback.sql
-npx wrangler d1 execute bitstudy-db --remote --file=migrations/0003_presence.sql
+# 舊資料庫升級（新庫可略過）：
+npx wrangler d1 execute bitstudy-db --remote --file=migrations/0004_admin_audit.sql
 
 # 2b) 設定站長後台金鑰（建議同時設定 AUTH_PEPPER）
 npx wrangler secret put ADMIN_TOKEN
@@ -132,9 +135,24 @@ npx wrangler dev            # http://localhost:8787 （未設 RESEND_API_KEY 時
 - 按讚／收藏／閱讀進度變動時：800ms debounce 後 `PUT /api/sync` 上傳整份狀態。
 - 登出：`POST /api/auth/logout`，清除 `localStorage["bitstudy:auth"]` 與 `sessionStorage` 旗標。
 
+## D1 備份與還原
+
+- 自動備份：`.github/workflows/d1-backup.yml`（每週一 03:00 UTC＋手動 `workflow_dispatch`）。需在 GitHub repo → Settings → Secrets and variables → Actions 設定：
+  - `CLOUDFLARE_API_TOKEN`：Cloudflare API token，權限包含帳號的 **D1 Edit／Read**（唯讀即可備份，但 wrangler 需要 Account 讀取權限）。
+  - `CLOUDFLARE_ACCOUNT_ID`：`4be33144d35bc6fddd51f4bd86bce426`。
+  - 缺少時 workflow 會 warning 並略過（不會失敗）。執行後在該次 workflow 的 Artifacts 下載 `bitstudy-d1-backup-<run>.sql`（保留 90 天）＋ `.sha256`。
+- 手動備份（本機已登入時）：`npx wrangler d1 export bitstudy-db --remote --skip-confirmation --output=backup.sql`
+- 還原：`npx wrangler d1 execute bitstudy-db --remote --file=backup.sql`（會重建表；建議先備份現有資料，且注意 D1 遠端匯入大小限制）。
+
+## 本地測試與 CI
+
+- `npm run test:worker`：`scripts/test-worker.mjs`（Node 22.5+ 的 `node:sqlite` 模擬 D1，不連網；包含 auth／sync／feedback／presence／admin／使用者管理）。
+- `npm run check:content`：validate-content／validate-translations／check-content／check-code。
+- 建置後：`npm run check:links`（內部連結＋錨點）、`npm run check:a11y`（靜態無障礙）；`.github/workflows/ci.yml` 會全部執行。
+
 ## 還沒做（後續）
 
-- 後台擴充：並排 diff、線上編輯書（規劃 §10.2、§10.4）、使用者管理操作（停權／改角色）。
+- 後台擴充：並排 diff、線上編輯書（規劃 §10.2、§10.4）、回饋回覆、刪除回饋等。
 - 防多帳號的完整四層（目前只做了：email 正規化、OTP、基本限流；`signup_events` 已開始記錄 IP 雜湊）。
 - Turnstile 人機驗證、Google／GitHub OAuth。
 - 即時按讚（Durable Objects）。在線人數目前以 D1 心跳（5 分鐘窗）實作，已顯示於 `/admin/`。

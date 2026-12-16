@@ -40,6 +40,11 @@ const uiConfig = {
   quizRetry: tr.quizRetry,
   quizScore: tr.quizScore,
   quizUnanswered: tr.quizUnanswered,
+  quizBest: tr.quizBest,
+  quizChapterBest: tr.quizChapterBest,
+  copyCode: tr.copyCode,
+  copiedCode: tr.copiedCode,
+  copyFailed: tr.copyFailed,
   themeToLight: tr.themeToLight,
   themeToDark: tr.themeToDark,
   toastDismiss: tr.toastDismiss,
@@ -152,6 +157,33 @@ const uiConfig = {
         });
       });
 
+      /* ---------- 1b) reading font size ---------- */
+      const FONT_KEY = 'bitstudy:fontsize';
+      function syncFontButtons() {
+        const current = root.dataset.fontsize || 'md';
+        document.querySelectorAll('[data-font-step]').forEach((btn) => {
+          btn.setAttribute('aria-pressed', btn.dataset.fontStep === current ? 'true' : 'false');
+        });
+      }
+      try {
+        const savedFont = localStorage.getItem(FONT_KEY);
+        root.dataset.fontsize =
+          savedFont === 'sm' || savedFont === 'md' || savedFont === 'lg' ? savedFont : 'md';
+      } catch (e) {
+        root.dataset.fontsize = 'md';
+      }
+      syncFontButtons();
+      document.querySelectorAll('[data-font-step]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.fontStep || 'md';
+          root.dataset.fontsize = next;
+          try {
+            localStorage.setItem(FONT_KEY, next);
+          } catch (e) {}
+          syncFontButtons();
+        });
+      });
+
       /* ---------- 2) remember language + close menu on outside click ---------- */
       document.querySelectorAll('a[data-lang-link]').forEach((a) => {
         a.addEventListener('click', () => {
@@ -168,12 +200,63 @@ const uiConfig = {
       });
 
       /* ---------- 3) quiz / exam ---------- */
+      const QUIZ_STORE_KEY = 'bitstudy:quiz-results';
+
+      function readProgressMeta() {
+        const node = document.getElementById('bs-progress');
+        if (!node) return null;
+        try {
+          const meta = JSON.parse(node.textContent || '{}');
+          return meta && meta.key ? meta : null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function updateChapterQuizSummary() {
+        const el = document.querySelector('[data-chapter-quiz]');
+        const meta = readProgressMeta();
+        if (!el || !meta) return;
+        const progress = store.get('bitstudy:progress', {});
+        const entry = progress && progress[meta.key];
+        const quizzes = entry && entry.quizzes;
+        if (!quizzes || typeof quizzes !== 'object') {
+          el.hidden = true;
+          return;
+        }
+        let correct = 0;
+        let total = 0;
+        Object.keys(quizzes).forEach((k) => {
+          const q = quizzes[k];
+          if (q && Number.isFinite(Number(q.best)) && Number.isFinite(Number(q.total))) {
+            correct += Number(q.best);
+            total += Number(q.total);
+          }
+        });
+        if (!total) {
+          el.hidden = true;
+          return;
+        }
+        el.hidden = false;
+        el.textContent = (cfg.quizChapterBest || '{correct} / {total}')
+          .replace('{correct}', String(correct))
+          .replace('{total}', String(total));
+      }
+
       function initQuizzes() {
-        document.querySelectorAll('.callout--quiz, .callout--exam').forEach((box) => {
+        const progressMeta = readProgressMeta();
+        const progressKey = progressMeta ? progressMeta.key : '';
+        const boxes = document.querySelectorAll('.callout--quiz, .callout--exam');
+
+        boxes.forEach((box, boxIndex) => {
           const lists = Array.from(box.querySelectorAll('ul')).filter((ul) =>
             ul.querySelector('input[type="checkbox"]')
           );
           if (!lists.length) return;
+
+          const quizKey = (progressKey || location.pathname) + '#' + boxIndex;
+          let saved = store.get(QUIZ_STORE_KEY, {});
+          if (!saved || typeof saved !== 'object' || Array.isArray(saved)) saved = {};
 
           const questions = lists.map((ul) => {
             const inputs = Array.from(ul.querySelectorAll('input[type="checkbox"]'));
@@ -213,7 +296,22 @@ const uiConfig = {
           result.setAttribute('role', 'status');
           result.setAttribute('aria-live', 'polite');
 
-          controls.append(checkBtn, retryBtn, result);
+          const bestEl = document.createElement('span');
+          bestEl.className = 'quiz-best';
+
+          const showBest = () => {
+            const rec = saved[quizKey];
+            if (rec && typeof rec === 'object' && Number.isFinite(Number(rec.best))) {
+              bestEl.textContent = (cfg.quizBest || '{correct} / {total}')
+                .replace('{correct}', String(rec.best))
+                .replace('{total}', String(rec.total || questions.length));
+            } else {
+              bestEl.textContent = '';
+            }
+          };
+          showBest();
+
+          controls.append(checkBtn, retryBtn, result, bestEl);
           box.append(controls);
 
           function clearMarks() {
@@ -270,6 +368,36 @@ const uiConfig = {
               .replace('{total}', String(questions.length));
             result.removeAttribute('data-state');
             retryBtn.hidden = false;
+
+            /* 儲存最佳成績（本機）並寫入章節閱讀進度（可選同步） */
+            const rec = saved[quizKey];
+            if (!rec || correctCount >= Number(rec.best || 0)) {
+              saved[quizKey] = { best: correctCount, total: questions.length, ts: Date.now() };
+            } else if (rec) {
+              rec.total = questions.length;
+            }
+            store.set(QUIZ_STORE_KEY, saved);
+            if (progressKey) {
+              const all = store.get('bitstudy:progress', {});
+              const entry = all[progressKey] && typeof all[progressKey] === 'object' ? all[progressKey] : {};
+              const quizzes =
+                entry.quizzes && typeof entry.quizzes === 'object' ? { ...entry.quizzes } : {};
+              const prevRec = quizzes[boxIndex];
+              if (!prevRec || correctCount >= Number(prevRec.best || 0)) {
+                quizzes[boxIndex] = { best: correctCount, total: questions.length, ts: Date.now() };
+              }
+              all[progressKey] = {
+                ...(progressMeta || {}),
+                ...entry,
+                quizzes,
+                pct: Number(entry.pct) || 0,
+                ts: Date.now(),
+              };
+              store.set('bitstudy:progress', all);
+              scheduleSync();
+              updateChapterQuizSummary();
+            }
+            showBest();
           });
 
           retryBtn.addEventListener('click', () => {
@@ -284,6 +412,55 @@ const uiConfig = {
         });
       }
       initQuizzes();
+      updateChapterQuizSummary();
+
+      /* ---------- 3c) copy buttons for code blocks ---------- */
+      function initCodeCopy() {
+        document.querySelectorAll('.prose pre').forEach((pre) => {
+          const code = pre.querySelector('code');
+          if (!code || pre.querySelector('.code-copy')) return;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'code-copy';
+          btn.textContent = cfg.copyCode || 'Copy';
+          let resetTimer = 0;
+          const flash = (text) => {
+            btn.textContent = text;
+            window.clearTimeout(resetTimer);
+            resetTimer = window.setTimeout(() => {
+              btn.textContent = cfg.copyCode || 'Copy';
+            }, 1600);
+          };
+          btn.addEventListener('click', async () => {
+            const text = code.innerText;
+            let ok = false;
+            try {
+              if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(text);
+                ok = true;
+              }
+            } catch (e) {}
+            if (!ok) {
+              try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.append(ta);
+                ta.select();
+                ok = document.execCommand('copy');
+                ta.remove();
+              } catch (e) {
+                ok = false;
+              }
+            }
+            flash(ok ? cfg.copiedCode || 'Copied' : cfg.copyFailed || 'Copy failed');
+          });
+          pre.append(btn);
+        });
+      }
+      initCodeCopy();
 
       /* ---------- 3b) global toast（伺服器／網路錯誤提示） ---------- */
       const toastEl = document.getElementById('bs-toast');
@@ -408,7 +585,9 @@ const uiConfig = {
           const save = () => {
             if (!meta.key) return;
             const all = store.get('bitstudy:progress', {});
-            all[meta.key] = { ...meta, pct: maxPct, ts: Date.now() };
+            const prev = all[meta.key] && typeof all[meta.key] === 'object' ? all[meta.key] : {};
+            const prevPct = Number(prev.pct) || 0;
+            all[meta.key] = { ...prev, ...meta, pct: Math.max(prevPct, maxPct), ts: Date.now() };
             store.set('bitstudy:progress', all);
             scheduleSync();
           };

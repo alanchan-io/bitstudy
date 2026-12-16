@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  content-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - name: Content structure validation
+        run: python scripts/validate-content.py
+      - name: Translation structure validation
+        run: python scripts/validate-translations.py
+      - name: Cross-file content checks (metadata, prereq, i18n keys, dunder, links)
+        run: python scripts/check-content.py
+      - name: Code block syntax
+        run: python scripts/check-code.py
+      - name: Content report
+        run: python scripts/content-report.py
+      - name: Worker tests (node:sqlite D1 mock)
+        run: node --test scripts/test-worker.mjs
+      - name: Build site
+        run: npm run build
+      - name: Internal link & anchor check
+        run: node scripts/check-links.mjs
+      - name: Static accessibility check
+        run: node scripts/check-a11y.mjs

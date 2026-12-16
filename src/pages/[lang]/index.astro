@@ -2,6 +2,7 @@
 import { withBase } from '../../config';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import LevelBadge from '../../components/LevelBadge.astro';
+import BookCover from '../../components/BookCover.astro';
 import {
   LOCALES,
   LEVEL_NAMES,
@@ -76,12 +77,12 @@ const levelSnippets = [
         {
           featured && (
             <>
-              <img
-                class="hero__cover"
-                src={withBase(featured.data.cover ?? '/covers/python-intro.svg')}
-                alt={featured.data.title}
-                width="600"
-                height="800"
+              <BookCover
+                title={featured.data.title}
+                cover={featured.data.cover}
+                slug={featuredSlug}
+                className="hero__cover"
+                eager
               />
               <span class="hero__badge">
                 {tr.featuredTitle} · L{featuredRange[0]}–L{featuredRange[1]}
@@ -164,12 +165,11 @@ const levelSnippets = [
 
           <div class="featured">
             <a class="featured__cover-link" href={withBase(`/${lang}/books/${featuredSlug}/`)}>
-              <img
-                class="featured__cover"
-                src={withBase(featured.data.cover ?? '/covers/python-intro.svg')}
-                alt={featured.data.title}
-                width="600"
-                height="800"
+              <BookCover
+                title={featured.data.title}
+                cover={featured.data.cover}
+                slug={featuredSlug}
+                className="featured__cover"
               />
             </a>
 
@@ -218,10 +218,13 @@ const levelSnippets = [
               <h2 class="section-title" id="books-title">{tr.booksAllTitle}</h2>
               <p class="section-lead">{tr.booksAllLead}</p>
             </div>
+            <a class="section-head__link" href={withBase(`/${lang}/books/`)}>
+              {tr.booksAllLink} <span aria-hidden="true">→</span>
+            </a>
           </div>
 
           <ul class="path-list" style="margin-top: 1rem">
-            {bookCards.map(({ entry, slug, range, count }) => (
+            {bookCards.slice(0, 4).map(({ entry, slug, range, count }) => (
               <li class="path-card">
                 <span class="path-card__icon" aria-hidden="true">📘</span>
                 <LevelBadge level={range[0]} rangeEnd={range[1]} />

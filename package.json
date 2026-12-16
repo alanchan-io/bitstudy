@@ -6,11 +6,16 @@
   "description": "位元書房 BitStudy — open computer-knowledge e-book library (zh-hant / zh-hans / en / ja)",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && node scripts/postbuild-headers.mjs",
     "build:mirror": "node scripts/build-mirror.mjs",
     "preview": "astro preview",
     "astro": "astro",
-    "validate": "python3 scripts/validate-content.py && python3 scripts/validate-translations.py",
+    "validate": "python scripts/validate-content.py && python scripts/validate-translations.py && python scripts/check-content.py && python scripts/check-code.py",
+    "check:content": "python scripts/validate-content.py && python scripts/validate-translations.py && python scripts/check-content.py && python scripts/check-code.py",
+    "check:links": "node scripts/check-links.mjs",
+    "check:a11y": "node scripts/check-a11y.mjs",
+    "test:worker": "node --test scripts/test-worker.mjs",
+    "report": "python scripts/content-report.py",
     "worker:dev": "npx wrangler dev",
     "db:local": "npx wrangler d1 execute bitstudy-db --local --file=migrations/0001_init.sql",
     "deploy": "npm run build && npx wrangler deploy"

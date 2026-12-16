@@ -1,8 +1,15 @@
 ---
 import { withBase } from '../../../config';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import LevelBadge from '../../../components/LevelBadge.astro';
 import { LOCALES, altLinks, t, type Locale } from '../../../i18n/ui';
 import { paths } from '../../../data/paths';
+import {
+  getBookEntries,
+  getChapterEntries,
+  levelRange,
+  splitId,
+} from '../../../lib/content';
 
 export async function getStaticPaths() {
   return LOCALES.map((lang) => ({ params: { lang } }));
@@ -10,6 +17,25 @@ export async function getStaticPaths() {
 
 const lang = Astro.params.lang as Locale;
 const tr = t(lang);
+
+const allBooks = await getBookEntries(lang);
+const bookSummaries = [];
+for (const b of allBooks) {
+  const slug = splitId(b.id).book;
+  const chapters = await getChapterEntries(lang, slug);
+  const range = levelRange(chapters);
+  const prereq = (b.data.prereq || []).map((p) => {
+    const found = allBooks.find((x) => splitId(x.id).book === p);
+    return { slug: p, title: found?.data.title ?? p };
+  });
+  const dependents = allBooks
+    .filter((x) => {
+      const xs = splitId(x.id).book;
+      return xs !== slug && (x.data.prereq || []).includes(slug);
+    })
+    .map((x) => ({ slug: splitId(x.id).book, title: x.data.title }));
+  bookSummaries.push({ slug, title: b.data.title, range, prereq, dependents });
+}
 ---
 
 <BaseLayout
@@ -78,6 +104,44 @@ const tr = t(lang);
         ))
       }
     </ul>
+
+    {
+      bookSummaries.length > 0 && (
+        <section class="prereq-map" aria-labelledby="prereq-map-title">
+          <h2 class="section-title" id="prereq-map-title" style="font-size: var(--step-1h)">
+            {tr.prereqMapTitle}
+          </h2>
+          <p class="section-lead">{tr.prereqMapLead}</p>
+          <ul class="prereq-map__list">
+            {bookSummaries.map((b) => (
+              <li class="prereq-map__item" id={`prereq-${b.slug}`}>
+                <div class="prereq-map__head">
+                  <LevelBadge level={b.range[0]} rangeEnd={b.range[1]} />
+                  <a class="prereq-map__book" href={withBase(`/${lang}/books/${b.slug}/`)}>
+                    {b.title}
+                  </a>
+                </div>
+                <p class="prereq-map__needs">
+                  {b.prereq.length ? (
+                    <span>
+                      {tr.prereqMapNeeds.replace('{books}', '')}
+                      {b.prereq.map((p, i) => (
+                        <>
+                          {i > 0 ? '、' : ''}
+                          <a href={`#prereq-${p.slug}`}>{p.title}</a>
+                        </>
+                      ))}
+                    </span>
+                  ) : (
+                    <span class="prereq-map__none">{tr.prereqMapNone}</span>
+                  )}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
   </div>
 </BaseLayout>
 

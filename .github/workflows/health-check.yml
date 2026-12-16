@@ -18,5 +18,7 @@ jobs:
         run: curl -fsS --max-time 20 -o /dev/null https://bitstudy.plaid-seeker.workers.dev/zh-hant/search/
       - name: Check GitHub Pages mirror
         run: curl -fsS --max-time 20 -o /dev/null https://alanchan20121201-prog.github.io/bitstudy/
-      - name: Check mirror search index
-        run: curl -fsS --max-time 20 https://alanchan20121201-prog.github.io/bitstudy/zh-hant/search-index.json | grep -q '"entries"'
+      - name: Check mirror search manifest
+        run: curl -fsS --max-time 20 https://alanchan20121201-prog.github.io/bitstudy/zh-hant/search-index.json | grep -q '"books"'
+      - name: Check mirror search shard
+        run: curl -fsS --max-time 20 https://alanchan20121201-prog.github.io/bitstudy/zh-hant/search-index/python-intro.json | grep -q '"entries"'

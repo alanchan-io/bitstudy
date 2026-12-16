@@ -1,0 +1,47 @@
+---
+import { withBase } from '../config';
+
+interface Props {
+  title: string;
+  cover?: string;
+  slug?: string;
+  className?: string;
+  eager?: boolean;
+}
+
+const { title, cover, slug = '', className = '', eager = false } = Astro.props;
+
+let hue = 0;
+for (let i = 0; i < slug.length; i += 1) {
+  hue = (hue * 31 + slug.charCodeAt(i)) % 360;
+}
+---
+
+{
+  cover ? (
+    <img
+      class={className || undefined}
+      src={withBase(cover)}
+      alt={title}
+      width="600"
+      height="800"
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
+    />
+  ) : (
+    <div
+      class:list={['book-cover-fallback', className]}
+      style={`--cover-hue:${hue}`}
+      role="img"
+      aria-label={title}
+    >
+      <span class="book-cover-fallback__brand" aria-hidden="true">
+        BitStudy
+      </span>
+      <span class="book-cover-fallback__title" aria-hidden="true">
+        {title}
+      </span>
+      <span class="book-cover-fallback__lines" aria-hidden="true" />
+    </div>
+  )
+}

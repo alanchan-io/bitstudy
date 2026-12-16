@@ -179,6 +179,19 @@ const fallbackUrl = 'https://alanchan20121201-prog.github.io/bitstudy/';
         border-color: var(--accent);
         color: var(--accent);
       }
+      .admin-copy.admin-danger {
+        color: #b91c1c;
+        border-color: color-mix(in srgb, #b91c1c 45%, var(--line-strong));
+      }
+      .admin-copy.admin-danger:hover {
+        border-color: #b91c1c;
+        color: #b91c1c;
+      }
+      .admin-actions {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 0.3rem;
+      }
       .admin-pagination {
         display: flex;
         flex-wrap: wrap;
@@ -196,7 +209,8 @@ const fallbackUrl = 'https://alanchan20121201-prog.github.io/bitstudy/';
     </style>
   </head>
   <body data-api-base={apiBase} data-base={BASE} data-api-enabled={API_ENABLED ? '1' : '0'}>
-    <main class="wrap--narrow admin-main">
+    <a class="skip-link" href="#main">跳至主要內容</a>
+    <main id="main" class="wrap--narrow admin-main">
       <header class="page-head">
         <h1 class="page-title">站長後台</h1>
         <p class="page-lead">查看即時在線人數、匿名回饋與使用者資料。</p>
@@ -330,6 +344,34 @@ const fallbackUrl = 'https://alanchan20121201-prog.github.io/bitstudy/';
 
               <section class="admin-card">
                 <h2>使用者</h2>
+                <div class="admin-filters">
+                  <label class="admin-filter admin-filter--grow">
+                    <span>搜尋</span>
+                    <input
+                      type="search"
+                      id="users-filter-query"
+                      placeholder="搜尋名稱、電子郵件提示或 ID"
+                      autocomplete="off"
+                    />
+                  </label>
+                  <label class="admin-filter">
+                    <span>角色</span>
+                    <select id="users-filter-role">
+                      <option value="all">全部角色</option>
+                      <option value="user">讀者</option>
+                      <option value="admin">站長</option>
+                    </select>
+                  </label>
+                  <label class="admin-filter">
+                    <span>狀態</span>
+                    <select id="users-filter-status">
+                      <option value="all">全部狀態</option>
+                      <option value="active">正常</option>
+                      <option value="suspended">已停權</option>
+                    </select>
+                  </label>
+                  <span class="admin-filter__count" id="users-filter-count"></span>
+                </div>
                 <div class="admin-table-wrap">
                   <table class="admin-table">
                     <thead>
@@ -340,12 +382,53 @@ const fallbackUrl = 'https://alanchan20121201-prog.github.io/bitstudy/';
                         <th>狀態</th>
                         <th>建立時間</th>
                         <th>最近登入</th>
+                        <th>操作</th>
                       </tr>
                     </thead>
                     <tbody id="admin-users-rows" />
                   </table>
                 </div>
                 <p class="admin-empty" id="admin-users-empty" hidden>尚無使用者資料。</p>
+                <div class="admin-pagination" id="users-pagination" hidden>
+                  <button type="button" class="btn btn--ghost btn--small" id="users-prev">
+                    上一頁
+                  </button>
+                  <span class="admin-empty" id="users-page-info"></span>
+                  <button type="button" class="btn btn--ghost btn--small" id="users-next">
+                    下一頁
+                  </button>
+                </div>
+              </section>
+
+              <section class="admin-card">
+                <h2>操作紀錄</h2>
+                <p class="account-muted">
+                  記錄後台對使用者所做的停權、恢復與角色調整（最近 200 筆內分頁顯示）。
+                </p>
+                <div class="admin-table-wrap">
+                  <table class="admin-table">
+                    <thead>
+                      <tr>
+                        <th>時間</th>
+                        <th>操作者</th>
+                        <th>動作</th>
+                        <th>對象</th>
+                        <th>內容</th>
+                      </tr>
+                    </thead>
+                    <tbody id="admin-audit-rows" />
+                  </table>
+                </div>
+                <p class="admin-empty" id="admin-audit-empty" hidden>尚無操作紀錄。</p>
+                <div class="admin-pagination" id="audit-pagination" hidden>
+                  <button type="button" class="btn btn--ghost btn--small" id="audit-prev">
+                    上一頁
+                  </button>
+                  <span class="admin-empty" id="audit-page-info"></span>
+                  <button type="button" class="btn btn--ghost btn--small" id="audit-next">
+                    下一頁
+                  </button>
+                </div>
               </section>
 
               <section class="admin-card">
@@ -396,6 +479,84 @@ const fallbackUrl = 'https://alanchan20121201-prog.github.io/bitstudy/';
         let feedbackMeta = { total: 0, limit: FEEDBACK_PAGE_SIZE, offset: 0 };
         let feedbackDebounce = 0;
         let refreshTimer = 0;
+
+        const USER_PAGE_SIZE = 20;
+        const AUDIT_PAGE_SIZE = 20;
+        const USER_ACTION_LABELS = {
+          'user.suspend': '停權',
+          'user.activate': '恢復',
+          'user.promote': '設為站長',
+          'user.demote': '取消站長',
+        };
+        const USER_STATUS_TEXT = { active: '正常', pending: '待啟用', suspended: '已停權' };
+        const usersQueryFilter = $('users-filter-query');
+        const usersRoleFilter = $('users-filter-role');
+        const usersStatusFilter = $('users-filter-status');
+        const usersCount = $('users-filter-count');
+        const usersPrev = $('users-prev');
+        const usersNext = $('users-next');
+        const usersPageInfo = $('users-page-info');
+        const usersPagination = $('users-pagination');
+        const auditPrev = $('audit-prev');
+        const auditNext = $('audit-next');
+        const auditPageInfo = $('audit-page-info');
+        const auditPagination = $('audit-pagination');
+        let currentAdminId = null;
+        let usersOffset = 0;
+        let usersMeta = { total: 0, limit: USER_PAGE_SIZE, offset: 0 };
+        let usersDebounce = 0;
+        let auditOffset = 0;
+        let auditMeta = { total: 0, limit: AUDIT_PAGE_SIZE, offset: 0 };
+
+        if (usersStatusFilter) {
+          usersStatusFilter.addEventListener('change', () => {
+            usersOffset = 0;
+            loadUsers();
+          });
+        }
+        if (usersRoleFilter) {
+          usersRoleFilter.addEventListener('change', () => {
+            usersOffset = 0;
+            loadUsers();
+          });
+        }
+        if (usersQueryFilter) {
+          usersQueryFilter.addEventListener('input', () => {
+            window.clearTimeout(usersDebounce);
+            usersDebounce = window.setTimeout(() => {
+              usersOffset = 0;
+              loadUsers();
+            }, 250);
+          });
+        }
+        if (usersPrev) {
+          usersPrev.addEventListener('click', () => {
+            if (usersOffset <= 0) return;
+            usersOffset = Math.max(0, usersOffset - USER_PAGE_SIZE);
+            loadUsers();
+          });
+        }
+        if (usersNext) {
+          usersNext.addEventListener('click', () => {
+            if (usersOffset + USER_PAGE_SIZE >= usersMeta.total) return;
+            usersOffset += USER_PAGE_SIZE;
+            loadUsers();
+          });
+        }
+        if (auditPrev) {
+          auditPrev.addEventListener('click', () => {
+            if (auditOffset <= 0) return;
+            auditOffset = Math.max(0, auditOffset - AUDIT_PAGE_SIZE);
+            loadAudit();
+          });
+        }
+        if (auditNext) {
+          auditNext.addEventListener('click', () => {
+            if (auditOffset + AUDIT_PAGE_SIZE >= auditMeta.total) return;
+            auditOffset += AUDIT_PAGE_SIZE;
+            loadAudit();
+          });
+        }
 
         if (feedbackStatusFilter) {
           feedbackStatusFilter.addEventListener('change', () => {
@@ -649,23 +810,195 @@ const fallbackUrl = 'https://alanchan20121201-prog.github.io/bitstudy/';
           }
         }
 
-        function renderUsers(rows) {
+        function renderPagination(container, prev, next, info, meta, pageSize) {
+          if (!meta) return;
+          if (container) container.hidden = meta.total <= pageSize;
+          if (prev) prev.disabled = meta.offset <= 0;
+          if (next) next.disabled = meta.offset + pageSize >= meta.total;
+          if (info) {
+            const page = Math.floor(meta.offset / pageSize) + 1;
+            const pages = Math.max(1, Math.ceil(meta.total / pageSize));
+            info.textContent = `第 ${page} / ${pages} 頁`;
+          }
+        }
+
+        function usersQueryParams() {
+          const params = new URLSearchParams();
+          params.set('limit', String(USER_PAGE_SIZE));
+          params.set('offset', String(usersOffset));
+          const q = usersQueryFilter ? usersQueryFilter.value.trim() : '';
+          if (q) params.set('q', q);
+          const role = usersRoleFilter ? usersRoleFilter.value : 'all';
+          if (role && role !== 'all') params.set('role', role);
+          const status = usersStatusFilter ? usersStatusFilter.value : 'all';
+          if (status && status !== 'all') params.set('status', status);
+          return params;
+        }
+
+        async function runUserAction(u, action) {
+          const labels = {
+            suspend: `停權使用者「${u.displayName || u.id}」？\n停權後對方將立即被登出，且無法再登入。`,
+            activate: `恢復使用者「${u.displayName || u.id}」的帳號？`,
+            promote: `將「${u.displayName || u.id}」設為站長？\n對方將可登入後台並管理回饋與使用者。`,
+            demote: `取消「${u.displayName || u.id}」的站長權限？`,
+          };
+          if (!window.confirm(labels[action] || `確定執行 ${action}？`)) return;
+          const { status, data } = await api('/admin/user-action', {
+            method: 'POST',
+            body: JSON.stringify({ id: u.id, action }),
+          });
+          if (status === 401 || status === 403) {
+            showLogin();
+            return;
+          }
+          if (!(status === 200 && data.ok)) {
+            const map = {
+              cannot_modify_self: '不能對自己的帳號執行此操作。',
+              protected_user: '站長本人帳號受保護，不能停權或降級。',
+              user_not_found: '找不到此使用者，請重新整理。',
+              bad_action: '不支援的操作。',
+            };
+            window.alert(map[data.error] || '操作失敗，請稍後再試。');
+            return;
+          }
+          loadUsers();
+          loadAudit();
+        }
+
+        function renderUsers(rows, meta) {
           const tbody = $('admin-users-rows');
           const empty = $('admin-users-empty');
           if (!tbody || !empty) return;
           tbody.textContent = '';
           const list = Array.isArray(rows) ? rows : [];
+          usersMeta =
+            meta && typeof meta === 'object'
+              ? meta
+              : { total: list.length, limit: USER_PAGE_SIZE, offset: usersOffset };
+          if (usersCount) {
+            if (usersMeta.total > 0) {
+              const from = usersMeta.offset + 1;
+              const to = usersMeta.offset + list.length;
+              usersCount.textContent = `顯示 ${from}–${to} / 共 ${usersMeta.total} 筆`;
+            } else {
+              usersCount.textContent = '共 0 筆';
+            }
+          }
+          renderPagination(usersPagination, usersPrev, usersNext, usersPageInfo, usersMeta, USER_PAGE_SIZE);
+          const filtering =
+            (usersQueryFilter && usersQueryFilter.value.trim() !== '') ||
+            (usersRoleFilter && usersRoleFilter.value !== 'all') ||
+            (usersStatusFilter && usersStatusFilter.value !== 'all');
           empty.hidden = list.length > 0;
+          empty.textContent = filtering ? '沒有符合篩選條件的使用者。' : '尚無使用者資料。';
           list.forEach((u) => {
             const tr = document.createElement('tr');
-            tr.append(el('td', '', u.display_name || '—'));
-            tr.append(el('td', '', u.email_hint || '—'));
+            tr.append(el('td', '', u.displayName || '—'));
+            tr.append(el('td', '', u.emailHint || '—'));
             tr.append(el('td', 'admin-nowrap', u.role === 'admin' ? '站長' : '讀者'));
-            tr.append(el('td', 'admin-nowrap', u.status || 'active'));
-            tr.append(el('td', 'admin-nowrap', formatTime(u.created_at)));
-            tr.append(el('td', 'admin-nowrap', formatTime(u.last_login_at)));
+            tr.append(el('td', 'admin-nowrap', USER_STATUS_TEXT[u.status] || u.status || '—'));
+            tr.append(el('td', 'admin-nowrap', formatTime(u.createdAt)));
+            tr.append(el('td', 'admin-nowrap', formatTime(u.lastLoginAt)));
+
+            const actionCell = document.createElement('td');
+            actionCell.className = 'admin-nowrap';
+            if (u.id === 'admin-local') {
+              actionCell.append(el('span', 'admin-empty', '站長本人（受保護）'));
+            } else if (u.id === currentAdminId) {
+              actionCell.append(el('span', 'admin-empty', '目前登入'));
+            } else {
+              const wrap = el('span', 'admin-actions');
+              if (u.status === 'suspended') {
+                const btn = el('button', 'admin-copy', '恢復');
+                btn.type = 'button';
+                btn.addEventListener('click', () => runUserAction(u, 'activate'));
+                wrap.append(btn);
+              } else {
+                const btn = el('button', 'admin-copy admin-danger', '停權');
+                btn.type = 'button';
+                btn.addEventListener('click', () => runUserAction(u, 'suspend'));
+                wrap.append(btn);
+              }
+              const roleBtn = el('button', 'admin-copy', u.role === 'admin' ? '取消站長' : '設為站長');
+              roleBtn.type = 'button';
+              roleBtn.addEventListener('click', () => runUserAction(u, u.role === 'admin' ? 'demote' : 'promote'));
+              wrap.append(roleBtn);
+              actionCell.append(wrap);
+            }
+            tr.append(actionCell);
             tbody.append(tr);
           });
+        }
+
+        async function loadUsers() {
+          const { status, data } = await api('/admin/users?' + usersQueryParams().toString());
+          if (status === 401 || status === 403) {
+            showLogin();
+            return;
+          }
+          if (!(status === 200 && data.ok)) return;
+          if (
+            usersOffset > 0 &&
+            data.meta &&
+            data.meta.total > 0 &&
+            (!data.users || data.users.length === 0)
+          ) {
+            usersOffset = 0;
+            return loadUsers();
+          }
+          renderUsers(data.users, data.meta);
+        }
+
+        function renderAudit(entries, meta) {
+          const tbody = $('admin-audit-rows');
+          const empty = $('admin-audit-empty');
+          if (!tbody || !empty) return;
+          tbody.textContent = '';
+          const list = Array.isArray(entries) ? entries : [];
+          auditMeta =
+            meta && typeof meta === 'object'
+              ? meta
+              : { total: list.length, limit: AUDIT_PAGE_SIZE, offset: auditOffset };
+          renderPagination(auditPagination, auditPrev, auditNext, auditPageInfo, auditMeta, AUDIT_PAGE_SIZE);
+          empty.hidden = list.length > 0;
+          list.forEach((a) => {
+            const tr = document.createElement('tr');
+            tr.append(el('td', 'admin-nowrap', formatTime(a.created_at)));
+            tr.append(el('td', '', a.actor_name || a.actor_id || '—'));
+            tr.append(el('td', 'admin-nowrap', USER_ACTION_LABELS[a.action] || a.action || '—'));
+            tr.append(
+              el('td', '', a.target_name ? `${a.target_name}（${a.target_id}）` : a.target_id || '—')
+            );
+            let detail = a.detail || '';
+            try {
+              const d = JSON.parse(detail);
+              if (d && typeof d === 'object' && 'from' in d) detail = `${d.from} → ${d.to}`;
+            } catch (e) {}
+            tr.append(el('td', '', detail || '—'));
+            tbody.append(tr);
+          });
+        }
+
+        async function loadAudit() {
+          const params = new URLSearchParams();
+          params.set('limit', String(AUDIT_PAGE_SIZE));
+          params.set('offset', String(auditOffset));
+          const { status, data } = await api('/admin/audit?' + params.toString());
+          if (status === 401 || status === 403) {
+            showLogin();
+            return;
+          }
+          if (!(status === 200 && data.ok)) return;
+          if (
+            auditOffset > 0 &&
+            data.meta &&
+            data.meta.total > 0 &&
+            (!data.entries || data.entries.length === 0)
+          ) {
+            auditOffset = 0;
+            return loadAudit();
+          }
+          renderAudit(data.entries, data.meta);
         }
 
         function renderOverview(data) {
@@ -678,7 +1011,6 @@ const fallbackUrl = 'https://alanchan20121201-prog.github.io/bitstudy/';
           updatedEl.textContent = `更新時間：${formatTime(data.now)}（每 20 秒自動更新）`;
           renderOnlinePages(data.onlinePages);
           renderFeedback(data.feedback, data.feedbackMeta);
-          renderUsers(data.users);
         }
 
         async function loadOverview() {
@@ -700,8 +1032,16 @@ const fallbackUrl = 'https://alanchan20121201-prog.github.io/bitstudy/';
             feedbackOffset = 0;
             return loadOverview();
           }
+          if (!currentAdminId) {
+            const meRes = await api('/me');
+            if (meRes.status === 200 && meRes.data && meRes.data.user) {
+              currentAdminId = meRes.data.user.id;
+            }
+          }
           showDashboard();
           renderOverview(data);
+          loadUsers();
+          loadAudit();
         }
 
         loginForm.addEventListener('submit', async (ev) => {
@@ -720,6 +1060,7 @@ const fallbackUrl = 'https://alanchan20121201-prog.github.io/bitstudy/';
           if (status === 200 && data.ok) {
             tokenInput.value = '';
             loginStatus.textContent = '';
+            currentAdminId = data.user && data.user.id ? data.user.id : null;
             showDashboard();
             loadOverview();
           } else if (status === 401 || data.error === 'bad_token') {
@@ -738,6 +1079,9 @@ const fallbackUrl = 'https://alanchan20121201-prog.github.io/bitstudy/';
         $('admin-refresh').addEventListener('click', loadOverview);
         $('admin-logout').addEventListener('click', async () => {
           await api('/auth/logout', { method: 'POST', body: '{}' });
+          currentAdminId = null;
+          usersOffset = 0;
+          auditOffset = 0;
           showLogin();
         });
 

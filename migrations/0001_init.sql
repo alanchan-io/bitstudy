@@ -76,3 +76,15 @@ CREATE TABLE IF NOT EXISTS presence (
   page TEXT NOT NULL DEFAULT ''
 );
 CREATE INDEX IF NOT EXISTS idx_presence_last_seen ON presence (last_seen);
+
+-- 後台操作紀錄（舊資料庫升級用 migrations/0004_admin_audit.sql）。
+CREATE TABLE IF NOT EXISTS audit_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  actor_id TEXT NOT NULL,
+  action TEXT NOT NULL,
+  target_type TEXT NOT NULL DEFAULT '',
+  target_id TEXT NOT NULL DEFAULT '',
+  detail TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_log (created_at);

@@ -1,0 +1,502 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { LOCALES, altLinks, t, type Locale } from '../../i18n/ui';
+import { withBase } from '../../config';
+
+export async function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Locale;
+const tr = t(lang);
+
+interface GlossaryEntry {
+  termHtml: string;
+  defHtml: string;
+  search: string;
+  bookSlug: string;
+  bookTitle: string;
+  chapterTitle: string;
+  chapterOrder: number;
+  chapterSlug: string;
+  section: string;
+  url: string;
+}
+
+interface GlossaryGroup {
+  slug: string;
+  title: string;
+  order: number;
+  entries: GlossaryEntry[];
+}
+
+function escapeHtml(s: string): string {
+  return s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function renderInline(raw: string): string {
+  let out = escapeHtml(raw);
+  out = out.replace(/`([^`]+)`/g, '<code>$1</code>');
+  out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  return out;
+}
+
+function plain(raw: string): string {
+  return raw
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function parseFrontmatter(text: string): { meta: Record<string, string>; body: string } {
+  if (!text.startsWith('---')) return { meta: {}, body: text };
+  const end = text.indexOf('\n---', 3);
+  if (end === -1) return { meta: {}, body: text };
+  const fm = text.slice(3, end);
+  const meta: Record<string, string> = {};
+  for (const line of fm.split(/\r?\n/)) {
+    const m = /^([A-Za-z0-9_]+):\s*(.*)$/.exec(line);
+    if (!m) continue;
+    let v = m[2].trim();
+    if (v.length >= 2 && v[0] === v[v.length - 1] && (v[0] === "'" || v[0] === '"')) {
+      v = v.slice(1, -1).replace(/''/g, "'");
+    }
+    meta[m[1]] = v;
+  }
+  return { meta, body: text.slice(end + 4) };
+}
+
+const contentRoot = path.resolve(process.cwd(), 'content', 'books');
+const groups: GlossaryGroup[] = [];
+
+if (fs.existsSync(contentRoot)) {
+  const bookDirs = fs
+    .readdirSync(contentRoot, { withFileTypes: true })
+    .filter((d) => d.isDirectory())
+    .map((d) => d.name)
+    .sort();
+
+  for (const bookSlug of bookDirs) {
+    const locDir = path.join(contentRoot, bookSlug, lang);
+    const bookFile = path.join(locDir, 'book.md');
+    if (!fs.existsSync(bookFile)) continue;
+    const bookMeta = parseFrontmatter(fs.readFileSync(bookFile, 'utf-8')).meta;
+    const bookTitle = bookMeta.title || bookSlug;
+    const bookOrder = Number(bookMeta.order) || 99;
+    const entries: GlossaryEntry[] = [];
+
+    const chapterFiles = fs
+      .readdirSync(locDir)
+      .filter((f) => /^\d+-.+\.md$/.test(f))
+      .sort();
+
+    for (const file of chapterFiles) {
+      const chapterSlug = file.replace(/\.md$/, '');
+      const raw = fs.readFileSync(path.join(locDir, file), 'utf-8');
+      const { meta, body } = parseFrontmatter(raw);
+      const chapterTitle = meta.title || chapterSlug;
+      const chapterOrder = Number(meta.order) || Number(chapterSlug.slice(0, 2)) || 0;
+      const lines = body.split(/\r?\n/);
+      let section = '';
+      let inCard = false;
+      let cardTitle = '';
+      let cardLines: string[] = [];
+      let inFence = false;
+
+      const flushCard = () => {
+        const content = cardLines.join('\n').trim();
+        if (!content) return;
+        const matches = [...content.matchAll(/\*\*([\s\S]+?)\*\*/g)];
+        for (let i = 0; i < matches.length; i += 1) {
+          const term = matches[i][1].trim();
+          const start = (matches[i].index || 0) + matches[i][0].length;
+          const end = i + 1 < matches.length ? matches[i + 1].index || content.length : content.length;
+          const defRaw = content
+            .slice(start, end)
+            .trim()
+            .replace(/^[：:]\s*/, '')
+            .trim();
+          if (!term || !defRaw) continue;
+          const termPlain = plain(term);
+          const defPlain = plain(defRaw);
+          entries.push({
+            termHtml: renderInline(term),
+            defHtml: renderInline(defRaw),
+            search: `${termPlain} ${defPlain} ${chapterTitle} ${bookTitle} ${section}`.toLowerCase(),
+            bookSlug,
+            bookTitle,
+            chapterTitle,
+            chapterOrder,
+            chapterSlug,
+            section,
+            url: withBase(`/${lang}/books/${bookSlug}/${chapterSlug}/`),
+          });
+        }
+      };
+
+      for (const line of lines) {
+        if (line.startsWith('```')) {
+          inFence = !inFence;
+          if (inCard) cardLines.push(line);
+          continue;
+        }
+        if (inFence) {
+          if (inCard) cardLines.push(line);
+          continue;
+        }
+        if (!inCard) {
+          if (line.startsWith('## ')) {
+            section = line.slice(3).trim();
+          } else if (/^:::key\b/.test(line)) {
+            inCard = true;
+            cardTitle = line;
+            cardLines = [];
+          }
+          continue;
+        }
+        if (line.trim() === ':::') {
+          inCard = false;
+          flushCard();
+          cardLines = [];
+          continue;
+        }
+        cardLines.push(line);
+      }
+      if (inCard) flushCard();
+      void cardTitle;
+    }
+
+    if (entries.length) {
+      groups.push({ slug: bookSlug, title: bookTitle, order: bookOrder, entries });
+    }
+  }
+}
+
+groups.sort((a, b) => a.order - b.order);
+const totalTerms = groups.reduce((sum, g) => sum + g.entries.length, 0);
+---
+
+<BaseLayout
+  lang={lang}
+  title={tr.glossaryTitle}
+  description={tr.glossaryLead}
+  altLinks={altLinks('/glossary/')}
+>
+  <div
+    class="wrap glossary-wrap"
+    id="glossary-root"
+    data-msg-count={tr.glossaryCount}
+    data-msg-shown={tr.glossaryShown}
+  >
+    <header class="page-head">
+      <h1 class="page-title">{tr.glossaryTitle}</h1>
+      <p class="page-lead">{tr.glossaryLead}</p>
+    </header>
+
+    <p class="glossary-jump" aria-label={tr.glossaryBookLabel}>
+      {
+        groups.map((g) => (
+          <a href={`#book-${g.slug}`} data-jump-book={g.slug}>
+            {g.title} <span class="glossary-jump__count">{g.entries.length}</span>
+          </a>
+        ))
+      }
+    </p>
+
+    <div class="glossary-toolbar">
+      <label class="glossary-field glossary-field--grow">
+        <span class="glossary-field__label">{tr.glossarySearchLabel}</span>
+        <input
+          id="glossary-search"
+          type="search"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder={tr.glossarySearchPlaceholder}
+          aria-keyshortcuts="/"
+        />
+      </label>
+      <label class="glossary-field">
+        <span class="glossary-field__label">{tr.glossaryBookLabel}</span>
+        <select id="glossary-book">
+          <option value="all">{tr.glossaryBookAll}</option>
+          {
+            groups.map((g) => (
+              <option value={g.slug}>{g.title}</option>
+            ))
+          }
+        </select>
+      </label>
+    </div>
+
+    <p class="glossary-count" id="glossary-count" role="status" aria-live="polite">
+      {tr.glossaryCount.replace('{count}', String(totalTerms))}
+    </p>
+    <p class="glossary-empty" id="glossary-empty" hidden>{tr.glossaryEmpty}</p>
+
+    <div class="glossary-groups" id="glossary-groups">
+      {
+        groups.map((g) => (
+          <section class="glossary-group" id={`book-${g.slug}`} data-book-group={g.slug}>
+            <h2 class="glossary-group__title">
+              <a href={withBase(`/${lang}/books/${g.slug}/`)}>{g.title}</a>
+              <span class="glossary-group__count">{g.entries.length}</span>
+            </h2>
+            <dl class="glossary-list">
+              {g.entries.map((e) => (
+                <div
+                  class="glossary-entry"
+                  data-book={g.slug}
+                  data-search={e.search}
+                >
+                  <dt class="glossary-entry__term" set:html={e.termHtml} />
+                  <dd class="glossary-entry__def">
+                    <span set:html={e.defHtml} />
+                    <a class="glossary-entry__source" href={e.url} title={e.section}>
+                      {tr.glossarySource}：{e.chapterTitle}
+                    </a>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        ))
+      }
+    </div>
+  </div>
+</BaseLayout>
+
+<style is:global>
+  .glossary-wrap {
+    padding-top: 2rem;
+    padding-bottom: 3.5rem;
+  }
+  .glossary-jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 1rem 0 0;
+  }
+  .glossary-jump a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.28rem 0.7rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--paper-raised);
+    color: var(--ink-soft);
+    font-size: 0.82rem;
+    text-decoration: none;
+  }
+  .glossary-jump a:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .glossary-jump__count {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--ink-soft);
+  }
+  .glossary-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.8rem;
+    margin: 1.1rem 0 0.4rem;
+    padding: 1rem 1.1rem;
+    background: var(--paper-raised);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .glossary-field {
+    display: grid;
+    gap: 0.3rem;
+    min-width: 9rem;
+  }
+  .glossary-field--grow {
+    flex: 1 1 16rem;
+  }
+  .glossary-field__label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+  .glossary-field input,
+  .glossary-field select {
+    width: 100%;
+    font: inherit;
+    padding: 0.6rem 0.8rem;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+  }
+  .glossary-count {
+    margin: 0.35rem 0 1rem;
+    color: var(--ink-soft);
+    font-size: 0.88rem;
+  }
+  .glossary-empty {
+    margin: 0.5rem 0 1.5rem;
+    padding: 1rem 1.1rem;
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius);
+    color: var(--ink-soft);
+  }
+  .glossary-groups {
+    display: grid;
+    gap: 2rem;
+  }
+  .glossary-group__title {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin: 0 0 0.8rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--font-serif);
+    font-size: 1.3rem;
+  }
+  .glossary-group__title a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .glossary-group__title a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+  .glossary-group__count {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--ink-soft);
+  }
+  .glossary-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+    gap: 0.75rem;
+    margin: 0;
+  }
+  .glossary-entry {
+    padding: 0.8rem 0.95rem;
+    background: var(--paper-raised);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .glossary-entry__term {
+    font-weight: 700;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+  .glossary-entry__term code,
+  .glossary-entry__def code {
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+    padding: 0.08em 0.32em;
+    background: var(--paper-sink);
+    border-radius: 5px;
+  }
+  .glossary-entry__def {
+    margin: 0.3rem 0 0;
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+    line-height: 1.65;
+  }
+  .glossary-entry__source {
+    display: block;
+    margin-top: 0.4rem;
+    font-size: 0.78rem;
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .glossary-entry__source:hover {
+    text-decoration: underline;
+  }
+</style>
+
+<script>
+  (function () {
+    const root = document.getElementById('glossary-root');
+    if (!root) return;
+    const input = document.getElementById('glossary-search');
+    const bookSel = document.getElementById('glossary-book');
+    const countEl = document.getElementById('glossary-count');
+    const emptyEl = document.getElementById('glossary-empty');
+    const entries = Array.from(document.querySelectorAll('.glossary-entry'));
+    const groups = Array.from(document.querySelectorAll('.glossary-group'));
+    const total = entries.length;
+    const tplCount = root.getAttribute('data-msg-count') || '{count}';
+    const tplShown = root.getAttribute('data-msg-shown') || '{shown} / {count}';
+
+    function apply() {
+      const query = (input.value || '').trim().toLowerCase();
+      const terms = query.split(/\s+/).filter(Boolean);
+      const book = bookSel.value;
+      let shown = 0;
+      entries.forEach((el) => {
+        const hay = el.getAttribute('data-search') || '';
+        const okBook = book === 'all' || el.getAttribute('data-book') === book;
+        const okQuery = terms.every((t) => hay.includes(t));
+        const ok = okBook && okQuery;
+        el.hidden = !ok;
+        if (ok) shown += 1;
+      });
+      groups.forEach((g) => {
+        g.hidden = !g.querySelector('.glossary-entry:not([hidden])');
+      });
+      countEl.textContent = (shown === total ? tplCount : tplShown)
+        .replace('{shown}', String(shown))
+        .replace('{count}', String(total));
+      emptyEl.hidden = shown > 0;
+      try {
+        const url = new URL(window.location.href);
+        if (query) url.searchParams.set('q', input.value.trim());
+        else url.searchParams.delete('q');
+        window.history.replaceState(null, '', url.toString());
+      } catch (e) {}
+    }
+
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const q = params.get('q') || '';
+      if (q) input.value = q;
+    } catch (e) {}
+    input.addEventListener('input', apply);
+    bookSel.addEventListener('change', apply);
+
+    document.querySelectorAll('[data-jump-book]').forEach((link) => {
+      link.addEventListener('click', () => {
+        const slug = link.getAttribute('data-jump-book');
+        if (bookSel.value !== 'all' && bookSel.value !== slug) {
+          bookSel.value = slug;
+          apply();
+        }
+      });
+    });
+
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      const target = ev.target;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      ev.preventDefault();
+      input.focus();
+      input.select();
+    });
+
+    apply();
+  })();
+</script>

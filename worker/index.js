@@ -187,7 +187,12 @@ async function handleApi(request, env, url) {
   const method = request.method;
 
   if (path === '/api/health' && method === 'GET') {
-    return json({ ok: true, time: new Date().toISOString(), version: '0.4.0' });
+    return json({
+      ok: true,
+      time: new Date().toISOString(),
+      version: '0.5.0',
+      features: { emailLogin: Boolean(env.RESEND_API_KEY) },
+    });
   }
 
   if (path === '/api/auth/request-code' && method === 'POST') return requestCode(request, env);
@@ -213,6 +218,9 @@ async function handleApi(request, env, url) {
   if (path === '/api/admin/feedback-status' && method === 'POST') {
     return adminFeedbackStatus(request, env);
   }
+  if (path === '/api/admin/users' && method === 'GET') return adminUsers(request, env, url);
+  if (path === '/api/admin/user-action' && method === 'POST') return adminUserAction(request, env);
+  if (path === '/api/admin/audit' && method === 'GET') return adminAudit(request, env, url);
 
   return json({ ok: false, error: 'not_found' }, 404);
 }
@@ -286,7 +294,7 @@ async function presencePing(request, env) {
     return json({ ok: false, error: 'invalid_visitor' }, 400);
   }
   const rawPage = cleanText(body.page, 300);
-  const page = rawPage.startsWith('/') ? rawPage : '/';
+  const page = rawPage.startsWith('/') && !rawPage.startsWith('//') ? rawPage : '/';
   const nowIso = new Date().toISOString();
   await env.DB.prepare(
     `INSERT INTO presence (visitor_id, last_seen, page) VALUES (?, ?, ?)
@@ -529,6 +537,182 @@ async function adminFeedbackStatus(request, env) {
     .bind(status, id)
     .run();
   return json({ ok: true, updated: result?.meta?.changes ?? 0 });
+}
+
+/* ───────────────────────── admin: users & audit log ───────────────────────── */
+
+const USER_STATUSES = new Set(['active', 'pending', 'suspended']);
+const USER_ROLES = new Set(['user', 'admin']);
+const USER_ACTIONS = new Set(['suspend', 'activate', 'promote', 'demote']);
+
+function publicAdminUser(row) {
+  return {
+    id: row.id,
+    displayName: row.display_name || 'reader',
+    emailHint: row.email_hint || '',
+    role: row.role || 'user',
+    status: row.status || 'active',
+    createdAt: row.created_at || null,
+    lastLoginAt: row.last_login_at || null,
+  };
+}
+
+async function adminUsers(request, env, url) {
+  const auth = await requireAdmin(request, env);
+  if (auth.error) return auth.error;
+
+  const limitRaw = Number(url.searchParams.get('limit') ?? 50);
+  const limit = Number.isFinite(limitRaw) ? Math.min(200, Math.max(1, Math.trunc(limitRaw))) : 50;
+  const offsetRaw = Number(url.searchParams.get('offset') ?? 0);
+  const offset = Number.isFinite(offsetRaw) ? Math.max(0, Math.trunc(offsetRaw)) : 0;
+
+  const where = [];
+  const binds = [];
+  const q = cleanText(url.searchParams.get('q') || '', 120).trim();
+  if (q) {
+    const escaped = q.replace(/[!%_]/g, (c) => `!${c}`);
+    const like = `%${escaped}%`;
+    where.push(
+      "(display_name LIKE ? ESCAPE '!' OR email_hint LIKE ? ESCAPE '!' OR id LIKE ? ESCAPE '!')"
+    );
+    binds.push(like, like, like);
+  }
+  const status = url.searchParams.get('status') || '';
+  if (USER_STATUSES.has(status)) {
+    where.push('status = ?');
+    binds.push(status);
+  }
+  const role = url.searchParams.get('role') || '';
+  if (USER_ROLES.has(role)) {
+    where.push('role = ?');
+    binds.push(role);
+  }
+  const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
+
+  const totalRow = await env.DB.prepare(`SELECT COUNT(*) AS n FROM users ${whereSql}`)
+    .bind(...binds)
+    .first();
+  const res = await env.DB.prepare(
+    `SELECT id, display_name, email_hint, role, status, created_at, last_login_at
+       FROM users ${whereSql}
+      ORDER BY created_at DESC, id ASC
+      LIMIT ? OFFSET ?`
+  )
+    .bind(...binds, limit, offset)
+    .all();
+
+  return json({
+    ok: true,
+    users: (res?.results || []).map(publicAdminUser),
+    meta: {
+      total: totalRow?.n || 0,
+      limit,
+      offset,
+      q,
+      status: USER_STATUSES.has(status) ? status : '',
+      role: USER_ROLES.has(role) ? role : '',
+    },
+  });
+}
+
+async function adminUserAction(request, env) {
+  const auth = await requireAdmin(request, env);
+  if (auth.error) return auth.error;
+
+  const body = await readJsonBody(request);
+  const id = cleanText(body.id, 100);
+  const action = String(body.action || '');
+  if (!id) return json({ ok: false, error: 'bad_id' }, 400);
+  if (!USER_ACTIONS.has(action)) return json({ ok: false, error: 'bad_action' }, 400);
+
+  const target = await env.DB.prepare(
+    'SELECT id, display_name, email_hint, role, status, created_at, last_login_at FROM users WHERE id = ?'
+  )
+    .bind(id)
+    .first();
+  if (!target) return json({ ok: false, error: 'user_not_found' }, 404);
+  if (target.id === auth.user.id) {
+    return json({ ok: false, error: 'cannot_modify_self' }, 400);
+  }
+  if (target.id === 'admin-local' && (action === 'suspend' || action === 'demote')) {
+    return json({ ok: false, error: 'protected_user' }, 400);
+  }
+
+  let nextRole = target.role || 'user';
+  let nextStatus = target.status || 'active';
+  let auditAction = '';
+  let detail = '';
+  if (action === 'suspend') {
+    nextStatus = 'suspended';
+    auditAction = 'user.suspend';
+    detail = JSON.stringify({ from: target.status, to: nextStatus });
+  } else if (action === 'activate') {
+    nextStatus = 'active';
+    auditAction = 'user.activate';
+    detail = JSON.stringify({ from: target.status, to: nextStatus });
+  } else if (action === 'promote') {
+    nextRole = 'admin';
+    auditAction = 'user.promote';
+    detail = JSON.stringify({ from: target.role, to: nextRole });
+  } else if (action === 'demote') {
+    nextRole = 'user';
+    auditAction = 'user.demote';
+    detail = JSON.stringify({ from: target.role, to: nextRole });
+  }
+
+  const changed = nextRole !== target.role || nextStatus !== target.status;
+  if (!changed) {
+    return json({ ok: true, changed: false, user: publicAdminUser({ ...target, role: nextRole, status: nextStatus }) });
+  }
+
+  const nowIso = new Date().toISOString();
+  await env.DB.prepare('UPDATE users SET role = ?, status = ? WHERE id = ?')
+    .bind(nextRole, nextStatus, target.id)
+    .run();
+  if (action === 'suspend') {
+    // 停權後立即讓所有既有 session 失效
+    await env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(target.id).run();
+  }
+  await env.DB.prepare(
+    'INSERT INTO audit_log (actor_id, action, target_type, target_id, detail, created_at) VALUES (?, ?, ?, ?, ?, ?)'
+  )
+    .bind(auth.user.id, auditAction, 'user', target.id, detail, nowIso)
+    .run();
+
+  return json({
+    ok: true,
+    changed: true,
+    user: publicAdminUser({ ...target, role: nextRole, status: nextStatus }),
+  });
+}
+
+async function adminAudit(request, env, url) {
+  const auth = await requireAdmin(request, env);
+  if (auth.error) return auth.error;
+
+  const limitRaw = Number(url.searchParams.get('limit') ?? 50);
+  const limit = Number.isFinite(limitRaw) ? Math.min(200, Math.max(1, Math.trunc(limitRaw))) : 50;
+  const offsetRaw = Number(url.searchParams.get('offset') ?? 0);
+  const offset = Number.isFinite(offsetRaw) ? Math.max(0, Math.trunc(offsetRaw)) : 0;
+
+  const totalRow = await env.DB.prepare('SELECT COUNT(*) AS n FROM audit_log').first();
+  const res = await env.DB.prepare(
+    `SELECT a.id, a.actor_id, COALESCE(u.display_name, '') AS actor_name,
+            a.action, a.target_type, a.target_id, COALESCE(t.display_name, '') AS target_name,
+            a.detail, a.created_at
+       FROM audit_log a
+       LEFT JOIN users u ON u.id = a.actor_id
+       LEFT JOIN users t ON t.id = a.target_id AND a.target_type = 'user'
+      ORDER BY a.id DESC LIMIT ? OFFSET ?`
+  )
+    .bind(limit, offset)
+    .all();
+
+  return json({
+    ok: true,
+    entries: res?.results || [],
+    meta: { total: totalRow?.n || 0, limit, offset },
+  });
 }
 
 /* ───────────────────────── auth: request code ───────────────────────── */
@@ -775,17 +959,21 @@ async function syncPut(request, env) {
   // 簡單的形狀檢查與大小限制（擋掉太誇張的 payload）
   const cleanLikes = {};
   for (const key of Object.keys(likes).slice(0, 500)) {
-    if (likes[key]) cleanLikes[String(key).slice(0, 120)] = true;
+    const k = String(key).trim().slice(0, 120);
+    if (k && likes[key]) cleanLikes[k] = true;
   }
   const cleanFavorites = favorites
-    .filter((x) => typeof x === 'string')
+    .filter((x) => typeof x === 'string' && x.trim())
     .slice(0, 500)
-    .map((x) => x.slice(0, 120));
+    .map((x) => x.trim().slice(0, 120))
+    .filter(Boolean);
   const cleanProgress = {};
   for (const key of Object.keys(progress).slice(0, 2000)) {
+    const k = String(key).trim().slice(0, 200);
+    if (!k) continue;
     const item = progress[key];
     if (item && typeof item === 'object') {
-      cleanProgress[String(key).slice(0, 200)] = {
+      cleanProgress[k] = {
         ...item,
         pct: Math.max(0, Math.min(100, Number(item.pct) || 0)),
         ts: Number(item.ts) || 0,

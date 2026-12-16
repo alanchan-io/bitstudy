@@ -154,6 +154,31 @@ const chapterJsonLd = {
               {tr.readingTime}：{entry.data.minutes} {tr.minutesShort}
             </li>
           )}
+          <li data-chapter-quiz hidden></li>
+          <li class="reader-tools" role="group" aria-label={tr.fontSizeLabel}>
+            <span class="reader-tools__label">{tr.fontSizeLabel}</span>
+            <button
+              type="button"
+              class="reader-tools__btn"
+              data-font-step="sm"
+              aria-label={tr.fontSmaller}
+              title={tr.fontSmaller}
+              aria-pressed="false">A−</button>
+            <button
+              type="button"
+              class="reader-tools__btn"
+              data-font-step="md"
+              aria-label={tr.fontReset}
+              title={tr.fontReset}
+              aria-pressed="true">A</button>
+            <button
+              type="button"
+              class="reader-tools__btn"
+              data-font-step="lg"
+              aria-label={tr.fontLarger}
+              title={tr.fontLarger}
+              aria-pressed="false">A+</button>
+          </li>
         </ul>
       </header>
 
@@ -235,6 +260,7 @@ const chapterJsonLd = {
         class="feedback-dialog"
         data-feedback-dialog
         aria-labelledby="feedback-title"
+        aria-describedby="feedback-intro"
         data-chapter={chapterPath}
         data-api-base={withBase('/api')}
         data-msg-sent={tr.feedbackSent}
@@ -258,7 +284,7 @@ const chapterJsonLd = {
               ×
             </button>
           </div>
-          <p class="feedback-intro">{tr.feedbackIntro}</p>
+          <p class="feedback-intro" id="feedback-intro">{tr.feedbackIntro}</p>
 
           <fieldset class="feedback-types">
             <legend>{tr.feedbackTypeLabel}</legend>
@@ -333,7 +359,18 @@ const chapterJsonLd = {
       else statusEl.removeAttribute('data-state');
     };
 
-    const openDialog = (kind) => {
+    let lastTrigger = null;
+    const restoreFocus = () => {
+      if (lastTrigger && document.contains(lastTrigger)) {
+        try {
+          lastTrigger.focus();
+        } catch (e) {}
+      }
+      lastTrigger = null;
+    };
+
+    const openDialog = (kind, trigger) => {
+      lastTrigger = trigger || null;
       const radio = dialog.querySelector(`input[name="kind"][value="${kind}"]`);
       if (radio) radio.checked = true;
       setStatus('');
@@ -348,10 +385,19 @@ const chapterJsonLd = {
     const closeDialog = () => {
       if (typeof dialog.close === 'function' && dialog.open) dialog.close();
       else dialog.removeAttribute('open');
+      restoreFocus();
     };
 
+    dialog.addEventListener('close', restoreFocus);
+    dialog.addEventListener('cancel', () => {
+      // 原生 Escape 關閉時也把焦點還給觸發按鈕（close 事件會再處理一次，restoreFocus 可重入）
+      window.setTimeout(restoreFocus, 0);
+    });
+
     document.querySelectorAll('[data-feedback-open]').forEach((btn) => {
-      btn.addEventListener('click', () => openDialog(btn.getAttribute('data-feedback-open') || 'other'));
+      btn.addEventListener('click', () =>
+        openDialog(btn.getAttribute('data-feedback-open') || 'other', btn)
+      );
     });
     dialog.querySelectorAll('[data-feedback-close]').forEach((btn) => {
       btn.addEventListener('click', closeDialog);

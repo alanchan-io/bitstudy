@@ -2,6 +2,7 @@
 import { withBase } from '../../../../config';
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import LevelBadge from '../../../../components/LevelBadge.astro';
+import BookCover from '../../../../components/BookCover.astro';
 import { LOCALES, LEVEL_NAMES, LOCALE_META, t, type Locale } from '../../../../i18n/ui';
 import {
   getBookEntries,
@@ -43,6 +44,12 @@ const prereqItems = (book.prereq || []).map((slug) => {
   const match = langBooks.find((b) => splitId(b.id).book === slug);
   return { slug, title: match?.data.title ?? slug };
 });
+const nextBooks = langBooks
+  .filter((b) => {
+    const slug = splitId(b.id).book;
+    return slug !== bookSlug && (b.data.prereq || []).includes(bookSlug);
+  })
+  .map((b) => ({ slug: splitId(b.id).book, title: b.data.title }));
 
 const altLinks = LOCALES.map((l) => ({ lang: l, href: `/${l}/books/${bookSlug}/` }));
 
@@ -70,13 +77,7 @@ const bookJsonLd = {
 >
   <div class="wrap">
     <header class="book-hero">
-      <img
-        class="book-cover"
-        src={withBase(book.cover ?? '/covers/python-intro.svg')}
-        alt={book.title}
-        width="600"
-        height="800"
-      />
+      <BookCover title={book.title} cover={book.cover} slug={bookSlug} className="book-cover" eager />
 
       <div>
         <LevelBadge level={range[0]} rangeEnd={range[1]} />
@@ -108,6 +109,20 @@ const bookJsonLd = {
               }
             </span>
           </li>
+          <li>
+            <span>
+              {tr.bookAfterTitle}：{
+                nextBooks.length
+                  ? nextBooks.map((p, i) => (
+                      <>
+                        {i > 0 ? '、' : ''}
+                        <a href={withBase(`/${lang}/books/${p.slug}/`)}>{p.title}</a>
+                      </>
+                    ))
+                  : tr.bookAfterNone
+              }
+            </span>
+          </li>
           {
             book.appliesTo && (
               <li>
@@ -136,6 +151,10 @@ const bookJsonLd = {
               </a>
             )
           }
+          <a class="btn btn--ghost" id="book-continue" hidden>
+            <span aria-hidden="true">📖</span>
+            <span>{tr.libraryContinue}</span>
+          </a>
           <button
             class="btn btn--ghost"
             type="button"
@@ -172,15 +191,25 @@ const bookJsonLd = {
     </header>
 
     <section class="section" style="padding-top: 0" aria-labelledby="toc-title">
-      <div class="toc-panel">
+      <div
+        class="toc-panel"
+        id="book-toc"
+        data-book-prefix={`${lang}/${bookSlug}/`}
+        data-chapter-base={withBase(`/${lang}/books/${bookSlug}/`)}
+        data-msg-readdone={tr.bookReadDone}
+        data-msg-readpct={tr.bookReadPct}
+      >
         <h2 class="toc-panel__title" id="toc-title">{tr.bookToc}</h2>
         <ol class="toc-list">
           {
             chapters.map((c, i) => (
-              <li>
+              <li data-chapter-key={`${lang}/${bookSlug}/${chapterSlug(c)}`}>
                 <a href={withBase(`/${lang}/books/${bookSlug}/${chapterSlug(c)}/`)}>
                   <span class="toc-list__num">{String(i + 1).padStart(2, '0')}</span>
-                  <span class="toc-list__title">{c.data.title}</span>
+                  <span class="toc-list__title">
+                    {c.data.title}
+                    <span class="toc-list__state" data-toc-state hidden />
+                  </span>
                   <LevelBadge
                     level={c.data.level ?? 1}
                     name={levelNames[(c.data.level ?? 1) - 1]}
@@ -197,3 +226,39 @@ const bookJsonLd = {
     </section>
   </div>
 </BaseLayout>
+
+<script>
+  (function () {
+    const panel = document.getElementById('book-toc');
+    if (!panel) return;
+    const prefix = panel.getAttribute('data-book-prefix') || '';
+    const base = panel.getAttribute('data-chapter-base') || '/';
+    const msgDone = panel.getAttribute('data-msg-readdone') || '';
+    const msgPct = panel.getAttribute('data-msg-readpct') || '{pct}%';
+    let progress = {};
+    try {
+      progress = JSON.parse(localStorage.getItem('bitstudy:progress') || '{}') || {};
+    } catch (e) {}
+    let latest = null;
+    panel.querySelectorAll('[data-chapter-key]').forEach((li) => {
+      const key = li.getAttribute('data-chapter-key') || '';
+      const entry = progress[key];
+      if (!entry || typeof entry !== 'object') return;
+      const pct = Math.max(0, Math.min(100, Number(entry.pct) || 0));
+      const state = li.querySelector('[data-toc-state]');
+      if (state) {
+        state.hidden = false;
+        state.textContent = pct >= 90 ? msgDone : msgPct.replace('{pct}', String(Math.round(pct)));
+      }
+      li.classList.toggle('is-read', pct >= 90);
+      const ts = Number(entry.ts) || 0;
+      if (!latest || ts > latest.ts) latest = { ts, key, entry };
+    });
+    const btn = document.getElementById('book-continue');
+    if (btn && latest && latest.key.indexOf(prefix) === 0) {
+      const chapter = latest.key.slice(prefix.length);
+      btn.href = (latest.entry && latest.entry.url) || base + chapter + '/';
+      btn.hidden = false;
+    }
+  })();
+</script>

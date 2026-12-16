@@ -5,6 +5,7 @@ import LevelBadge from '../../../components/LevelBadge.astro';
 import { LOCALES, t, type Locale } from '../../../i18n/ui';
 import { tracks } from '../../../data/tracks';
 import { getBookEntries, getChapterEntries, levelRange, splitId } from '../../../lib/content';
+import { getPlanBooks } from '../../../lib/plan';
 
 export async function getStaticPaths() {
   return LOCALES.flatMap((lang) => tracks.map((track) => ({ params: { lang, track: track.id } })));
@@ -27,6 +28,16 @@ for (const b of trackBooks) {
 }
 
 const altLinks = LOCALES.map((l) => ({ lang: l, href: `/${l}/tracks/${trackId}/` }));
+
+// 規劃中書目：book-plan.md 是 zh-hant 規劃，比對 zh-hant 已上架書名後排除
+const sourceBooks = lang === 'zh-hant' ? allBooks : await getBookEntries('zh-hant');
+const sourceTitles = new Set(sourceBooks.map((b) => b.data.title));
+const planAll = getPlanBooks()[trackId] || [];
+const planned = planAll.filter((p) => !sourceTitles.has(p.title) && !p.note.includes('已上架'));
+const trackStats = tr.trackStats
+  .replace('{published}', String(bookCards.length))
+  .replace('{planned}', String(planned.length))
+  .replace('{total}', String(bookCards.length + planned.length));
 ---
 
 <BaseLayout
@@ -44,10 +55,20 @@ const altLinks = LOCALES.map((l) => ({ lang: l, href: `/${l}/tracks/${trackId}/`
         <span aria-hidden="true">{track.icon} </span>{track.name[lang]}
       </h1>
       <p class="page-lead">{track.description[lang]}</p>
+      <p class="track-stats">{trackStats}</p>
     </header>
 
     <section class="section" style="padding-top: 0.5rem">
-      <h2 class="section-title" style="font-size: var(--step-1h)">{tr.trackBooksTitle}</h2>
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" style="font-size: var(--step-1h)">
+            {tr.trackBooksTitle}
+          </h2>
+        </div>
+        <a class="section-head__link" href={withBase(`/${lang}/books/?track=${trackId}`)}>
+          {tr.trackViewAll} <span aria-hidden="true">→</span>
+        </a>
+      </div>
 
       {
         bookCards.length === 0 ? (
@@ -75,6 +96,25 @@ const altLinks = LOCALES.map((l) => ({ lang: l, href: `/${l}/tracks/${trackId}/`
               </li>
             ))}
           </ul>
+        )
+      }
+
+      {
+        planned.length > 0 && (
+          <div class="track-planned">
+            <h3 class="track-planned__title">{tr.trackPlannedTitle}</h3>
+            <ul class="track-planned__list">
+              {planned.map((p) => (
+                <li class="track-planned__item">
+                  <span class="track-planned__badge">{tr.trackPlanBadge}</span>
+                  {p.level && <span class="track-planned__level">{p.level}</span>}
+                  <span class="track-planned__name" lang="zh-Hant">
+                    {p.title}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
         )
       }
     </section>
