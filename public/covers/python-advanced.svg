@@ -42,5 +42,5 @@
   <text x="56" y="712" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" fill="#a9b8f0">L3 → L4</text>
   <text x="544" y="712" text-anchor="end" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" fill="#a9b8f0">10 chapters</text>
   <rect x="48" y="744" width="504" height="4" rx="2" fill="#34479a"/>
-  <text x="544" y="772" text-anchor="end" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="15" fill="#a9b8f0">Alan Chan</text>
+  <text x="56" y="772" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="15" fill="#a9b8f0">Alan Chan</text>
 </svg>

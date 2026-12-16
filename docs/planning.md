@@ -1115,4 +1115,5 @@ bitstudy/
 - 使用者問：登入是否值得繼續做，還是用內建（匿名）回饋就夠？**決定：登入暫時凍結（唔再追 Brevo／網域／OTP 對外開放）**，網站以匿名回饋＋本機收藏／閱讀進度為主。
 - 理由：閱讀本來就唔需登入；按讚／收藏／進度用 localStorage 已可用（跨裝置同步屬 nice-to-have）；匿名回饋已足以收集修正與問題回報；登入要額外維護寄信服務、OTP、session、D1 同步、私隱同濫用問題；目前零預算、讀者量細，投入唔划算。
 - 已寫好嘅登入 code（Email OTP、D1 同步、Brevo 支援）**保留唔刪**，日後有實際需求（固定讀者／有人願意 setup 免費寄信）再開返。
+- 介面跟進：`src/config.ts` 加 `LOGIN_ENABLED = false`；帳號頁只顯示「登入功能目前暫停開放…」提示（`accountLoginPaused` 四語），頁首導覽移除「帳號」連結（`LOGIN_ENABLED` 為 true 時會自動返回）；標題列頁面 lead 只在 loginLive 時顯示。
 - 未變：v3.8 新功能要上主站仍需使用者更新 `CLOUDFLARE_API_TOKEN` 權限（同登入無關）；GitHub Pages 鏡像已更新。

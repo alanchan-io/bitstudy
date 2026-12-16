@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { LOCALES, altLinks, t, type Locale } from '../../i18n/ui';
-import { withBase, API_ENABLED } from '../../config';
+import { withBase, API_ENABLED, LOGIN_ENABLED } from '../../config';
 
 export async function getStaticPaths() {
   return LOCALES.map((lang) => ({ params: { lang } }));
@@ -9,19 +9,20 @@ export async function getStaticPaths() {
 
 const lang = Astro.params.lang as Locale;
 const tr = t(lang);
+const loginLive = API_ENABLED && LOGIN_ENABLED;
 ---
 
 <BaseLayout lang={lang} title={tr.accountTitle} description={tr.accountLead} altLinks={altLinks('/account/')}>
   <div class="wrap--narrow">
     <header class="page-head">
       <h1 class="page-title">{tr.accountTitle}</h1>
-      <p class="page-lead">{tr.accountLead}</p>
+      {loginLive && <p class="page-lead">{tr.accountLead}</p>}
     </header>
 
     <section
       class="account-card"
       data-account-app
-      data-api-enabled={API_ENABLED ? '1' : '0'}
+      data-api-enabled={loginLive ? '1' : '0'}
       data-api-base={withBase('/api')}
       data-msg-error={tr.accountError}
       data-msg-network-error={tr.accountNetworkError}
@@ -36,7 +37,7 @@ const tr = t(lang);
       data-msg-send-failed={tr.accountSendFailed}
     >
       {
-        API_ENABLED ? (
+        loginLive ? (
           <>
             <p class="account-status" data-account-status role="status" aria-live="polite" />
 
@@ -93,6 +94,8 @@ const tr = t(lang);
               </div>
             </div>
           </>
+        ) : API_ENABLED ? (
+          <p class="account-status">{tr.accountLoginPaused}</p>
         ) : (
           <p class="account-status">{tr.mirrorReadOnly}</p>
         )

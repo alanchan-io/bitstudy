@@ -75,6 +75,7 @@ const zhHant = {
   accountBadCode: '驗證碼不正確或已過期。',
   accountRateLimited: '操作過於頻繁，請稍後再試。',
   accountEmailNotConfigured: '登入功能尚未開放：站長尚未設定寄信服務。',
+  accountLoginPaused: '登入功能目前暫停開放。閱讀、收藏與閱讀進度仍可在您的裝置上使用；如需回報錯誤或提出建議，請使用每頁的匿名回饋。',
   accountSendFailed: '驗證碼未能寄出：登入功能目前僅限站長測試，其他讀者暫未能使用。請稍後再試或聯絡站長。',
   accountNetworkError: '網路連線異常，請檢查網路後再試。',
   accountAutoSync: '登入後，讚、收藏與閱讀進度將自動同步。',
@@ -355,6 +356,7 @@ const zhHans = {
   accountBadCode: '验证码不正确或已过期。',
   accountRateLimited: '操作过于频繁，请稍后再试。',
   accountEmailNotConfigured: '登录功能尚未开放：站长尚未设置发信服务。',
+  accountLoginPaused: '登录功能目前暂停开放。阅读、收藏与阅读进度仍可在您的设备上使用；如需回报错误或提出建议，请使用每页的匿名反馈。',
   accountSendFailed: '验证码未能发出：登录功能目前仅限站长测试，其他读者暂未能使用。请稍后再试或联系站长。',
   accountNetworkError: '网络连接异常，请检查网络后再试。',
   accountAutoSync: '登录后，赞、收藏与阅读进度将自动同步。',
@@ -631,6 +633,7 @@ const en = {
   accountBadCode: 'That code is wrong or has expired.',
   accountRateLimited: 'Too many attempts. Please try again later.',
   accountEmailNotConfigured: 'Sign-in is not available yet: the site owner has not configured an email service.',
+  accountLoginPaused: 'Sign-in is currently paused. Reading, favourites and progress still work on this device; to report an issue or suggestion, use the anonymous feedback on each page.',
   accountSendFailed:
     'We could not send the code: sign-in is currently open only to the site owner for testing. Please try again later or contact the site owner.',
   accountNetworkError: 'Network error. Please check your connection and try again.',
@@ -921,6 +924,7 @@ const ja = {
   accountBadCode: '認証コードが正しくないか、期限切れです。',
   accountRateLimited: '試行回数が多すぎます。しばらくしてからお試しください。',
   accountEmailNotConfigured: 'ログインはまだ利用できません：運営者がメール送信サービスを設定していません。',
+  accountLoginPaused: 'ログイン機能は現在停止しています。読書、お気に入り、進捗はこの端末で引き続き利用できます。誤りや提案は各ページの匿名フィードバックからお送りください。',
   accountSendFailed:
     '認証コードを送信できませんでした。ログイン機能は現在、管理者のテスト用にのみ開放されています。しばらくしてから再度お試しいただくか、管理者にお問い合わせください。',
   accountNetworkError: 'ネットワークに接続できません。接続を確認してからお試しください。',
