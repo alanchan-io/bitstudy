@@ -155,27 +155,27 @@ const chapterJsonLd = {
             </li>
           )}
           <li data-chapter-quiz hidden></li>
-          <li class="reader-tools" role="group" aria-label={tr.fontSizeLabel}>
+          <li class="reader-tools">
             <span class="reader-tools__label">{tr.fontSizeLabel}</span>
             <button
               type="button"
               class="reader-tools__btn"
               data-font-step="sm"
-              aria-label={tr.fontSmaller}
+              aria-label={`${tr.fontSmaller} A−`}
               title={tr.fontSmaller}
               aria-pressed="false">A−</button>
             <button
               type="button"
               class="reader-tools__btn"
               data-font-step="md"
-              aria-label={tr.fontReset}
+              aria-label={`${tr.fontReset} A`}
               title={tr.fontReset}
               aria-pressed="true">A</button>
             <button
               type="button"
               class="reader-tools__btn"
               data-font-step="lg"
-              aria-label={tr.fontLarger}
+              aria-label={`${tr.fontLarger} A+`}
               title={tr.fontLarger}
               aria-pressed="false">A+</button>
           </li>

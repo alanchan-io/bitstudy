@@ -489,6 +489,43 @@ test('admin login, feedback filtering/pagination, status update, CSV export and 
   const row1 = await env.DB.prepare('SELECT status FROM feedback WHERE id = 1').first();
   assert.equal(row1.status, 'reviewed');
 
+  // feedback reply: auth guard, validation, save, search, CSV and clear
+  const replyUnauth = await call(env, 'POST', '/api/admin/feedback-reply', {
+    body: { id: 1, reply: 'x' },
+  });
+  assert.equal(replyUnauth.status, 401);
+  const replyBadId = await call(env, 'POST', '/api/admin/feedback-reply', {
+    cookie,
+    body: { id: 0, reply: 'x' },
+  });
+  assert.equal(replyBadId.status, 400);
+  const replyMissing = await call(env, 'POST', '/api/admin/feedback-reply', {
+    cookie,
+    body: { id: 99999, reply: 'x' },
+  });
+  assert.equal(replyMissing.status, 404);
+  const replyTooLong = await call(env, 'POST', '/api/admin/feedback-reply', {
+    cookie,
+    body: { id: 1, reply: 'x'.repeat(2001) },
+  });
+  assert.equal(replyTooLong.status, 400);
+  const replySaved = await call(env, 'POST', '/api/admin/feedback-reply', {
+    cookie,
+    body: { id: 1, reply: '已跟進並修正' },
+  });
+  assert.equal(replySaved.status, 200);
+  assert.equal(replySaved.data.reply, '已跟進並修正');
+  assert.ok(replySaved.data.repliedAt);
+  const overviewWithReply = await call(
+    env,
+    'GET',
+    `/api/admin/overview?q=${encodeURIComponent('已跟進')}`,
+    { cookie }
+  );
+  assert.equal(overviewWithReply.data.feedback.length, 1);
+  assert.equal(overviewWithReply.data.feedback[0].reply, '已跟進並修正');
+  assert.ok(overviewWithReply.data.feedback[0].replied_at);
+
   // CSV export (filtered)
   const expUnauth = await call(env, 'GET', '/api/admin/feedback-export');
   assert.equal(expUnauth.status, 401);
@@ -498,9 +535,22 @@ test('admin login, feedback filtering/pagination, status update, CSV export and 
   assert.match(csv.headers.get('content-disposition'), /attachment; filename="bitstudy-feedback-\d{4}-\d{2}-\d{2}\.csv"/);
   assert.equal(csv.text.charCodeAt(0), 0xfeff);
   const lines = csv.text.slice(1).trim().split('\r\n');
-  assert.equal(lines[0], 'id,created_at,status,kind,chapter,message,contact');
+  assert.equal(lines[0], 'id,created_at,status,kind,chapter,message,contact,reply,replied_at');
   assert.equal(lines.length, 4); // header + 3 alpha rows
   assert.ok(csv.text.includes('"alpha first ""quoted"", comma"'));
+  assert.ok(csv.text.includes('"已跟進並修正"'));
+
+  // clearing a reply removes the row
+  const cleared = await call(env, 'POST', '/api/admin/feedback-reply', {
+    cookie,
+    body: { id: 1, reply: '   ' },
+  });
+  assert.equal(cleared.status, 200);
+  assert.equal(cleared.data.reply, '');
+  const replyCount = await env.DB.prepare(
+    'SELECT COUNT(*) AS n FROM feedback_replies WHERE feedback_id = 1'
+  ).first();
+  assert.equal(replyCount.n, 0);
 
   // logout invalidates admin session
   await call(env, 'POST', '/api/auth/logout', { cookie, body: {} });

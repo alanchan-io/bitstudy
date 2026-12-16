@@ -1,7 +1,18 @@
 # 功能待辦與完成紀錄（給功能 AI／下一位開發者）
 
-> 2026-12-16 建立、同日更新（v3.7 功能批次）。此檔只列「網站功能」，教材撰寫規劃見 `docs/book-plan.md`、`docs/next-book-plan.md`。
+> 2026-12-16 建立、同日更新（v3.7 功能批次、v3.8 功能批次）。此檔只列「網站功能」，教材撰寫規劃見 `docs/book-plan.md`、`docs/next-book-plan.md`。
 > 動手前先取得使用者同意，並遵守 `AGENTS.md` 的先本地驗證→commit→push→部署流程。
+
+## 已實作（2026-12-16 晚，v3.8）
+
+| # | 項目 | 內容摘要 |
+| --- | --- | --- |
+| 1 | 搜尋同義詞 | `src/data/search-synonyms.ts`（40 組跨語系同義詞，例如 函式／函數／函数／function／関数）；`search.astro` 按詞組展開（每組任一詞命中即算），抽換高亮、片段與相關度計分；狀態列顯示「已套用同義詞：…」（四語 `searchSynonymHint`） |
+| 2 | 推薦系統 | 書本頁「相關書本」（規則：先修／後續 20／12 分、同方向 3 分、同類型 2 分、標籤重疊、等級相近 1 分；顯示理由 `recNext`／`recPrereq`／`recSameTrack`／`recSameTag`）；書庫目錄「為你推薦」依 `bitstudy:favorites` 與 `bitstudy:progress` 在裝置端計算（最多 3 本，理由「因為你收藏了《…》／因為你正在讀《…》」，不上傳）；`data-prereq` 作為加權 |
+| 3 | 更新日誌＋RSS | `src/data/changelog.ts`（v3.1–v3.8，四語）、`/[lang]/changelog/` 頁、`/[lang]/feed.xml` RSS（含 `atom:link`）、BaseLayout `<link rel="alternate" type="application/rss+xml">`、頁尾「更新日誌」連結、sitemap 加入 |
+| 4 | 後台回饋回覆 | `migrations/0005_feedback_reply.sql`＋`0001_init.sql` 新增 `feedback_replies` 表；`POST /api/admin/feedback-reply`（requireAdmin；`id` 驗證、`reply` ≤2000、查無回饋 404、空字串清除）；`adminOverview` 以 LEFT JOIN 回傳 `reply`／`replied_at`；`feedback-export` CSV 加 `reply,replied_at`；`feedbackFilter` 搜尋含回覆；`admin.astro` 表格新增「回覆」欄＋「回覆／編輯回覆」按鈕＋ `<dialog>` 編輯器（`#feedback-reply-dialog`） |
+| 5 | PWA／離線閱讀 | `public/manifest.webmanifest`、`public/icons/icon-192.png`／`icon-512.png`／`apple-touch-icon.png`、`public/sw.js`（導覽 network-first → 快取 → 離線頁；靜態資源 cache-first；其他同源 GET network-first；跳過 `/api/`、`/admin/`；快取上限 400 筆；以 `registration.scope` 計算 base，支援鏡像 `/bitstudy/`）；`/[lang]/offline/` 離線頁（四語）；BaseLayout `<link rel="manifest">`、`apple-touch-icon`、`<html data-sw-url>` 與 service worker 註冊；CSP 加 `worker-src 'self'` |
+| 6 | 瀏覽器 Lighthouse／axe 巡檢修錯 | 用 Playwright + axe-core 於 16 個頁面（含深色模式）檢查並修正：顏色對比（`--lv1` 改 `#1b6a49`、`.spine` 背景亮度 30%＋取消 `.spine__num` opacity、callout tip `#8a6000`／warning `#a04618`、`.path-step--soon` 移除 opacity）、`summary` aria-label 含可見文字、字體大小按鈕 aria-label 含 `A−／A／A+`、移除 `li.reader-tools` 的 `role=group`；另以 Playwright 驗證搜尋同義詞、為你推薦、相關書本、更新日誌、RSS、service worker、離線導覽、鏡像 base 路徑（共 35 項全通過；預覽環境的 404 僅為 `/api/*`，正式 Worker 有對應 API） |
 
 ## 已實作（2026-12-16 第二批，v3.7）
 
@@ -26,7 +37,8 @@
 1. **Email OTP 開放給所有讀者**：`RESEND_API_KEY` 已設定（存在 `.secrets/resend_api_key`）；尚餘：到 Resend 驗證自有網域 → 把 `wrangler.jsonc` 的 `MAIL_FROM` 改成該網域地址 → 重新 `wrangler deploy`。完成後線上測試登入並更新帳號頁文案。
 2. **D1 備份啟用**：在 GitHub repo Secrets 加 `CLOUDFLARE_API_TOKEN`（D1 讀寫）與 `CLOUDFLARE_ACCOUNT_ID`（`4be33144d35bc6fddd51f4bd86bce426`），手動 dispatch `D1 weekly backup` 驗證。
 3. ~~正式 D1 遷移（`migrations/0004_admin_audit.sql`）~~：已完成（已套用到正式 D1）。
-4. **可選**：Turnstile／OAuth、線上編輯書（GitHub commit）、即時按讚（Durable Objects）、推薦系統、PWA／離線閱讀、RSS／更新日誌、搜尋同義詞、後台回饋回覆、完整 Lighthouse／axe 瀏覽器巡檢。
+4. **部署 v3.8 前**：先對正式 D1 執行 `migrations/0005_feedback_reply.sql`（新增 `feedback_replies` 表），再 `wrangler deploy`（Worker 的 `adminOverview`／CSV／回覆端點需要此表）。
+5. **仍待使用者／憑據**：Turnstile／OAuth、線上編輯書（GitHub commit，需要 Worker 內的 GitHub token）、即時按讚（Durable Objects，需 Cloudflare 部署設定）、GitHub PR 流程、作者署名與 PDF 下載列印（使用者列為長期方案，暫緩）。
 
 ## 已實作（2026-12-16 第一批，v3.6）
 

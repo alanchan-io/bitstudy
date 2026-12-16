@@ -59,13 +59,15 @@ const uiConfig = {
 ---
 
 <!doctype html>
-<html lang={meta.htmlLang}>
+<html lang={meta.htmlLang} data-sw-url={withBase('/sw.js')}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={descriptionText} />
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <link rel="manifest" href={withBase('/manifest.webmanifest')} />
+    <link rel="apple-touch-icon" href={withBase('/icons/apple-touch-icon.png')} />
     <link rel="canonical" href={canonical} />
     {
       alternates.map((a) => (
@@ -77,6 +79,12 @@ const uiConfig = {
       ))
     }
     <link rel="alternate" hreflang="x-default" href={new URL(alternates[0].href, site).href} />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${tr.siteName} — ${tr.changelogTitle}`}
+      href={withBase(`/${lang}/feed.xml`)}
+    />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={descriptionText} />
     <meta property="og:type" content="website" />
@@ -777,6 +785,14 @@ const uiConfig = {
         targets.forEach((el) => io.observe(el));
       }
       initReveal();
+
+      /* ---------- 8) PWA：註冊 service worker（離線閱讀） ---------- */
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          const swUrl = document.documentElement.getAttribute('data-sw-url');
+          if (swUrl) navigator.serviceWorker.register(swUrl).catch(() => {});
+        });
+      }
     </script>
   </body>
 </html>

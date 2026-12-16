@@ -51,6 +51,53 @@ const nextBooks = langBooks
   })
   .map((b) => ({ slug: splitId(b.id).book, title: b.data.title }));
 
+// 規則式推薦：先修／後續關係 > 同方向 > 同類型 > 標籤重疊 > 等級相近。
+const relatedBooks: {
+  slug: string;
+  title: string;
+  summary: string;
+  range: [number, number];
+  reason: string;
+  score: number;
+}[] = [];
+for (const b of langBooks) {
+  const slug = splitId(b.id).book;
+  if (slug === bookSlug) continue;
+  const chs = await getChapterEntries(lang, slug);
+  const r = levelRange(chs);
+  let score = 0;
+  let reason = tr.recSameTag;
+  if ((b.data.prereq || []).includes(bookSlug)) {
+    score += 20;
+    reason = tr.recNext;
+  } else if ((book.prereq || []).includes(slug)) {
+    score += 12;
+    reason = tr.recPrereq;
+  }
+  if (b.data.track && b.data.track === book.track) {
+    score += 3;
+    if (reason === tr.recSameTag) reason = tr.recSameTrack;
+  }
+  if (b.data.type && book.type && b.data.type === book.type) score += 2;
+  const tagOverlap = (b.data.tags || []).filter((t) => (book.tags || []).includes(t)).length;
+  score += tagOverlap;
+  const levelsClose =
+    Math.abs(r[0] - range[0]) <= 1 || (r[0] <= range[1] && r[1] >= range[0]);
+  if (levelsClose) score += 1;
+  if (score > 0) {
+    relatedBooks.push({
+      slug,
+      title: b.data.title,
+      summary: b.data.summary ?? '',
+      range: r,
+      reason,
+      score,
+    });
+  }
+}
+relatedBooks.sort((a, b) => b.score - a.score || a.slug.localeCompare(b.slug));
+const relatedItems = relatedBooks.slice(0, 3);
+
 const altLinks = LOCALES.map((l) => ({ lang: l, href: `/${l}/books/${bookSlug}/` }));
 
 const bookJsonLd = {
@@ -224,6 +271,32 @@ const bookJsonLd = {
         </ol>
       </div>
     </section>
+
+    {
+      relatedItems.length > 0 && (
+        <section class="section rec-related" aria-labelledby="related-title" style="padding-top: 0">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title" id="related-title">{tr.bookRelatedTitle}</h2>
+              <p class="section-lead">{tr.bookRelatedLead}</p>
+            </div>
+          </div>
+          <ul class="path-list">
+            {relatedItems.map((r) => (
+              <li class="path-card">
+                <span class="path-card__icon" aria-hidden="true">📖</span>
+                <LevelBadge level={r.range[0]} rangeEnd={r.range[1]} />
+                <h3 class="path-card__name">
+                  <a href={withBase(`/${lang}/books/${r.slug}/`)}>{r.title}</a>
+                </h3>
+                <p class="path-card__desc">{r.summary}</p>
+                <p class="path-card__soon">{r.reason}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
   </div>
 </BaseLayout>
 

@@ -29,6 +29,8 @@ const typeLabels: Record<string, string> = {
     class="wrap search-wrap"
     id="search-root"
     data-index-url={withBase(`/${lang}/search-index.json`)}
+    data-list-sep={lang === 'en' ? ', ' : '、'}
+    data-msg-synonym={tr.searchSynonymHint}
     data-msg-loading={tr.searchLoading}
     data-msg-loadingbooks={tr.searchLoadingBooks}
     data-msg-error={tr.searchError}
@@ -296,6 +298,8 @@ const typeLabels: Record<string, string> = {
 </style>
 
 <script>
+  import { expandTerm } from '../../data/search-synonyms';
+
   (function () {
     const root = document.getElementById('search-root');
     if (!root) return;
@@ -389,13 +393,14 @@ const typeLabels: Record<string, string> = {
       return { failed, succeeded };
     }
 
-    function getTerms() {
+    function getTermGroups() {
       return input.value
         .trim()
         .toLowerCase()
         .split(/\s+/)
         .filter(Boolean)
-        .slice(0, 6);
+        .slice(0, 6)
+        .map((q) => ({ q, alts: expandTerm(q) }));
     }
 
     function appendHighlighted(parent, text, terms) {
@@ -580,11 +585,12 @@ const typeLabels: Record<string, string> = {
 
     async function runSearch() {
       const runId = ++currentRun;
-      const terms = getTerms();
+      const groups = getTermGroups();
+      const terms = groups.flatMap((g) => g.alts);
       const type = typeSel.value;
       const subject = subjectSel ? subjectSel.value : 'all';
 
-      if (!terms.length) {
+      if (!groups.length) {
         resultsEl.textContent = '';
         setStatus(msg('start'));
         syncUrl('', type, subject);
@@ -629,25 +635,26 @@ const typeLabels: Record<string, string> = {
           const code = (e.k || '').toLowerCase();
           let ok = true;
           let score = 0;
-          for (const t of terms) {
+          for (const g of groups) {
+            const alts = g.alts;
             if (type === 'code') {
-              if (!code.includes(t)) {
+              if (!alts.some((t) => code.includes(t))) {
                 ok = false;
                 break;
               }
               score += 1;
             } else if (type === 'text') {
-              const inH = head.includes(t);
-              const inT = text.includes(t);
+              const inH = alts.some((t) => head.includes(t));
+              const inT = alts.some((t) => text.includes(t));
               if (!inH && !inT) {
                 ok = false;
                 break;
               }
               score += inH ? 6 : 1;
             } else {
-              const inH = head.includes(t);
-              const inT = text.includes(t);
-              const inC = code.includes(t);
+              const inH = alts.some((t) => head.includes(t));
+              const inT = alts.some((t) => text.includes(t));
+              const inC = alts.some((t) => code.includes(t));
               if (!inH && !inT && !inC) {
                 ok = false;
                 break;
@@ -680,6 +687,15 @@ const typeLabels: Record<string, string> = {
               .replace('{shown}', String(MAX_RESULTS))
           : msg('count').replace('{count}', String(scored.length));
       if (shardResult.failed > 0) status += ' ' + msg('partialerror');
+
+      const extras = Array.from(
+        new Set(groups.filter((g) => g.alts.length > 1).flatMap((g) => g.alts.slice(1)))
+      );
+      if (extras.length) {
+        const sep = root.getAttribute('data-list-sep') || '、';
+        const list = extras.slice(0, 8).join(sep) + (extras.length > 8 ? '…' : '');
+        status += ' ' + msg('synonym').replace('{terms}', list);
+      }
       setStatus(status);
 
       renderGrouped(shown, terms, type);

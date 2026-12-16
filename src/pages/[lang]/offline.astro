@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { LOCALES, altLinks, t, type Locale } from '../../i18n/ui';
+import { withBase } from '../../config';
+
+export async function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Locale;
+const tr = t(lang);
+---
+
+<BaseLayout
+  lang={lang}
+  title={tr.offlineTitle}
+  description={tr.offlineLead}
+  altLinks={altLinks('/offline/')}
+>
+  <div class="wrap--narrow">
+    <header class="page-head">
+      <h1 class="page-title">{tr.offlineTitle}</h1>
+      <p class="page-lead">{tr.offlineLead}</p>
+    </header>
+    <p>
+      <a class="btn btn--primary" href={withBase(`/${lang}/`)}>{tr.offlineHome}</a>
+    </p>
+  </div>
+</BaseLayout>

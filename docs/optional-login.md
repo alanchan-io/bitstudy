@@ -31,16 +31,17 @@
 | POST | `/api/feedback` | 匿名回饋（免登入）：`{chapter, kind, message, contact?}`；`kind` 為 `edit`／`issue`／`other` |
 | POST | `/api/presence` | 在線心跳（免登入）：`{visitorId, page}`；`visitorId` 為 localStorage 隨機 ID |
 | POST | `/api/admin/login` | `{token}` 與 `ADMIN_TOKEN` 比對；成功設 HttpOnly cookie `bs_session`（12 小時，role=admin） |
-| GET | `/api/admin/overview` | 後台資料（需 admin）：在線人數、在線頁面、註冊數、使用者清單（最近 50 筆）；回饋清單支援查詢參數 `limit`（1–200，預設 100）、`offset`（預設 0）、`status`（`new`／`reviewed`／`resolved`／`spam`）、`q`（比對章節／內容／聯絡方式／編號），另回傳 `feedbackMeta {total, limit, offset, status, q}` |
-| GET | `/api/admin/feedback-export` | 匯出回饋 CSV（需 admin，`text/csv; charset=utf-8` 含 BOM）：支援與 overview 相同的 `status`、`q` 篩選，最多 5000 筆；欄位 id／created_at／status／kind／chapter／message／contact；檔名 `bitstudy-feedback-YYYY-MM-DD.csv` |
+| GET | `/api/admin/overview` | 後台資料（需 admin）：在線人數、在線頁面、註冊數、使用者清單（最近 50 筆）；回饋清單支援查詢參數 `limit`（1–200，預設 100）、`offset`（預設 0）、`status`（`new`／`reviewed`／`resolved`／`spam`）、`q`（比對章節／內容／聯絡方式／編號／回覆），另回傳 `feedbackMeta {total, limit, offset, status, q}`；每筆回饋附 `reply`、`replied_at` |
+| GET | `/api/admin/feedback-export` | 匯出回饋 CSV（需 admin，`text/csv; charset=utf-8` 含 BOM）：支援與 overview 相同的 `status`、`q` 篩選，最多 5000 筆；欄位 id／created_at／status／kind／chapter／message／contact／reply／replied_at；檔名 `bitstudy-feedback-YYYY-MM-DD.csv` |
 | POST | `/api/admin/feedback-status` | 更新回饋狀態（需 admin）：`{id, status}`，status 為 `new`／`reviewed`／`resolved`／`spam` |
+| POST | `/api/admin/feedback-reply` | 站長回覆紀錄（需 admin）：`{id, reply}`；reply 最多 2000 字元、空字串會清除回覆；查無回饋回 404 `not_found`；回 `{ok:true, reply, repliedAt}` |
 | GET | `/api/admin/users` | 使用者清單（需 admin）：`limit`（1–200，預設 50）、`offset`、`q`（名稱／email 提示／ID）、`status`（`active`／`pending`／`suspended`）、`role`（`user`／`admin`）；回 `{users:[{id,displayName,emailHint,role,status,createdAt,lastLoginAt}], meta:{total,limit,offset,q,status,role}}` |
 | POST | `/api/admin/user-action` | 使用者操作（需 admin）：`{id, action}`，action 為 `suspend`／`activate`／`promote`／`demote`；不可改自己（`cannot_modify_self`）、`admin-local` 不可停權或降級（`protected_user`）、無變化回 `changed:false` 不寫審計；停權會同時刪除該使用者所有 session；每次變更寫入 `audit_log`（`user.suspend` 等、detail 為 `{from,to}`） |
 | GET | `/api/admin/audit` | 操作紀錄（需 admin）：`limit`（1–200，預設 50）、`offset`；回 `{entries:[{id,actor_id,actor_name,action,target_type,target_id,target_name,detail,created_at}], meta:{total,limit,offset}}` |
 
 ### 匿名回饋（`POST /api/feedback`，2026-12-15 新增）
 
-- 資料表：`feedback`（`migrations/0002_feedback.sql`，或直接執行已包含該表的 `migrations/0001_init.sql`）。
+- 資料表：`feedback`（`migrations/0002_feedback.sql`，或直接執行已包含該表的 `migrations/0001_init.sql`）。站長回覆存放在 `feedback_replies`（`migrations/0005_feedback_reply.sql`，`0001_init.sql` 亦已包含）。
 - 欄位限制：`chapter` 必填且須為站內章節路徑（最多 300 字元）；`message` 5–4000 字元；`contact` 選填（最多 200 字元）。
 - 限流：同一個 IP 雜湊 24 小時內最多 100 則，超過回 `429 {"ok":false,"error":"rate_limited"}`。
 - 只儲存 IP 雜湊（`SHA-256(IP:pepper)`），不儲存原始 IP。
@@ -95,10 +96,11 @@
 # 1) 建 D1（會印出 database_id，填進 wrangler.jsonc 的 d1_databases[0].database_id）
 npx wrangler d1 create bitstudy-db
 
-# 2) 建表（遠端；0001 已包含全部表，舊資料庫可單獨執行 0002／0003／0004）
+# 2) 建表（遠端；0001 已包含全部表，舊資料庫可單獨執行 0002／0003／0004／0005）
 npx wrangler d1 execute bitstudy-db --remote --file=migrations/0001_init.sql
 # 舊資料庫升級（新庫可略過）：
 npx wrangler d1 execute bitstudy-db --remote --file=migrations/0004_admin_audit.sql
+npx wrangler d1 execute bitstudy-db --remote --file=migrations/0005_feedback_reply.sql
 
 # 2b) 設定站長後台金鑰（建議同時設定 AUTH_PEPPER）
 npx wrangler secret put ADMIN_TOKEN
@@ -119,6 +121,7 @@ npx wrangler deploy --temporary   # 會建立／重用 temporary account，印�
 ```bash
 npx wrangler d1 execute bitstudy-db --local --file=migrations/0001_init.sql
 npx wrangler d1 execute bitstudy-db --local --file=migrations/0003_presence.sql
+npx wrangler d1 execute bitstudy-db --local --file=migrations/0005_feedback_reply.sql
 npx wrangler dev            # http://localhost:8787 （未設 RESEND_API_KEY 時 /api/auth/request-code 會回 503；./dev.vars 可設 ADMIN_TOKEN）
 ```
 

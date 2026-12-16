@@ -1,0 +1,90 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { LOCALES, altLinks, t, type Locale } from '../../i18n/ui';
+import { withBase } from '../../config';
+import { changelog } from '../../data/changelog';
+
+export async function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Locale;
+const tr = t(lang);
+---
+
+<BaseLayout
+  lang={lang}
+  title={tr.changelogTitle}
+  description={tr.changelogLead}
+  altLinks={altLinks('/changelog/')}
+>
+  <div class="wrap--narrow">
+    <header class="page-head">
+      <h1 class="page-title">{tr.changelogTitle}</h1>
+      <p class="page-lead">{tr.changelogLead}</p>
+      <p class="changelog-feed">
+        <a href={withBase(`/${lang}/feed.xml`)}>{tr.changelogRssLink}</a>
+      </p>
+    </header>
+
+    <ol class="changelog">
+      {
+        changelog.map((entry) => (
+          <li class="changelog__entry" id={entry.version}>
+            <div class="changelog__meta">
+              <span class="changelog__version">{entry.version}</span>
+              <time datetime={entry.date}>{entry.date}</time>
+            </div>
+            <h2 class="changelog__title">{entry.title[lang]}</h2>
+            <ul class="changelog__items">
+              {entry.items[lang].map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</BaseLayout>
+
+<style>
+  .changelog-feed {
+    margin: 0.6rem 0 0;
+    font-size: 0.95rem;
+  }
+  .changelog {
+    list-style: none;
+    margin: 1.5rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 1.25rem;
+  }
+  .changelog__entry {
+    padding: 1rem 1.2rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--paper-raised);
+  }
+  .changelog__meta {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+  }
+  .changelog__version {
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .changelog__title {
+    margin: 0.3rem 0 0.5rem;
+    font-size: 1.2rem;
+  }
+  .changelog__items {
+    margin: 0;
+    padding-left: 1.2rem;
+    display: grid;
+    gap: 0.35rem;
+  }
+</style>

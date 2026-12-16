@@ -50,6 +50,7 @@ for (const b of books) {
     typeLabel: typeLabels[type] ?? '',
     track: b.data.track ?? '',
     trackName: track ? track.name[lang] : b.data.track ?? '',
+    prereq: (b.data.prereq || []).join(' '),
     search: [b.data.title, b.data.subtitle ?? '', b.data.summary ?? '', ...(b.data.tags || []), slug]
       .join(' ')
       .toLowerCase(),
@@ -71,11 +72,24 @@ const usedTypes = Object.entries(typeLabels).filter(([id]) => cards.some((c) => 
     data-msg-shown={tr.booksShown}
     data-msg-read-progress={tr.booksReadProgress}
     data-msg-read-done={tr.booksReadDone}
+    data-lang={lang}
+    data-msg-foryou-fav={tr.forYouReasonFav}
+    data-msg-foryou-reading={tr.forYouReasonReading}
   >
     <header class="page-head">
       <h1 class="page-title">{tr.booksTitle}</h1>
       <p class="page-lead">{tr.booksLead}</p>
     </header>
+
+    <section class="for-you" id="for-you" aria-labelledby="for-you-title" hidden>
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" id="for-you-title">{tr.forYouTitle}</h2>
+          <p class="section-lead">{tr.forYouLead}</p>
+        </div>
+      </div>
+      <ul class="path-list" id="for-you-list"></ul>
+    </section>
 
     <form class="books-filters" id="books-filters" role="search" novalidate>
       <label class="books-filter books-filter--grow">
@@ -138,6 +152,7 @@ const usedTypes = Object.entries(typeLabels).filter(([id]) => cards.some((c) => 
             data-max={String(card.range[1])}
             data-chapters={String(card.count)}
             data-search={card.search}
+            data-prereq={card.prereq}
           >
             <a
               class="book-card__cover-link"
@@ -240,6 +255,122 @@ const usedTypes = Object.entries(typeLabels).filter(([id]) => cards.some((c) => 
         }
       }
     });
+
+    function computeForYou() {
+      const box = document.getElementById('for-you');
+      const list = document.getElementById('for-you-list');
+      if (!box || !list) return;
+      const lang = root.getAttribute('data-lang') || '';
+      const tplFav = root.getAttribute('data-msg-foryou-fav') || '{title}';
+      const tplReading = root.getAttribute('data-msg-foryou-reading') || '{title}';
+      const cardBySlug = new Map();
+      cards.forEach((c) => cardBySlug.set(c.getAttribute('data-book') || '', c));
+
+      let favs = [];
+      try {
+        favs = JSON.parse(localStorage.getItem('bitstudy:favorites') || '[]');
+      } catch (e) {}
+      if (!Array.isArray(favs)) favs = [];
+
+      const reading = [];
+      Object.keys(progress).forEach((key) => {
+        const parts = key.split('/');
+        if (parts.length >= 3 && parts[0] === lang && parts[1] && !reading.includes(parts[1])) {
+          const entry = progress[key];
+          if (entry && typeof entry === 'object' && Number(entry.pct) > 0) reading.push(parts[1]);
+        }
+      });
+
+      const seeds = [];
+      favs.forEach((slug) => {
+        if (cardBySlug.has(slug) && !seeds.some((s) => s.slug === slug)) {
+          seeds.push({ slug, kind: 'fav' });
+        }
+      });
+      reading.forEach((slug) => {
+        if (cardBySlug.has(slug) && !seeds.some((s) => s.slug === slug)) {
+          seeds.push({ slug, kind: 'reading' });
+        }
+      });
+      if (!seeds.length) {
+        box.hidden = true;
+        return;
+      }
+
+      const scored = [];
+      cards.forEach((card) => {
+        const slug = card.getAttribute('data-book') || '';
+        if (!slug || seeds.some((s) => s.slug === slug)) return;
+        if (card.getAttribute('data-read-status') === 'done') return;
+        let best = null;
+        seeds.forEach((seed) => {
+          const seedCard = cardBySlug.get(seed.slug);
+          if (!seedCard) return;
+          let score = 0;
+          const prereq = (card.getAttribute('data-prereq') || '').split(/\s+/).filter(Boolean);
+          const seedPrereq = (seedCard.getAttribute('data-prereq') || '')
+            .split(/\s+/)
+            .filter(Boolean);
+          if (prereq.includes(seed.slug)) score += 20;
+          if (seedPrereq.includes(slug)) score += 10;
+          if (
+            card.getAttribute('data-track') &&
+            card.getAttribute('data-track') === seedCard.getAttribute('data-track')
+          ) {
+            score += 3;
+          }
+          if (
+            card.getAttribute('data-type') &&
+            card.getAttribute('data-type') === seedCard.getAttribute('data-type')
+          ) {
+            score += 2;
+          }
+          const minA = Number(card.getAttribute('data-min')) || 1;
+          const maxA = Number(card.getAttribute('data-max')) || 4;
+          const minB = Number(seedCard.getAttribute('data-min')) || 1;
+          const maxB = Number(seedCard.getAttribute('data-max')) || 4;
+          if (Math.abs(minA - minB) <= 1 || (minA <= maxB && maxA >= minB)) score += 1;
+          if (score > 0 && (!best || score > best.score)) best = { score, seed };
+        });
+        if (best) {
+          const titleEl = card.querySelector('.book-card__title a');
+          const title = titleEl ? titleEl.textContent || slug : slug;
+          const href = titleEl ? titleEl.getAttribute('href') || '' : '';
+          const seedTitleEl = cardBySlug.get(best.seed.slug)?.querySelector('.book-card__title a');
+          const seedTitle = seedTitleEl ? seedTitleEl.textContent || best.seed.slug : best.seed.slug;
+          const tpl = best.seed.kind === 'fav' ? tplFav : tplReading;
+          scored.push({ score: best.score, title, href, reason: tpl.replace('{title}', seedTitle) });
+        }
+      });
+      scored.sort((a, b) => b.score - a.score);
+      const top = scored.slice(0, 3);
+      if (!top.length) {
+        box.hidden = true;
+        return;
+      }
+      list.textContent = '';
+      top.forEach((rec) => {
+        const li = document.createElement('li');
+        li.className = 'path-card';
+        const icon = document.createElement('span');
+        icon.className = 'path-card__icon';
+        icon.setAttribute('aria-hidden', 'true');
+        icon.textContent = '✨';
+        const h3 = document.createElement('h3');
+        h3.className = 'path-card__name';
+        const a = document.createElement('a');
+        a.href = rec.href;
+        a.textContent = rec.title;
+        h3.append(a);
+        const p = document.createElement('p');
+        p.className = 'path-card__desc';
+        p.textContent = rec.reason;
+        li.append(icon, h3, p);
+        list.append(li);
+      });
+      box.hidden = false;
+    }
+    computeForYou();
 
     function syncUrl(terms) {
       try {

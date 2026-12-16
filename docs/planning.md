@@ -1084,3 +1084,17 @@ bitstudy/
 - 帳號頁：`POST /api/auth/request-code` 回 502 `send_failed`（Resend 拒收，例如測試寄件者只准寄站長信箱）時，顯示四語訊息 `accountSendFailed`（「驗證碼未能寄出：登入功能目前僅限站長測試…」）＋ toast，不再誤顯示「伺服器繁忙」；`src/i18n/ui.ts` 新增 key `accountSendFailed`（四語），`account.astro` 新增 `data-msg-send-failed`。
 - 文件同步：README、AGENTS.md、docs/feature-backlog.md、docs/roadmap.md 更新 Resend 現況（`RESEND_API_KEY` 已設定；`MAIL_FROM` 仍是 `onboarding@resend.dev`，只有站長信箱收得到驗證碼；驗證自有網域後改 `MAIL_FROM` 才全面開放）。
 - 驗證：`npm run build` = 178 頁；validate／check 系列、check-links、check-a11y、test-worker 通過。
+
+---
+
+## 19. v3.8 功能批次（2026-12-16 晚，使用者指示「全部功能做好」）
+
+1. **搜尋同義詞**：`src/data/search-synonyms.ts` 40 組跨語系同義詞；`search.astro` 詞組展開（同組任一詞命中即可），高亮／片段／計分沿用；狀態列加 `searchSynonymHint`（四語）。
+2. **推薦系統**：書本頁「相關書本」（規則式：先修／後續、同方向、同類型、標籤重疊、等級相近；理由四語 `recNext` 等）；書庫目錄「為你推薦」（依收藏與進度在裝置端計算；最多 3 本；`forYou*` 四語）。
+3. **更新日誌＋RSS**：`src/data/changelog.ts`（v3.1–v3.8、四語）；`/[lang]/changelog/`；`/[lang]/feed.xml`；BaseLayout `rel=alternate` RSS、頁尾連結、sitemap。
+4. **後台回饋回覆**：`migrations/0005_feedback_reply.sql`（`feedback_replies` 表；0001 亦已加入）；`POST /api/admin/feedback-reply`；overview／CSV 加入回覆欄；後台回覆對話框；Worker 測試已擴充。
+5. **PWA／離線閱讀**：`manifest.webmanifest`、icons、`sw.js`、`/[lang]/offline/`、BaseLayout 的 manifest／apple-touch-icon／`data-sw-url` 與 SW 註冊；CSP 加 `worker-src 'self'`。
+6. **瀏覽器 axe 巡檢修錯**：Playwright＋axe-core 16 頁（含深色）修正：對比（`--lv1`、`.spine`、callout tip／warning、`.path-step--soon`）、`summary` aria-label、字體按鈕 aria-label、`role=group` 移除。
+7. **驗證**：`npm run validate`、`npm run build` = **186 頁**、check-links、check-a11y、`npm run test:worker`（9/9）；Playwright 功能＋axe 全通過；鏡像 build 及 `/bitstudy/` 路徑（含 SW scope）通過。
+
+**部署注意**：Worker 新 API 需要先對正式 D1 執行 `migrations/0005_feedback_reply.sql`；本環境沒有 Cloudflare 憑據，故 Worker 更新未部署（鏡像會在 push 後由 GitHub Actions 更新）。仍需使用者：① Resend 網域；② GitHub repo secrets；③ 部署 Worker 前跑 D1 0005 migration。使用者另提長期方案「下載 PDF 列印＋作者署名」——暫緩，未實作。

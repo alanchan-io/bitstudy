@@ -69,6 +69,13 @@ CREATE TABLE IF NOT EXISTS feedback (
 CREATE INDEX IF NOT EXISTS idx_feedback_ip ON feedback (ip_hash, created_at);
 CREATE INDEX IF NOT EXISTS idx_feedback_status ON feedback (status, created_at);
 
+-- 匿名回饋的站長回覆紀錄（一封回饋最多一則；舊資料庫升級用 migrations/0005_feedback_reply.sql）。
+CREATE TABLE IF NOT EXISTS feedback_replies (
+  feedback_id INTEGER PRIMARY KEY,
+  reply TEXT NOT NULL DEFAULT '',
+  replied_at TEXT NOT NULL
+);
+
 -- 在線人數心跳（站長後台；migrations/0003_presence.sql 為舊資料庫升級用）。
 CREATE TABLE IF NOT EXISTS presence (
   visitor_id TEXT PRIMARY KEY,

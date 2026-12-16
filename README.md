@@ -3,7 +3,7 @@
 > 開放的電腦知識電子書庫：12 個方向、4 個等級（L1 入門 → L4 專業）、4 種語言（繁中／簡中／英文／日文）。
 > 內容 CC BY-SA 4.0・程式碼 MIT。
 
-目前是 **v3.7 功能版（2026-12-16）**：Astro 靜態網站 + 《Python 入門》10 章（L1–L2，四語）+ 《Python 進階》10 章（L3–L4，四語）＋ 分片式站內搜尋（文字＋程式碼，可按教材類型篩選）＋ 書庫目錄 `/[lang]/books/`＋術語字典 `/[lang]/glossary/`＋測驗成績保存／閱讀工具（程式碼複製、字體大小、繼續閱讀、列印）＋ 書本先修依賴圖＋ Cloudflare Worker 的可選登入（Email OTP）、D1 同步、匿名回饋與站長後台（回饋分頁／篩選／CSV；使用者管理／停權／角色調整＋操作紀錄）＋ 學習路徑進度＋隱私權政策頁＋SEO（sitemap／robots／JSON-LD）＋ CSP 安全標頭＋ GitHub Pages 靜態鏡像。全站頁尾與「關於」頁附 **AI 生成內容聲明**。主站：<https://bitstudy.plaid-seeker.workers.dev>；鏡像：<https://alanchan20121201-prog.github.io/bitstudy/>
+目前是 **v3.8 功能版（2026-12-16）**：Astro 靜態網站 + 《Python 入門》10 章（L1–L2，四語）+ 《Python 進階》10 章（L3–L4，四語）＋ 分片式站內搜尋（文字＋程式碼，可按教材類型篩選；四語同義詞）＋ 書庫目錄 `/[lang]/books/`＋術語字典 `/[lang]/glossary/`＋測驗成績保存／閱讀工具（程式碼複製、字體大小、繼續閱讀、列印）＋ 書本先修依賴圖＋ 相關書本／為你推薦＋ 更新日誌 `/[lang]/changelog/` 與 RSS `/[lang]/feed.xml`＋ PWA 離線閱讀＋ Cloudflare Worker 的可選登入（Email OTP）、D1 同步、匿名回饋與站長後台（回饋分頁／篩選／CSV／回覆紀錄；使用者管理／停權／角色調整＋操作紀錄）＋ 學習路徑進度＋隱私權政策頁＋SEO（sitemap／robots／JSON-LD）＋ CSP 安全標頭＋ GitHub Pages 靜態鏡像。全站頁尾與「關於」頁附 **AI 生成內容聲明**。主站：<https://bitstudy.plaid-seeker.workers.dev>；鏡像：<https://alanchan20121201-prog.github.io/bitstudy/>
 
 > 預覽圖：`docs/preview-home-desktop.png`、`docs/preview-home-mobile.png`、`docs/preview-chapter-quiz.png`
 
@@ -16,12 +16,12 @@
 ```bash
 npm install
 npm run dev          # 本機開發： http://localhost:4321
-npm run build        # 產出 dist/（178 頁＋CSP 的 dist/_headers＋搜尋 manifest/分片＋sitemap／robots）
+npm run build        # 產出 dist/（186 頁＋CSP 的 dist/_headers＋搜尋 manifest/分片＋sitemap／robots＋feed.xml＋sw.js）
 npm run build:mirror # GitHub Pages 靜態鏡像（base=/bitstudy/，停用 API）
 npm run preview      # 預覽 build 結果
 ```
 
-建置成功會產出 `dist/`（178 頁；另含 `/<lang>/search-index.json` manifest 與 `/<lang>/search-index/<book>.json` 分片、`/_headers`（含 CSP hash）、`/sitemap.xml`、`/robots.txt`）。
+建置成功會產出 `dist/`（186 頁；另含 `/<lang>/search-index.json` manifest 與 `/<lang>/search-index/<book>.json` 分片、`/<lang>/feed.xml`、`/sw.js`、`/manifest.webmanifest`、`/_headers`（含 CSP hash）、`/sitemap.xml`、`/robots.txt`）。
 
 ```bash
 python scripts/validate-content.py        # 內容結構檢查
@@ -201,11 +201,16 @@ summary: 一句話說明
 - **AI 生成內容聲明**：全站頁尾與「關於」頁註明教材與網站內容由 AI 工具協助生成、整理、翻譯並經站長審閱，仍可能存在錯誤，歡迎回報。
 - **全站錯誤 toast**：同步、登入、回饋的 429／5xx／網路錯誤會顯示四語提示。
 - **GitHub Pages 靜態鏡像**：`npm run build:mirror`（無 API，閱讀、測驗、收藏、進度可用）；詳見 `docs/hosting-fallback.md`。
+- **搜尋同義詞**：`/[lang]/search/` 自動把同義詞一併搜尋（四語，例：函式↔函數↔function）。
+- **推薦**：書本頁「相關書本」；書庫目錄「為你推薦」（依收藏／閱讀進度，在裝置端計算）。
+- **更新日誌與 RSS**：`/[lang]/changelog/`、`/[lang]/feed.xml`。
+- **PWA／離線閱讀**：可安裝到主畫面；離線時可開啟已看過的頁面（`public/sw.js`、`/[lang]/offline/`）。
+- **後台回饋回覆**：站長可在後台為匿名回饋加上回覆紀錄（D1 `feedback_replies`，migration 0005）。
 - 響應式手機／平板／電腦版面；SEO 基礎：`hreflang`、canonical、meta。
 
 ### 還沒有（下一階段）
 
-直接線上編輯書（GitHub commit）、GitHub PR 修改建議流程、即時按讚（Durable Objects）、推薦系統、Turnstile／OAuth、Resend 自訂寄件網域（目前用測試寄件者 `onboarding@resend.dev`，只有站長信箱收得到驗證碼）、啟用 D1 自動備份（需在 GitHub 加 secrets）、其他方向的書（下一本規劃見 `docs/next-book-plan.md`；冊數規劃見 `docs/book-plan.md`；功能待辦見 `docs/feature-backlog.md`）。詳見 `docs/planning.md` 第 12–18 節與 `docs/optional-login.md`。
+直接線上編輯書（GitHub commit）、GitHub PR 修改建議流程、即時按讚（Durable Objects）、Turnstile／OAuth、作者署名與 PDF 下載列印（長期方案）、Resend 自訂寄件網域（目前用測試寄件者 `onboarding@resend.dev`，只有站長信箱收得到驗證碼）、啟用 D1 自動備份（需在 GitHub 加 secrets）、其他方向的書（下一本規劃見 `docs/next-book-plan.md`；冊數規劃見 `docs/book-plan.md`；功能待辦見 `docs/feature-backlog.md`）。詳見 `docs/planning.md` 第 12–19 節與 `docs/optional-login.md`。
 
 ---
 

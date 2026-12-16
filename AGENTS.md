@@ -34,7 +34,7 @@
 ```bash
 npm install          # 第一次
 npm run dev          # 開發 http://localhost:4321
-npm run build        # 產出 dist/（目前 178 頁＋CSP 的 dist/_headers＋搜尋 manifest/分片＋sitemap.xml／robots.txt）；= astro build && postbuild-headers
+npm run build        # 產出 dist/（目前 186 頁＋CSP 的 dist/_headers＋搜尋 manifest/分片＋sitemap.xml／robots.txt＋feed.xml＋sw.js）；= astro build && postbuild-headers
 npm run build:mirror # GitHub Pages 靜態鏡像（base=/bitstudy/，停用 API）
 npm run preview
 npx astro build      # 同上
@@ -49,6 +49,7 @@ node scripts/check-a11y.mjs                # 建置後靜態無障礙檢查
 
 npx wrangler d1 execute bitstudy-db --local --file=migrations/0001_init.sql   # 本機 D1 建表（已含全部表，含 audit_log）
 npx wrangler d1 execute bitstudy-db --local --file=migrations/0004_admin_audit.sql  # 舊資料庫升級（audit_log）
+npx wrangler d1 execute bitstudy-db --local --file=migrations/0005_feedback_reply.sql  # 舊資料庫升級（feedback_replies）
 npx wrangler dev     # Worker＋D1＋靜態網站（http://localhost:8787；未設 RESEND_API_KEY 時 /api/auth/request-code 回 503）
 ```
 
@@ -283,6 +284,15 @@ summary: 一句話說明
 
 ## 7. 目前狀態與下一步
 
+**已完成（2026-12-16 晚，v3.8：搜尋同義詞、推薦、更新日誌／RSS、回饋回覆、PWA 離線、axe 修錯）**
+- 搜尋同義詞：`src/data/search-synonyms.ts`（40 組四語同義詞）、`search.astro` 詞組展開、四語 `searchSynonymHint`。
+- 推薦：書本頁「相關書本」（`recNext`／`recPrereq`／`recSameTrack`／`recSameTag`）、書庫目錄「為你推薦」（localStorage 收藏＋進度，裝置端計算，`forYou*` 四語）。
+- 更新日誌 `/[lang]/changelog/`（`src/data/changelog.ts`，v3.1–v3.8）、RSS `/[lang]/feed.xml`、BaseLayout `<link rel="alternate" type="application/rss+xml">`、頁尾連結、sitemap。
+- 後台回饋回覆：`migrations/0005_feedback_reply.sql`（`feedback_replies` 表，0001 亦已加入）、`POST /api/admin/feedback-reply`、`adminOverview`／CSV 加 `reply`／`replied_at`、`admin.astro` 回覆欄＋`<dialog>` 編輯器。
+- PWA／離線閱讀：`public/manifest.webmanifest`、`public/sw.js`、`public/icons/*`、`/[lang]/offline/`、BaseLayout `<link rel="manifest">`／`apple-touch-icon`／`data-sw-url`、SW 註冊、CSP `worker-src 'self'`。
+- axe 瀏覽器巡檢修錯（Playwright + axe-core 16 頁含深色）：`--lv1` 改 `#1b6a49`、`.spine` 亮度 30%／取消 `.spine__num` opacity、callout tip `#8a6000`／warning `#a04618`、`.path-step--soon` 移除 opacity、`summary` aria-label 加可見語言、字體按鈕 aria-label 加 `A−／A／A+`、移除 `li.reader-tools` 的 `role=group`。
+- 驗證：`npm run build` = **186 頁**（CSP 8 hashes）；validate／check 系列、check-links、check-a11y、`test:worker` 9/9 通過；Playwright 功能＋axe 35/35 通過；鏡像 `/bitstudy/` 路徑與 SW scope 通過。**部署注意**：正式 D1 要先跑 `migrations/0005_feedback_reply.sql` 再 `wrangler deploy`（sandbox 無 Cloudflare 憑據，Worker 尚未部署；鏡像由 push 後 GitHub Actions 更新）。
+
 **已完成（2026-12-16 晚，小修）**
 - 帳號頁：`request-code` 回 502 `send_failed` 時顯示四語訊息 `accountSendFailed`（「驗證碼未能寄出：登入功能目前僅限站長測試…」）＋ toast，不再誤顯示「伺服器繁忙」；`account.astro` 新增 `data-msg-send-failed`。
 - 文件同步：`README.md`、`docs/feature-backlog.md`、`docs/planning.md` §18、`docs/roadmap.md`、`docs/optional-login.md` 更新 Resend 現況（API key 已設定；`MAIL_FROM` 測試寄件者限制）。
@@ -331,6 +341,8 @@ summary: 一句話說明
 - `astro build` 157 頁通過；`scripts/validate-*.py` 通過；Worker 邏輯以 Node 模擬 D1 測試通過。
 
 **下一步（優先順序，2026-12-16 晚更新）**
+- 部署 v3.8：先對正式 D1 執行 `migrations/0005_feedback_reply.sql`，再 `wrangler deploy`（沙箱沒有 Cloudflare 憑據，尚未部署；鏡像由 push 後 GitHub Actions 更新）。
+
 1. Resend 自訂寄件網域：到 resend.com 驗證自有網域 → `wrangler.jsonc` 的 `vars.MAIL_FROM` 改成該網域地址 → 重新 `wrangler deploy`（`RESEND_API_KEY` 已設定；目前測試寄件者只有站長信箱收得到驗證碼）。
 2. GitHub repo secrets：加 `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`（`4be33144d35bc6fddd51f4bd86bce426`），啟用每週 D1 備份。
 3. 內容：下一本《Python 專案實戰：自動化、資料與 API》（`docs/next-book-plan.md`，10 章 L2–L3 × 四語）與其他方向的書（`docs/book-plan.md`）。
@@ -348,7 +360,8 @@ summary: 一句話說明
 ---
 
 **交接入口（2026-12-16 最新）**
-- **2026-12-16 v3.7 交接（最新）**：提交 `9a4098a`（功能）／`2af8605`（文件）／`144ac21`（Resend 狀態說明）；`npm run build` = **178 頁**；主站與鏡像已部署驗證；v3.7 功能批次見 §7 與 `docs/planning.md` §17；`RESEND_API_KEY` 已設定（測試寄件者限制：只有站長信箱收得到驗證碼）。
+- **2026-12-16 v3.8 交接（最新）**：功能批次（搜尋同義詞、推薦、更新日誌／RSS、後台回饋回覆、PWA 離線閱讀、axe 修錯）；`npm run build` = **186 頁**；新增 `migrations/0005_feedback_reply.sql`（**部署 Worker 前要先對正式 D1 執行**）；`public/sw.js`／`manifest.webmanifest`／`icons/`；Playwright + axe 巡檢 35 項通過；Worker 與 D1 尚未部署（沙箱無 Cloudflare 憑據），鏡像自動更新。
+- **2026-12-16 v3.7 交接**：提交 `9a4098a`（功能）／`2af8605`（文件）／`144ac21`（Resend 狀態說明）；`npm run build` = **178 頁**；主站與鏡像已部署驗證；v3.7 功能批次見 §7 與 `docs/planning.md` §17；`RESEND_API_KEY` 已設定（測試寄件者限制：只有站長信箱收得到驗證碼）。
 - **2026-12-16 第五輪交接**：提交 `de6808b`；`astro build` = **166 頁**；主站與鏡像已部署驗證；新增站內搜尋（`/[lang]/search/`、`/<lang>/search-index.json`）、後台回饋篩選／搜尋／複製、AI 生成內容聲明（頁尾＋關於頁）、`docs/next-book-plan.md`；Python 兩書四語審查修正（`docs/planning.md` §14）。
 - **2026-12-15 第四輪交接**：提交 `b834fc9`（功能）／`a956a18`（文件）；主站 <https://bitstudy.plaid-seeker.workers.dev>；鏡像 <https://alanchan20121201-prog.github.io/bitstudy/>；後台 `/admin/`（`ADMIN_TOKEN` 值見 `../.secrets/admin_token`）。
 - 本輪新增：`src/pages/admin.astro`（站長後台）、`src/pages/[lang]/tools.astro` ＋ `src/data/tools.ts`（四語工具指南）、`migrations/0003_presence.sql`（在線心跳）、`docs/roadmap.md`（長期計畫）、`docs/hosting-fallback.md`；`src/pages/[lang]/books/[book]/[chapter].astro` 匿名回饋 dialog；`BaseLayout.astro` toast＋presence；`worker/index.js` 0.4.0。

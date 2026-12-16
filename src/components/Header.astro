@@ -55,7 +55,7 @@ const isActive = (path: string) => {
 
     <div class="header-tools">
       <details class="lang-menu">
-        <summary aria-label={tr.languageLabel}>{LOCALE_META[lang].short}</summary>
+        <summary aria-label={`${tr.languageLabel} · ${LOCALE_META[lang].short}`}>{LOCALE_META[lang].short}</summary>
         <div class="lang-menu__list">
           {
             langLinks.map((l) => (

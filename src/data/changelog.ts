@@ -1,0 +1,269 @@
+import type { Locale } from '../i18n/ui';
+
+export interface ChangelogEntry {
+  version: string;
+  /** YYYY-MM-DD */
+  date: string;
+  title: Record<Locale, string>;
+  items: Record<Locale, string[]>;
+}
+
+/** 網站更新日誌（最新在前）。 */
+export const changelog: ChangelogEntry[] = [
+  {
+    version: 'v3.8',
+    date: '2026-12-16',
+    title: {
+      'zh-hant': '搜尋同義詞、推薦、更新日誌與離線閱讀',
+      'zh-hans': '搜索同义词、推荐、更新日志与离线阅读',
+      en: 'Search synonyms, recommendations, changelog and offline reading',
+      ja: '検索同義語・おすすめ・更新履歴・オフライン閲覧',
+    },
+    items: {
+      'zh-hant': [
+        '站內搜尋加入四語同義詞：輸入「函式」也會找到「函數」、「function」等相關內容。',
+        '書本頁新增「相關書本」，書庫目錄依收藏與閱讀進度顯示「為你推薦」（在本機計算）。',
+        '新增更新日誌頁與 RSS 訂閱。',
+        '站長後台可為匿名回饋加上回覆紀錄。',
+        '支援 PWA 安裝與離線閱讀：可把網站加到主畫面，離線時仍可開啟看過的頁面。',
+      ],
+      'zh-hans': [
+        '站内搜索加入四语同义词：输入“函数”也会找到“function”等相关内容。',
+        '书本页新增“相关书籍”，书库目录依收藏与阅读进度显示“为你推荐”（在本机计算）。',
+        '新增更新日志页与 RSS 订阅。',
+        '站长后台可为匿名反馈加上回复记录。',
+        '支持 PWA 安装与离线阅读：可将网站加到主画面，离线时仍可打开看过的页面。',
+      ],
+      en: [
+        'Search now understands four-language synonyms: searching for “function” also finds “函式”, “函數” and related entries.',
+        'Book pages show related books, and the library catalog offers “Recommended for you” based on your favourites and reading progress (computed on your device).',
+        'New changelog page and RSS feed.',
+        'Site admins can add a reply note to anonymous feedback.',
+        'PWA support and offline reading: install the site and reopen pages you have visited while offline.',
+      ],
+      ja: [
+        '検索が4言語の同義語に対応しました。「関数」で「function」や「函式」などもヒットします。',
+        '書籍ページに関連書籍を追加し、書庫ではお気に入りと進捗に基づく「あなたへのおすすめ」を表示します（端末内で計算）。',
+        '更新履歴ページと RSS フィードを追加しました。',
+        '管理者は匿名フィードバックに返信メモを記録できるようになりました。',
+        'PWA とオフライン閲覧に対応しました。ホーム画面に追加でき、オフライン時も閲覧済みのページを開けます。',
+      ],
+    },
+  },
+  {
+    version: 'v3.7',
+    date: '2026-12-16',
+    title: {
+      'zh-hant': '品質工具、搜尋分片、術語字典與書庫目錄',
+      'zh-hans': '质量工具、搜索分片、术语字典与书库目录',
+      en: 'Quality tooling, sharded search, glossary and book catalog',
+      ja: '品質ツール・検索シャード・用語辞典・書庫カタログ',
+    },
+    items: {
+      'zh-hant': [
+        '內容品質 CI 與寫書工具：檢查內容結構、譯文一致性與程式碼語法。',
+        '搜尋索引改為分片載入；測驗最佳成績會保存。',
+        '新增術語字典與書庫目錄，書本頁顯示先修關係。',
+        '無障礙巡檢、CSP 安全標頭、後台使用者管理與操作紀錄。',
+        '閱讀工具：複製程式碼、字體大小、繼續閱讀、列印樣式。',
+      ],
+      'zh-hans': [
+        '内容质量 CI 与写书工具：检查内容结构、译文一致性与代码语法。',
+        '搜索索引改为分片加载；测验最佳成绩会保存。',
+        '新增术语字典与书库目录，书本页显示先修关系。',
+        '无障碍巡检、CSP 安全标头、后台用户管理与操作记录。',
+        '阅读工具：复制代码、字体大小、继续阅读、打印样式。',
+      ],
+      en: [
+        'Content quality CI and authoring tools check structure, translation consistency and code syntax.',
+        'Search indexes now load in shards; best quiz scores are saved.',
+        'New glossary and book catalog pages; book pages show prerequisite links.',
+        'Accessibility audit, CSP headers, and admin user management with an audit log.',
+        'Reading tools: copy code, font size, continue reading, print styles.',
+      ],
+      ja: [
+        'コンテンツ品質 CI と執筆ツールを追加（構造・翻訳の一致・コード構文を検査）。',
+        '検索インデックスをシャード読み込みに変更し、クイズのベストスコアを保存するようにしました。',
+        '用語辞典と書庫カタログを追加し、書籍ページに前提関係を表示します。',
+        'アクセシビリティ監査、CSP ヘッダー、管理画面の利用者管理と操作ログを追加しました。',
+        '読書ツール：コードのコピー、文字サイズ、続きから読む、印刷用スタイル。',
+      ],
+    },
+  },
+  {
+    version: 'v3.6',
+    date: '2026-12-16',
+    title: {
+      'zh-hant': '隱私權政策、SEO 與安全標頭',
+      'zh-hans': '隐私政策、SEO 与安全标头',
+      en: 'Privacy policy, SEO and security headers',
+      ja: 'プライバシーポリシー・SEO・セキュリティヘッダー',
+    },
+    items: {
+      'zh-hant': [
+        '新增隱私權政策頁與頁尾連結。',
+        '書本頁顯示先修書連結與版本審閱資訊；學習路徑可勾選進度。',
+        '後台回饋可分頁、篩選、搜尋並匯出 CSV。',
+        '新增 sitemap、robots 與結構化資料；套用安全標頭。',
+      ],
+      'zh-hans': [
+        '新增隐私政策页与页脚链接。',
+        '书本页显示先修书链接与版本审阅信息；学习路径可勾选进度。',
+        '后台反馈可分页、筛选、搜索并导出 CSV。',
+        '新增 sitemap、robots 与结构化数据；应用安全标头。',
+      ],
+      en: [
+        'New privacy policy page with a footer link.',
+        'Book pages link prerequisites and show review details; learning paths can be ticked off.',
+        'Admin feedback list supports paging, filtering, search and CSV export.',
+        'Added sitemap, robots and structured data; applied security headers.',
+      ],
+      ja: [
+        'プライバシーポリシーのページとフッターのリンクを追加しました。',
+        '書籍ページに前提書籍のリンクとレビュー情報を表示し、学習パスの進捗をチェックできるようにしました。',
+        '管理画面のフィードバックをページ送り・絞り込み・検索・CSV 書き出しに対応しました。',
+        'サイトマップ・robots・構造化データを追加し、セキュリティヘッダーを適用しました。',
+      ],
+    },
+  },
+  {
+    version: 'v3.5',
+    date: '2026-12-16',
+    title: {
+      'zh-hant': '站內搜尋與 AI 生成內容聲明',
+      'zh-hans': '站内搜索与 AI 生成内容声明',
+      en: 'Site search and AI content notice',
+      ja: 'サイト内検索と AI 生成コンテンツの声明',
+    },
+    items: {
+      'zh-hant': [
+        '新增站內搜尋（文字與程式碼，依書分組）。',
+        '頁尾與「關於」頁新增 AI 生成內容聲明。',
+        'Python 兩本教材四語審查修正；新增下一本書規劃。',
+      ],
+      'zh-hans': [
+        '新增站内搜索（文字与代码，按书分组）。',
+        '页脚与“关于”页新增 AI 生成内容声明。',
+        'Python 两本教材四语审查修正；新增下一本书规划。',
+      ],
+      en: [
+        'New site search for text and code, grouped by book.',
+        'AI-generated content notice added to the footer and About page.',
+        'Four-language review and fixes for both Python books; plan for the next book.',
+      ],
+      ja: [
+        'テキストとコードを対象にしたサイト内検索を追加しました（書籍ごとに表示）。',
+        'フッターと「このサイトについて」ページに AI 生成コンテンツの声明を追加しました。',
+        'Python の2冊を4言語で見直し修正しました。次に書く書籍の計画も追加しています。',
+      ],
+    },
+  },
+  {
+    version: 'v3.4',
+    date: '2026-12-15',
+    title: {
+      'zh-hant': '站長後台、在線人數與工具指南',
+      'zh-hans': '站长后台、在线人数与工具指南',
+      en: 'Admin dashboard, presence and tool guide',
+      ja: '管理画面・オンライン人数・ツールガイド',
+    },
+    items: {
+      'zh-hant': [
+        '站長後台：即時在線人數、匿名回饋管理與使用者清單。',
+        '新增工具指南：新手不用終端機的路線。',
+      ],
+      'zh-hans': [
+        '站长后台：实时在线人数、匿名反馈管理与用户列表。',
+        '新增工具指南：新手不用终端的路线。',
+      ],
+      en: [
+        'Admin dashboard with live presence, anonymous feedback management and user list.',
+        'New tool guide: a beginner route without the terminal.',
+      ],
+      ja: [
+        '管理画面でリアルタイムのオンライン人数、匿名フィードバックの管理、利用者一覧を確認できます。',
+        'ツールガイドを追加：ターミナルを使わない初心者向けのルートです。',
+      ],
+    },
+  },
+  {
+    version: 'v3.3',
+    date: '2026-12-15',
+    title: {
+      'zh-hant': '匿名回饋、錯誤提示與靜態鏡像',
+      'zh-hans': '匿名反馈、错误提示与静态镜像',
+      en: 'Anonymous feedback, error toasts and static mirror',
+      ja: '匿名フィードバック・エラー通知・静的ミラー',
+    },
+    items: {
+      'zh-hant': [
+        '章節頁新增匿名回饋表單。',
+        'API 錯誤改用全站提示顯示。',
+        'GitHub Pages 靜態鏡像備援網站上線。',
+        '教材重整：《Python 入門》L1–L2、《Python 進階》L3–L4，四語同步。',
+      ],
+      'zh-hans': [
+        '章节页新增匿名反馈表单。',
+        'API 错误改用全站提示显示。',
+        'GitHub Pages 静态镜像备用网站上线。',
+        '教材重整：《Python 入门》L1–L2、《Python 进阶》L3–L4，四语同步。',
+      ],
+      en: [
+        'Anonymous feedback form on chapter pages.',
+        'API errors now appear as site-wide toasts.',
+        'GitHub Pages static mirror launched as a fallback.',
+        'Curriculum reorganized: Python Intro L1–L2, Python Advanced L3–L4, in four languages.',
+      ],
+      ja: [
+        '章ページに匿名フィードバックのフォームを追加しました。',
+        'API エラーをサイト全体のトーストで通知するようにしました。',
+        'GitHub Pages の静的ミラーを予備サイトとして公開しました。',
+        '教材を再構成：Python 入門 L1–L2、Python 進階 L3–L4、4言語同期。',
+      ],
+    },
+  },
+  {
+    version: 'v3.2',
+    date: '2026-12-15',
+    title: {
+      'zh-hant': '兩本 Python 教材完成，可選登入',
+      'zh-hans': '两本 Python 教材完成，可选登录',
+      en: 'Two Python books completed with optional sign-in',
+      ja: 'Python 教材2冊と任意ログイン',
+    },
+    items: {
+      'zh-hant': [
+        '《Python 入門》12 章與《Python 進階》8 章（四語）。',
+        '可選登入（Email 驗證碼）、雲端同步與匿名回饋。',
+      ],
+      'zh-hans': [
+        '《Python 入门》12 章与《Python 进阶》8 章（四语）。',
+        '可选登录（Email 验证码）、云端同步与匿名反馈。',
+      ],
+      en: [
+        'Python Intro (12 chapters) and Python Advanced (8 chapters) in four languages.',
+        'Optional sign-in (email code), cloud sync and anonymous feedback.',
+      ],
+      ja: [
+        '『Python 入門』12章と『Python 進階』8章（4言語）。',
+        '任意のログイン（メール認証コード）、クラウド同期、匿名フィードバック。',
+      ],
+    },
+  },
+  {
+    version: 'v3.1',
+    date: '2026-12-15',
+    title: {
+      'zh-hant': 'MVP 上線',
+      'zh-hans': 'MVP 上线',
+      en: 'MVP launch',
+      ja: 'MVP 公開',
+    },
+    items: {
+      'zh-hant': ['網站 MVP 上線：首頁、12 方向、閱讀頁、學習路徑（四語）。'],
+      'zh-hans': ['网站 MVP 上线：首页、12 方向、阅读页、学习路径（四语）。'],
+      en: ['Site MVP launched: home page, 12 tracks, reading pages and learning paths (four languages).'],
+      ja: ['サイトの MVP を公開：ホーム、12分野、読書ページ、学習パス（4言語）。'],
+    },
+  },
+];

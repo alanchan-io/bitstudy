@@ -218,6 +218,9 @@ async function handleApi(request, env, url) {
   if (path === '/api/admin/feedback-status' && method === 'POST') {
     return adminFeedbackStatus(request, env);
   }
+  if (path === '/api/admin/feedback-reply' && method === 'POST') {
+    return adminFeedbackReply(request, env);
+  }
   if (path === '/api/admin/users' && method === 'GET') return adminUsers(request, env, url);
   if (path === '/api/admin/user-action' && method === 'POST') return adminUserAction(request, env);
   if (path === '/api/admin/audit' && method === 'GET') return adminAudit(request, env, url);
@@ -232,6 +235,7 @@ const FEEDBACK_MESSAGE_MIN = 5;
 const FEEDBACK_MESSAGE_MAX = 4000;
 const FEEDBACK_CONTACT_MAX = 200;
 const FEEDBACK_CHAPTER_MAX = 300;
+const FEEDBACK_REPLY_MAX = 2000;
 const FEEDBACK_KINDS = new Set(['edit', 'issue', 'other']);
 
 function cleanText(value, max) {
@@ -404,9 +408,9 @@ function feedbackFilter(url) {
     const escaped = q.replace(/[!%_]/g, (c) => `!${c}`);
     const like = `%${escaped}%`;
     where.push(
-      "(chapter LIKE ? ESCAPE '!' OR message LIKE ? ESCAPE '!' OR contact LIKE ? ESCAPE '!' OR CAST(id AS TEXT) LIKE ? ESCAPE '!')"
+      "(chapter LIKE ? ESCAPE '!' OR message LIKE ? ESCAPE '!' OR contact LIKE ? ESCAPE '!' OR CAST(id AS TEXT) LIKE ? ESCAPE '!' OR (SELECT reply FROM feedback_replies WHERE feedback_id = feedback.id) LIKE ? ESCAPE '!')"
     );
-    binds.push(like, like, like, like);
+    binds.push(like, like, like, like, like);
   }
   return {
     whereSql: where.length ? `WHERE ${where.join(' AND ')}` : '',
@@ -462,8 +466,13 @@ async function adminOverview(request, env, url) {
     .bind(...filter.binds)
     .first();
   const feedbackRes = await env.DB.prepare(
-    `SELECT id, chapter, kind, message, contact, created_at, status
-       FROM feedback ${filter.whereSql} ORDER BY id DESC LIMIT ? OFFSET ?`
+    `SELECT feedback.id, feedback.chapter, feedback.kind, feedback.message, feedback.contact,
+            feedback.created_at, feedback.status,
+            COALESCE(feedback_replies.reply, '') AS reply,
+            feedback_replies.replied_at AS replied_at
+       FROM feedback
+       LEFT JOIN feedback_replies ON feedback_replies.feedback_id = feedback.id
+       ${filter.whereSql} ORDER BY feedback.id DESC LIMIT ? OFFSET ?`
   )
     .bind(...filter.binds, limit, offset)
     .all();
@@ -501,13 +510,18 @@ async function adminFeedbackExport(request, env, url) {
 
   const filter = feedbackFilter(url);
   const res = await env.DB.prepare(
-    `SELECT id, created_at, status, kind, chapter, message, contact
-       FROM feedback ${filter.whereSql} ORDER BY id DESC LIMIT 5000`
+    `SELECT feedback.id, feedback.created_at, feedback.status, feedback.kind, feedback.chapter,
+            feedback.message, feedback.contact,
+            COALESCE(feedback_replies.reply, '') AS reply,
+            feedback_replies.replied_at AS replied_at
+       FROM feedback
+       LEFT JOIN feedback_replies ON feedback_replies.feedback_id = feedback.id
+       ${filter.whereSql} ORDER BY feedback.id DESC LIMIT 5000`
   )
     .bind(...filter.binds)
     .all();
   const rows = res?.results || [];
-  const header = ['id', 'created_at', 'status', 'kind', 'chapter', 'message', 'contact'];
+  const header = ['id', 'created_at', 'status', 'kind', 'chapter', 'message', 'contact', 'reply', 'replied_at'];
   const lines = [header.join(',')];
   for (const r of rows) {
     lines.push(header.map((k) => csvCell(r[k])).join(','));
@@ -537,6 +551,39 @@ async function adminFeedbackStatus(request, env) {
     .bind(status, id)
     .run();
   return json({ ok: true, updated: result?.meta?.changes ?? 0 });
+}
+
+/**
+ * 站長為匿名回饋加上回覆紀錄（只存站長端紀錄；匿名讀者無法接收通知）。
+ * 傳空字串會清除回覆。
+ */
+async function adminFeedbackReply(request, env) {
+  const auth = await requireAdmin(request, env);
+  if (auth.error) return auth.error;
+
+  const body = await readJsonBody(request);
+  const id = Number(body.id);
+  if (!Number.isInteger(id) || id <= 0) return json({ ok: false, error: 'bad_id' }, 400);
+  const reply = cleanText(body.reply ?? '', FEEDBACK_REPLY_MAX + 1);
+  if (reply.length > FEEDBACK_REPLY_MAX) {
+    return json({ ok: false, error: 'reply_too_long' }, 400);
+  }
+
+  const existing = await env.DB.prepare('SELECT id FROM feedback WHERE id = ?').bind(id).first();
+  if (!existing) return json({ ok: false, error: 'not_found' }, 404);
+
+  if (!reply) {
+    await env.DB.prepare('DELETE FROM feedback_replies WHERE feedback_id = ?').bind(id).run();
+    return json({ ok: true, reply: '', repliedAt: null });
+  }
+  const repliedAt = new Date().toISOString();
+  await env.DB.prepare(
+    `INSERT INTO feedback_replies (feedback_id, reply, replied_at) VALUES (?, ?, ?)
+     ON CONFLICT(feedback_id) DO UPDATE SET reply = excluded.reply, replied_at = excluded.replied_at`
+  )
+    .bind(id, reply, repliedAt)
+    .run();
+  return json({ ok: true, reply, repliedAt });
 }
 
 /* ───────────────────────── admin: users & audit log ───────────────────────── */

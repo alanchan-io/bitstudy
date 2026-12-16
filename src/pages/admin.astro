@@ -203,6 +203,42 @@ const fallbackUrl = 'https://alanchan20121201-prog.github.io/bitstudy/';
       .admin-pagination .admin-empty {
         margin: 0;
       }
+      .admin-reply-dialog {
+        max-width: 34rem;
+        width: calc(100% - 2rem);
+        padding: 1.25rem;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--paper-raised);
+        color: var(--ink);
+      }
+      .admin-reply-dialog::backdrop {
+        background: rgba(0, 0, 0, 0.45);
+      }
+      .admin-reply-dialog__title {
+        margin: 0 0 0.5rem;
+        font-size: 1.15rem;
+      }
+      .admin-reply-dialog__field {
+        display: grid;
+        gap: 0.3rem;
+        margin: 0.6rem 0;
+      }
+      .admin-reply-dialog__field textarea {
+        width: 100%;
+        font: inherit;
+        padding: 0.5rem;
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius-sm);
+        background: var(--paper);
+        color: var(--ink);
+      }
+      .admin-reply-dialog__actions {
+        display: flex;
+        gap: 0.5rem;
+        justify-content: flex-end;
+        margin-top: 0.5rem;
+      }
       [hidden] {
         display: none !important;
       }
@@ -322,6 +358,7 @@ const fallbackUrl = 'https://alanchan20121201-prog.github.io/bitstudy/';
                         <th>章節</th>
                         <th>類型</th>
                         <th>內容</th>
+                        <th>回覆</th>
                         <th>聯絡方式</th>
                         <th>狀態</th>
                         <th>操作</th>
@@ -451,6 +488,30 @@ const fallbackUrl = 'https://alanchan20121201-prog.github.io/bitstudy/';
       }
     </main>
 
+    <dialog
+      class="admin-reply-dialog"
+      id="feedback-reply-dialog"
+      aria-labelledby="feedback-reply-title"
+    >
+      <h2 class="admin-reply-dialog__title" id="feedback-reply-title">
+        回覆回饋 #<span id="feedback-reply-id"></span>
+      </h2>
+      <p class="account-muted" id="feedback-reply-quote"></p>
+      <label class="admin-reply-dialog__field">
+        <span>站長回覆紀錄（不公開，只有後台看得到）</span>
+        <textarea id="feedback-reply-text" rows="4" maxlength="2000"></textarea>
+      </label>
+      <p class="account-muted" id="feedback-reply-status" role="status" aria-live="polite"></p>
+      <div class="admin-reply-dialog__actions">
+        <button type="button" class="btn btn--primary btn--small" id="feedback-reply-save">
+          儲存回覆
+        </button>
+        <button type="button" class="btn btn--ghost btn--small" id="feedback-reply-cancel">
+          取消
+        </button>
+      </div>
+    </dialog>
+
     <script>
       const body = document.body;
       const apiBase = body.getAttribute('data-api-base') || '/api';
@@ -474,6 +535,14 @@ const fallbackUrl = 'https://alanchan20121201-prog.github.io/bitstudy/';
         const feedbackNext = $('feedback-next');
         const feedbackPageInfo = $('feedback-page-info');
         const feedbackPagination = $('feedback-pagination');
+        const replyDialog = $('feedback-reply-dialog');
+        const replyIdEl = $('feedback-reply-id');
+        const replyQuoteEl = $('feedback-reply-quote');
+        const replyTextEl = $('feedback-reply-text');
+        const replySaveBtn = $('feedback-reply-save');
+        const replyCancelBtn = $('feedback-reply-cancel');
+        const replyStatusEl = $('feedback-reply-status');
+        let replyTarget = null;
         const FEEDBACK_PAGE_SIZE = 20;
         let feedbackOffset = 0;
         let feedbackMeta = { total: 0, limit: FEEDBACK_PAGE_SIZE, offset: 0 };
@@ -591,6 +660,33 @@ const fallbackUrl = 'https://alanchan20121201-prog.github.io/bitstudy/';
           feedbackExport.addEventListener('click', exportFeedbackCsv);
         }
 
+        if (replyDialog && replySaveBtn && replyTextEl) {
+          if (replyCancelBtn) {
+            replyCancelBtn.addEventListener('click', () => replyDialog.close());
+          }
+          replySaveBtn.addEventListener('click', async () => {
+            if (!replyTarget) return;
+            replySaveBtn.disabled = true;
+            if (replyStatusEl) replyStatusEl.textContent = '儲存中…';
+            const { status, data } = await api('/admin/feedback-reply', {
+              method: 'POST',
+              body: JSON.stringify({ id: replyTarget.id, reply: replyTextEl.value }),
+            });
+            replySaveBtn.disabled = false;
+            if (status === 200 && data && data.ok) {
+              replyDialog.close();
+              loadOverview();
+              return;
+            }
+            if (replyStatusEl) {
+              replyStatusEl.textContent =
+                data && data.error === 'reply_too_long'
+                  ? '回覆太長（最多 2000 字元）。'
+                  : '儲存失敗，請稍後再試。';
+            }
+          });
+        }
+
         const el = (tag, className, text) => {
           const node = document.createElement(tag);
           if (className) node.className = className;
@@ -696,6 +792,24 @@ const fallbackUrl = 'https://alanchan20121201-prog.github.io/bitstudy/';
 
             tr.append(el('td', 'admin-nowrap', KIND_LABELS[f.kind] || f.kind || '其他'));
             tr.append(el('td', 'admin-message', f.message || ''));
+
+            const replyCell = document.createElement('td');
+            replyCell.className = 'admin-message';
+            if (f.reply) {
+              const replyText = document.createElement('div');
+              replyText.textContent = f.reply;
+              replyCell.append(replyText);
+              if (f.replied_at) {
+                const replyTime = document.createElement('div');
+                replyTime.className = 'account-muted';
+                replyTime.textContent = formatTime(f.replied_at);
+                replyCell.append(replyTime);
+              }
+            } else {
+              replyCell.textContent = '—';
+            }
+            tr.append(replyCell);
+
             tr.append(el('td', '', f.contact || '—'));
 
             const statusCell = document.createElement('td');
@@ -728,6 +842,19 @@ const fallbackUrl = 'https://alanchan20121201-prog.github.io/bitstudy/';
             tr.append(statusCell);
 
             const actionCell = document.createElement('td');
+            const replyBtn = el('button', 'admin-copy', f.reply ? '編輯回覆' : '回覆');
+            replyBtn.type = 'button';
+            replyBtn.addEventListener('click', () => {
+              if (!replyDialog || !replyTextEl) return;
+              replyTarget = f;
+              if (replyIdEl) replyIdEl.textContent = String(f.id);
+              if (replyQuoteEl) replyQuoteEl.textContent = f.message || '';
+              replyTextEl.value = f.reply || '';
+              if (replyStatusEl) replyStatusEl.textContent = '';
+              replyDialog.showModal();
+              replyTextEl.focus();
+            });
+            actionCell.append(replyBtn);
             const copyBtn = el('button', 'admin-copy', '複製');
             copyBtn.type = 'button';
             copyBtn.title = '複製這則回饋';
