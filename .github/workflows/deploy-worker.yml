@@ -75,6 +75,20 @@ jobs:
             echo "Worker secret GITHUB_TOKEN 已同步。"
           fi
 
+      - name: Sync Worker secrets (ADMIN_TOKEN)
+        if: steps.creds.outputs.skip == '0'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          ADMIN_TOKEN_VALUE: ${{ secrets.BITSTUDY_ADMIN_TOKEN }}
+        run: |
+          if [ -z "$ADMIN_TOKEN_VALUE" ]; then
+            echo "::warning::repo secret BITSTUDY_ADMIN_TOKEN 尚未設定，略過 Worker secret ADMIN_TOKEN（站長後台登入金鑰不變）。"
+          else
+            printf '%s' "$ADMIN_TOKEN_VALUE" | npx --yes wrangler@4.173.1 secret put ADMIN_TOKEN
+            echo "Worker secret ADMIN_TOKEN 已同步。"
+          fi
+
       - name: Summary
         if: steps.creds.outputs.skip == '0'
         run: |
