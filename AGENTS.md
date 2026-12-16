@@ -269,6 +269,8 @@ summary: 一句話說明
 - 站長後台回饋小改進：狀態篩選、關鍵字搜尋、筆數統計、一鍵複製（`admin.astro`，後端未改）。
 - Python 兩本教材四語審查與修正（技術錯誤、學習順序說明、題目／輸出／交叉引用；詳見 `docs/planning.md` §14.3）。
 - 下一本規劃：`docs/next-book-plan.md`（《Python 專案實戰：自動化、資料與 API》L2–L3）；`docs/learning-map.md` 加入「下一本預定」。
+- 教材冊數規劃全面定案：`docs/book-plan.md`（12 方向、6 大類型；核心表列 83 格／不重複約 82 本；長期選修池約 25–30 本含 App 語言分支；長期目標三階段與技術雷達）。`docs/learning-map.md` 原表 91 本保留為原始藍圖，實際以 `book-plan.md` 為準。
+- 角色分工：第二位 AI 負責**教材撰寫**；功能 AI 負責**網站功能／後台／Worker／部署**。功能待辦建議見 `docs/feature-backlog.md`（皆未實作，含隱私權政策頁、學習路徑進度、書本先修連結／版本資訊、寫書輔助工具、後台分頁／CSV、SEO、健康監控與 D1 備份、Worker 自動化測試等）。
 - AI 生成內容聲明：頁尾＋關於頁（四語）。
 - `astro build` 166 頁；內容／譯文驗證通過；詳見 `docs/planning.md` §14。
 

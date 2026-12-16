@@ -1011,3 +1011,32 @@ bitstudy/
 - Git：提交 `de6808b` 已推送 `main`；GitHub Pages 鏡像 workflow run 成功，鏡像 `/bitstudy/zh-hant/search/` 與 `/bitstudy/zh-hant/search-index.json` 200，索引 URL 帶 `/bitstudy/` 前綴。
 - Cloudflare：以 Cloudflare 帳號（含 Plaid Seeker，account id `4be33144d35bc6fddd51f4bd86bce426`）`wrangler deploy` 成功（Version ID `5f234255-3603-40ed-a4ec-fb96fd535b0f`）；線上驗證四語搜尋頁、搜尋索引、關於頁與頁尾 AI 聲明、後台新元素、章節 dunder 標題 id 均正常；`/api/health` 0.4.0、`/api/admin/login` 200、`/api/admin/overview` 200、`/api/presence` 200。
 - 線上功能測試（部署前）：`/api/health`、`/api/me`、`/api/sync` 401、`/api/auth/request-code` 503 `email_not_configured`、`/api/presence` 驗證、`/api/feedback` 驗證（測試回饋 id 1 已標為 `spam`）、後台登入／概覽／回饋狀態／登出皆正常。
+
+---
+
+## 15. 教材冊數規劃定案與角色分工（2026-12-16，不涉功能程式碼）
+
+### 15.1 冊數規劃（全面定案）
+
+- 新增 `docs/book-plan.md` 全面定案版：原 91 本藍圖經三輪整理（75 本 → 加入前端／後端拆分 → 全面審視補漏）定為**核心表列 83 格、不重複約 82 本**＋**長期選修池約 25–30 本**（不列入核心，按需求逐本開）。
+- 6 大教材類型：程式語言與工程（10）、系統與原理（21）、開發與資料（26）、安全與隱私（6，含 1 共用）、AI 與新科技（8）、應用與素養（12，含 1 共用）。
+- 各方向核心冊數：1 數位入門 6、2 硬體 5、3 作業系統 6、4 網路 5、5 程式設計 10、6 網頁與應用 12、7 資料與資料庫 7、8 資訊安全 6、9 AI 與新科技 8、10 軟體應用 6、11 系統管理 7、12 CS 核心 5。
+- 重點新增／調整：
+  - 方向 5：新增《測試與品質工程》（L2–L3）、《軟體工程與架構》（L3）；Python 維持 3 本（入門／進階／專案實戰）。
+  - 方向 6：拆為前端 6 本（含《前端工程化與效能》L3–L4）、後端 3 本（含新《後端入門：HTTP、API 與資料庫》L2）、App 核心 3 本（取代原 1 本概論）。
+  - 方向 7：新增《資料工程入門：ETL、資料倉儲與管線》（L3）。
+  - 方向 9：新增《LLM 應用開發入門》（L3）。
+  - 方向 12：`電腦與社會` 移到方向 1 並與 `數位社會與資訊政策` 合併，CS 核心精簡為 5 本。
+- 長期選修池：App 語言分支（Kotlin／Java／Swift／Flutter／React Native／PWA／C# 桌面／Unity／C++ Qt／Unreal／Python PySide6／PHP／Spring Boot／Go／Rust／Arduino 等約 15–16 本）＋工程師數學直覺、演算法進階、深度學習入門、SRE 與可觀測性、Python 資料分析、Kubernetes、樹莓派、圖學直覺、資安演練、開源授權與供應鏈安全、技術寫作與開源協作、作品集與面試等約 10–14 本。
+- 長期機制：三階段目標、新主題三級處理（修訂現有書 → 選修池 → 累積 4–6 本才升格新方向）、每年技術雷達、每本書標適用版本與審閱日期。
+- 「只有入門」書分三類：入口型（不硬湊進階）、導覽型（保持單本並標明）、待擴展型（已接主線）。
+
+### 15.2 角色分工
+
+- **第二位 AI（教材）**：只負責教材撰寫（`content/books/**`、書封、`learning-map.md` 更新等）；先讀 `HANDOFF.md`、`docs/book-plan.md`、`docs/next-book-plan.md`、`AGENTS.md`；不動功能程式碼與部署（除非使用者另有指示）。
+- **功能 AI（第一位）**：負責網站功能、後台、Worker、部署、文件與記憶維護。
+
+### 15.3 功能待辦建議（皆未實作）
+
+- 新增 `docs/feature-backlog.md`，列 P1–P3 功能建議：隱私權政策與資料說明頁（四語）、學習路徑進度追蹤、書本頁先修連結與版本／審閱資訊、寫書輔助腳本（`new-book.mjs`、`content-report.py`）、後台回饋分頁與 CSV 匯出、SEO（sitemap／robots／JSON-LD）、健康監控與 D1 備份、Worker 自動化測試、無障礙與安全標頭、教材類型標籤與搜尋篩選、使用者停權 API、Resend OTP（需金鑰）、術語字典頁等。
+- 本輪未改任何功能程式碼；`astro build` 仍為 166 頁。
