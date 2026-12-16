@@ -49,6 +49,7 @@ for (const b of books) {
     type,
     typeLabel: typeLabels[type] ?? '',
     track: b.data.track ?? '',
+    tracks: [b.data.track, ...(b.data.extraTracks ?? [])].filter(Boolean).join(' '),
     trackName: track ? track.name[lang] : b.data.track ?? '',
     prereq: (b.data.prereq || []).join(' '),
     search: [b.data.title, b.data.subtitle ?? '', b.data.summary ?? '', ...(b.data.tags || []), slug]
@@ -147,6 +148,7 @@ const usedTypes = Object.entries(typeLabels).filter(([id]) => cards.some((c) => 
             class="book-card"
             data-book={card.slug}
             data-track={card.track}
+            data-tracks={card.tracks}
             data-type={card.type}
             data-min={String(card.range[0])}
             data-max={String(card.range[1])}
@@ -401,7 +403,13 @@ const usedTypes = Object.entries(typeLabels).filter(([id]) => cards.some((c) => 
       let shown = 0;
       cards.forEach((card) => {
         let ok = true;
-        if (track !== 'all' && card.getAttribute('data-track') !== track) ok = false;
+        if (
+          track !== 'all' &&
+          !(card.getAttribute('data-tracks') || card.getAttribute('data-track') || '')
+            .split(/\s+/)
+            .includes(track)
+        )
+          ok = false;
         if (ok && type !== 'all' && card.getAttribute('data-type') !== type) ok = false;
         if (ok && level !== 'all') {
           const lv = Number(level);

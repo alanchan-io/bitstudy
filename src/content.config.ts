@@ -14,6 +14,8 @@ const books = defineCollection({
     subtitle: z.string().optional(),
     summary: z.string().optional(),
     track: z.string().optional(),
+    // 跨方向共用的書：除主要 track 外，也列在這些方向
+    extraTracks: z.array(z.string()).default([]),
     type: z.enum(['language', 'systems', 'devdata', 'security', 'ai', 'literacy']).optional(),
     level: z.number().int().min(1).max(4).optional(),
     order: z.number().optional(),

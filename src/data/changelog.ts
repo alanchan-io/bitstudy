@@ -11,6 +11,78 @@ export interface ChangelogEntry {
 /** 網站更新日誌（最新在前）。 */
 export const changelog: ChangelogEntry[] = [
   {
+    version: 'v3.20',
+    date: '2026-12-16',
+    title: {
+      'zh-hant': '新書《AI 是什麼：不用數學也能懂》',
+      'zh-hans': '新书《AI 是什么：不用数学也能懂》',
+      en: 'New book: What Is AI? — No Math Required',
+      ja: '新刊『AI とは何か：数学なしでわかる』',
+    },
+    items: {
+      'zh-hant': [
+        '新書《AI 是什麼：不用數學也能懂》上架（10 章 × 4 語，L1，不需要任何數學公式）：從生活裡認出 AI、規則式程式與機器學習的差別、資料如何變成答案、分類與預測、模型與訓練、神經網路與深度學習、生成式 AI 與大型語言模型、偏誤與幻覺等限制，最後談怎麼和 AI 一起工作。',
+        '每節至少 2 個例題與小測，每題附「解析」；章末大測 10 題。',
+        '書本歸入「人工智慧與新科技」方向（type: ai）；學習路徑「AI 素養與應用」第 1 步接上本書；先修：無。',
+        '新增封面 `covers/what-is-ai.svg`。',
+      ],
+      'zh-hans': [
+        '新书《AI 是什么：不用数学也能懂》上架（10 章 × 4 语，L1，不需要任何数学公式）：从生活里认出 AI、规则式程序与机器学习的差别、数据如何变成答案、分类与预测、模型与训练、神经网络与深度学习、生成式 AI 与大语言模型、偏差与幻觉等限制，最后谈怎么和 AI 一起工作。',
+        '每节至少 2 个例题与小测，每题附“解析”；章末大测 10 题。',
+        '本书归入“人工智能与新科技”方向（type: ai）；学习路径“AI 素养与应用”第 1 步接上本书；先修：无。',
+        '新增封面 `covers/what-is-ai.svg`。',
+      ],
+      en: [
+        'New book: What Is AI? — No Math Required (10 chapters × 4 languages, L1, no math): recognizing AI in everyday life, rule-based programs versus machine learning, how data becomes answers, classification and prediction, models and training, a plain-language look at neural networks and deep learning, generative AI and large language models, the limits of AI (bias, hallucination, privacy), and how to work with AI.',
+        'Every section has at least two worked examples and a quiz, every question includes an explanation shown after you check your answer, and each chapter ends with a 10-question exam.',
+        'Filed under the AI & Emerging Tech track (type: ai); it is now step 1 of the AI Literacy & Practice path, with no prerequisites.',
+        'New cover art: `covers/what-is-ai.svg`.',
+      ],
+      ja: [
+        '新刊『AI とは何か：数学なしでわかる』（10 章 × 4 言語、L1、数式は一切不要）を公開：身近なところで AI を見つけることから始め、ルール型プログラムと機械学習の違い、データが答えに変わる仕組み、分類と予測、モデルと訓練、ニューラルネットワークと深層学習、生成 AI と大規模言語モデル、バイアスやハルシネーションなどの限界、そして AI との付き合い方までを解説します。',
+        '各節に例題 2 題以上と小テスト、各問には答え合わせ後に表示される「解説」付き。章末に大テスト 10 題。',
+        '「人工知能と新しいテクノロジー」の方向（type: ai）に分類。学習パス「AI リテラシーと活用」の第 1 步に本書を接続。前提知識は不要です。',
+        '表紙 `covers/what-is-ai.svg` を追加しました。',
+      ],
+    },
+  },
+  {
+    version: 'v3.21',
+    date: '2026-12-16',
+    title: {
+      'zh-hant': '新書《安全上網、密碼與防詐入門》',
+      'zh-hans': '新书《安全上网、密码与防诈入门》',
+      en: 'New book: Staying Safe Online — Passwords and Scam Defence',
+      ja: '新刊『安全なネット利用・パスワード・詐欺対策入門』',
+    },
+    items: {
+      'zh-hant': [
+        '新書《安全上網、密碼與防詐入門》上架（10 章 × 4 語，L1）：先認識網路風險與「停、查、不給、問」四字口訣，再學會密碼句、密碼管理器、兩步驟驗證與通行金鑰，認出釣魚網站與假訊息、電話與網購等詐騙、惡意程式與可疑下載，保護個資與裝置，最後知道被盜、被騙之後該怎麼處理。',
+        '每節至少 2 個例題與小測，每題附「解析」；章末大測 10 題。',
+        '書本歸入「數位入門與電腦素養」方向（type: literacy），並以新欄位 `extraTracks` 同時列在「資訊安全與隱私」方向：方向頁與書庫目錄的方向篩選都會包含共用的書；學習路徑「電腦新手 14 天」第 3 步與「資安入門到實務」第 1 步接上本書；先修：無。',
+        '新增封面 `covers/internet-safety-basics.svg`。',
+      ],
+      'zh-hans': [
+        '新书《安全上网、密码与防诈入门》上架（10 章 × 4 语，L1）：先认识网络风险与“停、查、不给、问”四字口诀，再学会密码句、密码管理器、两步验证与通行密钥，认出钓鱼网站与假信息、电话与网购等诈骗、恶意程序与可疑下载，保护个人信息与设备，最后知道被盗、被骗之后该怎么处理。',
+        '每节至少 2 个例题与小测，每题附“解析”；章末大测 10 题。',
+        '本书归入“数字入门与电脑素养”方向（type: literacy），并以新字段 `extraTracks` 同时列在“信息安全与隐私”方向：方向页与书库目录的方向筛选都会包含共用的书；学习路径“电脑新手 14 天”第 3 步与“安全入门到实务”第 1 步接上本书；先修：无。',
+        '新增封面 `covers/internet-safety-basics.svg`。',
+      ],
+      en: [
+        'New book: Staying Safe Online — Passwords and Scam Defence (10 chapters × 4 languages, L1): start with the risks online and the four-word rule “Stop, Check, Don’t give, Ask”, then learn passphrases, password managers, two-step verification and passkeys, how to spot phishing sites and fake messages, phone, shopping, investment and romance scams, malware and risky downloads, protecting personal data and devices, and what to do after an account is hacked or you are tricked.',
+        'Every section has at least two worked examples and a quiz, every question includes an explanation shown after you check your answer, and each chapter ends with a 10-question exam.',
+        'Filed under the Digital Basics & Literacy track (type: literacy) and also listed in Security & Privacy through the new `extraTracks` field, which the track pages and the library’s track filter now honour. Linked from step 3 of the 14 Days to Computer Confidence path and step 1 of Security: Basics to Practice. No prerequisites.',
+        'New cover art: `covers/internet-safety-basics.svg`.',
+      ],
+      ja: [
+        '新刊『安全なネット利用・パスワード・詐欺対策入門』（10 章 × 4 言語、L1）を公開：ネット上のリスクと「止まる・確かめる・渡さない・聞く」の四つの心得から始め、パスフレーズ、パスワード管理ツール、二段階認証、パスキー、フィッシングサイトや偽メッセージの見分け方、電話・ネットショッピング・投資・恋愛詐欺、マルウェアと危険なダウンロード、個人情報と端末の守り方、そしてアカウントが乗っ取られたとき・だまされたときの対処までを解説します。',
+        '各節に例題 2 題以上と小テスト、各問には答え合わせ後に表示される「解説」付き。章末に大テスト 10 題。',
+        '「デジタル入門とリテラシー」の方向（type: literacy）に分類し、新しく追加した `extraTracks` により「情報セキュリティとプライバシー」の方向にも掲載。学習パス「はじめてのコンピューター 14 日」のステップ 3 と「セキュリティ入門から実践まで」のステップ 1 に本書を接続しました。前提知識は不要です。',
+        '表紙 `covers/internet-safety-basics.svg` を追加しました。',
+      ],
+    },
+  },
+  {
     version: 'v3.18',
     date: '2026-12-16',
     title: {

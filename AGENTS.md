@@ -16,6 +16,8 @@
 - 《用試算表做資料分析》`spreadsheet-data-analysis`：**10 章 × 4 語，L1**（試算表是什麼 → 輸入與格式化 → 公式入門 → 常用函式 → 查表與參照 → 清理資料 → 排序與篩選 → 圖表 → 樞紐分析表 → 實作分析報告）。`track: data`、`type: devdata`、`prereq: []`。
 - 《JavaScript 入門》`javascript-intro`：**10 章 × 4 語，L2**（第一行程式 → 值與型別 → 運算子與條件 → 迴圈 → 函式 → 陣列 → 物件 → 字串與模組 → DOM 與事件 → 非同步與 fetch）。`track: programming`、`type: language`、`prereq: []`。
 - 《版本控制與 Git：從第一個 commit 到 GitHub 協作》`git-version-control`：**10 章 × 4 語，L2**（為什麼要版本控制＋開啟終端機 → 第一個儲存庫 → diff／restore／.gitignore → 分支與合併 → GitHub 遠端 → Pull Request 與 Code Review → stash／amend／rebase／reflog → 標籤與 bisect → hooks／Actions／LFS／金鑰安全 → 開源貢獻）。`track: programming`、`type: language`、`prereq: []`。終端機的開啟方式分 Windows／macOS／Linux 說明。
+- 《AI 是什麼：不用數學也能懂》`what-is-ai`：**10 章 × 4 語，L1**（生活裡的 AI → 規則式程式與機器學習 → 資料如何變成答案 → 分類 → 預測 → 模型與訓練 → 神經網路與深度學習 → 生成式 AI 與大型語言模型 → 偏誤、幻覺與安全 → 怎麼和 AI 一起工作）。`track: ai`、`type: ai`、`prereq: []`，全書不使用數學公式。
+- 《安全上網、密碼與防詐入門》`internet-safety-basics`：**10 章 × 4 語，L1**（網路風險與四字口訣 → 密碼與密碼句 → 密碼管理器、兩步驟驗證與通行金鑰 → 釣魚網站與假訊息 → 常見詐騙手法 → 惡意程式與可疑下載 → 個人資料與隱私 → 裝置、Wi-Fi 與備份 → 出事之後的處理 → 每月的安全習慣）。`track: basics`、`extraTracks: [security]`（與方向 8 共用，見下方 `extraTracks`）、`type: literacy`、`prereq: []`。
 - 兩本書合起來涵蓋 L1–L4，且跨書難度不倒退（入門 L1–L2 → 進階 L3–L4）。**不可再把 L3–L4 內容放回《Python 入門》**（使用者明確要求：入門只教 L1–L2）。
 - **沒有讀者帳號**：全部內容免登入可讀；讚／收藏／進度存 localStorage。2026-12-16 v3.9 已整組移除讀者登入（Email OTP、`/api/auth/*`、`/api/me`、`/api/sync`）與 D1 同步。
 - **匿名回饋**（免登入）：章節頁「建議修改／回報問題」開啟對話框 → `POST /api/feedback` → D1 `feedback` 表（IP 雜湊限流每日 100 則）。
@@ -273,6 +275,15 @@ summary: 一句話說明
   `06-collaboration-pr`、`07-stash-amend-rebase`、`08-tags-history-debug`、`09-hooks-ci-advanced`、`10-capstone-open-source`。
   方向 `programming`（程式設計基礎）；封面 `/covers/git-version-control.svg`；`appliesTo: 'Git 2.40+／GitHub'`；先修：無；學習路徑「網頁前端工程師」第 3 步。
   操作以終端機指令為主（終端機的開啟方式 Windows／macOS／Linux 各自說明），並附 VS Code 圖形介面的對照；每題小測／大測都附解析（`> 解析：…` blockquote，答完才顯示，v3.15 測驗頁格式）。
+- 《AI 是什麼：不用數學也能懂》`what-is-ai`，**10 章 × 4 語（40 章節檔 + 4 book.md；合計 180 分鐘）**，L1（2026-12-16 v3.20 上架）：
+  `01-what-is-ai`、`02-rules-vs-learning`、`03-data-to-answers`、`04-classification`、`05-prediction`、
+  `06-model-and-training`、`07-neural-networks`、`08-generative-ai-llm`、`09-limits-and-risks`、`10-work-with-ai`。
+  方向 `ai`（人工智慧與新科技）；封面 `/covers/what-is-ai.svg`；`appliesTo: '以 2025–2026 年的 AI 工具與服務為例'`；先修：無；學習路徑「AI 素養與應用」第 1 步。
+  全書不使用數學公式；每題小測／大測都附解析（`> 解析：…` blockquote，答完才顯示，v3.15 測驗頁格式）。
+- 《安全上網、密碼與防詐入門》`internet-safety-basics`，**10 章 × 4 語（40 章節檔 + 4 book.md；合計 200 分鐘）**，L1（2026-12-16 v3.21 上架）：
+  `01-know-the-risks`、`02-passwords`、`03-password-manager-2fa`、`04-phishing`、`05-scams`、`06-malware`、`07-privacy`、`08-devices`、`09-when-hacked`、`10-habits`。
+  方向 `basics`（數位入門與電腦素養）、`type: literacy`、`extraTracks: [security]`（與方向 8 資訊安全與隱私共用）；封面 `/covers/internet-safety-basics.svg`；先修：無；學習路徑「電腦新手 14 天」第 3 步與「資安入門到實務」第 1 步。
+  每題小測／大測都附解析（`> 解析：…` blockquote，答完才顯示，v3.15 測驗頁格式）；章末大測 10 題。
 - 其他方向的書尚未寫（`docs/learning-map.md`）。
 
 ---
@@ -322,6 +333,12 @@ summary: 一句話說明
 ---
 
 ## 7. 目前狀態與下一步
+
+**已完成（2026-12-16，v3.21：新書《安全上網、密碼與防詐入門》；`extraTracks` 跨方向共用書）**
+- `internet-safety-basics`：**10 章 × 4 語，L1**，共 200 分鐘（每章 16–22 分鐘）；四語 `book.md`、40 個章節檔（全部含每題解析）、封面 `/covers/internet-safety-basics.svg`；`track: basics`、`extraTracks: [security]`、`type: literacy`、`order: 9`。
+- 網站支援跨方向共用書：`src/content.config.ts` 新增 `extraTracks`（`z.array(z.string()).default([])`）；`src/pages/[lang]/tracks/[track].astro` 與 `src/pages/[lang]/books/index.astro`（`data-tracks` 篩選）會把共用的書列進多個方向；書庫卡片主要方向名稱仍用 `track`。
+- `src/data/paths.ts`：「電腦新手 14 天」第 3 步與「資安入門到實務」第 1 步接上本書。`src/data/changelog.ts` 加 v3.21；`docs/book-plan.md`、`docs/learning-map.md` 標已上架。
+- 驗證：`validate-content.py`、`validate-translations.py`、`check-content.py`、`check-code.py` 通過；`npm run build` 969 頁（含同期其他新書）；`check-a11y` 0 警；`check-links` 無本書相關壞連結。
 
 **已完成（2026-12-16，v3.15：測驗獨立成章節測驗頁＋書本測驗總覽；每題解析答完才顯示）**
 - 閱讀頁 `[lang]/books/[book]/[chapter].astro`：`remarkStripQuizzes` 移走 `:::quiz`／`:::exam`；章尾新增 `.chapter-quiz-card`「本章測驗」入口卡（小測／大測數、題數、最佳成績〔`data-chapter-quiz="best"`〕）；章首 `[data-chapter-quiz]` 改連測驗頁；sidebar 加 `.sidebar-quiz-link`；本頁目錄加 `.page-toc__quiz`。

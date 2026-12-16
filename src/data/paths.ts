@@ -36,7 +36,7 @@ export const paths: LearningPath[] = [
     steps: [
       { title: { 'zh-hant': '電腦的第一堂課', 'zh-hans': '电脑的第一堂课', en: 'The First Computer Lesson', ja: 'はじめてのコンピューター' }, book: 'first-computer-lesson' },
       { title: { 'zh-hant': '檔案、資料夾與雲端硬碟', 'zh-hans': '文件、文件夹与云盘', en: 'Files, Folders & Cloud Drives', ja: 'ファイル・フォルダ・クラウド' } },
-      { title: { 'zh-hant': '安全上網與防詐入門', 'zh-hans': '安全上网与防诈入门', en: 'Safe Browsing & Scam Basics', ja: '安全なネット利用と詐欺対策' } },
+      { title: { 'zh-hant': '安全上網與防詐入門', 'zh-hans': '安全上网与防诈入门', en: 'Safe Browsing & Scam Basics', ja: '安全なネット利用と詐欺対策' }, book: 'internet-safety-basics' },
     ],
   },
   {
@@ -127,7 +127,7 @@ export const paths: LearningPath[] = [
       ja: 'パスワード、暗号、ネットワーク攻防、Web セキュリティ。',
     },
     steps: [
-      { title: { 'zh-hant': '密碼與帳號安全', 'zh-hans': '密码与账号安全', en: 'Passwords & Account Security', ja: 'パスワードとアカウントの安全' } },
+      { title: { 'zh-hant': '密碼與帳號安全', 'zh-hans': '密码与账号安全', en: 'Passwords & Account Security', ja: 'パスワードとアカウントの安全' }, book: 'internet-safety-basics' },
       { title: { 'zh-hant': '加密是什麼', 'zh-hans': '加密是什么', en: 'What Is Encryption?', ja: '暗号とは何か' } },
       { title: { 'zh-hant': 'Web 安全實作', 'zh-hans': 'Web 安全实践', en: 'Web Security in Practice', ja: 'Web セキュリティ実践' } },
     ],

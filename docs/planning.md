@@ -1257,3 +1257,16 @@ bitstudy/
 - `src/data/paths.ts`：「網頁前端工程師」學習路徑在第 2 步「JavaScript 入門」之後新增第 3 步「版本控制與 Git」，接上 `book: 'git-version-control'`。
 - `src/data/changelog.ts` 加 v3.18；`docs/book-plan.md`、`docs/learning-map.md`、README、AGENTS、HANDOFF、NEXT-STEPS 更新。
 - 驗證（乾淨基線＋本書）：validate／validate-translations／check-content／check-code 通過、`npm run build` = **711 頁**（623＋88：40 章節頁＋40 章節測驗頁＋4 書本頁＋4 書本測驗總覽）、check-links 27094 個連結通過、check-a11y 0 警；另在含同期未完成新書的工作樹 build 955 頁亦通過，該次的壞連結全來自同期未完成的 `sql-relational-databases`（本書 0 個）。
+
+---
+
+## 32. v3.21：新書《安全上網、密碼與防詐入門》；`extraTracks` 跨方向共用書（2026-12-16）
+
+- 使用者選擇寫《安全上網、密碼與防詐入門》（`docs/book-plan.md` 方向 1「數位入門與電腦素養」第 2 本、方向 8「資訊安全與隱私」第 1 本，兩方向共用書；階段 1 入門主幹）。
+- 新增 `content/books/internet-safety-basics/{zh-hant,zh-hans,en,ja}/`：`book.md`＋10 章 × 4 語（40 章節檔）。等級 L1、200 分鐘、`track: basics`、`extraTracks: [security]`、`type: literacy`、`order: 9`、`prereq: []`、`cover: /covers/internet-safety-basics.svg`、`appliesTo: '以 2026 年的瀏覽器、手機與常見網路服務為例'`。封面新增 `public/covers/internet-safety-basics.svg`。
+- 章節（四語檔名一致）：`01-know-the-risks`、`02-passwords`、`03-password-manager-2fa`、`04-phishing`、`05-scams`、`06-malware`、`07-privacy`、`08-devices`、`09-when-hacked`、`10-habits`。
+- 每章 4 節、每節 2 個例題（每章共 8 個）＋小測 3–4 題、章末大測 10 題、`:::try`／`:::challenge`／`:::key`、小技巧與常見錯誤（四語結構一致）。每題小測／大測都附解析（`> 解析：…`／`> Explanation: …`／`> 解説：…` blockquote，v3.15 格式）。
+- 跨方向共用書：`src/content.config.ts` 新增 `extraTracks: z.array(z.string()).default([])`；`src/pages/[lang]/tracks/[track].astro` 把 `track` 或 `extraTracks` 含該方向的書都列出來；`src/pages/[lang]/books/index.astro` 卡片加 `data-tracks`（以空白分隔），方向篩選改為比對這份清單；書庫卡片的主方向名稱仍顯示 `track`（`basics`）。
+- `src/data/paths.ts`：「電腦新手 14 天」第 3 步「安全上網與防詐入門」接上 `book: 'internet-safety-basics'`；「資安入門到實務」第 1 步「密碼與帳號安全」亦接上本書。
+- `src/data/changelog.ts` 加 v3.21；`docs/book-plan.md`、`docs/learning-map.md`、README、AGENTS、HANDOFF、NEXT-STEPS 更新。
+- 驗證：validate／validate-translations／check-content／check-code 通過、`npm run build` = **969 頁**（含同期未完成新書；本書 44 章節頁＋40 章節測驗頁＋4 書本測驗總覽）、check-a11y 0 警、check-links 的壞連結全部來自同期未完成的 `sql-relational-databases`（本書 0 個）。
