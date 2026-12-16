@@ -1236,7 +1236,7 @@ bitstudy/
 ## 30. v3.17：新書《JavaScript 入門》（2026-12-16）
 
 - 使用者選擇寫《JavaScript 入門》（`docs/book-plan.md` 方向 5「程式設計基礎」第 5 本、階段 1 入門主幹）。
-- 新增 `content/books/javascript-intro/{zh-hant,zh-hans,en,ja}/`：`book.md`＋10 章 × 4 語（40 章節檔）。等級 L2、230 分鐘、`track: programming`、`type: language`、`order: 6`、`prereq: []`、`cover: /covers/javascript-intro.svg`、`appliesTo: 'ECMAScript 2023+（現代瀏覽器、Node.js 20+）'`。封面新增 `public/covers/javascript-intro.svg`。
+- 新增 `content/books/javascript-intro/{zh-hant,zh-hans,en,ja}/`：`book.md`＋10 章 × 4 語（40 章節檔）。等級 L2、228 分鐘、`track: programming`、`type: language`、`order: 6`、`prereq: []`、`cover: /covers/javascript-intro.svg`、`appliesTo: 'ECMAScript 2023+（現代瀏覽器、Node.js 20+）'`。封面新增 `public/covers/javascript-intro.svg`。
 - 章節（四語檔名一致）：`01-first-program`、`02-values-variables`、`03-operators-conditions`、`04-loops`、`05-functions`、`06-arrays`、`07-objects`、`08-strings-modules`、`09-dom-events`、`10-async-project`。
 - 每章 4 節、每節 2 個以上例題＋小測 4 題、章末大測 12 題、`:::try`／`:::challenge`／`:::key`、小技巧與常見錯誤（四語結構一致）。
 - 每題小測／大測都附解析（`> 解析：…`／`> Explanation: …`／`> 解説：…` blockquote，v3.15 格式）：每章 28 題（4 節小測各 4 題＋大測 12 題）× 10 章 × 4 語。

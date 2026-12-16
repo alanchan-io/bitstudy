@@ -262,7 +262,7 @@ summary: 一句話說明
   `01-spreadsheet-basics`、`02-enter-format-data`、`03-formulas`、`04-functions-text-logic`、`05-lookup`、
   `06-clean-data`、`07-sort-filter`、`08-charts`、`09-pivot`、`10-analysis-project`。
   方向 `data`（資料與資料庫）；封面 `/covers/spreadsheet-data-analysis.svg`；`appliesTo: 'Microsoft Excel 365／Google 試算表'`；先修：無。
-- 《JavaScript 入門》`javascript-intro`，**10 章 × 4 語（40 章節檔 + 4 book.md；合計 230 分鐘）**，L2（2026-12-16 v3.17 上架）：
+- 《JavaScript 入門》`javascript-intro`，**10 章 × 4 語（40 章節檔 + 4 book.md；合計 228 分鐘）**，L2（2026-12-16 v3.17 上架）：
   `01-first-program`、`02-values-variables`、`03-operators-conditions`、`04-loops`、`05-functions`、
   `06-arrays`、`07-objects`、`08-strings-modules`、`09-dom-events`、`10-async-project`。
   方向 `programming`（程式設計基礎）；封面 `/covers/javascript-intro.svg`；`appliesTo: 'ECMAScript 2023+（現代瀏覽器、Node.js 20+）'`；先修：無；學習路徑「網頁前端工程師」第 2 步。

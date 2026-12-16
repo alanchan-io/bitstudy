@@ -7,7 +7,7 @@ track: programming
 type: language
 level: 2
 order: 6
-minutes: 230
+minutes: 228
 tags: [JavaScript, プログラミング, L2]
 cover: /covers/javascript-intro.svg
 prereq: []
