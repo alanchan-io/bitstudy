@@ -1,6 +1,6 @@
 ---
 import { t, type Locale } from '../i18n/ui';
-import { SITE } from '../config';
+import { SITE, withBase } from '../config';
 
 interface Props {
   lang: Locale;
@@ -19,6 +19,7 @@ const tr = t(lang);
       </div>
       <div class="footer-meta">
         <span>{tr.footerLicense}</span>
+        <a href={withBase(`/${lang}/privacy/`)}>{tr.footerPrivacy}</a>
         <a href={SITE.github} rel="noopener">{tr.footerOpen}</a>
       </div>
     </div>

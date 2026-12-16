@@ -57,6 +57,18 @@ const tr = t(lang);
           <option value="code">{tr.searchFilterCode}</option>
         </select>
       </label>
+      <label class="search-scope">
+        <span class="search-field__label">{tr.searchSubjectLabel}</span>
+        <select id="search-subject" aria-label={tr.searchSubjectLabel}>
+          <option value="all">{tr.searchSubjectAll}</option>
+          <option value="language">{tr.typeLanguage}</option>
+          <option value="systems">{tr.typeSystems}</option>
+          <option value="devdata">{tr.typeDevData}</option>
+          <option value="security">{tr.typeSecurity}</option>
+          <option value="ai">{tr.typeAi}</option>
+          <option value="literacy">{tr.typeLiteracy}</option>
+        </select>
+      </label>
       <button class="btn btn--primary search-submit" type="submit">{tr.searchButton}</button>
     </form>
 
@@ -224,6 +236,7 @@ const tr = t(lang);
     const form = document.getElementById('search-form');
     const input = document.getElementById('search-input');
     const typeSel = document.getElementById('search-type');
+    const subjectSel = document.getElementById('search-subject');
     const statusEl = document.getElementById('search-status');
     const resultsEl = document.getElementById('search-results');
     const indexUrl = root.getAttribute('data-index-url') || '/search-index.json';
@@ -337,13 +350,15 @@ const tr = t(lang);
       return out;
     }
 
-    function syncUrl(q, type) {
+    function syncUrl(q, type, subject) {
       try {
         const url = new URL(window.location.href);
         if (q) url.searchParams.set('q', q);
         else url.searchParams.delete('q');
         if (type && type !== 'all') url.searchParams.set('type', type);
         else url.searchParams.delete('type');
+        if (subject && subject !== 'all') url.searchParams.set('subject', subject);
+        else url.searchParams.delete('subject');
         window.history.replaceState(null, '', url.toString());
       } catch (e) {}
     }
@@ -358,11 +373,12 @@ const tr = t(lang);
     async function runSearch() {
       const terms = getTerms();
       const type = typeSel.value;
+      const subject = subjectSel ? subjectSel.value : 'all';
       resultsEl.textContent = '';
 
       if (!terms.length) {
         setStatus(msg('start'));
-        syncUrl('', type);
+        syncUrl('', type, subject);
         return;
       }
 
@@ -376,6 +392,7 @@ const tr = t(lang);
       const scored = [];
       for (let i = 0; i < list.length; i += 1) {
         const e = list[i];
+        if (subject !== 'all' && (e.ty || '') !== subject) continue;
         const head = (e.h || '').toLowerCase();
         const text = (e.t || '').toLowerCase();
         const code = (e.k || '').toLowerCase();
@@ -415,7 +432,7 @@ const tr = t(lang);
 
       if (!shown.length) {
         setStatus(msg('noresults'));
-        syncUrl(input.value.trim(), type);
+        syncUrl(input.value.trim(), type, subject);
         return;
       }
 
@@ -478,14 +495,21 @@ const tr = t(lang);
         resultsEl.append(li);
       }
 
-      syncUrl(input.value.trim(), type);
+      syncUrl(input.value.trim(), type, subject);
     }
 
     try {
       const params = new URLSearchParams(window.location.search);
       const initQ = params.get('q') || '';
       const initType = params.get('type') || 'all';
+      const initSubject = params.get('subject') || 'all';
       if (['all', 'text', 'code'].includes(initType)) typeSel.value = initType;
+      if (
+        subjectSel &&
+        ['all', 'language', 'systems', 'devdata', 'security', 'ai', 'literacy'].includes(initSubject)
+      ) {
+        subjectSel.value = initSubject;
+      }
       if (initQ) input.value = initQ;
     } catch (e) {}
 
@@ -502,8 +526,14 @@ const tr = t(lang);
     });
     typeSel.addEventListener('change', () => {
       if (input.value.trim()) runSearch();
-      else syncUrl('', typeSel.value);
+      else syncUrl('', typeSel.value, subjectSel ? subjectSel.value : 'all');
     });
+    if (subjectSel) {
+      subjectSel.addEventListener('change', () => {
+        if (input.value.trim()) runSearch();
+        else syncUrl('', typeSel.value, subjectSel.value);
+      });
+    }
     form.addEventListener('submit', (ev) => {
       ev.preventDefault();
       runSearch();

@@ -1040,3 +1040,17 @@ bitstudy/
 
 - 新增 `docs/feature-backlog.md`，列 P1–P3 功能建議：隱私權政策與資料說明頁（四語）、學習路徑進度追蹤、書本頁先修連結與版本／審閱資訊、寫書輔助腳本（`new-book.mjs`、`content-report.py`）、後台回饋分頁與 CSV 匯出、SEO（sitemap／robots／JSON-LD）、健康監控與 D1 備份、Worker 自動化測試、無障礙與安全標頭、教材類型標籤與搜尋篩選、使用者停權 API、Resend OTP（需金鑰）、術語字典頁等。
 - 本輪未改任何功能程式碼；`astro build` 仍為 166 頁。
+
+---
+
+## 16. v3.6 功能批次（2026-12-16 晚）
+
+- 新增 `/[lang]/privacy/` 四語隱私權政策與資料說明頁（`src/data/privacy.ts`、`src/pages/[lang]/privacy.astro`），頁尾新增連結。
+- 書本頁：先修 `prereq` slug 轉為當前語言書名連結；`content.config.ts` 新增可選 `reviewedAt`／`appliesTo`（`reviewedAt` 接受字串或 YAML 日期並轉為 YYYY-MM-DD），Python 兩書補 `reviewedAt: 2026-12-16`、`appliesTo: Python 3.10+／3.11+`。
+- 學習路徑 `/[lang]/paths/`：每步 checkbox、localStorage 進度（`bitstudy:paths-progress`）、進度條與完成百分比、重設按鈕；移除「籌備中」字樣。
+- 站長後台：`GET /api/admin/overview` 支援 `limit`／`offset`／`status`／`q` 與 `feedbackMeta`；新增 `GET /api/admin/feedback-export`（CSV，BOM、最多 5000 筆）；後台每頁 20 筆分頁、伺服器端篩選／搜尋（250ms debounce）、筆數統計、匯出 CSV。
+- SEO：`src/pages/sitemap.xml.ts`、`src/pages/robots.txt.ts`；`BaseLayout` 可選 `jsonLd` prop；全站 `WebSite`、書本頁 `Book`、章節頁 `LearningResource` JSON-LD。
+- 寫書輔助：`scripts/new-book.mjs`（四語 book.md 骨架、`--dry-run`）、`scripts/content-report.py`（各書四語章數／分鐘／字數與不一致警告）。
+- 安全與運維：Worker 靜態資源加 `withSecurityHeaders`（nosniff、Referrer-Policy、X-Frame-Options、Permissions-Policy、HSTS）；`.github/workflows/health-check.yml` 每 6 小時檢查主站 API／搜尋頁與鏡像。
+- 教材類型：schema 可選 `type`（六類）；Python 兩書 `type: language`；搜尋索引 entry 加 `ty`，搜尋頁新增「教材類型」下拉（`?subject=`）。
+- 更新文件：`docs/optional-login.md`（API 參數與 CSV 端點、安全標頭）、`docs/feature-backlog.md`（已實作清單）、README、HANDOFF、記憶檔。

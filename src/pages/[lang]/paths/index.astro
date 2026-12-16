@@ -18,11 +18,22 @@ const tr = t(lang);
   description={tr.pathsPageIntro}
   altLinks={altLinks('/paths/')}
 >
-  <div class="wrap">
+  <div
+    class="wrap"
+    id="paths-root"
+    data-msg-progress={tr.pathsProgressDone}
+  >
     <header class="page-head">
       <h1 class="page-title">{tr.pathsPageTitle}</h1>
       <p class="page-lead">{tr.pathsPageIntro}</p>
     </header>
+
+    <div class="paths-toolbar">
+      <p class="paths-toolbar__hint">{tr.pathsProgressHint}</p>
+      <button type="button" class="btn btn--ghost btn--small" id="paths-reset">
+        {tr.pathsReset}
+      </button>
+    </div>
 
     <ul class="path-list">
       {
@@ -33,21 +44,32 @@ const tr = t(lang);
             </span>
             <h2 class="path-card__name">{p.name[lang]}</h2>
             <p class="path-card__desc">{p.description[lang]}</p>
+            <div class="path-progress" data-path-progress={p.id}>
+              <span class="path-progress__bar"><span></span></span>
+              <span class="path-progress__label" data-path-progress-label={p.id}></span>
+            </div>
             <ol class="path-steps">
-              {p.steps.map((s) => (
-                <li>
-                  {s.book ? (
-                    <a href={withBase(`/${lang}/books/${s.book}/`)}>{s.title[lang]}</a>
-                  ) : (
-                    <span class="path-step--soon" title={tr.comingSoon}>
-                      {s.title[lang]}
-                    </span>
-                  )}
+              {p.steps.map((s, stepIndex) => (
+                <li class="path-step">
+                  <label class="path-step__label">
+                    <input
+                      type="checkbox"
+                      data-path-step={p.id}
+                      data-step-index={String(stepIndex)}
+                    />
+                    {s.book ? (
+                      <a href={withBase(`/${lang}/books/${s.book}/`)}>{s.title[lang]}</a>
+                    ) : (
+                      <span class="path-step--soon" title={tr.comingSoon}>
+                        {s.title[lang]}
+                      </span>
+                    )}
+                  </label>
                 </li>
               ))}
             </ol>
             <p class="path-card__soon">
-              {p.steps.length} {tr.pathsStepCount} · {tr.pathsComing}
+              {p.steps.length} {tr.pathsStepCount}
             </p>
             <a class="path-card__track" href={withBase(`/${lang}/tracks/${p.track}/`)}>
               {tr.pathsSeeTrack} <span aria-hidden="true">→</span>
@@ -58,3 +80,78 @@ const tr = t(lang);
     </ul>
   </div>
 </BaseLayout>
+
+<script>
+  (function () {
+    const root = document.getElementById('paths-root');
+    if (!root) return;
+    const KEY = 'bitstudy:paths-progress';
+    const template = root.getAttribute('data-msg-progress') || '{done} / {total} ({pct}%)';
+
+    function load() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(KEY) || '{}');
+        return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function save(state) {
+      try {
+        localStorage.setItem(KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function update() {
+      document.querySelectorAll('[data-path-progress]').forEach((el) => {
+        const id = el.getAttribute('data-path-progress');
+        const card = el.closest('.path-card');
+        const boxes = card ? Array.from(card.querySelectorAll('input[data-path-step]')) : [];
+        const done = boxes.filter((b) => b.checked).length;
+        const total = boxes.length;
+        const pct = total ? Math.round((done / total) * 100) : 0;
+        const bar = el.querySelector('.path-progress__bar span');
+        const label = el.querySelector('.path-progress__label');
+        if (bar) bar.style.width = pct + '%';
+        if (label) {
+          label.textContent = template
+            .replace('{done}', String(done))
+            .replace('{total}', String(total))
+            .replace('{pct}', String(pct));
+        }
+        el.setAttribute('aria-label', `${id}: ${done}/${total} (${pct}%)`);
+      });
+    }
+
+    const state = load();
+    document.querySelectorAll('input[data-path-step]').forEach((box) => {
+      const id = box.getAttribute('data-path-step') || '';
+      const idx = box.getAttribute('data-step-index') || '';
+      box.checked = Boolean(state[id] && state[id][idx]);
+      box.addEventListener('change', () => {
+        const current = load();
+        if (!current[id] || typeof current[id] !== 'object') current[id] = {};
+        if (box.checked) current[id][idx] = true;
+        else delete current[id][idx];
+        if (Object.keys(current[id]).length === 0) delete current[id];
+        save(current);
+        update();
+      });
+    });
+    update();
+
+    const resetBtn = document.getElementById('paths-reset');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        try {
+          localStorage.removeItem(KEY);
+        } catch (e) {}
+        document.querySelectorAll('input[data-path-step]').forEach((box) => {
+          box.checked = false;
+        });
+        update();
+      });
+    }
+  })();
+</script>

@@ -14,12 +14,18 @@ const books = defineCollection({
     subtitle: z.string().optional(),
     summary: z.string().optional(),
     track: z.string().optional(),
+    type: z.enum(['language', 'systems', 'devdata', 'security', 'ai', 'literacy']).optional(),
     level: z.number().int().min(1).max(4).optional(),
     order: z.number().optional(),
     minutes: z.number().optional(),
     tags: z.array(z.string()).default([]),
     cover: z.string().optional(),
     prereq: z.array(z.string()).default([]),
+    reviewedAt: z
+      .union([z.string(), z.date()])
+      .transform((v) => (v instanceof Date ? v.toISOString().slice(0, 10) : v))
+      .optional(),
+    appliesTo: z.string().optional(),
     status: z.enum(['draft', 'published']).default('published'),
     translation: z.enum(['source', 'translated', 'outdated']).default('translated'),
   }),

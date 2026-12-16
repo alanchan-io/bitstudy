@@ -2,7 +2,7 @@
 import { render } from 'astro:content';
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import LevelBadge from '../../../../components/LevelBadge.astro';
-import { LOCALES, LEVEL_NAMES, t, type Locale } from '../../../../i18n/ui';
+import { LOCALES, LEVEL_NAMES, LOCALE_META, t, type Locale } from '../../../../i18n/ui';
 import { withBase, API_ENABLED } from '../../../../config';
 import {
   allEntries,
@@ -60,9 +60,28 @@ const progressMeta = {
 };
 
 const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+
+const chapterJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'LearningResource',
+  name: chapterTitle,
+  description: entry.data.summary,
+  inLanguage: LOCALE_META[lang].htmlLang,
+  url: new URL(Astro.url.pathname, Astro.site ?? 'https://bitstudy.plaid-seeker.workers.dev').href,
+  educationalLevel: `L${chapterLevel}`,
+  isPartOf: { '@type': 'Book', name: bookTitle },
+  isAccessibleForFree: true,
+  license: 'https://creativecommons.org/licenses/by-sa/4.0/',
+};
 ---
 
-<BaseLayout lang={lang} title={chapterTitle} description={entry.data.summary} altLinks={altLinks}>
+<BaseLayout
+  lang={lang}
+  title={chapterTitle}
+  description={entry.data.summary}
+  altLinks={altLinks}
+  jsonLd={chapterJsonLd}
+>
   <div class="reading-progress" aria-hidden="true">
     <div class="reading-progress__bar"></div>
   </div>

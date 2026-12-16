@@ -34,7 +34,7 @@
 ```bash
 npm install          # 第一次
 npm run dev          # 開發 http://localhost:4321
-npm run build        # 產出 dist/（目前 166 頁＋四語 /<lang>/search-index.json）
+npm run build        # 產出 dist/（目前 170 頁＋四語 /<lang>/search-index.json＋sitemap.xml／robots.txt）
 npm run build:mirror # GitHub Pages 靜態鏡像（base=/bitstudy/，停用 API）
 npm run preview
 npx astro build      # 同上
@@ -263,6 +263,17 @@ summary: 一句話說明
 ---
 
 ## 7. 目前狀態與下一步
+
+**已完成（2026-12-16 功能批次，v3.6）**
+- 隱私權政策與資料說明頁 `/[lang]/privacy/`（四語，`src/data/privacy.ts`）；頁尾連結。
+- 書本頁先修連結（`prereq` slug → 本地化書名）＋版本／審閱資訊（schema 可選 `reviewedAt`、`appliesTo`，`reviewedAt` 接受 YAML 日期並轉字串）；Python 書已填。
+- 學習路徑進度追蹤（localStorage `bitstudy:paths-progress`、進度條、重設）。
+- 站長後台：`GET /api/admin/overview` 支援 `limit`／`offset`／`status`／`q`、`feedbackMeta`；新增 `GET /api/admin/feedback-export`（CSV、BOM、≤5000 筆）；後台每頁 20 筆分頁、篩選、debounce 搜尋、匯出 CSV。
+- 寫書輔助：`scripts/new-book.mjs`（四語 `book.md` 骨架、`--dry-run`）、`scripts/content-report.py`（四語章節／字數報告）。
+- SEO：`/sitemap.xml`、`/robots.txt`、`WebSite`／`Book`／`LearningResource` JSON-LD（`BaseLayout` 新增可選 `jsonLd` prop）。
+- 安全與運維：Worker 靜態資源 `withSecurityHeaders`（nosniff、Referrer-Policy、X-Frame-Options、Permissions-Policy、HSTS）；`.github/workflows/health-check.yml` 每 6 小時檢查主站／鏡像。
+- 教材類型：schema 可選 `type`（`language`／`systems`／`devdata`／`security`／`ai`／`literacy`）；搜尋索引 `ty`；搜尋頁「教材類型」下拉（`?subject=`）。
+- `astro build` = **170 頁**；詳見 `docs/planning.md` §16、`docs/feature-backlog.md`（已實作清單與仍待辦）。
 
 **已完成（2026-12-16 第五輪，v3.5）**
 - 站內搜尋（文字＋程式碼）：`src/pages/[lang]/search.astro`、`src/pages/[lang]/search-index.json.ts`；Header 新增「搜尋」；`github-slugger` 已列為直接相依（package.json）。

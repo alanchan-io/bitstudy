@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { LOCALES, altLinks, t, type Locale } from '../../i18n/ui';
+import { privacyContent } from '../../data/privacy';
+
+export async function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Locale;
+const tr = t(lang);
+const doc = privacyContent[lang];
+---
+
+<BaseLayout lang={lang} title={doc.title} description={tr.privacyLead} altLinks={altLinks('/privacy/')}>
+  <div class="wrap--narrow">
+    <header class="page-head">
+      <h1 class="page-title">{doc.title}</h1>
+      <p class="page-lead">{doc.updated}</p>
+    </header>
+
+    <div class="about-body privacy-body">
+      <p>{doc.intro}</p>
+      {
+        doc.sections.map((section) => (
+          <section class="privacy-section">
+            <h2>{section.heading}</h2>
+            {section.body.map((para) => (
+              <p>{para}</p>
+            ))}
+          </section>
+        ))
+      }
+    </div>
+  </div>
+</BaseLayout>
+
+<style is:global>
+  .privacy-section {
+    margin-top: 1.6rem;
+  }
+  .privacy-section h2 {
+    margin: 0 0 0.55rem;
+    font-family: var(--font-serif);
+    font-size: 1.15rem;
+    line-height: 1.4;
+  }
+  .privacy-section p {
+    margin: 0.55rem 0;
+  }
+</style>

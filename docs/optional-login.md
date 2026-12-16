@@ -31,7 +31,8 @@
 | POST | `/api/feedback` | 匿名回饋（免登入）：`{chapter, kind, message, contact?}`；`kind` 為 `edit`／`issue`／`other` |
 | POST | `/api/presence` | 在線心跳（免登入）：`{visitorId, page}`；`visitorId` 為 localStorage 隨機 ID |
 | POST | `/api/admin/login` | `{token}` 與 `ADMIN_TOKEN` 比對；成功設 HttpOnly cookie `bs_session`（12 小時，role=admin） |
-| GET | `/api/admin/overview` | 後台資料（需 admin）：在線人數、在線頁面、註冊數、回饋清單（最近 100 則）、使用者清單（最近 50 筆） |
+| GET | `/api/admin/overview` | 後台資料（需 admin）：在線人數、在線頁面、註冊數、使用者清單（最近 50 筆）；回饋清單支援查詢參數 `limit`（1–200，預設 100）、`offset`（預設 0）、`status`（`new`／`reviewed`／`resolved`／`spam`）、`q`（比對章節／內容／聯絡方式／編號），另回傳 `feedbackMeta {total, limit, offset, status, q}` |
+| GET | `/api/admin/feedback-export` | 匯出回饋 CSV（需 admin，`text/csv; charset=utf-8` 含 BOM）：支援與 overview 相同的 `status`、`q` 篩選，最多 5000 筆；欄位 id／created_at／status／kind／chapter／message／contact；檔名 `bitstudy-feedback-YYYY-MM-DD.csv` |
 | POST | `/api/admin/feedback-status` | 更新回饋狀態（需 admin）：`{id, status}`，status 為 `new`／`reviewed`／`resolved`／`spam` |
 
 ### 匿名回饋（`POST /api/feedback`，2026-12-15 新增）
@@ -54,10 +55,11 @@
 - 頁面：`src/pages/admin.astro`（noindex,nofollow；單頁靜態頁，所有資料由 API 取得）。
 - 登入：在後台輸入 `ADMIN_TOKEN`；`POST /api/admin/login` 以 SHA-256 比對、設定 HttpOnly cookie（12 小時），並建立／更新 `users` 表內 `admin-local` 帳號（role `admin`）。
 - 儀表板：每 20 秒自動更新在線人數、線上頁面前 10 名、註冊用戶數、近 24 小時新註冊、待處理／總回饋數。
-- 回饋管理：顯示最近 100 則，可逐則更改狀態（新回饋／已查看／已處理／垃圾）。
+- 回饋管理：伺服器端分頁（每頁 20 筆，上一頁／下一頁）、狀態篩選、關鍵字搜尋（章節／內容／聯絡方式／編號，250ms debounce）、顯示「顯示 X–Y / 共 Z 筆」、逐則更改狀態、逐則複製、匯出目前篩選條件的 CSV。
 - 使用者：顯示最近 50 筆（名稱、電子郵件提示、角色、狀態、建立與最近登入時間）。
 - 未登入回 `401 unauthorized`；非 admin 帳號回 `403 forbidden`；未設定 `ADMIN_TOKEN` 時登入回 `503 admin_not_configured`。
 - 靜態鏡像（`PUBLIC_NO_API=1`）沒有後台 API，`/admin/` 只顯示提示。
+- 靜態資源安全標頭（`worker/index.js` 的 `withSecurityHeaders`）：`X-Content-Type-Options: nosniff`、`Referrer-Policy: strict-origin-when-cross-origin`、`X-Frame-Options: DENY`、`Permissions-Policy` 關閉相機／麥克風／定位、`Strict-Transport-Security: max-age=31536000`。
 
 - Email 正規化：小寫、去掉 `+別名`；Gmail 另外去掉點號並把 `googlemail.com` 視為 `gmail.com`。
 - 只存 `email_hash`（SHA-256）與 `email_hint`（`a***@example.com`），不存原始 email。

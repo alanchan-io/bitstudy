@@ -179,6 +179,17 @@ const fallbackUrl = 'https://alanchan20121201-prog.github.io/bitstudy/';
         border-color: var(--accent);
         color: var(--accent);
       }
+      .admin-pagination {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0.6rem;
+        margin-top: 0.7rem;
+      }
+      .admin-pagination .admin-empty {
+        margin: 0;
+      }
       [hidden] {
         display: none !important;
       }
@@ -284,6 +295,9 @@ const fallbackUrl = 'https://alanchan20121201-prog.github.io/bitstudy/';
                     />
                   </label>
                   <span class="admin-filter__count" id="feedback-filter-count"></span>
+                  <button type="button" class="btn btn--ghost btn--small" id="feedback-export">
+                    匯出 CSV
+                  </button>
                 </div>
                 <div class="admin-table-wrap">
                   <table class="admin-table">
@@ -303,6 +317,15 @@ const fallbackUrl = 'https://alanchan20121201-prog.github.io/bitstudy/';
                   </table>
                 </div>
                 <p class="admin-empty" id="admin-feedback-empty" hidden>尚無回饋資料。</p>
+                <div class="admin-pagination" id="feedback-pagination" hidden>
+                  <button type="button" class="btn btn--ghost btn--small" id="feedback-prev">
+                    上一頁
+                  </button>
+                  <span class="admin-empty" id="feedback-page-info"></span>
+                  <button type="button" class="btn btn--ghost btn--small" id="feedback-next">
+                    下一頁
+                  </button>
+                </div>
               </section>
 
               <section class="admin-card">
@@ -363,14 +386,48 @@ const fallbackUrl = 'https://alanchan20121201-prog.github.io/bitstudy/';
         const feedbackStatusFilter = $('feedback-filter-status');
         const feedbackQueryFilter = $('feedback-filter-query');
         const feedbackCount = $('feedback-filter-count');
-        let feedbackRows = [];
+        const feedbackExport = $('feedback-export');
+        const feedbackPrev = $('feedback-prev');
+        const feedbackNext = $('feedback-next');
+        const feedbackPageInfo = $('feedback-page-info');
+        const feedbackPagination = $('feedback-pagination');
+        const FEEDBACK_PAGE_SIZE = 20;
+        let feedbackOffset = 0;
+        let feedbackMeta = { total: 0, limit: FEEDBACK_PAGE_SIZE, offset: 0 };
+        let feedbackDebounce = 0;
         let refreshTimer = 0;
 
         if (feedbackStatusFilter) {
-          feedbackStatusFilter.addEventListener('change', renderFeedbackFiltered);
+          feedbackStatusFilter.addEventListener('change', () => {
+            feedbackOffset = 0;
+            loadOverview();
+          });
         }
         if (feedbackQueryFilter) {
-          feedbackQueryFilter.addEventListener('input', renderFeedbackFiltered);
+          feedbackQueryFilter.addEventListener('input', () => {
+            window.clearTimeout(feedbackDebounce);
+            feedbackDebounce = window.setTimeout(() => {
+              feedbackOffset = 0;
+              loadOverview();
+            }, 250);
+          });
+        }
+        if (feedbackPrev) {
+          feedbackPrev.addEventListener('click', () => {
+            if (feedbackOffset <= 0) return;
+            feedbackOffset = Math.max(0, feedbackOffset - FEEDBACK_PAGE_SIZE);
+            loadOverview();
+          });
+        }
+        if (feedbackNext) {
+          feedbackNext.addEventListener('click', () => {
+            if (feedbackOffset + FEEDBACK_PAGE_SIZE >= feedbackMeta.total) return;
+            feedbackOffset += FEEDBACK_PAGE_SIZE;
+            loadOverview();
+          });
+        }
+        if (feedbackExport) {
+          feedbackExport.addEventListener('click', exportFeedbackCsv);
         }
 
         const el = (tag, className, text) => {
@@ -427,57 +484,40 @@ const fallbackUrl = 'https://alanchan20121201-prog.github.io/bitstudy/';
           });
         }
 
-        function renderFeedback(rows) {
-          const list = Array.isArray(rows) ? rows : [];
-          feedbackRows = list;
-          renderFeedbackFiltered();
-        }
-
-        async function copyText(text) {
-          try {
-            if (navigator.clipboard && window.isSecureContext) {
-              await navigator.clipboard.writeText(text);
-              return true;
-            }
-          } catch (e) {}
-          try {
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            ta.setAttribute('readonly', '');
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.append(ta);
-            ta.select();
-            const ok = document.execCommand('copy');
-            ta.remove();
-            return ok;
-          } catch (e) {
-            return false;
-          }
-        }
-
-        function renderFeedbackFiltered() {
+        function renderFeedback(rows, meta) {
           const tbody = $('admin-feedback-rows');
           const empty = $('admin-feedback-empty');
           if (!tbody || !empty) return;
           tbody.textContent = '';
-          const statusVal = feedbackStatusFilter ? feedbackStatusFilter.value : 'all';
-          const query = (feedbackQueryFilter ? feedbackQueryFilter.value : '').trim().toLowerCase();
-          const terms = query ? query.split(/\s+/).filter(Boolean) : [];
-          const list = feedbackRows.filter((f) => {
-            if (statusVal !== 'all' && (f.status || 'new') !== statusVal) return false;
-            if (!terms.length) return true;
-            const hay = [f.id, f.chapter, KIND_LABELS[f.kind] || f.kind, f.message, f.contact]
-              .filter(Boolean)
-              .join(' ')
-              .toLowerCase();
-            return terms.every((t) => hay.includes(t));
-          });
+          const list = Array.isArray(rows) ? rows : [];
+          feedbackMeta =
+            meta && typeof meta === 'object'
+              ? meta
+              : { total: list.length, limit: list.length || FEEDBACK_PAGE_SIZE, offset: feedbackOffset };
           if (feedbackCount) {
-            feedbackCount.textContent = `顯示 ${list.length} / ${feedbackRows.length} 筆`;
+            if (feedbackMeta.total > 0) {
+              const from = feedbackMeta.offset + 1;
+              const to = feedbackMeta.offset + list.length;
+              feedbackCount.textContent = `顯示 ${from}–${to} / 共 ${feedbackMeta.total} 筆`;
+            } else {
+              feedbackCount.textContent = '共 0 筆';
+            }
           }
+          if (feedbackPagination) feedbackPagination.hidden = feedbackMeta.total <= FEEDBACK_PAGE_SIZE;
+          if (feedbackPrev) feedbackPrev.disabled = feedbackMeta.offset <= 0;
+          if (feedbackNext) {
+            feedbackNext.disabled = feedbackMeta.offset + FEEDBACK_PAGE_SIZE >= feedbackMeta.total;
+          }
+          if (feedbackPageInfo) {
+            const page = Math.floor(feedbackMeta.offset / FEEDBACK_PAGE_SIZE) + 1;
+            const pages = Math.max(1, Math.ceil(feedbackMeta.total / FEEDBACK_PAGE_SIZE));
+            feedbackPageInfo.textContent = `第 ${page} / ${pages} 頁`;
+          }
+          const filtering =
+            (feedbackStatusFilter && feedbackStatusFilter.value !== 'all') ||
+            (feedbackQueryFilter && feedbackQueryFilter.value.trim() !== '');
           empty.hidden = list.length > 0;
-          empty.textContent = feedbackRows.length ? '沒有符合篩選條件的回饋。' : '尚無回饋資料。';
+          empty.textContent = filtering ? '沒有符合篩選條件的回饋。' : '尚無回饋資料。';
           list.forEach((f) => {
             const tr = document.createElement('tr');
             tr.append(el('td', 'admin-nowrap', `#${f.id}`));
@@ -546,6 +586,69 @@ const fallbackUrl = 'https://alanchan20121201-prog.github.io/bitstudy/';
           });
         }
 
+        async function copyText(text) {
+          try {
+            if (navigator.clipboard && window.isSecureContext) {
+              await navigator.clipboard.writeText(text);
+              return true;
+            }
+          } catch (e) {}
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.append(ta);
+            ta.select();
+            const ok = document.execCommand('copy');
+            ta.remove();
+            return ok;
+          } catch (e) {
+            return false;
+          }
+        }
+
+        function feedbackQueryParams(includePaging = true) {
+          const params = new URLSearchParams();
+          if (includePaging) {
+            params.set('limit', String(FEEDBACK_PAGE_SIZE));
+            params.set('offset', String(feedbackOffset));
+          }
+          const statusVal = feedbackStatusFilter ? feedbackStatusFilter.value : 'all';
+          if (statusVal && statusVal !== 'all') params.set('status', statusVal);
+          const q = feedbackQueryFilter ? feedbackQueryFilter.value.trim() : '';
+          if (q) params.set('q', q);
+          return params;
+        }
+
+        async function exportFeedbackCsv() {
+          try {
+            const res = await fetch(apiBase + '/admin/feedback-export?' + feedbackQueryParams(false).toString(), {
+              credentials: 'same-origin',
+            });
+            if (res.status === 401 || res.status === 403) {
+              showLogin();
+              return;
+            }
+            if (!res.ok) {
+              window.alert('匯出失敗，請稍後再試。');
+              return;
+            }
+            const blob = await res.blob();
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `bitstudy-feedback-${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.append(a);
+            a.click();
+            a.remove();
+            window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+          } catch (e) {
+            window.alert('網路連線異常，請稍後再試。');
+          }
+        }
+
         function renderUsers(rows) {
           const tbody = $('admin-users-rows');
           const empty = $('admin-users-empty');
@@ -574,12 +677,12 @@ const fallbackUrl = 'https://alanchan20121201-prog.github.io/bitstudy/';
           $('stat-feedback-total').textContent = String(stats.feedbackTotal ?? 0);
           updatedEl.textContent = `更新時間：${formatTime(data.now)}（每 20 秒自動更新）`;
           renderOnlinePages(data.onlinePages);
-          renderFeedback(data.feedback);
+          renderFeedback(data.feedback, data.feedbackMeta);
           renderUsers(data.users);
         }
 
         async function loadOverview() {
-          const { status, data } = await api('/admin/overview');
+          const { status, data } = await api('/admin/overview?' + feedbackQueryParams().toString());
           if (status === 401 || status === 403) {
             showLogin();
             return;
@@ -587,6 +690,15 @@ const fallbackUrl = 'https://alanchan20121201-prog.github.io/bitstudy/';
           if (!(status === 200 && data.ok)) {
             window.alert('無法取得後台資料，請稍後再試。');
             return;
+          }
+          if (
+            feedbackOffset > 0 &&
+            data.feedbackMeta &&
+            data.feedbackMeta.total > 0 &&
+            (!data.feedback || data.feedback.length === 0)
+          ) {
+            feedbackOffset = 0;
+            return loadOverview();
           }
           showDashboard();
           renderOverview(data);

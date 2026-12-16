@@ -2,8 +2,16 @@
 import { withBase } from '../../../../config';
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import LevelBadge from '../../../../components/LevelBadge.astro';
-import { LOCALES, LEVEL_NAMES, t, type Locale } from '../../../../i18n/ui';
-import { getBookEntry, getChapterEntries, levelRange, totalMinutes, chapterSlug } from '../../../../lib/content';
+import { LOCALES, LEVEL_NAMES, LOCALE_META, t, type Locale } from '../../../../i18n/ui';
+import {
+  getBookEntries,
+  getBookEntry,
+  getChapterEntries,
+  levelRange,
+  totalMinutes,
+  chapterSlug,
+  splitId,
+} from '../../../../lib/content';
 
 export async function getStaticPaths() {
   const { allEntries, splitId } = await import('../../../../lib/content');
@@ -30,10 +38,36 @@ const minutes = totalMinutes(chapters);
 const first = chapters[0];
 const book = bookEntry.data;
 
+const langBooks = await getBookEntries(lang);
+const prereqItems = (book.prereq || []).map((slug) => {
+  const match = langBooks.find((b) => splitId(b.id).book === slug);
+  return { slug, title: match?.data.title ?? slug };
+});
+
 const altLinks = LOCALES.map((l) => ({ lang: l, href: `/${l}/books/${bookSlug}/` }));
+
+const bookJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Book',
+  name: book.title,
+  description: book.summary,
+  inLanguage: LOCALE_META[lang].htmlLang,
+  url: new URL(Astro.url.pathname, Astro.site ?? 'https://bitstudy.plaid-seeker.workers.dev').href,
+  educationalLevel: `L${range[0]}–L${range[1]}`,
+  learningResourceType: 'textbook',
+  isAccessibleForFree: true,
+  license: 'https://creativecommons.org/licenses/by-sa/4.0/',
+  keywords: book.tags.join(', '),
+};
 ---
 
-<BaseLayout lang={lang} title={book.title} description={book.summary} altLinks={altLinks}>
+<BaseLayout
+  lang={lang}
+  title={book.title}
+  description={book.summary}
+  altLinks={altLinks}
+  jsonLd={bookJsonLd}
+>
   <div class="wrap">
     <header class="book-hero">
       <img
@@ -62,9 +96,36 @@ const altLinks = LOCALES.map((l) => ({ lang: l, href: `/${l}/books/${bookSlug}/`
           </li>
           <li>
             <span>
-              {tr.bookPrereq}：{book.prereq.length ? book.prereq.join('、') : tr.bookPrereqNone}
+              {tr.bookPrereq}：{
+                prereqItems.length
+                  ? prereqItems.map((p, i) => (
+                      <>
+                        {i > 0 ? '、' : ''}
+                        <a href={withBase(`/${lang}/books/${p.slug}/`)}>{p.title}</a>
+                      </>
+                    ))
+                  : tr.bookPrereqNone
+              }
             </span>
           </li>
+          {
+            book.appliesTo && (
+              <li>
+                <span>
+                  {tr.bookAppliesTo}：{book.appliesTo}
+                </span>
+              </li>
+            )
+          }
+          {
+            book.reviewedAt && (
+              <li>
+                <span>
+                  {tr.bookReviewed}：{book.reviewedAt}
+                </span>
+              </li>
+            )
+          }
         </ul>
 
         <div class="book-actions">

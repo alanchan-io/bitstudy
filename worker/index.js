@@ -39,9 +39,25 @@ export default {
         return json({ ok: false, error: 'server_error' }, 500);
       }
     }
-    return env.ASSETS.fetch(request);
+    const asset = await env.ASSETS.fetch(request);
+    return withSecurityHeaders(asset);
   },
 };
+
+/** 為靜態資源回應加上基本安全標頭（保留原有 status 與 headers）。 */
+function withSecurityHeaders(response) {
+  const headers = new Headers(response.headers);
+  headers.set('X-Content-Type-Options', 'nosniff');
+  headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  headers.set('X-Frame-Options', 'DENY');
+  headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  headers.set('Strict-Transport-Security', 'max-age=31536000');
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
 
 /* ───────────────────────────── helpers ───────────────────────────── */
 
@@ -190,7 +206,10 @@ async function handleApi(request, env, url) {
 
   // 站長後台：以 ADMIN_TOKEN 換取 HttpOnly session（role=admin）。
   if (path === '/api/admin/login' && method === 'POST') return adminLogin(request, env, url);
-  if (path === '/api/admin/overview' && method === 'GET') return adminOverview(request, env);
+  if (path === '/api/admin/overview' && method === 'GET') return adminOverview(request, env, url);
+  if (path === '/api/admin/feedback-export' && method === 'GET') {
+    return adminFeedbackExport(request, env, url);
+  }
   if (path === '/api/admin/feedback-status' && method === 'POST') {
     return adminFeedbackStatus(request, env);
   }
@@ -363,13 +382,49 @@ async function adminLogin(request, env, url) {
   );
 }
 
-async function adminOverview(request, env) {
+function feedbackFilter(url) {
+  const where = [];
+  const binds = [];
+  const status = url.searchParams.get('status') || '';
+  const validStatus = FEEDBACK_STATUSES.has(status);
+  if (validStatus) {
+    where.push('status = ?');
+    binds.push(status);
+  }
+  const q = cleanText(url.searchParams.get('q') || '', 120).trim();
+  if (q) {
+    const escaped = q.replace(/[!%_]/g, (c) => `!${c}`);
+    const like = `%${escaped}%`;
+    where.push(
+      "(chapter LIKE ? ESCAPE '!' OR message LIKE ? ESCAPE '!' OR contact LIKE ? ESCAPE '!' OR CAST(id AS TEXT) LIKE ? ESCAPE '!')"
+    );
+    binds.push(like, like, like, like);
+  }
+  return {
+    whereSql: where.length ? `WHERE ${where.join(' AND ')}` : '',
+    binds,
+    q,
+    status: validStatus ? status : '',
+  };
+}
+
+function csvCell(value) {
+  return `"${String(value ?? '').replace(/"/g, '""')}"`;
+}
+
+async function adminOverview(request, env, url) {
   const auth = await requireAdmin(request, env);
   if (auth.error) return auth.error;
 
   const now = Date.now();
   const onlineSince = new Date(now - PRESENCE_WINDOW_SEC * 1000).toISOString();
   const dayAgo = new Date(now - 24 * 60 * 60 * 1000).toISOString();
+
+  const limitRaw = Number(url.searchParams.get('limit') ?? 100);
+  const limit = Number.isFinite(limitRaw) ? Math.min(200, Math.max(1, Math.trunc(limitRaw))) : 100;
+  const offsetRaw = Number(url.searchParams.get('offset') ?? 0);
+  const offset = Number.isFinite(offsetRaw) ? Math.max(0, Math.trunc(offsetRaw)) : 0;
+  const filter = feedbackFilter(url);
 
   const onlineRow = await env.DB.prepare(
     'SELECT COUNT(*) AS n FROM presence WHERE last_seen > ?'
@@ -393,10 +448,17 @@ async function adminOverview(request, env) {
   const feedbackNewRow = await env.DB.prepare(
     "SELECT COUNT(*) AS n FROM feedback WHERE status = 'new'"
   ).first();
+  const feedbackFilteredRow = await env.DB.prepare(
+    `SELECT COUNT(*) AS n FROM feedback ${filter.whereSql}`
+  )
+    .bind(...filter.binds)
+    .first();
   const feedbackRes = await env.DB.prepare(
     `SELECT id, chapter, kind, message, contact, created_at, status
-       FROM feedback ORDER BY id DESC LIMIT 100`
-  ).all();
+       FROM feedback ${filter.whereSql} ORDER BY id DESC LIMIT ? OFFSET ?`
+  )
+    .bind(...filter.binds, limit, offset)
+    .all();
   const usersRes = await env.DB.prepare(
     `SELECT id, display_name, email_hint, role, status, created_at, last_login_at
        FROM users ORDER BY created_at DESC LIMIT 50`
@@ -414,7 +476,42 @@ async function adminOverview(request, env) {
       feedbackNew: feedbackNewRow?.n || 0,
     },
     feedback: feedbackRes?.results || [],
+    feedbackMeta: {
+      total: feedbackFilteredRow?.n || 0,
+      limit,
+      offset,
+      status: filter.status || 'all',
+      q: filter.q,
+    },
     users: usersRes?.results || [],
+  });
+}
+
+async function adminFeedbackExport(request, env, url) {
+  const auth = await requireAdmin(request, env);
+  if (auth.error) return auth.error;
+
+  const filter = feedbackFilter(url);
+  const res = await env.DB.prepare(
+    `SELECT id, created_at, status, kind, chapter, message, contact
+       FROM feedback ${filter.whereSql} ORDER BY id DESC LIMIT 5000`
+  )
+    .bind(...filter.binds)
+    .all();
+  const rows = res?.results || [];
+  const header = ['id', 'created_at', 'status', 'kind', 'chapter', 'message', 'contact'];
+  const lines = [header.join(',')];
+  for (const r of rows) {
+    lines.push(header.map((k) => csvCell(r[k])).join(','));
+  }
+  const date = new Date().toISOString().slice(0, 10);
+  return new Response('\ufeff' + lines.join('\r\n') + '\r\n', {
+    status: 200,
+    headers: {
+      'content-type': 'text/csv; charset=utf-8',
+      'content-disposition': `attachment; filename="bitstudy-feedback-${date}.csv"`,
+      'cache-control': 'no-store',
+    },
   });
 }
 

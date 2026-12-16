@@ -10,9 +10,10 @@ interface Props {
   title: string;
   description?: string;
   altLinks?: { lang: Locale; href: string }[];
+  jsonLd?: Record<string, unknown>;
 }
 
-const { lang, title, description, altLinks = [] } = Astro.props;
+const { lang, title, description, altLinks = [], jsonLd } = Astro.props;
 const tr = t(lang);
 const meta = LOCALE_META[lang];
 const pageTitle = title === tr.siteName ? `${tr.siteName} · BitStudy` : `${title} · ${tr.siteName}`;
@@ -23,6 +24,16 @@ const alternates =
 
 const site = Astro.site ?? new URL('https://bitstudy.example');
 const canonical = new URL(Astro.url.pathname, site).href;
+
+const websiteJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: tr.siteName,
+  alternateName: 'BitStudy',
+  url: new URL(withBase('/'), site).href,
+  description: descriptionText,
+  inLanguage: meta.htmlLang,
+};
 
 const uiConfig = {
   quizCheck: tr.quizCheck,
@@ -78,6 +89,8 @@ const uiConfig = {
       })();
     </script>
     <script type="application/json" id="bs-i18n" set:html={JSON.stringify(uiConfig)} />
+    <script type="application/ld+json" set:html={JSON.stringify(websiteJsonLd)} />
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>
   <body>
     <a class="skip-link" href="#main">{tr.skipToContent}</a>

@@ -139,6 +139,7 @@ export const GET: APIRoute = async ({ params }) => {
   const entries: {
     b: string;
     bt: string;
+    ty: string;
     c: string;
     ct: string;
     h: string;
@@ -169,6 +170,7 @@ export const GET: APIRoute = async ({ params }) => {
         entries.push({
           b: bookSlug,
           bt: bookTitle,
+          ty: bookEntry.data.type ?? '',
           c: chapterSlug,
           ct: chapterTitle,
           h: isChapterIntro ? chapterTitle : block.heading,
