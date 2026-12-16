@@ -149,7 +149,7 @@ export const paths: LearningPath[] = [
       ja: 'AI を理解し、ツールを使いこなし、機械学習へ。',
     },
     steps: [
-      { title: { 'zh-hant': 'AI 是什麼', 'zh-hans': 'AI 是什么', en: 'What Is AI?', ja: 'AI とは何か' } },
+      { title: { 'zh-hant': 'AI 是什麼', 'zh-hans': 'AI 是什么', en: 'What Is AI?', ja: 'AI とは何か' }, book: 'what-is-ai' },
       { title: { 'zh-hant': '大型語言模型與生成式 AI', 'zh-hans': '大语言模型与生成式 AI', en: 'LLMs & Generative AI', ja: '大規模言語モデルと生成 AI' } },
       { title: { 'zh-hant': '機器學習入門', 'zh-hans': '机器学习入门', en: 'Machine Learning Basics', ja: '機械学習入門' } },
     ],
