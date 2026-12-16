@@ -290,6 +290,15 @@ summary: 一句話說明
 
 ---
 
+**交接入口（2026-12-15 最終）**
+- 最終提交 `b834fc9`；`astro build` = **162 頁**；主站 <https://bitstudy.plaid-seeker.workers.dev>；鏡像 <https://alanchan20121201-prog.github.io/bitstudy/>；後台 `/admin/`（`ADMIN_TOKEN` 值見 `../.secrets/admin_token`）。
+- 本輪新增：`src/pages/admin.astro`（站長後台）、`src/pages/[lang]/tools.astro` ＋ `src/data/tools.ts`（四語工具指南）、`migrations/0003_presence.sql`（在線心跳）、`docs/roadmap.md`（長期計畫）、`docs/hosting-fallback.md`；`src/pages/[lang]/books/[book]/[chapter].astro` 匿名回饋 dialog；`BaseLayout.astro` toast＋presence；`worker/index.js` 0.4.0。
+- 新手路線：《Python 入門》第 1 章四語改為「第一步：選擇寫程式的 App（不用終端機）」（Thonny／線上直譯器），第 8 章 8-3 新增可略過終端機的提示。
+- 目前 Cloudflare 為 temporary account「Plaid Seeker」，claim 期限 `2026-12-15T16:01:07Z`（資訊在 `../.secrets/cloudflare-temp.md`）；未認領則主站失效，改用鏡像或依 `../HANDOFF.md` 重新部署。
+- 詳細交接與長期計畫：`../HANDOFF.md`、`docs/roadmap.md`。
+
+---
+
 ## 8. 已知坑
 
 - YAML：含 `: ` 的字符串一定加單引號（見 §4.2）。
