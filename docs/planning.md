@@ -1219,3 +1219,14 @@ bitstudy/
 - 搜尋：`src/lib/search.ts` `parseChapter` 跳過 quiz/exam 區塊；`sitemap.xml.ts` 加入章節測驗頁與書本測驗總覽 URL；`changelog.ts` 加 v3.15；`global.css` 加 `.quiz-*`／`.chapter-quiz-card`／`.quiz-explain`／`.sidebar-quiz-link`／`.page-toc__quiz` 樣式；`package.json` 加 unified／remark-parse／remark-rehype／rehype-stringify／shiki 直接相依。
 - 寫書格式：在該題選項之後空一行寫 `> 解析：…`（blockquote）；一個 blockquote 屬緊接前一題；四語都要有。現有 812 個 quiz/exam 區塊未有解析（待內容 AI 補）。
 - 驗證：build **447 頁**（271＋160 章節測驗頁＋16 書本測驗總覽；不含同時段其他 session 未完成新書）、check-a11y 0 警、validate／check-code／test:worker 通過；Playwright：解析初始 hidden → 答 1 題按核對答案只有該題解析顯示 → 重新作答全部 hidden → chips 1/4、總分 1/26、閱讀頁入口卡與總覽顯示最佳分。
+
+---
+
+## 29. v3.16：新書《用試算表做資料分析》（2026-12-16）
+
+- 使用者選擇寫《用試算表做資料分析》（`docs/book-plan.md` 方向 7「資料與資料庫」第 1 本、階段 1 入門主幹）。
+- 新增 `content/books/spreadsheet-data-analysis/{zh-hant,zh-hans,en,ja}/`：`book.md`＋10 章 × 4 語（40 章節檔）。等級 L1、200 分鐘、`track: data`、`type: devdata`、`order: 5`、`prereq: []`、`cover: /covers/spreadsheet-data-analysis.svg`、`appliesTo: 'Microsoft Excel 365／Google 試算表'`。封面新增 `public/covers/spreadsheet-data-analysis.svg`。
+- 章節（四語檔名一致）：`01-spreadsheet-basics`、`02-enter-format-data`、`03-formulas`、`04-functions-text-logic`、`05-lookup`、`06-clean-data`、`07-sort-filter`、`08-charts`、`09-pivot`、`10-analysis-project`。
+- 每章 4 節、每節 2 個例題＋小測 3 題、章末大測 10 題、`:::try`／`:::challenge`／`:::key`、小技巧與常見錯誤（四語結構一致）；範例同時適用 Microsoft Excel 365 與 Google 試算表。
+- `src/data/changelog.ts` 加 v3.16；`docs/book-plan.md`、`docs/learning-map.md`、README、AGENTS、HANDOFF、NEXT-STEPS 更新；`src/data/paths.ts` 未改（目前沒有資料方向的學習路徑）。
+- 驗證（乾淨基線＋本書）：validate／validate-translations／check-content／check-code 通過、`npm run build` = **535 頁**（447＋40 章節頁＋40 章節測驗頁＋4 書本頁＋4 書本測驗總覽）、check-links 19698 個連結通過、check-a11y 0 警、test:worker 12/12。

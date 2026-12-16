@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" role="img" aria-label="用試算表做資料分析 — from first table to pivot tables · Alan Chan">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f4a44"/>
+      <stop offset="1" stop-color="#04201d"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#1d5f56" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="600" height="800" fill="url(#bg)"/>
+  <rect width="600" height="800" fill="url(#grid)" opacity="0.5"/>
+
+  <!-- faint formulas in the corner -->
+  <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14" fill="#4f9084" opacity="0.7">
+    <text x="400" y="70">=SUM(B2:B13)</text>
+    <text x="400" y="92">=AVERAGE(C2:C9)</text>
+    <text x="400" y="114">=IF(A2&gt;=60,...)</text>
+  </g>
+
+  <text x="56" y="84" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" letter-spacing="4" fill="#9ed9c8">BITSTUDY</text>
+  <text x="56" y="128" font-family="'Noto Serif TC', 'Songti TC', Georgia, serif" font-size="30" fill="#e9f4ee">位元書房</text>
+  <text x="56" y="192" font-family="'Noto Serif TC', 'Songti TC', Georgia, serif" font-size="32" fill="#e9f4ee">用試算表做資料分析</text>
+
+  <text x="48" y="306" font-family="Georgia, 'Times New Roman', serif" font-size="66" font-weight="700" fill="#f4eedc">Spreadsheets</text>
+  <text x="56" y="348" font-family="Georgia, 'Times New Roman', serif" font-size="25" font-style="italic" fill="#f2c14e">from first table to pivot tables</text>
+
+  <!-- column letters -->
+  <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="15" fill="#9ed9c8" text-anchor="middle">
+    <text x="159" y="410">A</text>
+    <text x="303" y="410">B</text>
+    <text x="462" y="410">C</text>
+  </g>
+
+  <!-- spreadsheet table -->
+  <g font-family="'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="17">
+    <rect x="48" y="424" width="504" height="36" fill="#0a2f2b" stroke="#2a645b" stroke-width="1.5"/>
+    <rect x="368" y="460" width="184" height="34" fill="#f2c14e" opacity="0.92"/>
+    <rect x="48" y="424" width="504" height="170" fill="none" stroke="#2a645b" stroke-width="1.5"/>
+
+    <line x1="84" y1="424" x2="84" y2="594" stroke="#2a645b" stroke-width="1"/>
+    <line x1="234" y1="424" x2="234" y2="594" stroke="#2a645b" stroke-width="1"/>
+    <line x1="372" y1="424" x2="372" y2="594" stroke="#2a645b" stroke-width="1"/>
+    <line x1="48" y1="460" x2="552" y2="460" stroke="#2a645b" stroke-width="1"/>
+    <line x1="48" y1="494" x2="552" y2="494" stroke="#2a645b" stroke-width="1"/>
+    <line x1="48" y1="528" x2="552" y2="528" stroke="#2a645b" stroke-width="1"/>
+    <line x1="48" y1="560" x2="552" y2="560" stroke="#2a645b" stroke-width="1"/>
+
+    <g fill="#9ed9c8" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14" text-anchor="middle">
+      <text x="66" y="447">1</text>
+      <text x="66" y="481">2</text>
+      <text x="66" y="513">3</text>
+      <text x="66" y="545">4</text>
+      <text x="66" y="578">5</text>
+    </g>
+
+    <g fill="#e9f4ee">
+      <text x="96" y="447">月份</text>
+      <text x="246" y="447">產品</text>
+      <text x="384" y="447">金額</text>
+
+      <text x="96" y="482">1 月</text>
+      <text x="246" y="482">蘋果</text>
+      <text x="96" y="514">1 月</text>
+      <text x="246" y="514">香蕉</text>
+      <text x="96" y="546">2 月</text>
+      <text x="246" y="546">蘋果</text>
+      <text x="96" y="578">2 月</text>
+      <text x="246" y="578">香蕉</text>
+    </g>
+    <text x="384" y="482" fill="#1b1403" font-weight="700">250</text>
+    <g fill="#c8e6dc" text-anchor="end">
+      <text x="540" y="514">200</text>
+      <text x="540" y="546">120</text>
+      <text x="540" y="578">300</text>
+    </g>
+  </g>
+
+  <!-- tiny bar chart -->
+  <g font-family="'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="14" fill="#9ed9c8">
+    <text x="48" y="622">蘋果</text>
+    <rect x="104" y="610" width="290" height="13" rx="3" fill="#9ed9c8"/>
+    <text x="404" y="622" fill="#f4eedc">250</text>
+
+    <text x="48" y="648">香蕉</text>
+    <rect x="104" y="636" width="232" height="13" rx="3" fill="#9ed9c8" opacity="0.85"/>
+    <text x="404" y="648" fill="#f4eedc">200</text>
+
+    <text x="48" y="674">橘子</text>
+    <rect x="104" y="662" width="174" height="13" rx="3" fill="#9ed9c8" opacity="0.7"/>
+    <text x="404" y="674" fill="#f4eedc">150</text>
+  </g>
+
+  <text x="56" y="716" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" fill="#9ed9c8">L1</text>
+  <text x="544" y="716" text-anchor="end" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" fill="#9ed9c8">10 chapters</text>
+  <rect x="48" y="746" width="504" height="4" rx="2" fill="#2a645b"/>
+  <text x="56" y="775" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="15" fill="#9ed9c8">Alan Chan</text>
+</svg>

@@ -11,6 +11,42 @@ export interface ChangelogEntry {
 /** 網站更新日誌（最新在前）。 */
 export const changelog: ChangelogEntry[] = [
   {
+    version: 'v3.16',
+    date: '2026-12-16',
+    title: {
+      'zh-hant': '新書《用試算表做資料分析》',
+      'zh-hans': '新书《用电子表格做数据分析》',
+      en: 'New book: Data Analysis with Spreadsheets — From Your First Table to Pivot Tables and Charts',
+      ja: '新刊『表計算でデータ分析：最初の表からピボットテーブルとグラフまで』',
+    },
+    items: {
+      'zh-hant': [
+        '新書《用試算表做資料分析》上架（10 章 × 4 語，L1）：試算表是什麼、輸入與格式化、公式入門、常用函式、查表與參照、清理資料、排序與篩選、圖表、樞紐分析表，最後完成一份分析報告。',
+        '每節至少 2 個例題與小測，章末大測 10 題；範例同時適用 Microsoft Excel 與 Google 試算表。',
+        '書本歸入「資料與資料庫」方向（type: devdata），先修：無。',
+        '新增封面 `covers/spreadsheet-data-analysis.svg`。',
+      ],
+      'zh-hans': [
+        '新书《用电子表格做数据分析》上架（10 章 × 4 语，L1）：电子表格是什么、输入与格式化、公式入门、常用函数、查表与引用、清理数据、排序与筛选、图表、数据透视表，最后完成一份分析报告。',
+        '每节至少 2 个例题与小测，章末大测 10 题；范例同时适用于 Microsoft Excel 与 Google 表格。',
+        '本书归入“数据与数据库”方向（type: devdata），先修：无。',
+        '新增封面 `covers/spreadsheet-data-analysis.svg`。',
+      ],
+      en: [
+        'New book: Data Analysis with Spreadsheets (10 chapters × 4 languages, L1): what a spreadsheet is, entering and formatting data, formulas, everyday functions, lookups and references, cleaning data, sorting and filtering, charts, pivot tables, and a final analysis report.',
+        'Every section has at least two worked examples and a quiz, and each chapter ends with a 10-question exam. The examples work in both Microsoft Excel and Google Sheets.',
+        'Filed under the Data & Databases track (type: devdata), no prerequisites.',
+        'New cover art: `covers/spreadsheet-data-analysis.svg`.',
+      ],
+      ja: [
+        '新刊『表計算でデータ分析』（10 章 × 4 言語、L1）を公開：表計算とは何か、入力と書式設定、数式入門、よく使う関数、検索と参照、データの整理、並べ替えとフィルター、グラフ、ピボットテーブル、そして分析レポートの作成まで。',
+        '各節に例題 2 題以上と小テスト、章末に大テスト 10 題。例は Microsoft Excel と Google スプレッドシートの両方で使えます。',
+        '「データとデータベース」の方向（type: devdata）に分類。前提知識は不要です。',
+        '表紙 `covers/spreadsheet-data-analysis.svg` を追加しました。',
+      ],
+    },
+  },
+  {
     version: 'v3.15',
     date: '2026-12-16',
     title: {

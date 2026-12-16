@@ -9,7 +9,7 @@
 - 主站（Cloudflare Worker）：<https://bitstudy.plaid-seeker.workers.dev>；Worker 版本 **0.8.0**（v3.13）；`/api/health` 回 `version: 0.8.0`、`features.suggestPr`（是否已設 Worker secret `GITHUB_TOKEN`）
 - 鏡像：<https://alanchan20121201-prog.github.io/bitstudy/>（每次 push 自動更新）
 - 建置：`npm run build` = **447 頁**（含 `404.html`；4 本書 × 10 章 × 4 語＋160 個章節測驗頁 `/[lang]/books/<book>/<chapter>/quiz/`＋16 個書本測驗總覽 `/[lang]/books/<book>/quiz/`）（含 `dist/_headers` CSP、`/<lang>/search-index/*.json`、`/<lang>/feed.xml`、`/sw.js`、`manifest.webmanifest`）
-- 內容：《Python 入門》10 章 × 4 語（L1–L2）、《Python 進階》10 章 × 4 語（L3–L4）、《Python 專案實戰：自動化、資料與 API》10 章 × 4 語（L2–L3，v3.11）、《電腦的第一堂課：從開機到上網》10 章 × 4 語（L1，v3.14 新上架）
+- 內容：《Python 入門》10 章 × 4 語（L1–L2）、《Python 進階》10 章 × 4 語（L3–L4）、《Python 專案實戰：自動化、資料與 API》10 章 × 4 語（L2–L3，v3.11）、《電腦的第一堂課：從開機到上網》10 章 × 4 語（L1，v3.14 新上架）、《用試算表做資料分析》10 章 × 4 語（L1，v3.16 新上架）
 - 版本紀錄：`docs/planning.md` §16–§27（v3.5→v3.14）
 - **沒有讀者帳號**：v3.9 已整組移除讀者登入（帳號頁、Email OTP、D1 同步、`/api/auth/*`、`/api/me`、`/api/sync`）。匿名回饋＋本機收藏／進度為準；站長後台（`/admin/`，用 `ADMIN_TOKEN`）照舊。舊 D1 表 `otp_codes`／`user_data`／`signup_events` 只留歷史資料。
 
