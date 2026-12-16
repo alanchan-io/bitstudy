@@ -596,6 +596,7 @@ const chapterJsonLd = {
       let baseSha = '';
       let sourceLoaded = false;
       let sourceLoading = false;
+      let needsReload = false;
       let lastTrigger = null;
       let diffTimer = 0;
 
@@ -862,6 +863,13 @@ const chapterJsonLd = {
           resultEl.hidden = true;
           resultEl.textContent = '';
         }
+        if (needsReload) {
+          // 上一版的內容已被更新：重新載入原文，避免再送出過期的修改
+          needsReload = false;
+          sourceLoaded = false;
+          sourceLoading = false;
+          if (editor) editor.value = '';
+        }
         if (typeof dialog.showModal === 'function') {
           if (!dialog.open) dialog.showModal();
         } else {
@@ -932,6 +940,7 @@ const chapterJsonLd = {
           } else if (res.status === 429 || data.error === 'rate_limited') {
             setStatus(statusEl, attr('rate-limited'), 'error');
           } else if (data.error === 'outdated') {
+            needsReload = true;
             setStatus(statusEl, attr('outdated'), 'error');
           } else if (data.error === 'no_change') {
             setStatus(statusEl, attr('no-change'), 'error');
