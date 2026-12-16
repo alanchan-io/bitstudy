@@ -8,3 +8,6 @@ dist/
 .wrangler/
 .dev.vars
 .dev.vars.*
+
+# Local secrets (GitHub token 等；不要 commit)
+.secrets/
