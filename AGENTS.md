@@ -14,6 +14,7 @@
 - 《Python 專案實戰：自動化、資料與 API》`python-projects`：**10 章 × 4 語，L2–L3**（專案思維 → 檔案自動化 → CSV／Excel → 文字・PDF・正規表達式 → Web API → 網頁擷取 → 自動寄信與排程 → 命令列工具 → Tkinter 與 pytest → 整合專案）。prereq: python-intro。
 - 《電腦的第一堂課：從開機到上網》`first-computer-lesson`：**10 章 × 4 語，L1**（認識電腦 → 開機與桌面 → 滑鼠與鍵盤 → 視窗與程式 → 檔案與資料夾 → 安裝應用程式 → 瀏覽器與搜尋 → 帳號密碼 → 雲端與備份 → 數位安全與求助）。`track: basics`、`type: literacy`、`prereq: []`。
 - 《用試算表做資料分析》`spreadsheet-data-analysis`：**10 章 × 4 語，L1**（試算表是什麼 → 輸入與格式化 → 公式入門 → 常用函式 → 查表與參照 → 清理資料 → 排序與篩選 → 圖表 → 樞紐分析表 → 實作分析報告）。`track: data`、`type: devdata`、`prereq: []`。
+- 《JavaScript 入門》`javascript-intro`：**10 章 × 4 語，L2**（第一行程式 → 值與型別 → 運算子與條件 → 迴圈 → 函式 → 陣列 → 物件 → 字串與模組 → DOM 與事件 → 非同步與 fetch）。`track: programming`、`type: language`、`prereq: []`。
 - 兩本書合起來涵蓋 L1–L4，且跨書難度不倒退（入門 L1–L2 → 進階 L3–L4）。**不可再把 L3–L4 內容放回《Python 入門》**（使用者明確要求：入門只教 L1–L2）。
 - **沒有讀者帳號**：全部內容免登入可讀；讚／收藏／進度存 localStorage。2026-12-16 v3.9 已整組移除讀者登入（Email OTP、`/api/auth/*`、`/api/me`、`/api/sync`）與 D1 同步。
 - **匿名回饋**（免登入）：章節頁「建議修改／回報問題」開啟對話框 → `POST /api/feedback` → D1 `feedback` 表（IP 雜湊限流每日 100 則）。
@@ -261,6 +262,11 @@ summary: 一句話說明
   `01-spreadsheet-basics`、`02-enter-format-data`、`03-formulas`、`04-functions-text-logic`、`05-lookup`、
   `06-clean-data`、`07-sort-filter`、`08-charts`、`09-pivot`、`10-analysis-project`。
   方向 `data`（資料與資料庫）；封面 `/covers/spreadsheet-data-analysis.svg`；`appliesTo: 'Microsoft Excel 365／Google 試算表'`；先修：無。
+- 《JavaScript 入門》`javascript-intro`，**10 章 × 4 語（40 章節檔 + 4 book.md；合計 230 分鐘）**，L2（2026-12-16 v3.17 上架）：
+  `01-first-program`、`02-values-variables`、`03-operators-conditions`、`04-loops`、`05-functions`、
+  `06-arrays`、`07-objects`、`08-strings-modules`、`09-dom-events`、`10-async-project`。
+  方向 `programming`（程式設計基礎）；封面 `/covers/javascript-intro.svg`；`appliesTo: 'ECMAScript 2023+（現代瀏覽器、Node.js 20+）'`；先修：無；學習路徑「網頁前端工程師」第 2 步。
+  每題小測／大測都附解析（`> 解析：…` blockquote，答完才顯示，v3.15 測驗頁格式）。
 - 其他方向的書尚未寫（`docs/learning-map.md`）。
 
 ---

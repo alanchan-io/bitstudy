@@ -1230,3 +1230,16 @@ bitstudy/
 - 每章 4 節、每節 2 個例題＋小測 3 題、章末大測 10 題、`:::try`／`:::challenge`／`:::key`、小技巧與常見錯誤（四語結構一致）；範例同時適用 Microsoft Excel 365 與 Google 試算表。
 - `src/data/changelog.ts` 加 v3.16；`docs/book-plan.md`、`docs/learning-map.md`、README、AGENTS、HANDOFF、NEXT-STEPS 更新；`src/data/paths.ts` 未改（目前沒有資料方向的學習路徑）。
 - 驗證（乾淨基線＋本書）：validate／validate-translations／check-content／check-code 通過、`npm run build` = **535 頁**（447＋40 章節頁＋40 章節測驗頁＋4 書本頁＋4 書本測驗總覽）、check-links 19698 個連結通過、check-a11y 0 警、test:worker 12/12。
+
+---
+
+## 30. v3.17：新書《JavaScript 入門》（2026-12-16）
+
+- 使用者選擇寫《JavaScript 入門》（`docs/book-plan.md` 方向 5「程式設計基礎」第 5 本、階段 1 入門主幹）。
+- 新增 `content/books/javascript-intro/{zh-hant,zh-hans,en,ja}/`：`book.md`＋10 章 × 4 語（40 章節檔）。等級 L2、230 分鐘、`track: programming`、`type: language`、`order: 6`、`prereq: []`、`cover: /covers/javascript-intro.svg`、`appliesTo: 'ECMAScript 2023+（現代瀏覽器、Node.js 20+）'`。封面新增 `public/covers/javascript-intro.svg`。
+- 章節（四語檔名一致）：`01-first-program`、`02-values-variables`、`03-operators-conditions`、`04-loops`、`05-functions`、`06-arrays`、`07-objects`、`08-strings-modules`、`09-dom-events`、`10-async-project`。
+- 每章 4 節、每節 2 個以上例題＋小測 4 題、章末大測 12 題、`:::try`／`:::challenge`／`:::key`、小技巧與常見錯誤（四語結構一致）。
+- 每題小測／大測都附解析（`> 解析：…`／`> Explanation: …`／`> 解説：…` blockquote，v3.15 格式）：每章 28 題（4 節小測各 4 題＋大測 12 題）× 10 章 × 4 語。
+- `src/data/paths.ts`：「網頁前端工程師」學習路徑第 2 步「JavaScript 入門」接上 `book: 'javascript-intro'`。
+- `src/data/changelog.ts` 加 v3.17；`docs/book-plan.md`、`docs/learning-map.md`、README、AGENTS、HANDOFF、NEXT-STEPS 更新。
+- 驗證：validate／validate-translations／check-content／check-code 通過、`npm run build` 通過、check-a11y 0 警；另以 `node --check` 檢查四語 229 個 js 程式碼區塊（除 2 個故意示範語法錯誤與 2 個雙檔範例，其餘全數通過）。

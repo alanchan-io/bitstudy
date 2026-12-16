@@ -11,6 +11,42 @@ export interface ChangelogEntry {
 /** 網站更新日誌（最新在前）。 */
 export const changelog: ChangelogEntry[] = [
   {
+    version: 'v3.17',
+    date: '2026-12-16',
+    title: {
+      'zh-hant': '新書《JavaScript 入門》',
+      'zh-hans': '新书《JavaScript 入门》',
+      en: 'New book: JavaScript Basics — From Your First Line to the DOM and Async',
+      ja: '新刊『JavaScript 入門：最初の一行から DOM・非同期まで』',
+    },
+    items: {
+      'zh-hant': [
+        '新書《JavaScript 入門》上架（10 章 × 4 語，L2）：第一行程式、值與型別、運算子與條件、迴圈、函式、陣列、物件、字串與模組、DOM 與事件、非同步與 fetch，最後用 localStorage 完成待辦清單小專案。',
+        '每節至少 2 個例題與小測，每題附「解析」；章末大測 12 題。',
+        '書本歸入「程式設計基礎」方向（type: language）；學習路徑「網頁前端工程師」第 2 步接上本書；先修：無。',
+        '新增封面 `covers/javascript-intro.svg`。',
+      ],
+      'zh-hans': [
+        '新书《JavaScript 入门》上架（10 章 × 4 语，L2）：第一行程序、值与类型、运算符与条件、循环、函数、数组、对象、字符串与模块、DOM 与事件、异步与 fetch，最后用 localStorage 完成待办清单小项目。',
+        '每节至少 2 个例题与小测，每题附“解析”；章末大测 12 题。',
+        '本书归入“程序设计基础”方向（type: language）；学习路径“网页前端工程师”第 2 步接上本书；先修：无。',
+        '新增封面 `covers/javascript-intro.svg`。',
+      ],
+      en: [
+        'New book: JavaScript Basics (10 chapters × 4 languages, L2): your first line of code, values and types, operators and conditionals, loops, functions, arrays, objects, strings and modules, DOM and events, async and fetch — ending with a to-do list mini-project built on localStorage.',
+        'Every section has at least two worked examples and a quiz, each question comes with an explanation shown after you check your answer, and every chapter ends with a 12-question exam.',
+        'Filed under the Programming Fundamentals track (type: language); it now fills step 2 of the Front-end Web Developer learning path. No prerequisites.',
+        'New cover art: `covers/javascript-intro.svg`.',
+      ],
+      ja: [
+        '新刊『JavaScript 入門』（10 章 × 4 言語、L2）を公開：最初の 1 行のプログラム、値と型、演算子と条件分岐、ループ、関数、配列、オブジェクト、文字列とモジュール、DOM とイベント、非同期と fetch、そして localStorage で作る ToDo リストのミニプロジェクトまで。',
+        '各節に例題 2 題以上と小テスト、各問には答え合わせ後に表示される「解説」を用意。章末には 12 題の大テストがあります。',
+        '「プログラミングの基礎」の方向（type: language）に分類し、学習パス「フロントエンドエンジニア」のステップ 2 に組み込みました。前提知識は不要です。',
+        '表紙 `covers/javascript-intro.svg` を追加しました。',
+      ],
+    },
+  },
+  {
     version: 'v3.16',
     date: '2026-12-16',
     title: {
