@@ -24,6 +24,13 @@ const alternates =
 
 const site = Astro.site ?? new URL('https://bitstudy.example');
 const canonical = new URL(Astro.url.pathname, site).href;
+const ogImage = new URL(withBase('/og-image.png'), site).href;
+const OG_LOCALES: Record<Locale, string> = {
+  'zh-hant': 'zh_TW',
+  'zh-hans': 'zh_CN',
+  en: 'en_US',
+  ja: 'ja_JP',
+};
 
 const websiteJsonLd = {
   '@context': 'https://schema.org',
@@ -46,6 +53,8 @@ const uiConfig = {
   copyCode: tr.copyCode,
   copiedCode: tr.copiedCode,
   copyFailed: tr.copyFailed,
+  copySectionLink: tr.copySectionLink,
+  copiedSectionLink: tr.copiedSectionLink,
   themeToLight: tr.themeToLight,
   themeToDark: tr.themeToDark,
   toastDismiss: tr.toastDismiss,
@@ -87,6 +96,19 @@ const uiConfig = {
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={descriptionText} />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content={`${tr.siteName} · BitStudy`} />
+    <meta property="og:locale" content={OG_LOCALES[lang]} />
+    {
+      alternates
+        .filter((a) => a.lang !== lang)
+        .map((a) => <meta property="og:locale:alternate" content={OG_LOCALES[a.lang]} />)
+    }
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={descriptionText} />
+    <meta name="twitter:image" content={ogImage} />
     <meta name="theme-color" content="#0c6b5d" />
 
     <script is:inline>
@@ -467,6 +489,50 @@ const uiConfig = {
         });
       }
       initCodeCopy();
+
+      /* ---------- 3d) copy link to a section heading ---------- */
+      function initHeadingLinks() {
+        document.querySelectorAll('.prose h2[id], .prose h3[id]').forEach((heading) => {
+          if (heading.querySelector('.heading-link')) return;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'heading-link';
+          btn.textContent = '#';
+          btn.title = cfg.copySectionLink || 'Copy link to this section';
+          btn.setAttribute('aria-label', cfg.copySectionLink || 'Copy link to this section');
+          btn.addEventListener('click', async () => {
+            const url = `${location.origin}${location.pathname}#${heading.id}`;
+            let ok = false;
+            try {
+              if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(url);
+                ok = true;
+              }
+            } catch (e) {}
+            if (!ok) {
+              try {
+                const ta = document.createElement('textarea');
+                ta.value = url;
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.append(ta);
+                ta.select();
+                ok = document.execCommand('copy');
+                ta.remove();
+              } catch (e) {}
+            }
+            if (ok) {
+              try {
+                history.replaceState(null, '', `#${heading.id}`);
+              } catch (e) {}
+            }
+            showToast(ok ? (cfg.copiedSectionLink || 'Link copied') : (cfg.copyFailed || 'Copy failed'));
+          });
+          heading.append(btn);
+        });
+      }
+      initHeadingLinks();
 
       /* ---------- 3b) global toast（伺服器／網路錯誤提示） ---------- */
       const toastEl = document.getElementById('bs-toast');

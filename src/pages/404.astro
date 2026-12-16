@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { LOCALES, t, type Locale } from '../i18n/ui';
+import { withBase } from '../config';
+
+const lang: Locale = 'zh-hant';
+const tr = t(lang);
+const altLinks = LOCALES.map((l) => ({ lang: l, href: withBase(`/${l}/`) }));
+---
+
+<BaseLayout
+  lang={lang}
+  title="找不到這個頁面"
+  description="找不到這個頁面。你可以回首頁、到書庫目錄，或使用站內搜尋。"
+  altLinks={altLinks}
+>
+  <div class="wrap--narrow">
+    <header class="page-head">
+      <h1 class="page-title">找不到這個頁面</h1>
+      <p class="page-lead">
+        網址可能已經改變，或者頁面已經不存在。你可以回首頁、到書庫目錄，或使用站內搜尋。
+      </p>
+    </header>
+    <p class="notfound-links">
+      <a class="btn btn--primary" href={withBase('/zh-hant/')}>回首頁</a>
+      <a class="btn btn--ghost" href={withBase('/zh-hant/books/')}>書庫目錄</a>
+      <a class="btn btn--ghost" href={withBase('/zh-hant/search/')}>站內搜尋</a>
+    </p>
+    <p class="notfound-langs">
+      其他語言：<a href={withBase('/zh-hans/')}>简体中文</a> ·
+      <a href={withBase('/en/')}>English</a> ·
+      <a href={withBase('/ja/')}>日本語</a>
+    </p>
+  </div>
+</BaseLayout>

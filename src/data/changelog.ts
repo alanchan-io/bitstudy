@@ -11,6 +11,42 @@ export interface ChangelogEntry {
 /** 網站更新日誌（最新在前）。 */
 export const changelog: ChangelogEntry[] = [
   {
+    version: 'v3.10',
+    date: '2026-12-16',
+    title: {
+      'zh-hant': '自訂 404 頁、分享預覽圖、本節連結',
+      'zh-hans': '自定义 404 页、分享预览图、本节链接',
+      en: 'Custom 404 page, share image, section links',
+      ja: '404 ページ・シェア画像・セクションリンク',
+    },
+    items: {
+      'zh-hant': [
+        '新增自訂 404 頁面（附回首頁、書庫目錄與站內搜尋連結）。',
+        '新增 1200×630 分享預覽圖（og:image／Twitter card），分享連結時會顯示圖片。',
+        '每個章節標題旁新增「複製本節連結」按鈕。',
+        '補上 LICENSE：程式碼 MIT、教材內容 CC BY-SA 4.0。',
+      ],
+      'zh-hans': [
+        '新增自定义 404 页面（附返回首页、书库目录与站内搜索链接）。',
+        '新增 1200×630 分享预览图（og:image／Twitter card），分享链接时会显示图片。',
+        '每个章节标题旁新增“复制本节链接”按钮。',
+        '补上 LICENSE：代码 MIT、教材内容 CC BY-SA 4.0。',
+      ],
+      en: [
+        'New custom 404 page with links to the home page, book catalog and site search.',
+        'New 1200×630 social share image (og:image / Twitter card).',
+        'A “Copy link to this section” button next to each section heading.',
+        'Added a LICENSE file (code MIT, lesson content CC BY-SA 4.0).',
+      ],
+      ja: [
+        'カスタム 404 ページを追加しました（ホーム・書庫・サイト内検索へのリンク付き）。',
+        '1200×630 のシェア画像（og:image／Twitter card）を追加しました。',
+        '各節の見出しの横に「この節へのリンクをコピー」ボタンを追加しました。',
+        'LICENSE を追加しました（コードは MIT、教材内容は CC BY-SA 4.0）。',
+      ],
+    },
+  },
+  {
     version: 'v3.9',
     date: '2026-12-16',
     title: {

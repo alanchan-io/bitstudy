@@ -1140,3 +1140,14 @@ bitstudy/
 - **更新日誌**：`src/data/changelog.ts` 補 v3.8.1、新增 v3.9（四語）。
 - **文件**：`HANDOFF.md`、`NEXT-STEPS-zh-TW.md`、`AGENTS.md`、`README.md`、`docs/feature-backlog.md`、`docs/roadmap.md`、本節。
 - **驗證**：`npm run validate`、`npm run build` = **182 頁**（少 4 個 account 頁）、check-links 6559、check-a11y 0 警、`npm run test:worker` 7/7。
+
+
+---
+
+## 23. v3.10：404 頁、分享預覽圖、本節連結、LICENSE（2026-12-16）
+
+- 新增 `src/pages/404.astro`（自訂 404：回首頁／書庫目錄／站內搜尋／其他語言連結）＋ `wrangler.jsonc` `assets.not_found_handling: "404-page"`。
+- `BaseLayout.astro`：`og:url`、`og:site_name`、`og:locale`（＋alternate）、`og:image`、Twitter card；`public/og-image.png`（1200×630，由首頁預覽截圖裁切）。
+- 章節標題（`.prose h2[id]`、`h3[id]`）由全站 script 加「#」按鈕，複製本節連結並 toast；新 i18n key `copySectionLink`／`copiedSectionLink`（四語）。
+- 新增 `LICENSE`（程式碼 MIT、教材內容 CC BY-SA 4.0）。
+- `src/data/changelog.ts` 加 v3.10；`npm run build` = **183 頁**（含 `404.html`）；check-links 6585、a11y 0 警、test:worker 7/7。

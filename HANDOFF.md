@@ -1,4 +1,4 @@
-# BitStudy 交接文件（2026-12-16 v3.9）
+# BitStudy 交接文件（2026-12-16 v3.10）
 
 給下一個接手嘅 AI／開發者。專案＝「位元書房 BitStudy」：開放的電腦知識電子書庫。
 背景細節見 `AGENTS.md`、`docs/planning.md`（§1–§22）、`docs/feature-backlog.md`。
@@ -8,9 +8,9 @@
 - GitHub repo：<https://github.com/alanchan20121201-prog/bitstudy>（public，`main`）
 - 主站（Cloudflare Worker）：<https://bitstudy.plaid-seeker.workers.dev>；Worker 版本 **0.7.0**（v3.9）；`/api/health` 回 `version: 0.7.0`（已移除 `features.emailLogin`）
 - 鏡像：<https://alanchan20121201-prog.github.io/bitstudy/>（每次 push 自動更新）
-- 建置：`npm run build` = **182 頁**（含 `dist/_headers` CSP、`/<lang>/search-index/*.json`、`/<lang>/feed.xml`、`/sw.js`、`manifest.webmanifest`）
+- 建置：`npm run build` = **183 頁**（含 `404.html`）（含 `dist/_headers` CSP、`/<lang>/search-index/*.json`、`/<lang>/feed.xml`、`/sw.js`、`manifest.webmanifest`）
 - 內容：《Python 入門》10 章 × 4 語（L1–L2）、《Python 進階》10 章 × 4 語（L3–L4）
-- 版本紀錄：`docs/planning.md` §16–§22（v3.5→v3.9）
+- 版本紀錄：`docs/planning.md` §16–§23（v3.5→v3.10）
 - **沒有讀者帳號**：v3.9 已整組移除讀者登入（帳號頁、Email OTP、D1 同步、`/api/auth/*`、`/api/me`、`/api/sync`）。匿名回饋＋本機收藏／進度為準；站長後台（`/admin/`，用 `ADMIN_TOKEN`）照舊。舊 D1 表 `otp_codes`／`user_data`／`signup_events` 只留歷史資料。
 
 ## 二、自動化（以後唔使手動）
@@ -44,6 +44,14 @@ push `main` 會觸發 3 個 GitHub Actions：
 - **changelog**：`src/data/changelog.ts` 補 v3.8.1、新增 v3.9 條目（四語）。
 - **文件**：本檔、`docs/planning.md` §22、`docs/feature-backlog.md`、`AGENTS.md`、`README.md`、`docs/roadmap.md`、`NEXT-STEPS-zh-TW.md` 同步。
 - 驗證：`npm run validate`、`npm run build` = **182 頁**、check-links、check-a11y 0 警、`npm run test:worker` 7/7。
+
+## 四之二、v3.10 小改（2026-12-16）
+
+- `src/pages/404.astro` 自訂 404 頁＋ `wrangler.jsonc` 的 `assets.not_found_handling: "404-page"`。
+- `BaseLayout.astro` 加 og:url／og:site_name／og:locale／og:image／Twitter card；`public/og-image.png`（1200×630）。
+- 章節標題加「複製本節連結」按鈕（`.heading-link`、i18n `copySectionLink`／`copiedSectionLink`）。
+- 新增 `LICENSE`（程式碼 MIT、內容 CC BY-SA 4.0）；changelog 加 v3.10。
+- 驗證：build 183 頁、check-links 6585、a11y 0 警、test:worker 7/7。
 
 ## 五、仍待做／注意
 
