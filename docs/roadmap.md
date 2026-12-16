@@ -18,6 +18,8 @@
 - 部署事實：主站目前為 temporary Cloudflare account「Plaid Seeker」<https://bitstudy.plaid-seeker.workers.dev>；未認領會過期，詳情見 `../HANDOFF.md` 與 `.secrets/cloudflare-temp.md`。
 - 使用者偏好：全站書面語；新手不用終端機（先介紹 App／網站、適合對象、等級、教學）；先本地完成再部署；不做多餘功能；先告知功能上的下一步；回饋限流不要過嚴。
 
+> **2026-12-16 更新（v3.5，第五輪）**：新增站內搜尋 `/[lang]/search/`（建置時靜態索引 `/<lang>/search-index.json`，文字＋程式碼搜尋、範圍篩選、高亮、小節錨點）；後台回饋加狀態篩選／關鍵字搜尋／筆數統計／一鍵複製；Python 兩本教材四語審查修正（技術錯誤、學習順序說明、題目與交叉引用）；下一本規劃 `docs/next-book-plan.md`；全站頁尾與「關於」頁新增 AI 生成內容聲明。`astro build` = **166 頁**。詳見 `docs/planning.md` §14。
+
 ## 2. 長期方向（優先順序）
 
 ### 階段 0：接手與穩定（立即，0–1 天）

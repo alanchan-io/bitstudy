@@ -2,7 +2,7 @@
 kind: book
 title: Python 进阶
 subtitle: 从类、迭代器到并发、性能与 CPython 内部
-summary: '《Python 入门》之后的进阶课程：类与对象、迭代器与生成器、类型注解与 dataclass、测试、CPython 内部、并发编程、异步、性能工程，最后完成小解释器与命令行项目。全书 10 章：L3 进阶 → L4 专业。'
+summary: '《Python 入门》之后的进阶课程：类与对象、迭代器与生成器、类型注解与 dataclass、测试、CPython 内部、并发编程、异步、性能工程，最后完成小解释器与命令行项目。全书 10 章：L3 进阶 → L4 专业。范例以 Python 3.11+ 为准（部分功能另注明版本要求）。'
 track: programming
 level: 3
 order: 2

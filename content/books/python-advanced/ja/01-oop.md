@@ -48,7 +48,7 @@ print(b1.title, b2.title)
 :::
 
 :::warning[⚠️ よくある間違い]
-`self` を書き忘れると、`def summary():` はエラーになります（`TypeError: summary() takes 0 positional arguments but 1 was given`）。メソッドの第 1 引数は必ず `self` です。
+`self` を書き忘れると、`def summary():` はエラーになります（`TypeError: summary() takes 0 positional arguments but 1 was given`。Python 3.10+ ではクラス名が付き、`Book.summary() takes 0 positional arguments but 1 was given` のようになります）。メソッドの第 1 引数はふつう `self` です（`@classmethod` の第 1 引数はクラス `cls`、`@staticmethod` には自動で渡される引数はありません）。
 :::
 
 :::example[📝 例題 1：座標点を作る]
@@ -161,7 +161,7 @@ print(Point(1, 2))                 # Point(1, 2)
 print(Point(1, 2) == Point(1, 2))  # True
 ```
 
-- `__repr__`：開発者向けの文字列表現で、print のときに使われます。
+- `__repr__`：開発者向けの文字列表現で、`repr()`・対話モード・デバッグで使われます。`print()` は `__str__` を優先し、`__str__` が定義されていないときだけ `__repr__` にフォールバックします（上の例で `print(Point(1, 2))` が `Point(1, 2)` と出力されるのはこのためです）。
 - `__eq__`：`==` の振る舞いを定義します。
 
 ### カプセル化と `@property`
@@ -282,7 +282,7 @@ print(e.summary())   # 『Python 入門』全 320 ページ（5.2 MB）
 
 ## 1-3 さらなる特殊メソッドと演算子のオーバーロード
 
-前の節で `__repr__` と `__eq__` を見ました。実は、Python のあらゆる演算子・あらゆる組み込み関数が、それぞれ特殊メソッドに対応しています：
+前の節で `__repr__` と `__eq__` を見ました。Python の多くの演算子や組み込み関数は特殊メソッド（dunder methods）に対応しています。主なものは次のとおりです：
 
 | 書くコード | Python が呼び出すもの |
 | --- | --- |
@@ -707,10 +707,10 @@ def count_by_author(self):
 :::
 
 :::exam[🏆 章末テスト：第 1 章]
-**1. オブジェクトを作る正しい書き方は？（`Book` には `title` 引数が 1 つ必要）**
-- [x] `b = Book("Python 入門")`
-- [ ] `b = Book.new("Python 入門")`
-- [ ] `b = new Book("Python 入門")`
+**1. オブジェクトを作る正しい書き方は？（`Book` のコンストラクタには `title` と `pages` の 2 つの引数が必要）**
+- [x] `b = Book("Python 入門", 320)`
+- [ ] `b = Book.new("Python 入門", 320)`
+- [ ] `b = new Book("Python 入門", 320)`
 
 **2. `self.title = title` の役割は？**
 - [x] このオブジェクトの title 属性を設定する
@@ -727,8 +727,8 @@ def count_by_author(self):
 - [ ] 新しいオブジェクトを作る
 - [ ] オブジェクトを削除する
 
-**5. `__repr__` が返すものは誰が使う？**
-- [x] `print()` や、デバッグでオブジェクトを表示するとき
+**5. `__repr__` が返すものは主に誰が使う？**
+- [x] `repr()`、対話モード、デバッグでオブジェクトを表示するとき（`print()` は `__str__` を優先する）
 - [ ] 電卓
 - [ ] `==` だけが使う
 

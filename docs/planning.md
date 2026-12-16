@@ -969,3 +969,38 @@ bitstudy/
 - 新增 `/[lang]/tools/`（四語）「工具與網站指南」頁：`src/data/tools.ts` 整理 6 個工具／網站（Python 官方線上直譯器、Google Colab、Thonny、IDLE、VS Code、PyCharm Community），列出適合對象、等級（L1–L4）、安裝方式、費用、是否需要終端機與逐步使用教學；Header 新增「工具指南」。
 - 改寫《Python 入門》第 1 章（四語同步）：`01-first-program` 改為「安裝與第一行程式（不用終端機）」。以 Thonny 或 Python 官方線上直譯器示範，內容涵蓋工具選擇、第一行程式、Thonny 儲存／開啟（Ctrl+S、F5、Ctrl+O）、讀懂 Shell 錯誤訊息；移除所有終端機指令教學與相關考題。
 - 章節結構維持：4 節、每節 2 例題、小測 3 題、章末大測 12 題，內容驗證與譯文結構驗證通過。
+
+---
+
+## 14. v3.5 進度（2026-12-16 第五輪：站內搜尋、後台回饋篩選、教材審查修正、下一本規劃、AI 內容聲明）
+
+### 14.1 站內搜尋（文字＋程式碼）
+
+- 新增建置時靜態索引端點 `src/pages/[lang]/search-index.json.ts`：每個語言產生 `/<lang>/search-index.json`（`/zh-hant/`、`/zh-hans/`、`/en/`、`/ja/`），以「章首導言／`##` 小節／`###` 子節」為單位，收錄書名、章名、小節標題、跳轉錨點、內文純文字與程式碼區塊。錨點 slug 與 Astro 的 `rehype-collect-headings` 一致（github-slugger，並比照 Astro 去掉結尾多餘的 `-`）。目前每語 305 筆、約 375–467 KB（未壓縮；CDN／Pages 會再壓縮）。
+- 新增搜尋頁 `/[lang]/search/`（四語，`src/pages/[lang]/search.astro`）：Header 新增「搜尋」連結。可輸入多個關鍵字（空格分隔，須全部符合）；範圍可選「全部／文字／程式碼」；結果依標題命中優先排序，顯示書名、章名、命中徽章（標題／內文／程式碼）、高亮摘要與程式碼片段，點選直接跳到對應小節；網址保留 `?q=...&type=...` 可分享。
+- 索引在 `astro build` 時產生（不提交倉庫）；GitHub Pages 鏡像（`MIRROR=1`）同樣有 `/bitstudy/<lang>/search-index.json` 與搜尋頁。全程零後端、零外部服務，未改動 Worker／D1。
+- 為了讓標題與錨點一致，修正 8 處（四語）未加反引號的 `__post_init__`、`__slots__` 標題（原本 Markdown 會把雙底線當粗體），並確認全部索引錨點都存在於建置後 HTML。
+- 未做「字典／術語表」：名詞卡仍散落各節 `:::key`，未另建獨立字典頁（列為後續選項）。
+
+### 14.2 站長後台小改進
+
+- 匿名回饋新增：狀態篩選（全部／新回饋／已查看／已處理／垃圾）、關鍵字搜尋（編號、內容、章節、類型、聯絡方式，可多字詞）、筆數統計（`顯示 X / 共 Y 筆`）與每則「複製」按鈕（複製編號、類型、章節、內容與聯絡方式）。
+- 篩選條件在每 20 秒自動刷新後保留；切換狀態沿用 `POST /api/admin/feedback-status`，後端未改。
+
+### 14.3 Python 教材審查與修正（四語同步）
+
+- 自動檢查：zh-hant 423 個 Python 程式碼區塊語法檢查、1272 個標題 slug 核對、`validate-content.py`、`validate-translations.py`；人工逐章審稿分四路（入門 1–5、入門 6–10、進階 1–5、進階 6–10）。
+- 整體評價：兩本書循序漸進、例題與小測標記大體正確、進階書難度合宜；但修正了不少「會教錯」與「順序／題目不一致」的問題：
+  - 入門：《Python 入門》4-2 小測題幹改為答案唯一；4-3 使用者名稱驗證改用 `isascii()`／`isalpha()`／`islower()`；4-1 例題提前用 `if/else`、4-3 `any/all` 提前用生成器與清單、5-4 提前用清單／索引／推導式，均加上白話前置說明；4-4 tuple 結構比對說明改清楚；8-1 「`math = 3` 後再 `import`」錯誤改為正確（先 `import` 後再以 `math = 3` 賦值才會遮蔽）；8-1 匯入搜尋順序依 `sys.path`；8-4 `http.server` 註明終端機可選；9-3 `ensure_ascii` 說明、例題 2 補印總行數、DictWriter 練習資料修正；10-3 traceback 實際出錯幀位置修正；補上 `nonlocal`、`setdefault`、`lambda`、`.items()`、`**kwargs` 等未教先用的說明；修正多處輸出註解、錯字與題目交叉引用。
+  - 進階：5-1 主腳本不會產生 `.pyc`；`1000 is 1000` 例子與大測改為 `a = 1000; b = int("1000")`；`+=` 位元組碼說法改為「位元組碼相同、差別在 `__iadd__`／`__add__`」；dis 輸出與例題補完整；4-3 mock patch 例題（`from datetime import date` 對應 `patch("app.date")`）與 mock 目標說明修正；3-1 `add("3", 4)` 會拋 `TypeError`；6-2 `queue.Queue` 改結束訊號寫法、`ProcessPoolExecutor` 補 `if __name__ == "__main__":`；7-1／7-4／大測移除把 CPU 密集工作交給 `asyncio.to_thread()` 的錯誤；8-2 `result_list` 未定義與 `fib(50)` 呼叫次數修正；第 9 章簡介「前面 11 章」改掉、`parse_additive`／`parse_term` 例子與小測修正、`**` 擴充改為 `parse_power` 層（右結合且優先於乘法）、`Ctrl+C`／`KeyboardInterrupt` 說明修正、移除重複的 try/challenge 與 `11-3` 錯誤引用；10-2 `DEFAULT_PATH` 預設參數改為 `path=None` 讓 monkeypatch 生效、`src/` 執行順序、測試數與章節引用修正；另修正 `sync`／`asyncio`／`unittest`／OO 等多處細節。
+- 四語（zh-hant／zh-hans／en／ja）同步修改；`validate-content.py`、`validate-translations.py` 通過。刻意標示 ❌ 的語法錯誤示範與類別方法節錄片段不在此列。
+
+### 14.4 下一本書規劃
+
+- 結論：目前沒有第三本 Python 書。規劃文件 `docs/next-book-plan.md` 建議下一本為《Python 專案實戰：自動化、資料與 API》（`python-projects`，L2–L3，10 章，四語），並列出非 Python 備選（《電腦的第一堂課：從開機到上網》等）。
+- `docs/learning-map.md` 已加入「下一本預定」段落。
+
+### 14.5 AI 生成內容聲明
+
+- 全站頁尾（`Footer.astro`）新增 `aiNoticeShort` 簡短聲明；「關於」頁（`about.astro`）新增「AI 生成內容聲明」卡片（`aboutAiTitle`／`aboutAiText`），說明教材、練習、翻譯與大部分網站文字均由 AI 工具協助生成、整理與翻譯，經站長審閱後發布，仍可能存在錯誤、遺漏或過時資訊，請讀者自行查證並透過頁面回饋回報。
+- 四語字串同步；樣式在 `global.css`（`.footer-ai`、`.about-ai`）。

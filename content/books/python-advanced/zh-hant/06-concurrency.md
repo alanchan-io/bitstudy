@@ -179,16 +179,22 @@ q = queue.Queue()
 def producer():
     for i in range(3):
         q.put(i)
+    q.put(None)          # 結束訊號
 
 def consumer():
-    while not q.empty():
-        print("拿到", q.get())
+    while True:
+        item = q.get()
+        if item is None:     # 收到結束訊號就停
+            break
+        print("拿到", item)
 
-threading.Thread(target=producer).start()
-threading.Thread(target=consumer).start()
+t1 = threading.Thread(target=producer)
+t2 = threading.Thread(target=consumer)
+t1.start(); t2.start()
+t1.join(); t2.join()
 ```
 
-`queue.Queue` 本身就有鎖，多個執行緒可以安全地放資料與拿資料。
+`queue.Queue` 本身就有鎖，多個執行緒可以安全地放資料與拿資料。注意不要用 `while not q.empty()` 決定要不要繼續：如果 consumer 比 producer 先跑，`q.empty()` 會是 `True`，consumer 馬上就結束了。安全的做法是讓 producer 最後放入一個結束訊號（例如 `None`），consumer 收到就 `break`，並用 `join()` 等兩個執行緒都結束。
 
 :::tip[💡 小技巧]
 寫多執行緒程式時，盡量讓執行緒**不要共用可變的資料**。一定要共用時，用 Lock 或 Queue。
@@ -414,13 +420,21 @@ with ThreadPoolExecutor(max_workers=4) as ex:
     results = list(ex.map(download, urls))
 ```
 
-換成多行程只要改一個字：
+換成多行程只要改一個字（注意要有 `if __name__ == "__main__":` 保護，Windows／macOS 的 spawn 才不會出錯）：
 
 ```python
 from concurrent.futures import ProcessPoolExecutor
-with ProcessPoolExecutor(max_workers=4) as ex:
-    results = list(ex.map(heavy_cpu_task, data))
+
+def heavy_cpu_task(x):
+    ...  # 回傳結果的模組頂層函式
+
+if __name__ == "__main__":
+    data = [...]
+    with ProcessPoolExecutor(max_workers=4) as ex:
+        results = list(ex.map(heavy_cpu_task, data))
 ```
+
+`ex.map` 的函式必須是**模組頂層可 pickle 的函式**（不能是 lambda 或定義在另一個函式裡的巢狀函式），因為子行程需要靠 pickle 找到它。
 
 ### submit 與 as_completed
 
@@ -536,11 +550,11 @@ with ThreadPoolExecutor(max_workers=2) as ex:
 :::
 
 :::try[🧪 試試看]
-把上面範例的 `ThreadPoolExecutor` 改成 `ProcessPoolExecutor`，跑跑看結果是否一樣。
+把 6-4 例題 2 的 `ThreadPoolExecutor` 改成 `ProcessPoolExecutor`，並把主程式放在 `if __name__ == "__main__":` 之下，跑跑看結果是否一樣。
 :::
 
 :::challenge[🔥 挑戰題]
-寫一個程式：有一個 `[1, 2, ..., 20]` 的清單，用 `ProcessPoolExecutor` 平行計算每個數的平方、再用 `ThreadPoolExecutor` 計算 `time.sleep(0.1)` 的 20 個任務，分別量出兩種所需的時間。
+寫一個程式：有一個 `[1, 2, ..., 20]` 的清單，用 `ProcessPoolExecutor` 平行計算每個數的平方、再用 `ThreadPoolExecutor` 計算 `time.sleep(0.1)` 的 20 個任務，分別量出兩種所需的時間。（記得加上 `if __name__ == "__main__":` 保護，且傳給 `ProcessPoolExecutor` 的函式要定義在模組頂層。）
 :::
 
 :::key[🔑 名詞卡]

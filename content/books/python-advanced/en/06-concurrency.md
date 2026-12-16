@@ -179,16 +179,22 @@ q = queue.Queue()
 def producer():
     for i in range(3):
         q.put(i)
+    q.put(None)          # sentinel: tells the consumer to stop
 
 def consumer():
-    while not q.empty():
-        print("got", q.get())
+    while True:
+        item = q.get()
+        if item is None:     # stop when the sentinel arrives
+            break
+        print("got", item)
 
-threading.Thread(target=producer).start()
-threading.Thread(target=consumer).start()
+t1 = threading.Thread(target=producer)
+t2 = threading.Thread(target=consumer)
+t1.start(); t2.start()
+t1.join(); t2.join()
 ```
 
-`queue.Queue` has a lock built in, so multiple threads can safely put and get data.
+`queue.Queue` has a lock built in, so multiple threads can safely put and get data. Do not use `while not q.empty()` to decide whether to keep going: if the consumer starts before the producer, `q.empty()` is `True` and the consumer exits immediately. The safe pattern is for the producer to put a sentinel (such as `None`) at the end, for the consumer to `break` when it sees it, and to call `join()` so the program waits for both threads to finish.
 
 :::tip[💡 Tip]
 When writing multithreaded code, try to keep threads from **sharing mutable data**. When you must share, use a Lock or a Queue.
@@ -414,13 +420,21 @@ with ThreadPoolExecutor(max_workers=4) as ex:
     results = list(ex.map(download, urls))
 ```
 
-Switching to multiprocessing takes just one word:
+Switching to multiprocessing takes just one word (note the `if __name__ == "__main__":` guard, which is required so that spawn on Windows/macOS works correctly):
 
 ```python
 from concurrent.futures import ProcessPoolExecutor
-with ProcessPoolExecutor(max_workers=4) as ex:
-    results = list(ex.map(heavy_cpu_task, data))
+
+def heavy_cpu_task(x):
+    ...  # a top-level function that returns the result
+
+if __name__ == "__main__":
+    data = [...]
+    with ProcessPoolExecutor(max_workers=4) as ex:
+        results = list(ex.map(heavy_cpu_task, data))
 ```
+
+The function passed to `ex.map` must be a **picklable module-level function** (not a lambda or a nested function defined inside another function), because the child processes locate it through pickle.
 
 ### submit and as_completed
 
@@ -536,11 +550,11 @@ with ThreadPoolExecutor(max_workers=2) as ex:
 :::
 
 :::try[🧪 Try it]
-Change the `ThreadPoolExecutor` in the example above to `ProcessPoolExecutor` and see whether the results are the same.
+Change the `ThreadPoolExecutor` in Example 2 of 6-4 to `ProcessPoolExecutor`, put the main program under `if __name__ == "__main__":`, and see whether the results are the same.
 :::
 
 :::challenge[🔥 Challenge]
-Write a program: given a list `[1, 2, ..., 20]`, use `ProcessPoolExecutor` to compute the square of each number in parallel, then use `ThreadPoolExecutor` to run 20 tasks of `time.sleep(0.1)`; measure the time each of the two takes.
+Write a program: given a list `[1, 2, ..., 20]`, use `ProcessPoolExecutor` to compute the square of each number in parallel, then use `ThreadPoolExecutor` to run 20 tasks of `time.sleep(0.1)`; measure the time each of the two takes. (Remember the `if __name__ == "__main__":` guard, and define the function passed to `ProcessPoolExecutor` at module top level.)
 :::
 
 :::key[🔑 Glossary]

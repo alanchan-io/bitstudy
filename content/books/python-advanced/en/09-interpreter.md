@@ -3,7 +3,7 @@ title: 'Challenge: Write a Tiny Interpreter in Python'
 order: 9
 level: 4
 minutes: 40
-summary: 'Put all 11 previous chapters to work: build a lexer, parser and evaluator for a mini language called “Mini” from scratch.'
+summary: 'Put everything you have learned so far to work: build a lexer, parser and evaluator for a mini language called “Mini” from scratch.'
 ---
 
 :::note[📌 Key points]
@@ -404,7 +404,7 @@ When recursive descent feels confusing, take a pen and trace `parse_additive` on
 :::
 
 :::warning[⚠️ Common mistake]
-The `while` loop in `parse_term` lets it handle chained operations like `1 - 2 - 3` (left-associative). If you wrote `if`, it would only read `1 - 2` and stop.
+The `while` loop in `parse_additive` lets it handle chained operations like `1 - 2 - 3` (left-associative, grouped as `(1 - 2) - 3`). If you wrote `if`, it would only read `1 - 2` and stop. The `while` loop in `parse_term` does the same job for chained multiplication/division such as `8 / 4 / 2`.
 :::
 
 :::example[📝 Example 1: Drawing the syntax tree]
@@ -451,7 +451,7 @@ Use `Parser(tokenize("let x = 1 + 2;"))` to call `parse_program()` and print the
 - [ ] A token stream
 - [ ] The final answer
 
-**2. In the syntax tree for `1 + 2 * 3`, which operation is higher up (combined first)?**
+**2. In the syntax tree for `1 + 2 * 3`, which operation is lower in the tree (computed first)?**
 - [x] `*` is below `+` (computed first)
 - [ ] `+` is computed first
 - [ ] Both are computed at the same time
@@ -462,7 +462,7 @@ Use `Parser(tokenize("let x = 1 + 2;"))` to call `parse_program()` and print the
 - [ ] Reading the program backwards
 
 **4. Why does `parse_term` use `while` instead of `if`?**
-- [x] So it can handle chained operations like `1 - 2 - 3`
+- [x] So it can handle chained operations like `8 / 4 / 2` (left-associative)
 - [ ] Because it is faster
 - [ ] It actually makes no difference
 :::
@@ -557,7 +557,7 @@ def run_source(source, env=None):
 The three stages each do their own job: `tokenize` → `Parser` → `run` (which calls `evaluate` internally).
 
 :::tip[💡 Tip]
-Writing things like `isinstance(node, BinOp)` lets every node "know how it should compute itself". To add new syntax, just add a node class and one branch to `evaluate` or `run`.
+Writing things like `isinstance(node, BinOp)` means `evaluate` checks the node type in one central place and decides how to compute it (a centralised style). To add new syntax, just add a node class and one branch to `evaluate` or `run`. Another approach is to give each node class its own `eval` method (polymorphism), spreading the computation logic across the nodes.
 :::
 
 :::warning[⚠️ Common mistake]
@@ -664,8 +664,8 @@ mini> print(x);
 
 Want to make Mini stronger? You can try:
 
-1. **Add `**` (exponentiation)**: add `"**"` to the list of two-character operators in `tokenize`, and handle it in `parse_term` (exponentiation binds tighter than multiplication).
-2. **Add `and`, `or`**: add them to `KEYWORDS`, and open another layer below `parse_comparison`.
+1. **Add `**` (exponentiation)**: add `"**"` to the list of two-character operators in `tokenize`, and add a `parse_power` layer between `parse_term` and `parse_unary` (exponentiation binds tighter than multiplication and is right-associative: `2 ** 3 ** 2` is `2 ** (3 ** 2)`). `parse_term` calls `parse_power`, and `parse_power` calls `parse_unary` on the left and itself recursively on the right.
+2. **Add `and`, `or`**: add them to `KEYWORDS`, and add two layers between `parse_expr` and `parse_comparison`: `parse_or` (lowest, calls `parse_and` first) and `parse_and` (below it, calls `parse_comparison`); `parse_expr` calls `parse_or`.
 3. **Add a `for` loop** or **`fun` functions**: they need new syntax nodes and evaluation branches.
 4. **Better error messages**: use the token's `pos` to print the offending line and an arrow.
 
@@ -674,7 +674,7 @@ The most effective way to debug an interpreter: write tests first, for example `
 :::
 
 :::warning[⚠️ Common mistake]
-The `try/except` in `repl` only wraps `run_source`; if you wrap `input()` in it too, `Ctrl+C` will be swallowed and you will not be able to interrupt the program.
+The `try/except` in `repl` only wraps `run_source`. If you also put `input()` inside the `try`, then when the input stream ends `input()` raises `EOFError`, which `except Exception` catches and the loop keeps printing errors forever; a better approach is to catch `EOFError` separately and `break`. Also write `except Exception` rather than a bare `except:`; `KeyboardInterrupt` from `Ctrl+C` inherits from `BaseException`, so `except Exception` will not swallow it.
 :::
 
 :::example[📝 Example 1: Fibonacci in Mini]
@@ -702,15 +702,36 @@ while (i < 10) {
 :::
 
 :::example[📝 Example 2: Adding a `**` operator]
-**Question**: To make Mini support `2 ** 10`, what is the minimum you need to change?
+**Question**: To make Mini support `2 ** 10` with the correct precedence and associativity (`2 * 3 ** 2` is `2 * (3 ** 2)` and `2 ** 3 ** 2` is `2 ** (3 ** 2)`), what is the minimum you need to change?
 
 **Steps**:
 
-1. `tokenize`: add `"**"` to the list of two-character operators — **but check it before `"*"`**.
-2. `parse_term`: add `"**"` to the set of operators.
+1. `tokenize`: add `"**"` to the list of two-character operators — **but check it before `"*"`**, otherwise it will be split into two `"*"` tokens first.
+2. Parser: add `parse_power` between `parse_term` and `parse_unary`, and have `parse_term` call `parse_power`. Exponentiation is right-associative, so the right-hand side recursively calls `parse_power` itself.
 3. `evaluate`: add the line `if node.op == "**": return a ** b`.
 
-**Answer**: Three places: a small change in the Lexer, the Parser and the Evaluator.
+**Answer**:
+
+```python
+    def parse_term(self):
+        node = self.parse_power()
+        while self.peek().kind == "OP" and self.peek().value in ("*", "/", "%"):
+            op = self.tokens[self.pos].value
+            self.pos += 1
+            node = BinOp(op, node, self.parse_power())
+        return node
+
+    def parse_power(self):
+        node = self.parse_unary()
+        if self.peek().kind == "OP" and self.peek().value == "**":
+            self.pos += 1
+            return BinOp("**", node, self.parse_power())   # right-associative
+        return node
+```
+
+Why can't you just put it into the `while` loop of `parse_term`? First, that loop is left-associative, so `2 ** 3 ** 2` would become `(2 ** 3) ** 2 = 64`; second, both sides of `parse_term` call `parse_unary`, so `**` would sit on the same level as `*` and `2 * 3 ** 2` would be computed as `(2 * 3) ** 2 = 36`. A separate `parse_power` layer is what makes exponentiation bind tighter than multiplication and be right-associative.
+
+Three places: a small change in the Lexer, the Parser (a new `parse_power` layer) and the Evaluator.
 :::
 
 :::try[🧪 Try it]
@@ -798,7 +819,7 @@ Extend Mini with the three logical operators `and`, `or`, `not`: write their gra
 - [ ] `for`
 - [ ] `loop`
 
-**12. To make Mini support `#` comments, which stage needs to handle them?**
+**12. Suppose the tokenizer does not handle comments yet: to make Mini support `#` comments (ignoring everything from `#` to the end of the line), which stage mainly needs to handle them?**
 - [x] The Lexer (tokenize)
 - [ ] The Parser
 - [ ] The Evaluator

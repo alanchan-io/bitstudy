@@ -31,18 +31,19 @@ def add(a, b):
 dis.dis(add)
 ```
 
-输出（节选）：
+输出（Python 3.12+，最左侧的 `2` 是源代码行号）：
 
 ```text
-  2           0 LOAD_FAST                0 (a)
-              2 LOAD_FAST                1 (b)
-              4 BINARY_OP                0 (+)
-              6 RETURN_VALUE
+  2           0 RESUME                   0
+              2 LOAD_FAST                0 (a)
+              4 LOAD_FAST                1 (b)
+              6 BINARY_OP                0 (+)
+             10 RETURN_VALUE
 ```
 
-每一行是 CPython 虚拟机的一条指令。这是一个**栈式虚拟机**：`LOAD_FAST` 把局部变量推上栈，`BINARY_OP` 取两个值运算后推回结果，`RETURN_VALUE` 返回。
+每一行是 CPython 虚拟机的一条指令（Python 3.11 以前的输出略有不同：没有 `RESUME`，指令偏移量也不一样）。这是一个**栈式虚拟机**：`LOAD_FAST` 把局部变量推上栈，`BINARY_OP` 取两个值运算后推回结果，`RETURN_VALUE` 返回。
 
-源代码会被编译成 **code object**，里面包含：`co_code`（字节码）、`co_consts`（常量）、`co_names`（全局名称）、`co_varnames`（局部变量名称）等。`hello.py` 执行后会产生 `__pycache__/hello.cpython-313.pyc`，就是缓存的字节码。
+源代码会被编译成 **code object**，里面包含：`co_code`（字节码）、`co_consts`（常量）、`co_names`（全局名称）、`co_varnames`（局部变量名称）等。`.pyc` 是缓存的字节码，但只有**被 import 的模块**才会产生：例如其他程序执行 `import hello` 时，CPython 会把编译结果写成 `__pycache__/hello.cpython-313.pyc`，下次 import 直接加载，不必重新编译（文件名中的版本号依实际 Python 版本而定）。直接执行 `python hello.py` 时，`hello.py` 是主脚本，不会产生 `.pyc`。
 
 ### code object 里面有什么？
 
@@ -57,7 +58,7 @@ print(len(code.co_code))  # 字节码的长度
 ```
 
 :::tip[💡 小技巧]
-对一个小函数执行 `dis.dis(fn)`，能立刻看懂 Python 在做什么。例如 `x += 1` 对列表和整数的字节码完全不同。
+对一个小函数执行 `dis.dis(fn)`，能立刻看懂 Python 在做什么。例如 `x += 1` 在 CPython 3.11+ 不论 `x` 是列表还是整数，字节码都是 `BINARY_OP 13 (+=)`；差别在执行时：列表会分派到 `list.__iadd__` 原地修改，整数则走 `int.__add__` 建立新对象再重新绑定。
 :::
 
 :::warning[⚠️ 常见错误]
@@ -82,8 +83,11 @@ def f(a, b):
     return a + b       # BINARY_OP 0 (+)
 
 def g(a, b):
-    a += b
-    return a           # BINARY_OP 13 (+=)
+    a += b             # BINARY_OP 13 (+=)
+    return a
+
+dis.dis(f)
+dis.dis(g)
 ```
 :::
 
@@ -165,7 +169,7 @@ print(sys.getrefcount(a))   # 2
 :::
 
 :::warning[⚠️ 常见错误]
-以为 `is` 和 `==` 一样。`1 is 1` 通常为 True（小整数缓存），但 `1000 is 1000` 在不同地方可能是 False。比较「值」请用 `==`。
+以为 `is` 和 `==` 一样。`is` 比较的是对象身份（是不是同一个对象），`==` 比较的是值。小整数（-5 到 256）会被缓存，所以 `1 is 1` 为 True；但较大的整数是否共用同一个对象依情况而定。例如 `a = 1000; b = int("1000")` 时 `a is b` 是 False：`a` 的 1000 来自编译期放进 code object 的常量，而 `int("1000")` 在运行期建立新的 int 对象。比较「值」请用 `==`。
 :::
 
 :::example[📝 例题 1：引用计数观察]
@@ -267,7 +271,7 @@ def run():
 run()   # 几乎和单线程一样慢，因为 GIL
 ```
 
-> **新进展**：Python 3.13 起提供实验性的 **free-threaded** 版本（PEP 703，又称 no-GIL），可以同时跑多个线程而不需要 GIL。它仍在发展中；一般情况下，CPython 默认版本仍有 GIL。
+> **新进展**：Python 3.13 起提供实验性的 **free-threaded** 版本（PEP 703，又称 no-GIL），可以同时跑多个线程而不需要 GIL；Python 3.14 起依 PEP 779 成为官方正式支持的构建选项。不过默认的 CPython 构建仍保留 GIL，要用 free-threaded 版本需要另外安装或指定。
 
 :::tip[💡 小技巧]
 不确定程序是 CPU 密集还是 I/O 密集？先量！用 `time.perf_counter()` 计时，再用 `cProfile` 找出最花时间的函数。
@@ -364,7 +368,7 @@ import sys
 
 print(sys.getsizeof(1))        # 28
 print(sys.getsizeof([]))       # 56（空 list）
-print(sys.getsizeof("a"))      # 50 左右
+print(sys.getsizeof("a"))      # 3.12+ 约 42；3.11 以前约 50
 print(sys.getsizeof([1, 2, 3]))  # 88
 ```
 
@@ -594,7 +598,7 @@ tracemalloc.stop()
 :::
 
 :::challenge[🔥 挑战题]
-用 `dis` 观察 `a += b` 对可变对象（list）与不可变对象（int）的字节码异同，并解释为什么 `a += b` 对列表会「原地修改」。
+用 `dis` 观察 `x += 1` 与 `x = x + 1` 的字节码异同，再用 `__iadd__` 与 `__add__` 解释：为什么 `x += 1` 对列表会「原地修改」，对整数却会建立新对象。
 :::
 
 :::key[🔑 名词卡]
@@ -621,14 +625,6 @@ tracemalloc.stop()
 - [x] set 用哈希表，查找是 O(1)；list 是 O(n)
 - [ ] set 比较小
 - [ ] list 不能查找
-:::
-
-:::try[🧪 试一试]
-用 `multiprocessing` 改写 11-3 的例子，观察两者的时间差异。
-:::
-
-:::challenge[🔥 挑战题]
-写一个小程序，先用 `timeit` 量出「用循环反转字符串」和「`s[::-1]`」的速度差，再用 `dis` 解释为什么 `s[::-1]` 比较快。
 :::
 
 :::exam[🏆 大测：第 5 章]
@@ -662,8 +658,8 @@ tracemalloc.stop()
 - [ ] `threading`
 - [ ] `asyncio`
 
-**7. `1000 is 1000` 可能为 False，为什么？**
-- [x] 大整数不一定被缓存，`is` 比较的是对象身份
+**7. `a = 1000; b = int("1000")` 之后，`a is b` 通常为 False，为什么？**
+- [x] `int("1000")` 在运行期建立新对象，`is` 比较的是对象身份（不是值）
 - [ ] 因为 1000 不是整数
 - [ ] 因为 `is` 比较字符串
 

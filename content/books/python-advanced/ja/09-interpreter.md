@@ -3,7 +3,7 @@ title: 挑戦：Python で小さなインタプリタを書く
 order: 9
 level: 4
 minutes: 40
-summary: これまでの 11 章を全部使う：ゼロからミニ言語「Mini」の字句解析器、構文解析器、評価器を作る。
+summary: これまでに学んだことをすべて使う：ゼロからミニ言語「Mini」の字句解析器、構文解析器、評価器を作る。
 ---
 
 :::note[📌 この節のポイント]
@@ -404,7 +404,7 @@ class Parser:
 :::
 
 :::warning[⚠️ よくある間違い]
-`parse_term` の `while` ループのおかげで、`1 - 2 - 3` のような連続する演算（左結合）を扱えます。`if` で書くと、`1 - 2` まで読んで止まってしまいます。
+`parse_additive` の `while` ループのおかげで、`1 - 2 - 3` のような連続する演算（左結合、`(1 - 2) - 3` と組み合わされる）を扱えます。`if` で書くと、`1 - 2` まで読んで止まってしまいます。`parse_term` の `while` も同様で、`8 / 4 / 2` のような連続する掛け算・割り算を扱います。
 :::
 
 :::example[📝 例題 1：構文木を描く]
@@ -451,7 +451,7 @@ BinOp('+')
 - [ ] token ストリーム
 - [ ] 最終的な答え
 
-**2. `1 + 2 * 3` の構文木で、上のほうにある（先に組み合わされる）演算は？**
+**2. `1 + 2 * 3` の構文木で、木の下のほうにある（先に計算される）演算は？**
 - [x] `*` が `+` の下にある（先に計算する）
 - [ ] `+` が先に計算される
 - [ ] 2 つが同時に計算される
@@ -462,7 +462,7 @@ BinOp('+')
 - [ ] プログラムを後ろから読む
 
 **4. `parse_term` の中でなぜ `if` ではなく `while` を使う？**
-- [x] `1 - 2 - 3` のような連続する演算を扱えるようにするため
+- [x] `8 / 4 / 2` のような連続する演算（左結合）を扱えるようにするため
 - [ ] そのほうが速いから
 - [ ] 実はどちらでも同じ
 :::
@@ -557,7 +557,7 @@ def run_source(source, env=None):
 3 つの段階はそれぞれ役割があります：`tokenize` → `Parser` → `run`（内部で `evaluate` を呼ぶ）。
 
 :::tip[💡 小ワザ]
-`isinstance(node, BinOp)` のような書き方により、各ノードが「自分はどう計算されるべきか知っている」ようになります。新しい構文を足したいときは、ノードクラスを 1 つ足して、`evaluate` か `run` に分岐を 1 つ足すだけです。
+`isinstance(node, BinOp)` のような書き方は、`evaluate` が 1 か所でノードの型を判断して計算方法を決める集中型の書き方です。新しい構文を足したいときは、ノードクラスを 1 つ足して、`evaluate` か `run` に分岐を 1 つ足すだけです。別のやり方として、各ノードクラスに `eval` メソッドを持たせて（多態性）、計算のロジックを各ノードに分散させる方法もあります。
 :::
 
 :::warning[⚠️ よくある間違い]
@@ -664,8 +664,8 @@ mini> print(x);
 
 Mini をもっと強くしたい？ こんなことを試せます：
 
-1. **`**`（累乗）を加える**：`tokenize` の 2 文字演算子のリストに `"**"` を加え、`parse_term` で扱います（累乗は掛け算より優先）。
-2. **`and`、`or` を加える**：`KEYWORDS` に加え、`parse_comparison` の下にもう 1 階層作ります。
+1. **`**`（累乗）を加える**：`tokenize` の 2 文字演算子のリストに `"**"` を加え、`parse_term` と `parse_unary` の間に `parse_power` を 1 層足します（累乗は掛け算より優先され、右結合です：`2 ** 3 ** 2` は `2 ** (3 ** 2)`）。`parse_term` は `parse_power` を呼び、`parse_power` は左辺で `parse_unary`、右辺で自分自身を再帰的に呼びます。
+2. **`and`、`or` を加える**：`KEYWORDS` に加え、`parse_expr` と `parse_comparison` の間に 2 層足します：`parse_or`（最下位、まず `parse_and` を呼ぶ）と `parse_and`（その下、`parse_comparison` を呼ぶ）。`parse_expr` は `parse_or` を呼ぶようにします。
 3. **`for` ループや `fun` 関数を加える**：新しい構文ノードと評価の分岐が必要です。
 4. **よりよいエラーメッセージ**：token の `pos` を使って、エラーのある行と矢印を出力します。
 
@@ -674,7 +674,7 @@ Mini をもっと強くしたい？ こんなことを試せます：
 :::
 
 :::warning[⚠️ よくある間違い]
-`repl` の中の `try/except` は `run_source` だけを包んでいます。もし `input()` まで包んでしまうと、`Ctrl+C` が飲み込まれてしまい、プログラムを中断できなくなります。
+`repl` の中の `try/except` は `run_source` だけを包んでいます。もし `input()` も `try` の中に入れると、入力ストリームが終わったときに `input()` が `EOFError` を投げ、それが `except Exception` に捕まってエラーを出し続け、止まらなくなります。望ましいのは `EOFError` を別に捕まえて `break` することです。また、裸の `except:` ではなく `except Exception` と書きましょう。`Ctrl+C` による `KeyboardInterrupt` は `BaseException` を継承しているので、`except Exception` に飲み込まれることはありません。
 :::
 
 :::example[📝 例題 1：Mini でフィボナッチ数を計算する]
@@ -702,15 +702,36 @@ while (i < 10) {
 :::
 
 :::example[📝 例題 2：`**` 演算子を加える]
-**問題**：Mini に `2 ** 10` をサポートさせるには、最小限どこを変えればいいでしょう？
+**問題**：Mini に `2 ** 10` を、正しい優先順位と結合性（`2 * 3 ** 2` は `2 * (3 ** 2)`、`2 ** 3 ** 2` は `2 ** (3 ** 2)`）でサポートさせるには、最小限どこを変えればいいでしょう？
 
 **手順**：
 
-1. `tokenize`：`"**"` を 2 文字演算子のリストに加える——**ただし `"*"` より先に判定する**。
-2. `parse_term`：演算子の集合に `"**"` を加える。
+1. `tokenize`：`"**"` を 2 文字演算子のリストに加える——**ただし `"*"` より先に判定する**。そうしないと先に 2 つの `"*"` に分割されてしまいます。
+2. Parser：`parse_term` と `parse_unary` の間に `parse_power` を足し、`parse_term` が `parse_power` を呼ぶようにする。累乗は右結合なので、右辺では `parse_power` 自身を再帰的に呼ぶ。
 3. `evaluate`：一行 `if node.op == "**": return a ** b` を加える。
 
-**答え**：3 か所：Lexer、Parser、Evaluator をそれぞれ少しずつ直します。
+**答え**：
+
+```python
+    def parse_term(self):
+        node = self.parse_power()
+        while self.peek().kind == "OP" and self.peek().value in ("*", "/", "%"):
+            op = self.tokens[self.pos].value
+            self.pos += 1
+            node = BinOp(op, node, self.parse_power())
+        return node
+
+    def parse_power(self):
+        node = self.parse_unary()
+        if self.peek().kind == "OP" and self.peek().value == "**":
+            self.pos += 1
+            return BinOp("**", node, self.parse_power())   # 右結合
+        return node
+```
+
+なぜ `parse_term` の `while` にそのまま入れてはいけないのでしょう？ 1 つに、`parse_term` の `while` は左結合なので、`2 ** 3 ** 2` が `(2 ** 3) ** 2 = 64` になってしまいます。もう 1 つに、`parse_term` は両辺で `parse_unary` を呼ぶので `**` が `*` と同じ階層になり、`2 * 3 ** 2` が `(2 * 3) ** 2 = 36` と計算されてしまいます。`parse_power` を独立した層にすることで、累乗が掛け算より優先され、かつ右結合になります。
+
+3 か所：Lexer、Parser（`parse_power` を 1 層追加）、Evaluator をそれぞれ少しずつ直します。
 :::
 
 :::try[🧪 やってみよう]
@@ -798,7 +819,7 @@ Mini を `and`、`or`、`not` の 3 つの論理演算子付きに拡張しま�
 - [ ] `for`
 - [ ] `loop`
 
-**12. Mini に `#` コメントを対応させるには、どの段階で処理する？**
+**12. tokenizer がまだコメントを処理していないとします。Mini に `#` コメント（`#` から行末までを無視する）を対応させるには、主にどの段階で処理する？**
 - [x] Lexer（tokenize）
 - [ ] Parser
 - [ ] Evaluator

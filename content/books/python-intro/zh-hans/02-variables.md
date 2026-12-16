@@ -240,7 +240,7 @@ print(s[::-1])      # nohtyP ← 反转
 | `s[i]` | 第 `i` 个字符（从 0 开始） |
 | `s[-1]` | 最后一个字符 |
 | `s[a:b]` | 从 `a` 到 `b-1` |
-| `s[a:b:2]` | 从 `a` 到 `b-1`，每隔 2 个取一个 |
+| `s[a:b:2]` | 从 `a` 到 `b-1`，步长为 2：取索引 `a`、`a+2`、`a+4`…… |
 
 ### 字符串是不可变的
 
@@ -261,17 +261,19 @@ print(s)        # Jython
 
 ```python
 s = "  Hello, Python!  "
-print(s.strip())            # "Hello, Python!"  ← 去掉前后空白
-print(s.strip().lower())    # "hello, python!"  ← 转小写
-print(s.strip().upper())    # "HELLO, PYTHON!"  ← 转大写
+print(s.strip())            # Hello, Python!  ← 去掉前后空白
+print(s.strip().lower())    # hello, python!  ← 转小写
+print(s.strip().upper())    # HELLO, PYTHON!  ← 转大写
 print("a-b-c".split("-"))   # ['a', 'b', 'c']   ← 拆成列表
-print("-".join(["a", "b"])) # 'a-b'             ← 接起来
+print("-".join(["a", "b"])) # a-b             ← 接起来
 print("banana".replace("a", "o"))  # bonono    ← 替换
 print("banana".count("a"))  # 3                 ← 出现次数
 print("Python".startswith("Py"))   # True
 print("Python".endswith("on"))     # True
 print("thon" in "Python")   # True               ← 有没有这段文字
 ```
+
+注释里的引号只是用来标示字符串内容，实际打印出来不会有引号。`['a', 'b', 'c']` 这种用方括号包住一串数据的写法叫做列表（第 7 章详谈），这里先知道它是一串数据即可。
 
 :::tip[💡 小技巧]
 `input()` 读进来的字符串常常带着多余的空白，请记得用 `.strip()` 清一下再使用。
@@ -365,6 +367,8 @@ import math
 print(math.isclose(0.1 + 0.2, 0.3))   # True
 ```
 
+`import math` 是加载 Python 内置的数学模块，之后就能用 `math.isclose()`（模块在第 8 章会介绍）。
+
 ### int() 是截断，不是四舍五入
 
 ```python
@@ -384,11 +388,11 @@ print(10 ** 3)          # 1000     ← 乘方
 ```
 
 :::tip[💡 小技巧]
-写金额时，可以用 `round(金额, 2)` 或整数「分」来计算，避免浮点数误差。需要精确运算时，可以用 `decimal` 模块。
+写金额时，计算过程可以用整数的「分」来避免浮点数误差，显示时可用 `round(金额, 2)`；需要精确运算时，可以用 `decimal` 模块。
 :::
 
 :::warning[⚠️ 常见错误]
-不要直接用 `==` 比较两个浮点数的计算结果（例如 `0.1 + 0.2 == 0.3`）。请用 `math.isclose()` 或先 `round()`。
+不要直接用 `==` 比较两个浮点数的计算结果（例如 `0.1 + 0.2 == 0.3`）。请用 `math.isclose()`；先 `round()` 只是减少小数位数，不能保证精确相等。
 :::
 
 :::example[📝 例题 1：除法的结果]
@@ -426,7 +430,7 @@ print(round(pi, 2))   # 3.14
 :::
 
 :::try[🧪 试一试]
-在 Python 里输入 `0.1 + 0.2` 和 `0.1 + 0.2 == 0.3` 查看结果；再用 `math.isclose()` 比较一次。
+先 `import math`，再在 Python 里输入 `0.1 + 0.2` 和 `0.1 + 0.2 == 0.3` 查看结果；最后用 `math.isclose()` 比较一次。
 :::
 
 :::challenge[🔥 挑战题]

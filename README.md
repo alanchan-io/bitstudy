@@ -3,7 +3,7 @@
 > 開放的電腦知識電子書庫：12 個方向、4 個等級（L1 入門 → L4 專業）、4 種語言（繁中／簡中／英文／日文）。
 > 內容 CC BY-SA 4.0・程式碼 MIT。
 
-目前是 **v3.3 內容版**：Astro 靜態網站 + 《Python 入門》10 章（L1–L2，四語）+ 《Python 進階》10 章（L3–L4，四語）＋ Cloudflare Worker 的可選登入（Email OTP）、D1 同步與匿名回饋＋全站錯誤提示＋GitHub Pages 靜態鏡像。主站：<https://bitstudy.plaid-seeker.workers.dev>；鏡像：<https://alanchan20121201-prog.github.io/bitstudy/>
+目前是 **v3.5 內容版（2026-12-16）**：Astro 靜態網站 + 《Python 入門》10 章（L1–L2，四語）+ 《Python 進階》10 章（L3–L4，四語）＋ 站內搜尋（文字＋程式碼）＋ Cloudflare Worker 的可選登入（Email OTP）、D1 同步、匿名回饋與站長後台（含回饋篩選／搜尋／複製）＋ GitHub Pages 靜態鏡像。全站頁尾與「關於」頁附 **AI 生成內容聲明**。主站：<https://bitstudy.plaid-seeker.workers.dev>；鏡像：<https://alanchan20121201-prog.github.io/bitstudy/>
 
 > 預覽圖：`docs/preview-home-desktop.png`、`docs/preview-home-mobile.png`、`docs/preview-chapter-quiz.png`
 
@@ -16,12 +16,12 @@
 ```bash
 npm install
 npm run dev          # 本機開發： http://localhost:4321
-npm run build        # 產出靜態網站到 dist/（157 頁）
+npm run build        # 產出靜態網站到 dist/（166 頁＋四語搜尋索引）
 npm run build:mirror # GitHub Pages 靜態鏡像（base=/bitstudy/，停用 API）
 npm run preview      # 預覽 build 結果
 ```
 
-建置成功會產出 `dist/`（157 頁）。
+建置成功會產出 `dist/`（166 頁；另含 `/<lang>/search-index.json` 四語搜尋索引）。
 
 ```bash
 python scripts/validate-content.py        # 內容結構檢查
@@ -63,10 +63,13 @@ bitstudy/
 │  │  ├─ tracks/[track].astro       # 方向頁
 │  │  ├─ books/[book]/index.astro   # 書本頁
 │  │  ├─ books/[book]/[chapter].astro # 閱讀頁（含匿名回饋 dialog）
+│  │  ├─ search.astro               # 站內搜尋（文字／程式碼）
+│  │  ├─ search-index.json.ts       # 建置時產生該語言的搜尋索引
 │  │  ├─ paths/index.astro          # 學習路徑
 │  │  ├─ library.astro              # 我的收藏（本機）
 │  │  ├─ account.astro              # 我的帳號（可選登入）
-│  │  └─ about.astro
+│  │  └─ about.astro                # 關於（含 AI 生成內容聲明）
+│  ├─ pages/admin.astro             # 站長後台（回饋篩選、搜尋、複製）
 │  ├─ components/  Header / Footer / LevelBadge
 │  ├─ layouts/BaseLayout.astro      # head、hreflang、全站 script（測驗、toast、同步）
 │  ├─ data/tracks.ts, paths.ts      # 12 方向、7 路徑（四語）
@@ -74,7 +77,7 @@ bitstudy/
 │  ├─ plugins/remark-callouts.mjs   # :::tip / :::quiz … 外掛
 │  ├─ lib/content.ts                # 內容查詢工具
 │  └─ styles/global.css             # 設計系統
-├─ docs/planning.md, learning-map.md, optional-login.md, hosting-fallback.md
+├─ docs/planning.md, learning-map.md, optional-login.md, hosting-fallback.md, next-book-plan.md, roadmap.md
 ├─ astro.config.mjs
 ├─ wrangler.jsonc                   # Workers：main + assets + D1 binding
 └─ package.json
@@ -171,14 +174,16 @@ summary: 一句話說明
 - 深色模式、語言切換（記住選擇）、閱讀進度條、閱讀進度紀錄、讚／收藏（存 localStorage）。
 - **可選登入**（Email 6 位數驗證碼）＋ Cloudflare D1 同步：讚、收藏、閱讀進度可跨裝置；不登入仍可看全部內容。
 - **匿名回饋**（免登入）：章節頁「建議修改／回報問題」→ `POST /api/feedback` → D1 `feedback` 表（同 IP 每日 100 則）。
-- **站長後台** `/admin/`：以 `ADMIN_TOKEN` 登入；顯示即時在線人數（`POST /api/presence` 心跳）、匿名回饋管理與使用者清單。
+- **站長後台** `/admin/`：以 `ADMIN_TOKEN` 登入；顯示即時在線人數（`POST /api/presence` 心跳）、匿名回饋管理（狀態篩選、關鍵字搜尋、筆數統計、一鍵複製）與使用者清單。
+- **站內搜尋** `/[lang]/search/`：建置時產生靜態索引（`/<lang>/search-index.json`），可用文字或程式碼搜尋，支援多關鍵字（空格分隔）、範圍篩選（全部／文字／程式碼）、命中高亮與直接跳到對應小節；零後端、零外部服務，鏡像也可用。
+- **AI 生成內容聲明**：全站頁尾與「關於」頁註明教材與網站內容由 AI 工具協助生成、整理、翻譯並經站長審閱，仍可能存在錯誤，歡迎回報。
 - **全站錯誤 toast**：同步、登入、回饋的 429／5xx／網路錯誤會顯示四語提示。
 - **GitHub Pages 靜態鏡像**：`npm run build:mirror`（無 API，閱讀、測驗、收藏、進度可用）；詳見 `docs/hosting-fallback.md`。
 - 響應式手機／平板／電腦版面；SEO 基礎：`hreflang`、canonical、meta。
 
 ### 還沒有（下一階段）
 
-直接線上編輯書（GitHub commit）、GitHub PR 修改建議流程、即時按讚（Durable Objects）、Pagefind 搜尋、推薦系統、Turnstile／OAuth、Resend 寄信設定、其他方向的書。詳見 `docs/planning.md` 第 12–13 節與 `docs/optional-login.md`。
+直接線上編輯書（GitHub commit）、GitHub PR 修改建議流程、即時按讚（Durable Objects）、推薦系統、獨立術語字典頁、Turnstile／OAuth、Resend 寄信設定、其他方向的書（下一本規劃見 `docs/next-book-plan.md`）。詳見 `docs/planning.md` 第 12–14 節與 `docs/optional-login.md`。
 
 ---
 

@@ -240,7 +240,7 @@ print(s[::-1])      # nohtyP ← reversed
 | `s[i]` | the `i`-th character (starting from 0) |
 | `s[-1]` | the last character |
 | `s[a:b]` | from `a` to `b-1` |
-| `s[a:b:2]` | from `a` to `b-1`, taking every 2nd character |
+| `s[a:b:2]` | from `a` to `b-1` with step 2: indices `a`, `a+2`, `a+4`, … |
 
 ### Strings are immutable
 
@@ -261,17 +261,19 @@ print(s)        # Jython
 
 ```python
 s = "  Hello, Python!  "
-print(s.strip())            # "Hello, Python!"  ← remove leading and trailing spaces
-print(s.strip().lower())    # "hello, python!"  ← to lowercase
-print(s.strip().upper())    # "HELLO, PYTHON!"  ← to uppercase
+print(s.strip())            # Hello, Python!  ← remove leading and trailing spaces
+print(s.strip().lower())    # hello, python!  ← to lowercase
+print(s.strip().upper())    # HELLO, PYTHON!  ← to uppercase
 print("a-b-c".split("-"))   # ['a', 'b', 'c']   ← split into a list
-print("-".join(["a", "b"])) # 'a-b'             ← join together
+print("-".join(["a", "b"])) # a-b             ← join together
 print("banana".replace("a", "o"))  # bonono    ← replace
 print("banana".count("a"))  # 3                 ← number of occurrences
 print("Python".startswith("Py"))   # True
 print("Python".endswith("on"))     # True
 print("thon" in "Python")   # True               ← is this text inside?
 ```
+
+The quotes in the comments only mark where a string starts and ends; the printed output has no quotes. A series of values wrapped in square brackets like `['a', 'b', 'c']` is called a list (covered in Chapter 7) — for now, just know it is a sequence of values.
 
 :::tip[💡 Tip]
 Strings read by `input()` often carry extra spaces — remember to clean them with `.strip()` before using them.
@@ -365,6 +367,8 @@ import math
 print(math.isclose(0.1 + 0.2, 0.3))   # True
 ```
 
+`import math` loads Python's built-in math module so you can use `math.isclose()` (modules are introduced in Chapter 8).
+
 ### int() truncates; it does not round
 
 ```python
@@ -384,11 +388,11 @@ print(10 ** 3)          # 1000     ← power
 ```
 
 :::tip[💡 Tip]
-When handling money, you can use `round(amount, 2)` or calculate in integer “cents” to avoid floating-point errors. When you need exact arithmetic, use the `decimal` module.
+When handling money, calculate in integer “cents” to avoid floating-point errors, and use `round(amount, 2)` for display; when you need exact arithmetic, use the `decimal` module.
 :::
 
 :::warning[⚠️ Common mistake]
-Do not compare two floating-point results with `==` directly (for example `0.1 + 0.2 == 0.3`). Use `math.isclose()` or `round()` first.
+Do not compare two floating-point results with `==` directly (for example `0.1 + 0.2 == 0.3`). Use `math.isclose()`; `round()` only reduces the number of decimal places and does not guarantee exact equality.
 :::
 
 :::example[📝 Example 1: The results of division]
@@ -426,7 +430,7 @@ print(round(pi, 2))   # 3.14
 :::
 
 :::try[🧪 Try it]
-In Python, type `0.1 + 0.2` and `0.1 + 0.2 == 0.3` and look at the results; then compare again with `math.isclose()`.
+First `import math`, then type `0.1 + 0.2` and `0.1 + 0.2 == 0.3` in Python and look at the results; finally compare again with `math.isclose()`.
 :::
 
 :::challenge[🔥 Challenge]

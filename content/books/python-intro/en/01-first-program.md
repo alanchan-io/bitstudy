@@ -136,7 +136,7 @@ A finished program should be saved as a `.py` file so you can open and edit it n
 1. Press `Ctrl+S` (macOS: `Cmd+S`), or choose “File → Save”.
 2. Choose a location (for example Desktop or Documents), and enter the file name `hello.py`.
 3. Press `F5` or the green run button to run the program.
-4. To edit it later, press `Ctrl+O` to open the old file.
+4. To edit it later, press `Ctrl+O` (macOS: `Cmd+O`) to open the old file.
 
 :::tip[💡 Tip]
 If the program is not saved yet when you press `F5` in Thonny, a save window appears first. Save it as a `.py` file, then run it — this also avoids confusing files with the same name.
@@ -150,7 +150,7 @@ Save the name as `hello.py`, not `hello.txt`, and not `hello.py.txt`. On Windows
 **Task**: Mei has typed `print("Hello, world!")` and wants to save the program on the Desktop and run it. What are the steps?
 
 **Steps**:
-1. Press `Ctrl+S` in Thonny.
+1. Press `Ctrl+S` (macOS: `Cmd+S`) in Thonny.
 2. Pick “Desktop” as the location and enter `hello.py` as the file name.
 3. Click “Save”.
 4. Press `F5` to run it and look at the Shell.
@@ -163,9 +163,9 @@ Save the name as `hello.py`, not `hello.txt`, and not `hello.py.txt`. On Windows
 
 **Steps**:
 1. Open Thonny.
-2. Press `Ctrl+O` (or “File → Open”).
+2. Press `Ctrl+O` (macOS: `Cmd+O`; or “File → Open”).
 3. Select `hello.py` on the Desktop.
-4. Edit it, press `Ctrl+S` to save, then `F5` to run.
+4. Edit it, press `Ctrl+S` (macOS: `Cmd+S`) to save, then `F5` to run.
 
 **Answer**: Use Thonny’s “Open” feature to pick the file, edit it, save and run.
 :::
@@ -176,12 +176,12 @@ Save the name as `hello.py`, not `hello.txt`, and not `hello.py.txt`. On Windows
 - [x] `.py`
 - [ ] `.exe`
 
-**2. What is the shortcut to save the current program in Thonny?**
+**2. What is the shortcut to save the current program in Thonny? (macOS: `Cmd+S`)**
 - [x] `Ctrl+S`
 - [ ] `Ctrl+P`
 - [ ] `F5`
 
-**3. Which shortcut reopens a saved program file?**
+**3. Which shortcut reopens a saved program file? (macOS: `Cmd+O`)**
 - [ ] `Ctrl+N`
 - [x] `Ctrl+O`
 - [ ] `Ctrl+Z`
@@ -284,12 +284,12 @@ Without using a terminal, save a file called `about_me.py` in Thonny that prints
 - [x] `.py`
 - [ ] `.html`
 
-**7. What is the shortcut to save a file in Thonny?**
+**7. What is the shortcut to save a file in Thonny? (macOS: `Cmd+S`)**
 - [x] `Ctrl+S`
 - [ ] `Ctrl+Q`
 - [ ] `F5`
 
-**8. What opens an old program file for editing?**
+**8. What opens an old program file for editing? (macOS: `Cmd+O`)**
 - [ ] `Ctrl+N`
 - [x] `Ctrl+O`
 - [ ] `F1`

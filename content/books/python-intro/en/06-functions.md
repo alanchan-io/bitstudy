@@ -86,7 +86,7 @@ Name functions with “verb + noun” (e.g. `calculate_area`, `get_average`) so 
 :::
 
 :::warning[⚠️ Common mistake]
-Forgetting to call the function: writing only `add(3, 4)` does not get you the result — write `result = add(3, 4)` or `print(add(3, 4))`. Also, calling it without parentheses (writing `add`) only gives you the function itself; it does not run it.
+There are two common slips when using a function's return value: first, not catching the return value — writing only `add(3, 4)` does call the function, but the result is neither stored nor printed; write `result = add(3, 4)` or `print(add(3, 4))`. Second, forgetting the parentheses when calling — writing `add` only gives you the function itself, and it does not run.
 :::
 
 :::example[📝 Example 1: Area of a circle]
@@ -209,6 +209,8 @@ show_info(name="Ming", age=15)
 # age: 15
 ```
 
+`info.items()` gives you both the keys and the values (`info` is a dict, covered in detail in Chapter 7); just follow along for now.
+
 ### Unpacking: split a list or dict into arguments
 
 ```python
@@ -328,6 +330,8 @@ print(count)      # 1
 
 **A better way**: pass the value in as an argument and `return` the result out.
 
+If you define an inner function inside another function and the inner function needs to modify a local variable of the outer function, declare it with `nonlocal`: `global` refers to the outermost global variable, while `nonlocal` refers to a local variable of the enclosing function. Example 1 below uses this.
+
 ### The trap of a mutable object as a default argument
 
 ```python
@@ -379,7 +383,7 @@ Writing `[]` or `{}` directly as a default argument is one of Python's most famo
 **Steps**:
 
 1. Inside `make_counter`, create `count = 0`.
-2. Define an inner function `increase()`, add `nonlocal count`, then `count += 1`.
+2. Define an inner function `increase()`, add `nonlocal count` (declaring that you are modifying the outer function's local variable), then `count += 1`.
 3. Return `increase`.
 
 **Answer**:

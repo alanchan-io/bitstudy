@@ -212,7 +212,8 @@ except ValueError:
 
 ```python
 try:
-    data = open("config.json")
+    with open("config.json", encoding="utf-8") as f:
+        data = f.read()
 except FileNotFoundError as e:
     raise RuntimeError("載入設定失敗") from e
 ```
@@ -320,8 +321,9 @@ ZeroDivisionError: division by zero
 ```
 
 - **從最下面往上看**：最後一行是錯誤的種類與訊息。
-- 倒數第二個 `File ...` 是你程式碼裡實際出錯的地方。
-- 中間的 `File` 是呼叫堆疊（誰呼叫了誰）。
+- 往上一行是出錯的那行程式碼（例如 `print(1 / 0)`）。
+- 再往上的 `File ...` 行（也就是最下面那個 `File` 行，例如 `File "app.py", line 8, in main`）才是程式碼實際出錯的位置。
+- 更上面的 `File` 行是呼叫堆疊（誰呼叫了誰）。
 
 ### print 除錯與 f-string `=`
 
@@ -366,6 +368,8 @@ buggy(41)
 | `p 變數` | 印出變數的值 |
 | `l` | 顯示目前的程式碼 |
 | `q` | 離開除錯器 |
+
+在 Thonny 請用圖形除錯按鈕；上面的文字指令是命令列 pdb 的對照。
 
 ### 除錯的心法
 
@@ -509,6 +513,8 @@ logging.basicConfig(
 )
 ```
 
+（`encoding` 參數需要 Python 3.9 以上。）
+
 ### 用 logger 而不是 root logger
 
 大型專案中，每個模組各自拿一個 logger：
@@ -532,7 +538,7 @@ logger.info("模組開始載入")
 :::
 
 :::example[📝 例題 1：用 logging 記錄除法]
-**題目**：寫一段程式：讀進兩個整數並相除。成功時用 `logging.info` 記錄結果，除以 0 時用 `logging.error` 記錄錯誤。
+**題目**：寫一段程式：令 `a = 10`、`b = 0`，計算 `a / b` 並用 `try / except` 處理除以 0。成功時用 `logging.info` 記錄結果，除以 0 時用 `logging.error` 記錄錯誤。
 
 **步驟**：
 

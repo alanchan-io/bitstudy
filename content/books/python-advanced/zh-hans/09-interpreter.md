@@ -3,7 +3,7 @@ title: 挑战：用 Python 写一个小解释器
 order: 9
 level: 4
 minutes: 40
-summary: 把前面 11 章全部用上：从零写一个迷你语言「Mini」的词法分析器、语法分析器与求值器。
+summary: 把先前学过的内容全部用上：从零写一个迷你语言「Mini」的词法分析器、语法分析器与求值器。
 ---
 
 :::note[📌 本节重点]
@@ -404,7 +404,7 @@ class Parser:
 :::
 
 :::warning[⚠️ 常见错误]
-`parse_term` 的 `while` 循环让它可以处理 `1 - 2 - 3` 这种连续运算（左结合）。如果写成 `if`，就只会读到 `1 - 2` 就停下来。
+`parse_additive` 的 `while` 循环让它可以处理 `1 - 2 - 3` 这种连续运算（左结合，组合成 `(1 - 2) - 3`）。如果写成 `if`，就只会读到 `1 - 2` 就停下来。`parse_term` 的 `while` 同理，处理的是 `8 / 4 / 2` 这种连续的乘除。
 :::
 
 :::example[📝 例题 1：画出语法树]
@@ -451,7 +451,7 @@ BinOp('+')
 - [ ] token 流
 - [ ] 最终答案
 
-**2. `1 + 2 * 3` 的语法树，哪个运算在上面（先被组合）？**
+**2. `1 + 2 * 3` 的语法树，哪个运算在树的下层（先被计算）？**
 - [x] `*` 在 `+` 的下面（先算）
 - [ ] `+` 先算
 - [ ] 两个同时算
@@ -462,7 +462,7 @@ BinOp('+')
 - [ ] 把程序倒着读
 
 **4. `parse_term` 里为什么用 `while` 而不是 `if`？**
-- [x] 才能处理 `1 - 2 - 3` 这种连续运算
+- [x] 才能处理 `8 / 4 / 2` 这种连续运算（左结合）
 - [ ] 因为比较快
 - [ ] 事实上没差
 :::
@@ -557,7 +557,7 @@ def run_source(source, env=None):
 三个阶段各司其职：`tokenize` → `Parser` → `run`（内部调用 `evaluate`）。
 
 :::tip[💡 小技巧]
-`isinstance(node, BinOp)` 这种写法让每个节点「自己知道自己该怎么算」。想加新语法，只要加一个节点类、在 `evaluate` 或 `run` 加一个分支就好。
+`isinstance(node, BinOp)` 这种写法是由 `evaluate` 集中判断节点类型、决定怎么算（集中式写法）。想加新语法，只要加一个节点类、在 `evaluate` 或 `run` 加一个分支就好。另一种做法是让每个节点类自己实现 `eval` 方法（多态），把计算逻辑分散到各个节点。
 :::
 
 :::warning[⚠️ 常见错误]
@@ -664,8 +664,8 @@ mini> print(x);
 
 想让 Mini 更强？可以试试：
 
-1. **加入 `**`（乘方）**：在 `tokenize` 的双字符运算符清单加 `"**"`，在 `parse_term` 处理（乘方优先于乘法）。
-2. **加入 `and`、`or`**：在 `KEYWORDS` 加上，在 `parse_comparison` 下面再开一层。
+1. **加入 `**`（乘方）**：在 `tokenize` 的双字符运算符清单加 `"**"`，并在 `parse_term` 与 `parse_unary` 之间新增一层 `parse_power`（乘方优先于乘法，且为右结合：`2 ** 3 ** 2` 是 `2 ** (3 ** 2)`）。`parse_term` 改为调用 `parse_power`，`parse_power` 左边调用 `parse_unary`、右边递归调用自己。
+2. **加入 `and`、`or`**：在 `KEYWORDS` 加上，并在 `parse_expr` 与 `parse_comparison` 之间新增两层：`parse_or`（最低，先调用 `parse_and`）与 `parse_and`（其下，调用 `parse_comparison`），`parse_expr` 改为调用 `parse_or`。
 3. **加入 `for` 循环**或 **`fun` 函数**：需要新的语法节点与求值分支。
 4. **更好的错误信息**：用 token 的 `pos` 打印出错的那一行与箭头。
 
@@ -674,7 +674,7 @@ mini> print(x);
 :::
 
 :::warning[⚠️ 常见错误]
-`repl` 里的 `try/except` 只包住 `run_source`；如果把 `input()` 也包进去，`Ctrl+C` 会被吃掉，就无法中断程序了。
+`repl` 里的 `try/except` 只包住 `run_source`。如果把 `input()` 也放进 `try`，当输入流结束时 `input()` 会抛出 `EOFError`，被 `except Exception` 接住后会一直打印错误、停不下来；理想做法是另外拦截 `EOFError` 并 `break`。另外，记得写 `except Exception` 而不要用裸的 `except:`；`Ctrl+C` 产生的 `KeyboardInterrupt` 继承自 `BaseException`，并不会被 `except Exception` 吃掉。
 :::
 
 :::example[📝 例题 1：在 Mini 里算斐波那契数列]
@@ -702,15 +702,36 @@ while (i < 10) {
 :::
 
 :::example[📝 例题 2：加一个 `**` 运算符]
-**题目**：要让 Mini 支持 `2 ** 10`，最少要改哪几个地方？
+**题目**：要让 Mini 支持 `2 ** 10`，而且要符合正确的优先级与结合性（`2 * 3 ** 2` 是 `2 * (3 ** 2)`、`2 ** 3 ** 2` 是 `2 ** (3 ** 2)`），最少要改哪几个地方？
 
 **步骤**：
 
-1. `tokenize`：把 `"**"` 加进双字符运算符的清单——**但要放在 `"*"` 之前**判断。
-2. `parse_term`：把运算符的集合加上 `"**"`。
+1. `tokenize`：把 `"**"` 加进双字符运算符的清单——**但要放在 `"*"` 之前**判断，否则会先被切成两个 `"*"`。
+2. Parser：在 `parse_term` 与 `parse_unary` 之间新增 `parse_power`，`parse_term` 改为调用 `parse_power`。乘方是右结合，所以右边要递归调用 `parse_power` 自己。
 3. `evaluate`：加一行 `if node.op == "**": return a ** b`。
 
-**解答**：三个地方：Lexer、Parser、Evaluator 各改一点。
+**解答**：
+
+```python
+    def parse_term(self):
+        node = self.parse_power()
+        while self.peek().kind == "OP" and self.peek().value in ("*", "/", "%"):
+            op = self.tokens[self.pos].value
+            self.pos += 1
+            node = BinOp(op, node, self.parse_power())
+        return node
+
+    def parse_power(self):
+        node = self.parse_unary()
+        if self.peek().kind == "OP" and self.peek().value == "**":
+            self.pos += 1
+            return BinOp("**", node, self.parse_power())   # 右结合
+        return node
+```
+
+为什么不能直接塞进 `parse_term` 的 `while`？一来 `parse_term` 的 `while` 是左结合，`2 ** 3 ** 2` 会变成 `(2 ** 3) ** 2 = 64`；二来 `parse_term` 的两边都调用 `parse_unary`，`**` 与 `*` 同层，`2 * 3 ** 2` 会被算成 `(2 * 3) ** 2 = 36`。独立成 `parse_power` 这一层，才能让乘方优先于乘法又能右结合。
+
+三个地方：Lexer、Parser（新增 `parse_power` 一层）、Evaluator 各改一点。
 :::
 
 :::try[🧪 试一试]
@@ -798,7 +819,7 @@ while (i < 10) {
 - [ ] `for`
 - [ ] `loop`
 
-**12. 想让 Mini 支持注释 `#`，要在哪个阶段处理？**
+**12. 假设 tokenizer 还没处理注释：想让 Mini 支持 `#` 注释（从 `#` 到行尾都忽略），主要要在哪个阶段处理？**
 - [x] Lexer（tokenize）
 - [ ] Parser
 - [ ] Evaluator

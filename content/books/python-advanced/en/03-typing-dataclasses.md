@@ -48,7 +48,7 @@ def find_user(user_id: int) -> str | None:
     return None
 ```
 
-`str | None` means “a string or None”. The older spelling is `Optional[str]` (which needs `from typing import Optional`).
+`str | None` means “a string or None”. This syntax requires Python 3.10+; the older spelling is `Optional[str]` (which needs `from typing import Optional`), and on Python 3.9 you can also use `from __future__ import annotations` to postpone evaluation of annotations.
 
 ### Functions can be types too: Callable
 
@@ -82,7 +82,7 @@ You don't have to annotate all your code at once. Start with the “public funct
 :::
 
 :::warning[⚠️ Common mistake]
-Type hints do **not** raise an error at run time: `add("3", 4)` still runs (and may even return `"34"`). For a real check use mypy / pyright, or validate inside the function yourself.
+Type hints do **not** enforce anything at run time: `add("3", 4)` still runs, but it raises `TypeError` on the `a + b` line (you cannot add a string and an integer). Type hints are only hints for checkers; for a real check use mypy / pyright, or validate inside the function yourself.
 :::
 
 :::example[📝 Example 1: Adding type hints]
@@ -205,11 +205,12 @@ class Score:
     name: str
     value: int
 
-print(sorted([Score("Ming", 80), Score("Mei", 95)]))
-# [Score(name='Ming', value=80), Score(name='Mei', value=95)]
+print(sorted([Score("Zoe", 80), Score("Amy", 95)]))
+# Compares name first (declared first): 'Amy' < 'Zoe'
+# [Score(name='Amy', value=95), Score(name='Zoe', value=80)]
 ```
 
-### __post_init__: do a little more after initialization
+### `__post_init__`: do a little more after initialization
 
 ```python
 @dataclass
@@ -491,15 +492,15 @@ T = TypeVar("T")
 def first(items: list[T]) -> T:
     return items[0]
 
-print(first([1, 2, 3]))       # int
-print(first(["a", "b"]))      # str
+print(first([1, 2, 3]))       # 1
+print(first(["a", "b"]))      # a
 ```
 
-`T` stands for “some type” — pass `list[int]` and you get `int` back; pass `list[str]` and you get `str`.
+`T` stands for “some type” — pass `list[int]` and you get `int` back; pass `list[str]` and you get `str`. The program actually prints `1` and `a`; a type checker infers `T` as `int` and `str` respectively from the arguments (these are static types, not printed output).
 
 ### A few practical suggestions
 
-- Python 3.9+ lets you use lowercase `list[int]` and `dict[str, int]` directly; you no longer need to import `List` and `Dict` from `typing`.
+- Python 3.9+ lets you use lowercase `list[int]` and `dict[str, int]` directly; you no longer need to import `List` and `Dict` from `typing`. Union syntax such as `X | None` requires Python 3.10+ (on 3.9, use `from __future__ import annotations` or `Optional`).
 - `from __future__ import annotations` turns annotations into strings, avoiding circular-import problems.
 - Large projects can use `mypy --strict` or `pyright` as part of CI.
 

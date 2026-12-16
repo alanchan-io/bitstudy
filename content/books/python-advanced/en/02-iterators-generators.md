@@ -28,7 +28,7 @@ it = iter(nums)        # calls nums.__iter__(), getting the iterator
 print(next(it))        # 1
 print(next(it))        # 2
 print(next(it))        # 3
-print(next(it))        # StopIteration!
+print(next(it))        # raises StopIteration (this line prints nothing)
 ```
 
 A `for` loop is actually written like this:
@@ -43,7 +43,7 @@ while True:
     print(x)
 ```
 
-So any object, as long as it implements `__iter__` and `__next__`, can be walked through with `for`.
+So `for` only needs the object to have `__iter__` (which returns an iterator); the iterator itself needs `__next__` and `__iter__` (which returns itself). A list, for example, has no `__next__`, but it has `__iter__`, so it can still be walked with `for`.
 
 ### Write an iterator yourself
 
@@ -67,11 +67,11 @@ for n in Countdown(3):
 ```
 
 :::tip[💡 Tip]
-An **iterable** is something you can call `iter()` on (for example a list or a str); an **iterator** is something you can call both `iter()` and `next()` on. An iterator is "used up" after one pass.
+An **iterable** only needs `__iter__` to return an iterator; it does not have to define `__next__` (a list, for example). An **iterator** has both `__iter__` (returning itself) and `__next__`. An iterator is "used up" after one pass.
 :::
 
 :::warning[⚠️ Common mistake]
-Iterators are one-shot: after one pass they are empty. If you want to walk it again, call `iter()` again or create a new one.
+Iterators are one-shot: after one pass they are empty. Calling `iter(it)` again on an exhausted iterator just returns the same iterator and does not revive it; to walk it again, call `iter()` on the original iterable (for example `iter(nums)`) or create a new iterator.
 :::
 
 :::example[📝 Example 1: Simulating for with while]
@@ -172,7 +172,7 @@ g = count_up(3)
 print(next(g))    # 0
 print(next(g))    # 1
 print(next(g))    # 2
-print(next(g))    # StopIteration
+print(next(g))    # raises StopIteration (this line prints nothing)
 ```
 
 ### The benefits of generators: less memory, and they can be infinite
@@ -414,13 +414,13 @@ print(add(2, 3))
 :::
 
 :::example[📝 Example 2: A retry decorator]
-**Question**: Write a `@retry(n)`: when the function fails (raises an exception), retry up to `n` times.
+**Question**: Write a `@retry(n)`: when the function fails (raises an exception), retry at most `n` more times (that is, at most `n + 1` attempts in total: the first try plus up to `n` retries).
 
 **Steps**:
 
 1. `retry(n)` returns `decorator`.
-2. Inside `wrapper`, use a `for` loop to try calling `func`.
-3. If it succeeds, return; if all fail, let the last exception be raised.
+2. Inside `wrapper`, use a `for` loop to try at most `n + 1` times; on each failure, if retries remain, print a message and continue.
+3. If it succeeds, return; once the retries are used up, let the last exception be raised.
 
 **Answer**:
 
@@ -431,12 +431,13 @@ def retry(n):
     def decorator(func):
         @functools.wraps(func)
         def wrapper(*args, **kwargs):
-            for attempt in range(n):
+            for attempt in range(n + 1):          # first try + at most n retries
                 try:
                     return func(*args, **kwargs)
                 except Exception as e:
                     print(f"attempt {attempt + 1} failed: {e}")
-            return func(*args, **kwargs)
+                    if attempt == n:              # retries are used up
+                        raise
         return wrapper
     return decorator
 

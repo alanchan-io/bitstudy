@@ -173,9 +173,10 @@ b.append(4)
 print(a)          # [1, 2, 3, 4]  ← a 也被改了
 ```
 
-要真的复制一份：
+要真的复制一份（这里重新从 `a = [1, 2, 3]` 开始）：
 
 ```python
+a = [1, 2, 3]
 b = a.copy()      # 或 b = a[:] 或 b = list(a)
 b.append(4)
 print(a)          # [1, 2, 3]
@@ -191,7 +192,7 @@ print(grid)                # [[1, 0, 0], [1, 0, 0]]
 grid = [[0] * 3 for _ in range(2)]   # ✅ 每一行都是新的
 ```
 
-需要完全独立的深层复制时，可以用 `copy.deepcopy()`：
+要注意 `.copy()`、`[:]`、`list(a)` 都是**浅复制**：外层列表是新的，但里面的内层列表仍然共用。需要完全独立的深层复制时，可以用 `copy.deepcopy()`：
 
 ```python
 import copy
@@ -337,7 +338,7 @@ print(list(set(names)))    # 转回列表
 ```
 
 :::tip[💡 小技巧]
-想去重又需要保留原来顺序时，可以用 `dict.fromkeys(names)`（第 7-4 节会看到 dict）。
+想去重又需要保留原来顺序时，可以用 `list(dict.fromkeys(names))`（第 7-4 节会看到 dict）。
 :::
 
 :::warning[⚠️ 常见错误]
@@ -365,7 +366,7 @@ for n in names:
         dups.add(n)
     else:
         seen.add(n)
-print(dups)      # {'小明', '小美'}
+print(dups)      # {'小明', '小美'}（顺序可能不同）
 ```
 :::
 
@@ -523,8 +524,9 @@ print(counts)     # {'b': 1, 'a': 3, 'n': 2}
 
 1. 准备 `groups = {}`。
 2. 遍历 `(name, city)`。
-3. 用 `groups.setdefault(city, []).append(name)`。
-4. 打印结果。
+3. 如果 `city` 还不在 `groups` 里，就先放进一个空列表：`if city not in groups: groups[city] = []`。
+4. 把 `name` 加到 `groups[city]`：`groups[city].append(name)`。
+5. 打印结果。
 
 **解答**：
 
@@ -532,7 +534,9 @@ print(counts)     # {'b': 1, 'a': 3, 'n': 2}
 people = [("小明", "台北"), ("小美", "高雄"), ("小华", "台北")]
 groups = {}
 for name, city in people:
-    groups.setdefault(city, []).append(name)
+    if city not in groups:
+        groups[city] = []
+    groups[city].append(name)
 print(groups)
 # {'台北': ['小明', '小华'], '高雄': ['小美']}
 ```
@@ -570,7 +574,7 @@ print(groups)
 | --- | --- | --- | --- | --- | --- |
 | `list` | ✔ | ✔ | ✔ | 按索引存取 | 一串有顺序的数据 |
 | `tuple` | ✔ | ✘ | ✔ | 不可变 | 不会变的组合（坐标、返回值） |
-| `dict` | ✔（有插入顺序） | ✔ | 键不可重复 | 用键快速查值 | 有名字的字段、计数、查表 |
+| `dict` | ✔（有插入顺序） | ✔ | 键不可重复、值可重复 | 用键快速查值 | 有名字的字段、计数、查表 |
 | `set` | ✘ | ✔ | ✘ | 去重、集合运算 | 不重复的集合、快速检查 |
 
 ### 综合：学生成绩管理
@@ -632,7 +636,7 @@ print(totals)      # {'语文': 163, '数学': 90}
 :::
 
 :::try[🧪 试一试]
-把 `students` 按分数从高到低排序（提示：`sorted(students, key=lambda s: s["score"], reverse=True)`）。
+把 `students` 按分数从高到低排序（提示：`sorted(students, key=lambda s: s["score"], reverse=True)`；`lambda s: s["score"]` 是没有名字的小函数，等价于 `def score_of(s): return s["score"]`，用来告诉 `sorted` 要按哪个值排序）。
 :::
 
 :::challenge[🔥 挑战题]

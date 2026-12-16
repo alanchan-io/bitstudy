@@ -179,16 +179,22 @@ q = queue.Queue()
 def producer():
     for i in range(3):
         q.put(i)
+    q.put(None)          # 終了シグナル
 
 def consumer():
-    while not q.empty():
-        print("取得", q.get())
+    while True:
+        item = q.get()
+        if item is None:     # 終了シグナルを受け取ったら止まる
+            break
+        print("取得", item)
 
-threading.Thread(target=producer).start()
-threading.Thread(target=consumer).start()
+t1 = threading.Thread(target=producer)
+t2 = threading.Thread(target=consumer)
+t1.start(); t2.start()
+t1.join(); t2.join()
 ```
 
-`queue.Queue` 自体にロックがあるので、複数のスレッドが安全にデータを入れたり取り出したりできます。
+`queue.Queue` 自体にロックがあるので、複数のスレッドが安全にデータを入れたり取り出したりできます。`while not q.empty()` で続けるかどうかを判断してはいけません：consumer が producer より先に動くと `q.empty()` が `True` になり、consumer はすぐ終了してしまいます。安全な方法は、producer が最後に終了シグナル（たとえば `None`）を入れ、consumer はそれを受け取ったら `break` し、`join()` で 2 つのスレッドが終わるのを待つことです。
 
 :::tip[💡 小ワザ]
 マルチスレッドのプログラムを書くときは、スレッドに**変更可能なデータを共有させない**ようにしましょう。どうしても共有が必要なときは、Lock か Queue を使います。
@@ -414,13 +420,21 @@ with ThreadPoolExecutor(max_workers=4) as ex:
     results = list(ex.map(download, urls))
 ```
 
-マルチプロセスに変えるには、1 か所変えるだけです：
+マルチプロセスに変えるには、1 か所変えるだけです（Windows／macOS の spawn が正しく動くよう、`if __name__ == "__main__":` のガードが必要です）：
 
 ```python
 from concurrent.futures import ProcessPoolExecutor
-with ProcessPoolExecutor(max_workers=4) as ex:
-    results = list(ex.map(heavy_cpu_task, data))
+
+def heavy_cpu_task(x):
+    ...  # 結果を返すモジュールトップレベルの関数
+
+if __name__ == "__main__":
+    data = [...]
+    with ProcessPoolExecutor(max_workers=4) as ex:
+        results = list(ex.map(heavy_cpu_task, data))
 ```
+
+`ex.map` に渡す関数は**モジュールトップレベルにある pickle 可能な関数**でなければなりません（lambda や別の関数の中に定義した入れ子の関数は不可）。子プロセスは pickle を頼りにその関数を見つけるからです。
 
 ### submit と as_completed
 
@@ -536,11 +550,11 @@ with ThreadPoolExecutor(max_workers=2) as ex:
 :::
 
 :::try[🧪 やってみよう]
-上の例の `ThreadPoolExecutor` を `ProcessPoolExecutor` に変えて、結果が同じかどうか実行して確かめましょう。
+6-4 の例題 2 の `ThreadPoolExecutor` を `ProcessPoolExecutor` に変え、メインの処理を `if __name__ == "__main__":` の下に置いて、結果が同じかどうか実行して確かめましょう。
 :::
 
 :::challenge[🔥 チャレンジ]
-プログラムを書きましょう：`[1, 2, ..., 20]` のリストを用意し、`ProcessPoolExecutor` で各数の平方を並列に計算し、次に `ThreadPoolExecutor` で `time.sleep(0.1)` する 20 個のタスクを実行して、それぞれにかかる時間を測ります。
+プログラムを書きましょう：`[1, 2, ..., 20]` のリストを用意し、`ProcessPoolExecutor` で各数の平方を並列に計算し、次に `ThreadPoolExecutor` で `time.sleep(0.1)` する 20 個のタスクを実行して、それぞれにかかる時間を測ります。（`if __name__ == "__main__":` のガードを忘れずに。また、`ProcessPoolExecutor` に渡す関数はモジュールトップレベルに定義します。）
 :::
 
 :::key[🔑 用語カード]

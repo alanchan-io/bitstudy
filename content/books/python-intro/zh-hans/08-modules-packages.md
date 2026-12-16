@@ -72,7 +72,7 @@ print(mean([80, 90, 100]))             # 90
 :::
 
 :::warning[⚠️ 常见错误]
-模块名称和变量名称重名：`math = 3` 之后再 `import math`，`math` 就变成了数字 3，接着 `math.sqrt` 就会出现 `AttributeError`。请不要把模块名当作普通变量使用。
+模块名称和变量名称重名：先 `import math` 后，如果又把 `math = 3` 当作普通变量使用，模块名称就被数字 3 覆盖了，这时调用 `math.sqrt(16)` 会出现 `AttributeError: 'int' object has no attribute 'sqrt'`。请不要把模块名当作普通变量使用，也不要把函数的参数命名成 `math` 之类的模块名。
 :::
 
 :::example[📝 例题 1：用 math 算直角三角形斜边]
@@ -189,12 +189,12 @@ print(shout("hello"))      # HELLO!
 
 ### 模块去哪里找？
 
-当你写 `import utils`，Python 会依次到几个地方查找：
+当你写 `import utils`，Python 会依次检查 `sys.path` 列出的路径：
 
-1. 正在运行的文件所在的文件夹。
-2. 标准库的位置。
-3. `site-packages`（用 `pip` 安装的包）。
-4. `sys.path` 里列出的其他文件夹。
+1. 可执行文件（你运行的程序）所在的文件夹。
+2. `PYTHONPATH` 环境变量指定的文件夹（如果有设置）。
+3. 标准库的位置。
+4. `site-packages`（用 `pip` 安装的包）。
 
 ```python
 import sys
@@ -369,13 +369,15 @@ python -m pip freeze > requirements.txt
 
 ```text
 python -m venv .venv
-.venv\Scripts\activate          （Windows；macOS 用 source .venv/bin/activate）
+.venv\Scripts\activate
 python -m pip install -r requirements.txt
 ```
+
+上面是 Windows 的启用指令；macOS／Linux 请把第二行改成 `source .venv/bin/activate`。
 :::
 
 :::try[🧪 试一试]
-建立一个文件夹，执行 `python -m venv .venv` 并启用，接着 `pip install requests`，再 `pip freeze` 查看 `requirements.txt` 会是什么样子。
+建立一个文件夹，执行 `python -m venv .venv` 并启用，接着 `python -m pip install requests`，再执行 `python -m pip freeze > requirements.txt`，然后打开 `requirements.txt` 查看内容。
 :::
 
 :::quiz[🧠 小测 8-3]
@@ -501,7 +503,7 @@ print(median(scores))   # 84.0
 :::
 
 :::try[🧪 试一试]
-在文件夹里运行 `python -m http.server 8000`，打开浏览器访问 `http://localhost:8000`，观察会发生什么（它会把当前文件夹变成一个小网站）。
+在文件夹里运行 `python -m http.server 8000`（可选，需要终端机；按 Ctrl+C 结束），打开浏览器访问 `http://localhost:8000`，观察会发生什么（它会把当前文件夹变成一个小网站）。
 :::
 
 :::challenge[🔥 挑战题]

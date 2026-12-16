@@ -48,7 +48,7 @@ Name attributes the same as the `__init__` parameters where possible, e.g. `self
 :::
 
 :::warning[⚠️ Common mistake]
-Forgetting `self`: `def summary():` fails (`TypeError: summary() takes 0 positional arguments but 1 was given`). A method's first parameter is always `self`.
+Forgetting `self`: `def summary():` fails (`TypeError: summary() takes 0 positional arguments but 1 was given`; in Python 3.10+ the message includes the class name, e.g. `Book.summary() takes 0 positional arguments but 1 was given`). A method's first parameter is usually `self` (`@classmethod` receives the class as `cls`, and `@staticmethod` receives no automatically passed parameter).
 :::
 
 :::example[📝 Example 1: Create a point]
@@ -161,7 +161,7 @@ print(Point(1, 2))                 # Point(1, 2)
 print(Point(1, 2) == Point(1, 2))  # True
 ```
 
-- `__repr__`: the string representation for developers; `print` uses it.
+- `__repr__`: the string representation for developers, used by `repr()`, the interactive prompt and debugging; `print()` prefers `__str__` and only falls back to `__repr__` when `__str__` is not defined (which is why `print(Point(1, 2))` in the example above prints `Point(1, 2)`).
 - `__eq__`: defines the behaviour of `==`.
 
 ### Encapsulation and `@property`
@@ -282,7 +282,7 @@ Add `__repr__` to `Book` so that `print(book)` outputs something like `Book('Pyt
 
 ## 1-3 More special methods and operator overloading
 
-The previous section looked at `__repr__` and `__eq__`. In fact, every operator and every built-in function in Python corresponds to a special method:
+The previous section looked at `__repr__` and `__eq__`. Many operators and built-in functions in Python correspond to special methods (dunder methods); the common ones are:
 
 | What you write | What Python calls |
 | --- | --- |
@@ -707,10 +707,10 @@ Write a `Vector` class that supports vector addition (`__add__`), length (`__len
 :::
 
 :::exam[🏆 Chapter 1 test]
-**1. What is the correct way to create an object? (`Book` needs one `title` argument)**
-- [x] `b = Book("Python from Scratch")`
-- [ ] `b = Book.new("Python from Scratch")`
-- [ ] `b = new Book("Python from Scratch")`
+**1. What is the correct way to create an object? (`Book`'s constructor takes two arguments, `title` and `pages`)**
+- [x] `b = Book("Python from Scratch", 320)`
+- [ ] `b = Book.new("Python from Scratch", 320)`
+- [ ] `b = new Book("Python from Scratch", 320)`
 
 **2. What does `self.title = title` do?**
 - [x] Sets this object's title attribute
@@ -727,8 +727,8 @@ Write a `Vector` class that supports vector addition (`__add__`), length (`__len
 - [ ] Creating a new object
 - [ ] Deleting an object
 
-**5. What uses the thing `__repr__` returns?**
-- [x] `print()` and showing the object while debugging
+**5. What mainly uses the thing `__repr__` returns?**
+- [x] `repr()`, the interactive prompt and debugging (`print()` prefers `__str__`)
 - [ ] A calculator
 - [ ] Only `==`
 

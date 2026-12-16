@@ -59,8 +59,10 @@ print(not (age == 20))          # False
 Writing a comparison as `if x = 5:` gives `SyntaxError`. Use `==` to compare.
 :::
 
+The examples below use `if / else` syntax, which is explained in full in section 4-2. For now, just look at the examples to get a feel for conditional logic.
+
 :::example[📝 Example 1: Odd or even?]
-**Question**: Read an integer and decide whether it is odd or even.
+**Question**: Given `n = 7`, decide whether it is odd or even.
 
 **Steps**:
 
@@ -216,7 +218,7 @@ Extend the example with one more band: 80–89 prints “B”.
 :::
 
 :::quiz[🧠 Quiz 4-2]
-**1. Which line has a syntax error?**
+**1. Which line is missing a colon and causes a syntax error?**
 - [ ] `if x > 0:`
 - [x] `if x > 0`
 - [ ] `else:`
@@ -307,6 +309,8 @@ if age != 0 and 100 / age > 10:
 
 ### any / all
 
+First, two quick notes on notation: `scores = [80, 55, 90]` uses square brackets to group a series of values — this is called a list (covered in Chapter 7); `for s in scores` is the syntax for “going through each item in the list” (you will learn `for` in Chapter 5). For now, just understand what `any` (at least one is true) and `all` (all are true) mean.
+
 ```python
 scores = [80, 55, 90]
 print(any(s < 60 for s in scores))   # True  ← at least one has failed
@@ -340,19 +344,19 @@ print(label)      # odd
 :::
 
 :::example[📝 Example 2: Check a username]
-**Question**: A username must be “3 to 12 characters long” and “lowercase letters only”. Given `username = "amy"`, decide whether it is valid.
+**Question**: A username must be “3 to 12 characters long” and “lowercase English letters only”. Given `username = "amy"`, decide whether it is valid.
 
 **Steps**:
 
 1. Length condition: `3 <= len(username) <= 12`.
-2. All-lowercase condition: `username.islower()`.
-3. Combine the two conditions with `and`.
+2. Character conditions: `username.isascii()` checks that every character is ASCII (such as English letters), `username.isalpha()` checks that every character is a letter (no digits), and `username.islower()` checks that they are all lowercase. Using `islower()` alone would let `"amy123"` pass, so all three are needed.
+3. Combine all the conditions with `and`.
 
 **Answer**:
 
 ```python
 username = "amy"
-if 3 <= len(username) <= 12 and username.islower():
+if 3 <= len(username) <= 12 and username.isascii() and username.isalpha() and username.islower():
     print("valid")
 else:
     print("invalid")
@@ -400,9 +404,9 @@ match command:
 ```
 
 - `case "help" | "?"` means either one matches (`|` is “or”).
-- `case _` is the final “default” branch and must always come last.
+- `case _` is the final “default” branch; by convention it goes last. If you put it earlier, no later `case` will ever match.
 
-You can also match structures (with no `in` needed):
+You can also match data with a fixed structure. For example, `point = (0, 3)` uses parentheses to group two values into an ordered pair (a tuple, taught in Chapter 7); `case (0, y):` checks that the first value is 0 and binds the second value to the variable `y` (the example below prints “On the y-axis, y = 3”). This part is optional advanced reading — just get the idea for now.
 
 ```python
 point = (0, 3)
@@ -490,7 +494,7 @@ Write a simple calculator: read two numbers and an operator (`+`, `-`, `*`, `/`)
 :::
 
 :::key[🔑 Glossary]
-**Boolean**: `True` or `False`. **Condition expression**: for example `age >= 18`. **Indentation**: Python uses indentation to show which lines of code belong to the same block. **Truthy / falsy**: a value that is treated as True/False inside an `if`. **`in`**: checks membership. **Ternary expression**: `A if condition else B`. **`match / case`**: matching against multiple options.
+**Boolean**: `True` or `False`. **Condition expression**: for example `age >= 18`. **Indentation**: Python uses indentation to show which lines of code belong to the same block. **Truthy / falsy**: a value that is treated as True/False inside an `if`. **`in`**: membership test — checks whether a value is inside a string, list, or other data. **Ternary expression**: `A if condition else B`. **`match / case`**: matching against multiple options.
 :::
 
 :::quiz[🧠 Quiz 4-4]

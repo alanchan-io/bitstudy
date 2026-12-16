@@ -48,7 +48,7 @@ def find_user(user_id: int) -> str | None:
     return None
 ```
 
-`str | None` 表示「字符串或 None」。旧写法是 `Optional[str]`（要 `from typing import Optional`）。
+`str | None` 表示「字符串或 None」。这种写法需要 Python 3.10+；旧写法是 `Optional[str]`（要 `from typing import Optional`），在 Python 3.9 也可用 `from __future__ import annotations` 让注解延迟求值。
 
 ### 函数也可以当类型：Callable
 
@@ -82,7 +82,7 @@ add("3", 4)      # mypy 会说：Argument 1 has incompatible type "str"
 :::
 
 :::warning[⚠️ 常见错误]
-类型注解**不会**在运行时报错：`add("3", 4)` 照样会运行（还可能返回 `"34"`）。要真正检查请用 mypy／pyright，或在函数里自己验证。
+类型注解**不会**在运行时强制检查：`add("3", 4)` 照样能执行，但会在 `a + b` 那一行抛出 `TypeError`（字符串和整数不能相加）。类型注解只是给检查工具的提示，要真正检查请用 mypy／pyright，或在函数里自己验证。
 :::
 
 :::example[📝 例题 1：加上类型注解]
@@ -205,11 +205,12 @@ class Score:
     name: str
     value: int
 
-print(sorted([Score("小明", 80), Score("小美", 95)]))
-# [Score(name='小明', value=80), Score(name='小美', value=95)]
+print(sorted([Score("小美", 80), Score("小明", 95)]))
+# 先比 name（声明在前）：'小明' < '小美'
+# [Score(name='小明', value=95), Score(name='小美', value=80)]
 ```
 
-### __post_init__：初始化后再做点事
+### `__post_init__`：初始化后再做点事
 
 ```python
 @dataclass
@@ -491,15 +492,15 @@ T = TypeVar("T")
 def first(items: list[T]) -> T:
     return items[0]
 
-print(first([1, 2, 3]))       # int
-print(first(["a", "b"]))      # str
+print(first([1, 2, 3]))       # 1
+print(first(["a", "b"]))      # a
 ```
 
-`T` 代表「某种类型」——调用时传 `list[int]` 就返回 `int`，传 `list[str]` 就返回 `str`。
+`T` 代表「某种类型」——调用时传 `list[int]` 就返回 `int`，传 `list[str]` 就返回 `str`。程序实际打印的是 `1` 和 `a`；类型检查器则会由传入的参数推得 `T` 分别是 `int` 和 `str`（静态类型，不会打印出来）。
 
 ### 一些实践建议
 
-- Python 3.9+ 可以直接用小写 `list[int]`、`dict[str, int]`，不必再从 `typing` 导入 `List`、`Dict`。
+- Python 3.9+ 可以直接用小写 `list[int]`、`dict[str, int]`，不必再从 `typing` 导入 `List`、`Dict`。`X | None` 这种联合写法则需要 Python 3.10+（3.9 可搭配 `from __future__ import annotations` 或改用 `Optional`）。
 - `from __future__ import annotations` 可以让注解变成字符串，避免循环导入的问题。
 - 大型项目可以用 `mypy --strict` 或 `pyright` 作为 CI 的一部分。
 

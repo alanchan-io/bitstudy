@@ -194,7 +194,7 @@ async def main():
 
 ### 常見陷阱
 
-1. **阻塞呼叫**：在事件迴圈裡做 CPU 密集的事（例如大迴圈計算），整條迴圈都會卡住。CPU 密集的工作應該丟給 `asyncio.to_thread()` 或 `multiprocessing`。
+1. **阻塞呼叫**：在事件迴圈裡直接做 CPU 密集的事（例如大迴圈計算），整條迴圈都會卡住；丟給 `asyncio.to_thread()` 也幫不上忙，因為執行緒仍受 GIL 限制。CPU 密集的工作應該交給 `multiprocessing` 或 `ProcessPoolExecutor`。
 2. **忘記 await**：見上節。
 3. **太多 Task 同時跑**：用 `asyncio.Semaphore` 限制同時數量。
 
@@ -477,7 +477,7 @@ asyncio.run(main())
 | **I/O 密集**（一直在等） | 網路請求、讀檔、查資料庫 | `asyncio` |
 | **CPU 密集**（一直在算） | 影像處理、大量數學運算 | `multiprocessing`、`concurrent.futures.ProcessPoolExecutor` |
 
-在事件迴圈裡放 CPU 密集的工作，會讓所有協程一起卡住。這時可以用 `asyncio.to_thread()` 丟到執行緒（適合「不支援 async 的阻塞函式」）：
+在事件迴圈裡放 CPU 密集的工作，會讓所有協程一起卡住；這時要改用 `ProcessPoolExecutor` 或 `multiprocessing` 把工作放到別的行程（執行緒受 GIL 限制，`asyncio.to_thread()` 幫不上忙）。相對地，若只是「不支援 async 的阻塞 I/O 函式」（例如下面這個 `time.sleep`），可以用 `asyncio.to_thread()` 丟到執行緒，等待期間事件迴圈仍可執行其他協程：
 
 ```python
 import asyncio, time
@@ -658,7 +658,7 @@ asyncio.run(main())
 - [ ] `time.sleep`
 
 **5. 在協程裡做 CPU 密集運算，正確做法是？**
-- [x] 丟到 `asyncio.to_thread()` 或 `multiprocessing`
+- [x] 交給 `ProcessPoolExecutor` 或 `multiprocessing`
 - [ ] 直接用 `while` 迴圈跑
 - [ ] 用 `time.sleep(0)` 加速
 

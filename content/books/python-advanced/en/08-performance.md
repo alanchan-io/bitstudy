@@ -177,7 +177,7 @@ When you do a lot of “has this appeared before?” checks, use a `set`.
 ### Join strings with join, don't `+=` in a loop
 
 ```python
-# ❌ slow: every += creates a new string
+# ❌ slow: repeated copying makes the total cost O(n²)
 result = ""
 for s in words:
     result += s
@@ -216,9 +216,11 @@ Local variable lookups are faster than global ones. In a hot loop, you can store
 
 ```python
 def work(data):
+    result_list = []                   # a local variable
     append = result_list.append        # grab the method first
     for x in data:
         append(x * 2)
+    return result_list
 ```
 
 ### Use enumerate/zip instead of index access
@@ -328,7 +330,7 @@ def fib(n):
 print(fib(50))    # almost instant
 ```
 
-Without a cache, `fib(50)` has to be computed hundreds of millions of times; with a cache it computes only 50 times.
+Without a cache, `fib(50)` makes about 40.7 billion recursive calls (2 × F(51) − 1 ≈ 4.07 × 10¹⁰); with a cache, each n is computed once, for 51 distinct inputs in total (0–50).
 
 Since Python 3.9 there is `@functools.cache` (the same as `lru_cache(maxsize=None)`).
 
@@ -359,7 +361,7 @@ squares = (x * x for x in range(10_000_000))
 print(sum(squares))
 ```
 
-### Save memory with __slots__
+### Save memory with `__slots__`
 
 ```python
 class Point:
@@ -501,13 +503,15 @@ Making the code hard to understand for a tiny speed gain is usually not worth it
 
 **Steps**:
 
-1. Write `class A: pass` and `class B: __slots__ = ("x",)`.
-2. Create instances.
-3. Print `hasattr(a, "__dict__")` and `hasattr(b, "__dict__")`.
+1. Write `class A` (an ordinary class) and `class B` (`__slots__ = ("x",)`), both setting `self.x = x` in `__init__`.
+2. Create instances `a = A(1)` and `b = B(1)`.
+3. Print `hasattr(a, "__dict__")` and `hasattr(b, "__dict__")`, then use `sys.getsizeof` to compare the sizes of `a`, `b` and `a.__dict__`.
 
 **Answer**:
 
 ```python
+import sys
+
 class A:
     def __init__(self, x):
         self.x = x
@@ -518,9 +522,13 @@ class B:
         self.x = x
 
 a, b = A(1), B(1)
-print(hasattr(a, "__dict__"))   # True
-print(hasattr(b, "__dict__"))   # False
+print(hasattr(a, "__dict__"))              # True
+print(hasattr(b, "__dict__"))              # False
+print(sys.getsizeof(a), sys.getsizeof(b))  # 3.12: 48, 40
+print(sys.getsizeof(a.__dict__))           # 296 (a also has a separate dict)
 ```
+
+An instance without `__slots__` has a separate `__dict__` dictionary in addition to the object itself (about 296 bytes in the example above); `__slots__` stores attributes directly in the object with no dictionary, so creating many small objects saves a considerable amount of memory.
 :::
 
 :::example[📝 Example 2: Find the bottleneck, then fix it]

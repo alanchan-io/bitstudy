@@ -28,7 +28,7 @@ it = iter(nums)        # 呼叫 nums.__iter__()，拿到迭代器
 print(next(it))        # 1
 print(next(it))        # 2
 print(next(it))        # 3
-print(next(it))        # StopIteration！
+print(next(it))        # 拋出 StopIteration（這一行不會印出東西）
 ```
 
 `for` 迴圈事實上就是這樣寫的：
@@ -43,7 +43,7 @@ while True:
     print(x)
 ```
 
-所以任何物件，只要實作了 `__iter__` 與 `__next__`，就可以被 `for` 走訪。
+所以 `for` 只需要物件有 `__iter__`（回傳一個迭代器）；迭代器本身則要有 `__next__` 與 `__iter__`（回傳自己）。例如 list 沒有 `__next__`，但有 `__iter__`，所以照樣可以 `for` 走訪。
 
 ### 自己寫一個迭代器
 
@@ -67,11 +67,11 @@ for n in Countdown(3):
 ```
 
 :::tip[💡 小技巧]
-**可迭代物件（iterable）** 是能 `iter()` 的物件（例如 list、str）；**迭代器（iterator）** 是既能 `iter()` 又能 `next()` 的物件。迭代器走完一次就「用完」了。
+**可迭代物件（iterable）** 只需要 `__iter__` 回傳一個迭代器，不一定要有 `__next__`（例如 list）；**迭代器（iterator）** 則同時有 `__iter__`（回傳自己）與 `__next__`。迭代器走完一次就「用完」了。
 :::
 
 :::warning[⚠️ 常見錯誤]
-迭代器是「一次性的」：走過一遍之後就空了。如果想再走一次，要重新 `iter()` 或重新建立。
+迭代器是「一次性的」：走過一遍之後就空了。對已經耗盡的迭代器再呼叫 `iter(it)` 只會拿回同一個迭代器，不會復原；想再走一次，要對原本的可迭代物件重新呼叫 `iter()`（例如 `iter(nums)`），或重新建立一個新的迭代器。
 :::
 
 :::example[📝 例題 1：用 while 模擬 for]
@@ -128,7 +128,7 @@ print(list(Evens(10)))    # [0, 2, 4, 6, 8]
 
 :::try[🧪 試試看]
 用 `iter()` 與 `next()` 走訪字串 `"abc"`，把每個字元印出來；
-再試著`next(it)` 超過次數，查看 `StopIteration` 什麼時候出現。
+再試著呼叫 `next(it)` 超過次數，查看 `StopIteration` 什麼時候出現。
 :::
 
 :::quiz[🧠 小測 2-1]
@@ -173,7 +173,7 @@ g = count_up(3)
 print(next(g))    # 0
 print(next(g))    # 1
 print(next(g))    # 2
-print(next(g))    # StopIteration
+print(next(g))    # 拋出 StopIteration（這一行不會印出東西）
 ```
 
 ### 生成器的優點：省記憶體、可以無限
@@ -415,13 +415,13 @@ print(add(2, 3))
 :::
 
 :::example[📝 例題 2：重試裝飾器]
-**題目**：寫一個 `@retry(n)`：函式失敗（拋出例外）時最多重試 `n` 次。
+**題目**：寫一個 `@retry(n)`：函式失敗（拋出例外）時，最多再重試 `n` 次（也就是總共最多嘗試 `n + 1` 次：首次 + `n` 次重試）。
 
 **步驟**：
 
 1. `retry(n)` 回傳 `decorator`。
-2. `wrapper` 裡用 `for` 迴圈嘗試呼叫 `func`。
-3. 成功就回傳；全部失敗就讓最後的例外拋出。
+2. `wrapper` 裡用 `for` 迴圈最多嘗試 `n + 1` 次；每次失敗時，若還有重試機會就印出訊息並繼續。
+3. 成功就回傳；已經用完重試次數時，讓最後的例外拋出。
 
 **解答**：
 
@@ -432,12 +432,13 @@ def retry(n):
     def decorator(func):
         @functools.wraps(func)
         def wrapper(*args, **kwargs):
-            for attempt in range(n):
+            for attempt in range(n + 1):          # 首次 + 最多 n 次重試
                 try:
                     return func(*args, **kwargs)
                 except Exception as e:
                     print(f"第 {attempt + 1} 次失敗：{e}")
-            return func(*args, **kwargs)
+                    if attempt == n:              # 已經用完重試次數
+                        raise
         return wrapper
     return decorator
 

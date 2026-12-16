@@ -49,6 +49,8 @@ taskbox/
 
 「ロジック」と「インターフェース」を分けます：`core.py` はデータだけを扱い、`cli.py` はコマンドライン引数の解析だけを担当します。こうすると `core.py` はテストしやすくなります。
 
+`pyproject.toml` の内容は 10-4 で詳しく説明します。10-2 と 10-3 の時点で `python -m taskbox.cli` や `pytest` を実行したい場合は、10-4 の `pyproject.toml` を先に作り、`python -m pip install -e .` を 1 回実行しておくと、Python が `src/taskbox/` のパッケージを見つけられます。インストールしたくない場合は、実行のたびに `PYTHONPATH=src` を設定する（Windows PowerShell では `$env:PYTHONPATH="src"`）か、`pyproject.toml` の `[tool.pytest.ini_options]` に `pythonpath = ["src"]` を追加します。
+
 ### argparse：コマンドライン引数を解析する
 
 ```python
@@ -74,7 +76,7 @@ print(args)
 - `--priority`：省略可能な引数。`choices` で選べる値を限定し、`default` で既定値を与えます。
 - `type=int`：自動で整数に変換します。
 - `sub.add_parser(...)`：`git add` や `git commit` のようなサブコマンドを作ります。
-- `python -m taskbox.cli add "牛乳を買う"` を実行すると、`Namespace(command='add', title='牛乳を買う', priority='mid')` が得られます。
+- 上のプログラムを `demo.py` として保存し、`python demo.py add "牛乳を買う"` を実行すると `Namespace(command='add', title='牛乳を買う', priority='mid')` が出力されます。正式な `cli.py` は `build_parser()` で同じ parser を作りますが、`Namespace` は出力せず、`args.command` に応じて対応する処理を実行します。
 
 :::tip[💡 小ワザ]
 `argparse` は `--help` を自動で生成します。`prog="taskbox"`、`help="..."`、`description="..."` を明確に書けば、ユーザーは推測しなくて済みます。
@@ -168,19 +170,24 @@ from pathlib import Path
 DEFAULT_PATH = Path.home() / ".taskbox.json"
 
 
-def load_tasks(path: Path = DEFAULT_PATH) -> list[dict]:
+def load_tasks(path: Path | None = None) -> list[dict]:
+    if path is None:
+        path = DEFAULT_PATH
     if not path.exists():
         return []
     with path.open(encoding="utf-8") as f:
         return json.load(f)
 
 
-def save_tasks(tasks: list[dict], path: Path = DEFAULT_PATH) -> None:
+def save_tasks(tasks: list[dict], path: Path | None = None) -> None:
+    if path is None:
+        path = DEFAULT_PATH
     path.write_text(json.dumps(tasks, ensure_ascii=False, indent=2), encoding="utf-8")
 ```
 
 - ファイルが存在しないときは空のリストを返すので、呼び出し側が先に確認する必要はありません。
 - `Path.home()` はユーザーのホームディレクトリです。ここにデータを置けば、プロジェクトのファイルと混ざりません。
+- 既定のパスは `path=None` と書き、関数の中で `DEFAULT_PATH` を読むようにしています。`DEFAULT_PATH` をそのまま既定引数の値にはしません：既定引数は**関数の定義時**に束縛されるため、あとから `monkeypatch.setattr(storage, "DEFAULT_PATH", ...)` でモジュール変数を書き換えても反映されません。`None` にしておけば、更新後の `DEFAULT_PATH` を読めます。
 
 ### core.py：中核ロジック
 
@@ -319,7 +326,7 @@ elif args.command == "delete":
 :::
 
 :::try[🧪 やってみよう]
-`core.py`、`storage.py`、`cli.py` を `src/taskbox/` に入れ、空の `__init__.py` を加えて、自分のコンピューターで `python -m taskbox.cli add "最初のタスク"` を実行してみましょう。
+`core.py`、`storage.py`、`cli.py` を `src/taskbox/` に入れ、空の `__init__.py` を加え、まず 10-1 の説明に従って `python -m pip install -e .` を実行し（またはコマンドの前に `PYTHONPATH=src` を付けて）、`python -m taskbox.cli add "最初のタスク"` を実行してみましょう。
 :::
 
 :::quiz[🧠 小テスト 10-2]
@@ -407,10 +414,11 @@ def test_load_missing_file(tmp_path):
 
 ```text
 python -m pip install pytest
+python -m pip install -e .      # まだインストールしていない場合（pytest が src/taskbox を見つけられるように）
 pytest -q
 ```
 
-→ `8 passed in 0.05s`
+→ `7 passed in 0.05s`
 
 :::tip[💡 小ワザ]
 `tmp_path` でファイルに関わるコードをテストすると、テストごとにきれいなフォルダが用意され、互いに影響し合うことも、本当の `~/.taskbox.json` に触れることもありません。
@@ -421,7 +429,7 @@ pytest -q
 :::
 
 :::example[📝 例題 1：delete_task のテストを書く]
-**問題**：8-2 の `delete_task` に対して、存在するタスクを削除するテストと、存在しないタスクを削除するテストの 2 つを書きましょう。
+**問題**：10-2 の `delete_task` に対して、存在するタスクを削除するテストと、存在しないタスクを削除するテストの 2 つを書きましょう。
 
 **手順**：
 
@@ -467,7 +475,7 @@ def test_cli_add(tmp_path, monkeypatch):
 :::
 
 :::try[🧪 やってみよう]
-以上のテストを `tests/` フォルダに入れ、プロジェクトのルートディレクトリで `pytest -q` を実行して、すべて合格する画面を見てみましょう。
+以上のテストを `tests/` フォルダに入れ、プロジェクトのルートディレクトリで `pytest -q` を実行して（前に `python -m pip install -e .` を実行するか、`PYTHONPATH=src` を設定）、すべて合格する画面を見てみましょう。
 :::
 
 :::quiz[🧠 小テスト 10-3]
@@ -514,6 +522,7 @@ where = ["src"]
 - `[project]`：パッケージ名、バージョン、説明。
 - `[project.scripts]`：コマンド `taskbox` を作り、実行時に `taskbox.cli:main` を呼び出します。
 - `[tool.setuptools.packages.find]`：setuptools にパッケージが `src/` の下にあることを伝えます。
+- `readme = "README.md"`：パッケージ化のときにプロジェクトルートの `README.md` を読み込みます。10-4 の冒頭でこのファイルを先に作成してください（1 行の `# TaskBox` だけでも構いません）。ないとインストールやビルドに失敗します。
 
 ### インストールと実行
 

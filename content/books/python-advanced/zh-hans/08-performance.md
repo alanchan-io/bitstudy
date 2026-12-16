@@ -177,7 +177,7 @@ s = set(data)
 ### 用 join 接字符串，不要在循环里 `+=`
 
 ```python
-# ❌ 慢：每次 += 都建立一个新字符串
+# ❌ 慢：反复拷贝字符串，总成本是 O(n²)
 result = ""
 for s in words:
     result += s
@@ -216,9 +216,11 @@ for n in numbers:
 
 ```python
 def work(data):
+    result_list = []                   # 局部变量
     append = result_list.append        # 先取好方法
     for x in data:
         append(x * 2)
+    return result_list
 ```
 
 ### 用 enumerate／zip 取代索引访问
@@ -328,7 +330,7 @@ def fib(n):
 print(fib(50))    # 几乎瞬间
 ```
 
-没有缓存时，`fib(50)` 要算好几亿次；有缓存只算 50 次。
+没有缓存时，`fib(50)` 要递归调用约 407 亿次（2 × F(51) − 1 ≈ 4.07 × 10¹⁰）；有缓存时每个 n 只算一次，共 51 个不同的输入（0–50）。
 
 Python 3.9 以后有 `@functools.cache`（等于 `lru_cache(maxsize=None)`）。
 
@@ -359,7 +361,7 @@ squares = (x * x for x in range(10_000_000))
 print(sum(squares))
 ```
 
-### 用 __slots__ 省内存
+### 用 `__slots__` 省内存
 
 ```python
 class Point:
@@ -501,13 +503,15 @@ print(len(nums))     # 1000000
 
 **步骤**：
 
-1. 写 `class A: pass` 与 `class B: __slots__ = ("x",)`。
-2. 创建实例。
-3. 打印 `hasattr(a, "__dict__")` 与 `hasattr(b, "__dict__")`。
+1. 写 `class A`（普通类）与 `class B`（`__slots__ = ("x",)`），两者都在 `__init__` 里设置 `self.x = x`。
+2. 创建实例 `a = A(1)`、`b = B(1)`。
+3. 打印 `hasattr(a, "__dict__")`、`hasattr(b, "__dict__")`，再用 `sys.getsizeof` 比较 `a`、`b` 与 `a.__dict__` 的大小。
 
 **解答**：
 
 ```python
+import sys
+
 class A:
     def __init__(self, x):
         self.x = x
@@ -518,9 +522,13 @@ class B:
         self.x = x
 
 a, b = A(1), B(1)
-print(hasattr(a, "__dict__"))   # True
-print(hasattr(b, "__dict__"))   # False
+print(hasattr(a, "__dict__"))              # True
+print(hasattr(b, "__dict__"))              # False
+print(sys.getsizeof(a), sys.getsizeof(b))  # 3.12：48、40
+print(sys.getsizeof(a.__dict__))           # 296（a 另外还有一个字典）
 ```
+
+没有 `__slots__` 的实例除了对象本身，还多了一个 `__dict__` 字典（上例约 296 字节）；`__slots__` 把属性直接存在对象里，不需要字典，所以大量创建小对象时能省下可观的内存。
 :::
 
 :::example[📝 例题 2：找出瓶颈再修]

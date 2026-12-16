@@ -48,7 +48,7 @@ def find_user(user_id: int) -> str | None:
     return None
 ```
 
-`str | None` は「文字列または None」を表します。古い書き方は `Optional[str]` です（`from typing import Optional` が必要）。
+`str | None` は「文字列または None」を表します。この書き方には Python 3.10+ が必要です。古い書き方は `Optional[str]` で（`from typing import Optional` が必要）、Python 3.9 では `from __future__ import annotations` を使って注釈の評価を遅延させることもできます。
 
 ### 関数も型にできる：Callable
 
@@ -82,7 +82,7 @@ add("3", 4)      # mypy はこう言う：Argument 1 has incompatible type "str"
 :::
 
 :::warning[⚠️ よくある間違い]
-型ヒントは実行時に**エラーになりません**：`add("3", 4)` はそのまま動きます（`"34"` が返ることもあります）。本当にチェックしたいなら mypy／pyright を使うか、関数の中で自分で検証しましょう。
+型ヒントは実行時に**チェックされません**：`add("3", 4)` はそのまま実行できますが、`a + b` の行で `TypeError` が発生します（文字列と整数は足せません）。型ヒントはチェッカーへの手がかりにすぎないので、本当にチェックしたいなら mypy／pyright を使うか、関数の中で自分で検証しましょう。
 :::
 
 :::example[📝 例題 1：型ヒントを付ける]
@@ -205,11 +205,12 @@ class Score:
     name: str
     value: int
 
-print(sorted([Score("太郎", 80), Score("花子", 95)]))
-# [Score(name='太郎', value=80), Score(name='花子', value=95)]
+print(sorted([Score("太郎", 95), Score("花子", 80)]))
+# name を先に比較する（先に宣言されている）：'太郎' < '花子'
+# [Score(name='太郎', value=95), Score(name='花子', value=80)]
 ```
 
-### __post_init__：初期化のあとで少し処理をする
+### `__post_init__`：初期化のあとで少し処理をする
 
 ```python
 @dataclass
@@ -491,15 +492,15 @@ T = TypeVar("T")
 def first(items: list[T]) -> T:
     return items[0]
 
-print(first([1, 2, 3]))       # int
-print(first(["a", "b"]))      # str
+print(first([1, 2, 3]))       # 1
+print(first(["a", "b"]))      # a
 ```
 
-`T` は「ある型」を表します——呼び出し時に `list[int]` を渡せば `int` を返し、`list[str]` を渡せば `str` を返します。
+`T` は「ある型」を表します——呼び出し時に `list[int]` を渡せば `int` を返し、`list[str]` を渡せば `str` を返します。実際に出力されるのは `1` と `a` です。型チェッカーは渡された引数から `T` がそれぞれ `int` と `str` だと推論します（静的な型であり、出力される文字列ではありません）。
 
 ### いくつかの実践的なアドバイス
 
-- Python 3.9+ では小文字の `list[int]`、`dict[str, int]` をそのまま使えるので、`typing` から `List`、`Dict` をインポートする必要はありません。
+- Python 3.9+ では小文字の `list[int]`、`dict[str, int]` をそのまま使えるので、`typing` から `List`、`Dict` をインポートする必要はありません。`X | None` のような共用体型の書き方には Python 3.10+ が必要です（3.9 では `from __future__ import annotations` を使うか `Optional` を使います）。
 - `from __future__ import annotations` を使うと注釈が文字列になり、循環インポートの問題を避けられます。
 - 大きなプロジェクトでは `mypy --strict` や `pyright` を CI の一部として使えます。
 

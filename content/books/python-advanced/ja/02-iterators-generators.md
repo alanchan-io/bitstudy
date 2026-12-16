@@ -28,7 +28,7 @@ it = iter(nums)        # nums.__iter__() を呼び、イテレータを取得
 print(next(it))        # 1
 print(next(it))        # 2
 print(next(it))        # 3
-print(next(it))        # StopIteration!
+print(next(it))        # StopIteration を送出（この行は何も出力しない）
 ```
 
 `for` ループは実はこのように書けます：
@@ -43,7 +43,7 @@ while True:
     print(x)
 ```
 
-つまり、`__iter__` と `__next__` を実装していれば、どんなオブジェクトでも `for` で走査できます。
+つまり `for` が必要とするのは、オブジェクトに `__iter__` があること（イテレータを返す）だけです。イテレータ自体は `__next__` と `__iter__`（自分自身を返す）を持ちます。たとえば list には `__next__` はありませんが `__iter__` があるので、`for` で走査できます。
 
 ### 自分でイテレータを書いてみる
 
@@ -67,11 +67,11 @@ for n in Countdown(3):
 ```
 
 :::tip[💡 小ワザ]
-**反復可能オブジェクト（iterable）** は `iter()` できるもの（list、str など）。**イテレータ（iterator）** は `iter()` も `next()` もできるもの。イテレータは一度走らせると「使い切って」しまいます。
+**反復可能オブジェクト（iterable）** は `__iter__` がイテレータを返せばよく、`__next__` は必ずしも必要ありません（list など）。**イテレータ（iterator）** は `__iter__`（自分自身を返す）と `__next__` の両方を持ちます。イテレータは一度走らせると「使い切って」しまいます。
 :::
 
 :::warning[⚠️ よくある間違い]
-イテレータは「使い捨て」です：一度走査すると空になります。もう一度走査したいなら、`iter()` し直すか作り直します。
+イテレータは「使い捨て」です：一度走査すると空になります。使い切ったイテレータにもう一度 `iter(it)` しても同じイテレータが返るだけで、復活はしません。もう一度走査したいなら、元の反復可能オブジェクトに対して `iter()` を呼び直す（たとえば `iter(nums)`）か、新しいイテレータを作ります。
 :::
 
 :::example[📝 例題 1：while で for を模倣する]
@@ -173,7 +173,7 @@ g = count_up(3)
 print(next(g))    # 0
 print(next(g))    # 1
 print(next(g))    # 2
-print(next(g))    # StopIteration
+print(next(g))    # StopIteration を送出（この行は何も出力しない）
 ```
 
 ### ジェネレータの利点：メモリを節約、無限も可能
@@ -415,13 +415,13 @@ print(add(2, 3))
 :::
 
 :::example[📝 例題 2：リトライのデコレータ]
-**問題**：関数が失敗（例外を送出）したとき、最大 `n` 回リトライする `@retry(n)` を書きましょう。
+**問題**：関数が失敗（例外を送出）したとき、最大であと `n` 回リトライする `@retry(n)` を書きましょう（つまり最大 `n + 1` 回の試行：最初の 1 回 + 最大 `n` 回のリトライ）。
 
 **手順**：
 
 1. `retry(n)` が `decorator` を返す。
-2. `wrapper` の中で `for` ループを使って `func` の呼び出しを試みる。
-3. 成功したら返す。全部失敗したら最後の例外を送出する。
+2. `wrapper` の中で `for` ループを使って最大 `n + 1` 回試みる。失敗したときは、まだリトライの余地があればメッセージを出力して続ける。
+3. 成功したら返す。リトライ回数を使い切ったら、最後の例外を送出する。
 
 **答え**：
 
@@ -432,12 +432,13 @@ def retry(n):
     def decorator(func):
         @functools.wraps(func)
         def wrapper(*args, **kwargs):
-            for attempt in range(n):
+            for attempt in range(n + 1):          # 最初の 1 回 + 最大 n 回のリトライ
                 try:
                     return func(*args, **kwargs)
                 except Exception as e:
                     print(f"{attempt + 1} 回目に失敗：{e}")
-            return func(*args, **kwargs)
+                    if attempt == n:              # リトライ回数を使い切った
+                        raise
         return wrapper
     return decorator
 

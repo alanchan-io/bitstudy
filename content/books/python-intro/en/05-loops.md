@@ -36,7 +36,7 @@ Breaking it down:
 - `i` is the number you get on each round (you can choose the variable name yourself).
 - The code to repeat inside the loop must be **indented**.
 
-### Three ways to write range
+### Common ways to write range
 
 | Form | Numbers produced | Explanation |
 | --- | --- | --- |
@@ -261,7 +261,7 @@ Write a `while` loop that starts at 1, multiplies by 2 each time, and prints eve
 - [ ] It always stops after one run
 - [ ] Only when you press Ctrl+C
 
-**2. Which of these `while` loops becomes an infinite loop?**
+**2. Assuming `x = 1` at the start, which of these `while` loops becomes an infinite loop?**
 - [x] `while x > 0: print(x)` (x never changes)
 - [ ] `while x > 0: x -= 1`
 - [ ] `while False: print(x)`
@@ -271,7 +271,14 @@ Write a `while` loop that starts at 1, multiplies by 2 each time, and prints eve
 - [ ] Skips this round and continues to the next
 - [ ] Ends the whole program
 
-**4. In `for i in range(1, 5):`, when `if i == 2: continue` runs, what is printed?**
+**4. What does the program below print?**
+
+```python
+for i in range(1, 5):
+    if i == 2:
+        continue
+    print(i)
+```
 - [x] 1, 3, 4
 - [ ] 1, 2, 3, 4
 - [ ] 1
@@ -330,7 +337,7 @@ Before writing a nested loop, think clearly about “what the outer loop is resp
 :::
 
 :::warning[⚠️ Common mistake]
-Using the same variable name in the inner loop as in the outer loop (e.g. outer `i`, inner `i` too) overwrites the outer value and the results get scrambled. Use different names (`i`, `j`).
+Using the same variable name in the inner loop as in the outer loop (e.g. outer `i`, inner `i` too) overwrites the outer loop variable's current value; if the outer loop still needs that value in the same round, things go wrong. Use different names (`i`, `j`).
 :::
 
 :::example[📝 Example 1: Times table]
@@ -401,6 +408,8 @@ Rewrite the times table using `while`; then try printing an upside-down triangle
 :::
 
 ## 5-4 Walking over data and handy techniques
+
+A few notations used below: square brackets `[]` around a series of values make a list, for example `numbers = [3, 7, 2, 9, 4]`; `numbers[0]` is the first item of the list (indexing starts at 0); `for x in a_list` visits each element of the list one by one. For list comprehensions, just get the idea for now — Chapter 7 covers lists in full.
 
 `for` is not limited to `range`; it can also walk over strings, lists (covered in detail in Chapter 7) and dicts.
 
@@ -529,17 +538,17 @@ Print all the numbers from 1 to 100 that leave a remainder of 1 when divided by 
 :::
 
 :::exam[🏆 Chapter 5 test]
-**1. What is the result of `list(range(4))`?**
-- [x] `[0, 1, 2, 3]`
-- [ ] `[1, 2, 3, 4]`
-- [ ] `[0, 1, 2, 3, 4]`
+**1. What does `for i in range(4): print(i)` print, in order?**
+- [x] 0, 1, 2, 3
+- [ ] 1, 2, 3, 4
+- [ ] 0, 1, 2, 3, 4
 
 **2. In `for i in range(3, 8, 2):`, the values of `i` are, in order?**
 - [x] 3, 5, 7
 - [ ] 3, 4, 5, 6, 7
 - [ ] 3, 5, 7, 9
 
-**3. Which line makes a `while` loop infinite?**
+**3. Assuming `x = 1` at the start, which line makes a `while` loop infinite?**
 - [x] `while x < 5: print(x)`
 - [ ] `while x < 5: x += 1`
 - [ ] `while False: print(x)`

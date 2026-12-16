@@ -2,7 +2,7 @@
 kind: book
 title: Python 進階
 subtitle: 從類別、迭代器到並行、效能與 CPython 內部
-summary: '《Python 入門》之後的進階課程：類別與物件、迭代器與生成器、型別註記與 dataclass、測試、CPython 內部、並行程式設計、非同步、效能工程，最後完成小直譯器與命令列專案。全書 10 章：L3 進階 → L4 專業。'
+summary: '《Python 入門》之後的進階課程：類別與物件、迭代器與生成器、型別註記與 dataclass、測試、CPython 內部、並行程式設計、非同步、效能工程，最後完成小直譯器與命令列專案。全書 10 章：L3 進階 → L4 專業。範例以 Python 3.11+ 為準（部分功能另註明版本需求）。'
 track: programming
 level: 3
 order: 2

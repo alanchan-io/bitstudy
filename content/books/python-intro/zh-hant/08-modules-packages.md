@@ -72,7 +72,7 @@ print(mean([80, 90, 100]))             # 90
 :::
 
 :::warning[⚠️ 常見錯誤]
-模組名稱和變數名稱撞名：`math = 3` 之後再 `import math`，`math` 就變成數字 3，接著 `math.sqrt` 就會出現 `AttributeError`。模組名請不要當成一般變數使用。
+模組名稱和變數名稱撞名：先 `import math` 後，如果又把 `math = 3` 當成一般變數使用，模組名稱就被數字 3 蓋掉了，這時呼叫 `math.sqrt(16)` 會出現 `AttributeError: 'int' object has no attribute 'sqrt'`。模組名請不要當成一般變數使用，也不要把函式的參數命名成 `math` 之類的模組名。
 :::
 
 :::example[📝 例題 1：用 math 算直角三角形斜邊]
@@ -189,12 +189,12 @@ print(shout("hello"))      # HELLO!
 
 ### 模組去哪裡找？
 
-當你寫 `import utils`，Python 會依序到幾個地方找：
+當你寫 `import utils`，Python 會依序檢查 `sys.path` 列出的路徑：
 
-1. 執行中的檔案所在的資料夾。
-2. 標準庫的位置。
-3. `site-packages`（用 `pip` 安裝的套件）。
-4. `sys.path` 裡其他列出的資料夾。
+1. 執行檔（你執行的程式）所在的資料夾。
+2. `PYTHONPATH` 環境變數指定的資料夾（如果有設定）。
+3. 標準庫的位置。
+4. `site-packages`（用 `pip` 安裝的套件）。
 
 ```python
 import sys
@@ -369,13 +369,15 @@ python -m pip freeze > requirements.txt
 
 ```text
 python -m venv .venv
-.venv\Scripts\activate          （Windows；macOS 用 source .venv/bin/activate）
+.venv\Scripts\activate
 python -m pip install -r requirements.txt
 ```
+
+上面是 Windows 的啟用指令；macOS／Linux 請把第二行改成 `source .venv/bin/activate`。
 :::
 
 :::try[🧪 試試看]
-建立一個資料夾，做 `python -m venv .venv` 並啟用，接著 `pip install requests`，再 `pip freeze` 查看 `requirements.txt` 會呈現何種樣貌。
+建立一個資料夾，做 `python -m venv .venv` 並啟用，接著 `python -m pip install requests`，再執行 `python -m pip freeze > requirements.txt`，然後打開 `requirements.txt` 查看內容。
 :::
 
 :::quiz[🧠 小測 8-3]
@@ -501,7 +503,7 @@ print(median(scores))   # 84.0
 :::
 
 :::try[🧪 試試看]
-在資料夾裡 `python -m http.server 8000`，打開瀏覽器到 `http://localhost:8000`，觀察會發生什麼事（會把目前資料夾變成一個小網站）。
+在資料夾裡執行 `python -m http.server 8000`（可選，需要終端機；按 Ctrl+C 結束），打開瀏覽器到 `http://localhost:8000`，觀察會發生什麼事（會把目前資料夾變成一個小網站）。
 :::
 
 :::challenge[🔥 挑戰題]

@@ -173,9 +173,10 @@ b.append(4)
 print(a)          # [1, 2, 3, 4]  ← a was changed too
 ```
 
-To really make a copy:
+To really make a copy (starting again from `a = [1, 2, 3]`):
 
 ```python
+a = [1, 2, 3]
 b = a.copy()      # or b = a[:] or b = list(a)
 b.append(4)
 print(a)          # [1, 2, 3]
@@ -191,7 +192,7 @@ print(grid)                # [[1, 0, 0], [1, 0, 0]]
 grid = [[0] * 3 for _ in range(2)]   # ✅ every row is new
 ```
 
-When you need a fully independent deep copy, use `copy.deepcopy()`:
+Note that `.copy()`, `[:]` and `list(a)` are all **shallow copies**: the outer list is new, but any inner lists are still shared. When you need a fully independent deep copy, use `copy.deepcopy()`:
 
 ```python
 import copy
@@ -337,7 +338,7 @@ print(list(set(names)))    # convert back to a list
 ```
 
 :::tip[💡 Tip]
-If you want to remove duplicates and still keep the original order, use `dict.fromkeys(names)` (you will meet dict in section 7-4).
+If you want to remove duplicates and still keep the original order, use `list(dict.fromkeys(names))` (you will meet dict in section 7-4).
 :::
 
 :::warning[⚠️ Common mistake]
@@ -365,7 +366,7 @@ for n in names:
         dups.add(n)
     else:
         seen.add(n)
-print(dups)      # {'Ming', 'Mei'}
+print(dups)      # {'Ming', 'Mei'} (order may vary)
 ```
 :::
 
@@ -523,8 +524,9 @@ print(counts)     # {'b': 1, 'a': 3, 'n': 2}
 
 1. Prepare `groups = {}`.
 2. Walk `(name, city)`.
-3. Use `groups.setdefault(city, []).append(name)`.
-4. Print the result.
+3. If `city` is not in `groups` yet, put an empty list there first: `if city not in groups: groups[city] = []`.
+4. Add `name` to `groups[city]`: `groups[city].append(name)`.
+5. Print the result.
 
 **Answer**:
 
@@ -532,7 +534,9 @@ print(counts)     # {'b': 1, 'a': 3, 'n': 2}
 people = [("Ming", "Taipei"), ("Mei", "Kaohsiung"), ("Hua", "Taipei")]
 groups = {}
 for name, city in people:
-    groups.setdefault(city, []).append(name)
+    if city not in groups:
+        groups[city] = []
+    groups[city].append(name)
 print(groups)
 # {'Taipei': ['Ming', 'Hua'], 'Kaohsiung': ['Mei']}
 ```
@@ -570,7 +574,7 @@ Create `stock = {"apple": 3, "banana": 0}`, use `.get()` to look up the stock of
 | --- | --- | --- | --- | --- | --- |
 | `list` | ✔ | ✔ | ✔ | Access by index | A sequence of data in order |
 | `tuple` | ✔ | ✘ | ✔ | Immutable | Combinations that don't change (coordinates, return values) |
-| `dict` | ✔ (insertion order) | ✔ | Keys must be unique | Fast lookup by key | Named fields, counting, lookup tables |
+| `dict` | ✔ (insertion order) | ✔ | Keys unique, values may repeat | Fast lookup by key | Named fields, counting, lookup tables |
 | `set` | ✘ | ✔ | ✘ | Deduplication, set operations | Collections without duplicates, fast checks |
 
 ### Putting it together: managing student scores
@@ -632,7 +636,7 @@ print(totals)      # {'Chinese': 163, 'Math': 90}
 :::
 
 :::try[🧪 Try it]
-Sort `students` by score from highest to lowest (hint: `sorted(students, key=lambda s: s["score"], reverse=True)`).
+Sort `students` by score from highest to lowest (hint: `sorted(students, key=lambda s: s["score"], reverse=True)`; `lambda s: s["score"]` is a small unnamed function, equivalent to `def score_of(s): return s["score"]`, which tells `sorted` which value to sort by).
 :::
 
 :::challenge[🔥 Challenge]

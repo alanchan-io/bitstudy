@@ -65,7 +65,7 @@ class TestDivide(unittest.TestCase):
 ```
 
 :::tip[💡 小技巧]
-测试文件名和函数名都用 `test_` 开头，测试工具才会自动找到它们。
+测试文件名用 `test*.py`（惯例写成 `test_` 开头）、测试方法用 `test` 开头，测试工具才会自动找到它们。
 :::
 
 :::warning[⚠️ 常见错误]
@@ -354,7 +354,7 @@ def test_roll(monkeypatch):
 `monkeypatch` 会在测试结束后自动还原，很适合替换模块里的函数或环境变量。
 
 :::tip[💡 小技巧]
-mock 的目标是「**你使用它的地方**」：`app.py` 里写了 `import random`，所以要 patch `"app.random.randint"`，而不是 `"random.randint"`。
+mock 的目标是「**你使用它的地方**」：`app.py` 里写 `import random` 时，`app.random` 和 `random` 是同一个模块对象，所以 patch `"app.random.randint"` 或 `"random.randint"` 都有效；但如果写的是 `from random import randint`，`randint` 已经被绑进 `app` 的名字空间，就必须 patch `"app.randint"`，patch `"random.randint"` 对 `app.roll()` 没有影响。
 :::
 
 :::warning[⚠️ 常见错误]
@@ -362,7 +362,7 @@ mock 的目标是「**你使用它的地方**」：`app.py` 里写了 `import ra
 :::
 
 :::example[📝 例题 1：mock 掉时间]
-**题目**：`def is_weekend(): return datetime.date.today().weekday() >= 5`。写一个测试，把 `today` mock 成星期六（weekday() == 5），确认返回 `True`。
+**题目**：`app.py` 里有 `from datetime import date`，以及 `def is_weekend(): return date.today().weekday() >= 5`。写一个测试，把 `today` mock 成星期六（weekday() == 5），确认返回 `True`。
 
 **步骤**：
 

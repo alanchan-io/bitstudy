@@ -154,7 +154,7 @@ print(str(7) + " 元")    # 7 元
 常用轉換：`int()`、`float()`、`str()`、`bool()`。
 
 :::tip[💡 小技巧]
-不確定一個值是甚麼型別，就 `print(type(x))`。這個小動作可以省下你很多時間。
+不確定一個值是什麼型別，就 `print(type(x))`。這個小動作可以省下你很多時間。
 :::
 
 :::warning[⚠️ 常見錯誤]
@@ -240,7 +240,7 @@ print(s[::-1])      # nohtyP ← 反轉
 | `s[i]` | 第 `i` 個字元（從 0 開始） |
 | `s[-1]` | 最後一個字元 |
 | `s[a:b]` | 從 `a` 到 `b-1` |
-| `s[a:b:2]` | 從 `a` 到 `b-1`，每隔 2 個取一個 |
+| `s[a:b:2]` | 從 `a` 到 `b-1`，步長為 2：取索引 `a`、`a+2`、`a+4`…… |
 
 ### 字串是不可變的
 
@@ -261,17 +261,19 @@ print(s)        # Jython
 
 ```python
 s = "  Hello, Python!  "
-print(s.strip())            # "Hello, Python!"  ← 去掉前後空白
-print(s.strip().lower())    # "hello, python!"  ← 轉小寫
-print(s.strip().upper())    # "HELLO, PYTHON!"  ← 轉大寫
+print(s.strip())            # Hello, Python!  ← 去掉前後空白
+print(s.strip().lower())    # hello, python!  ← 轉小寫
+print(s.strip().upper())    # HELLO, PYTHON!  ← 轉大寫
 print("a-b-c".split("-"))   # ['a', 'b', 'c']   ← 拆成清單
-print("-".join(["a", "b"])) # 'a-b'             ← 接起來
+print("-".join(["a", "b"])) # a-b             ← 接起來
 print("banana".replace("a", "o"))  # bonono    ← 取代
 print("banana".count("a"))  # 3                 ← 出現次數
 print("Python".startswith("Py"))   # True
 print("Python".endswith("on"))     # True
 print("thon" in "Python")   # True               ← 有沒有這段文字
 ```
+
+註解裡的引號只是用來標示字串內容，實際印出來不會有引號。`['a', 'b', 'c']` 這種用方括號包住一串資料的寫法叫做清單（第 7 章詳談），這裡先知道它是一串資料即可。
 
 :::tip[💡 小技巧]
 `input()` 讀進來的字串常常帶著多餘的空白，請記得用 `.strip()` 清一下再使用。
@@ -365,6 +367,8 @@ import math
 print(math.isclose(0.1 + 0.2, 0.3))   # True
 ```
 
+`import math` 是載入 Python 內建的數學模組，之後就能用 `math.isclose()`（模組在第 8 章會介紹）。
+
 ### int() 是截斷，不是四捨五入
 
 ```python
@@ -384,11 +388,11 @@ print(10 ** 3)          # 1000     ← 次方
 ```
 
 :::tip[💡 小技巧]
-寫金額時，可以用 `round(金額, 2)` 或整數「分」來計算，避免浮點數誤差。需要精確運算時，可以用 `decimal` 模組。
+寫金額時，計算過程可以用整數的「分」來避免浮點誤差，顯示時可用 `round(金額, 2)`；需要精確運算時，可以用 `decimal` 模組。
 :::
 
 :::warning[⚠️ 常見錯誤]
-不要直接用 `==` 比較兩個浮點數的計算結果（例如 `0.1 + 0.2 == 0.3`）。請用 `math.isclose()` 或先 `round()`。
+不要直接用 `==` 比較兩個浮點數的計算結果（例如 `0.1 + 0.2 == 0.3`）。請用 `math.isclose()`；先 `round()` 只是減少小數位數，不能保證精確相等。
 :::
 
 :::example[📝 例題 1：除法的結果]
@@ -426,7 +430,7 @@ print(round(pi, 2))   # 3.14
 :::
 
 :::try[🧪 試試看]
-在 Python 裡輸入 `0.1 + 0.2` 和 `0.1 + 0.2 == 0.3` 查看結果；再用 `math.isclose()` 比較一次。
+先 `import math`，再在 Python 裡輸入 `0.1 + 0.2` 和 `0.1 + 0.2 == 0.3` 查看結果；最後用 `math.isclose()` 比較一次。
 :::
 
 :::challenge[🔥 挑戰題]

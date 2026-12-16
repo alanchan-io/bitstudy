@@ -194,7 +194,7 @@ async def main():
 
 ### よくある落とし穴
 
-1. **ブロッキング呼び出し**：イベントループの中で CPU を集中的に使う処理（大きなループの計算など）をすると、ループ全体が止まってしまいます。CPU を集中的に使う仕事は `asyncio.to_thread()` や `multiprocessing` に任せましょう。
+1. **ブロッキング呼び出し**：イベントループの中で CPU を集中的に使う処理（大きなループの計算など）を直接すると、ループ全体が止まってしまいます。`asyncio.to_thread()` に任せても効果はありません。スレッドは依然として GIL の制限を受けるからです。CPU を集中的に使う仕事は `multiprocessing` や `ProcessPoolExecutor` に任せましょう。
 2. **await の忘れ**：前の節を参照。
 3. **Task を同時に走らせすぎる**：`asyncio.Semaphore` で同時実行数を制限しましょう。
 
@@ -477,7 +477,7 @@ asyncio.run(main())
 | **I/O 集中**（ずっと待っている） | ネットワークリクエスト、ファイル読み込み、データベース照会 | `asyncio` |
 | **CPU 集中**（ずっと計算している） | 画像処理、大量の数学計算 | `multiprocessing`、`concurrent.futures.ProcessPoolExecutor` |
 
-イベントループの中に CPU 集中的な仕事を置くと、すべてのコルーチンが一緒に止まってしまいます。そういうときは `asyncio.to_thread()` でスレッドに投げられます（「async に対応していないブロッキング関数」に適しています）：
+イベントループの中に CPU 集中的な仕事を置くと、すべてのコルーチンが一緒に止まってしまいます。その場合は `ProcessPoolExecutor` や `multiprocessing` を使って別のプロセスに仕事を任せましょう（スレッドは GIL の制限を受けるので、`asyncio.to_thread()` では解決しません）。逆に、「async に対応していないブロッキング I/O 関数」（下の `time.sleep` など）であれば、`asyncio.to_thread()` でスレッドに投げてよく、待っている間もイベントループは他のコルーチンを実行できます：
 
 ```python
 import asyncio, time
@@ -658,7 +658,7 @@ asyncio のパッケージを一切使わず、**ミニイベントループ**�
 - [ ] `time.sleep`
 
 **5. コルーチンの中で CPU 集中的な計算をする正しい方法は？**
-- [x] `asyncio.to_thread()` か `multiprocessing` に投げる
+- [x] `ProcessPoolExecutor` か `multiprocessing` に任せる
 - [ ] `while` ループでそのまま回す
 - [ ] `time.sleep(0)` で速くする
 

@@ -177,7 +177,7 @@ s = set(data)
 ### 文字列は join でつなぐ。ループの中で `+=` しない
 
 ```python
-# ❌ 遅い：+= のたびに新しい文字列を作る
+# ❌ 遅い：文字列をくり返しコピーするので、全体のコストは O(n²)
 result = ""
 for s in words:
     result += s
@@ -216,9 +216,11 @@ for n in numbers:
 
 ```python
 def work(data):
+    result_list = []                   # ローカル変数
     append = result_list.append        # メソッドを先に取り出しておく
     for x in data:
         append(x * 2)
+    return result_list
 ```
 
 ### インデックスによるアクセスの代わりに enumerate／zip を使う
@@ -328,7 +330,7 @@ def fib(n):
 print(fib(50))    # ほぼ一瞬
 ```
 
-キャッシュがなければ、`fib(50)` は何億回も計算します。キャッシュがあれば 50 回だけで済みます。
+キャッシュがなければ、`fib(50)` は約 407 億回の再帰呼び出しを行います（2 × F(51) − 1 ≈ 4.07 × 10¹⁰）。キャッシュがあれば各 n は 1 回だけ計算され、異なる入力は全部で 51 個（0–50）です。
 
 Python 3.9 以降には `@functools.cache` があります（`lru_cache(maxsize=None)` と同じです）。
 
@@ -359,7 +361,7 @@ squares = (x * x for x in range(10_000_000))
 print(sum(squares))
 ```
 
-### __slots__ でメモリを節約する
+### `__slots__` でメモリを節約する
 
 ```python
 class Point:
@@ -501,13 +503,15 @@ print(len(nums))     # 1000000
 
 **手順**：
 
-1. `class A: pass` と `class B: __slots__ = ("x",)` を書く。
-2. インスタンスを作る。
-3. `hasattr(a, "__dict__")` と `hasattr(b, "__dict__")` を出力する。
+1. `class A`（通常のクラス）と `class B`（`__slots__ = ("x",)`）を書き、どちらも `__init__` で `self.x = x` を設定する。
+2. インスタンス `a = A(1)`、`b = B(1)` を作る。
+3. `hasattr(a, "__dict__")`、`hasattr(b, "__dict__")` を出力し、さらに `sys.getsizeof` で `a`、`b`、`a.__dict__` の大きさを比べる。
 
 **答え**：
 
 ```python
+import sys
+
 class A:
     def __init__(self, x):
         self.x = x
@@ -518,9 +522,13 @@ class B:
         self.x = x
 
 a, b = A(1), B(1)
-print(hasattr(a, "__dict__"))   # True
-print(hasattr(b, "__dict__"))   # False
+print(hasattr(a, "__dict__"))              # True
+print(hasattr(b, "__dict__"))              # False
+print(sys.getsizeof(a), sys.getsizeof(b))  # 3.12：48、40
+print(sys.getsizeof(a.__dict__))           # 296（a には別に辞書もある）
 ```
+
+`__slots__` のないインスタンスは、オブジェクト本体に加えて `__dict__` という辞書を別に持ちます（上の例では約 296 バイト）。`__slots__` は属性をオブジェクトの中に直接格納し、辞書を必要としないので、小さなオブジェクトを大量に作るときにかなりのメモリを節約できます。
 :::
 
 :::example[📝 例題 2：ボトルネックを見つけてから直す]

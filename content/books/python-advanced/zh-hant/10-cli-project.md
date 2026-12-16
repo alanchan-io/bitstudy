@@ -49,6 +49,8 @@ taskbox/
 
 把「邏輯」和「介面」分開：`core.py` 只處理資料，`cli.py` 只負責解析命令列參數。這樣 `core.py` 很好測試。
 
+`pyproject.toml` 的內容在 10-4 會完整說明。想在 10-2、10-3 就先執行 `python -m taskbox.cli` 與 `pytest`，建議先建立 10-4 的 `pyproject.toml` 並執行一次 `python -m pip install -e .`，Python 才找得到 `src/taskbox/` 裡的套件。不想先安裝的話，也可以在每次執行時設定 `PYTHONPATH=src`（Windows PowerShell 為 `$env:PYTHONPATH="src"`），或在 `pyproject.toml` 的 `[tool.pytest.ini_options]` 加上 `pythonpath = ["src"]`。
+
 ### argparse：解析命令列參數
 
 ```python
@@ -74,7 +76,7 @@ print(args)
 - `--priority`：選填參數，`choices` 限定可選值、`default` 給預設值。
 - `type=int`：自動轉成整數。
 - `sub.add_parser(...)`：做出像是 `git add`、`git commit` 的子命令。
-- 執行 `python -m taskbox.cli add "買牛奶"` 會得到 `Namespace(command='add', title='買牛奶', priority='mid')`。
+- 把上面的程式存成 `demo.py`，執行 `python demo.py add "買牛奶"` 會印出 `Namespace(command='add', title='買牛奶', priority='mid')`。正式版的 `cli.py` 用 `build_parser()` 建立同一個 parser，但不印出 `Namespace`，而是依 `args.command` 執行對應動作。
 
 :::tip[💡 小技巧]
 `argparse` 會自動產生 `--help`。`prog="taskbox"`、`help="..."`、`description="..."` 寫清楚，使用者就不用猜。
@@ -168,19 +170,24 @@ from pathlib import Path
 DEFAULT_PATH = Path.home() / ".taskbox.json"
 
 
-def load_tasks(path: Path = DEFAULT_PATH) -> list[dict]:
+def load_tasks(path: Path | None = None) -> list[dict]:
+    if path is None:
+        path = DEFAULT_PATH
     if not path.exists():
         return []
     with path.open(encoding="utf-8") as f:
         return json.load(f)
 
 
-def save_tasks(tasks: list[dict], path: Path = DEFAULT_PATH) -> None:
+def save_tasks(tasks: list[dict], path: Path | None = None) -> None:
+    if path is None:
+        path = DEFAULT_PATH
     path.write_text(json.dumps(tasks, ensure_ascii=False, indent=2), encoding="utf-8")
 ```
 
 - 檔案不存在時回傳空清單，不用讓呼叫者先檢查。
 - `Path.home()` 是使用者的家目錄，資料存在這裡就不會跟專案檔案混在一起。
+- 預設路徑寫成 `path=None`、函式內才取 `DEFAULT_PATH`，而不是直接把 `DEFAULT_PATH` 當成預設參數的值：預設參數在**函式定義時**就綁定，之後用 `monkeypatch.setattr(storage, "DEFAULT_PATH", ...)` 改模組變數不會生效；改成 `None` 就讀得到更新後的 `DEFAULT_PATH`。
 
 ### core.py：核心邏輯
 
@@ -319,7 +326,7 @@ elif args.command == "delete":
 :::
 
 :::try[🧪 試試看]
-把 `core.py`、`storage.py`、`cli.py` 放進 `src/taskbox/`，加上空的 `__init__.py`，在自己電腦跑 `python -m taskbox.cli add "第一個任務"`。
+把 `core.py`、`storage.py`、`cli.py` 放進 `src/taskbox/`，加上空的 `__init__.py`，先依 10-1 的說明執行 `python -m pip install -e .`（或在指令前加上 `PYTHONPATH=src`），再執行 `python -m taskbox.cli add "第一個任務"`。
 :::
 
 :::quiz[🧠 小測 10-2]
@@ -407,10 +414,11 @@ def test_load_missing_file(tmp_path):
 
 ```text
 python -m pip install pytest
+python -m pip install -e .      # 若尚未安裝（讓 pytest 找得到 src/taskbox）
 pytest -q
 ```
 
-→ `8 passed in 0.05s`
+→ `7 passed in 0.05s`
 
 :::tip[💡 小技巧]
 用 `tmp_path` 測試檔案相關的程式碼，每次測試都有乾淨的資料夾，不會互相影響，也不會動到真正的 `~/.taskbox.json`。
@@ -421,7 +429,7 @@ pytest -q
 :::
 
 :::example[📝 例題 1：為 delete_task 寫測試]
-**題目**：為 8-2 的 `delete_task` 寫兩個測試：刪除存在的任務、刪除不存在的任務。
+**題目**：為 10-2 的 `delete_task` 寫兩個測試：刪除存在的任務、刪除不存在的任務。
 
 **步驟**：
 
@@ -467,7 +475,7 @@ def test_cli_add(tmp_path, monkeypatch):
 :::
 
 :::try[🧪 試試看]
-把以上測試放進 `tests/` 資料夾，在專案根目錄執行 `pytest -q`，查看全部通過的畫面。
+把以上測試放進 `tests/` 資料夾，在專案根目錄執行 `pytest -q`（需要先 `python -m pip install -e .`，或設定 `PYTHONPATH=src`），查看全部通過的畫面。
 :::
 
 :::quiz[🧠 小測 10-3]
@@ -514,6 +522,7 @@ where = ["src"]
 - `[project]`：套件名稱、版本、說明。
 - `[project.scripts]`：建立命令 `taskbox`，執行時呼叫 `taskbox.cli:main`。
 - `[tool.setuptools.packages.find]`：告訴 setuptools 套件在 `src/` 下。
+- `readme = "README.md"`：打包時會讀取專案根目錄的 `README.md`，所以 10-4 一開始請先建立這個檔案（哪怕只有一行 `# TaskBox`），否則安裝或打包會失敗。
 
 ### 安裝與執行
 

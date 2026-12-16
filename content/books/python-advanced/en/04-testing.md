@@ -65,7 +65,7 @@ class TestDivide(unittest.TestCase):
 ```
 
 :::tip[💡 Tip]
-Start test file names and test function names with `test_` so the test tools find them automatically.
+Name test files `test*.py` (by convention starting with `test_`) and test methods with `test`, so the test tools find them automatically.
 :::
 
 :::warning[⚠️ Common mistake]
@@ -354,7 +354,7 @@ def test_roll(monkeypatch):
 `monkeypatch` restores everything automatically after the test ends; it is great for replacing functions in a module or environment variables.
 
 :::tip[💡 Tip]
-The target of a mock is “**where you use it**”: `app.py` has `import random`, so patch `"app.random.randint"`, not `"random.randint"`.
+The target of a mock is “**where you use it**”: when `app.py` has `import random`, `app.random` and `random` are the same module object, so patching either `"app.random.randint"` or `"random.randint"` works. But if the code says `from random import randint`, then `randint` is already bound into the `app` namespace, so you must patch `"app.randint"`; patching `"random.randint"` has no effect on `app.roll()`.
 :::
 
 :::warning[⚠️ Common mistake]
@@ -362,7 +362,7 @@ Don't call a real network API, really send email, or really write to the product
 :::
 
 :::example[📝 Example 1: Mocking the clock]
-**Question**: `def is_weekend(): return datetime.date.today().weekday() >= 5`. Write a test that mocks `today` to a Saturday (weekday() == 5) and confirms it returns `True`.
+**Question**: `app.py` contains `from datetime import date` and `def is_weekend(): return date.today().weekday() >= 5`. Write a test that mocks `today` to a Saturday (weekday() == 5) and confirms it returns `True`.
 
 **Steps**:
 

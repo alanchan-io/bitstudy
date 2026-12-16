@@ -65,7 +65,7 @@ class TestDivide(unittest.TestCase):
 ```
 
 :::tip[💡 小ワザ]
-テストのファイル名と関数名はどちらも `test_` で始めると、テストツールが自動で見つけてくれます。
+テストのファイル名は `test*.py`（慣例では `test_` で始まる）、テストメソッドは `test` で始めると、テストツールが自動で見つけてくれます。
 :::
 
 :::warning[⚠️ よくある間違い]
@@ -354,7 +354,7 @@ def test_roll(monkeypatch):
 `monkeypatch` はテスト終了後に自動で元に戻すので、モジュール内の関数や環境変数の置き換えに向いています。
 
 :::tip[💡 小ワザ]
-mock の対象は「**それを使っている場所**」です。`app.py` に `import random` と書いてあるので、`"random.randint"` ではなく `"app.random.randint"` を patch します。
+mock の対象は「**それを使っている場所**」です。`app.py` に `import random` と書いてある場合、`app.random` と `random` は同じモジュールオブジェクトなので、`"app.random.randint"` と `"random.randint"` のどちらを patch しても有効です。ただし `from random import randint` と書いてある場合は、`randint` がすでに `app` の名前空間に束縛されているため、`"app.randint"` を patch する必要があります。`"random.randint"` を patch しても `app.roll()` には影響しません。
 :::
 
 :::warning[⚠️ よくある間違い]
@@ -362,7 +362,7 @@ mock の対象は「**それを使っている場所**」です。`app.py` に `
 :::
 
 :::example[📝 例題 1：時刻を mock する]
-**問題**：`def is_weekend(): return datetime.date.today().weekday() >= 5`。`today` を土曜日（weekday() == 5）になるように mock し、`True` が返ることを確認するテストを書きましょう。
+**問題**：`app.py` には `from datetime import date` と `def is_weekend(): return date.today().weekday() >= 5` があります。`today` を土曜日（weekday() == 5）になるように mock し、`True` が返ることを確認するテストを書きましょう。
 
 **手順**：
 

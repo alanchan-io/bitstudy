@@ -48,7 +48,7 @@ def find_user(user_id: int) -> str | None:
     return None
 ```
 
-`str | None` 表示「字串或 None」。舊寫法是 `Optional[str]`（要 `from typing import Optional`）。
+`str | None` 表示「字串或 None」。這種寫法需要 Python 3.10+；舊寫法是 `Optional[str]`（要 `from typing import Optional`），在 Python 3.9 也可用 `from __future__ import annotations` 讓註記延後求值。
 
 ### 函式也可以當型別：Callable
 
@@ -82,7 +82,7 @@ add("3", 4)      # mypy 會說：Argument 1 has incompatible type "str"
 :::
 
 :::warning[⚠️ 常見錯誤]
-型別註記**不會**在執行時報錯：`add("3", 4)` 照樣會跑（還可能回傳 `"34"`）。要真的檢查請用 mypy／pyright，或在函式裡自己驗證。
+型別註記**不會**在執行時強制檢查：`add("3", 4)` 照樣能執行，但會在 `a + b` 那一行拋出 `TypeError`（字串和整數不能相加）。型別註記只是給檢查工具的提示，要真的檢查請用 mypy／pyright，或在函式裡自己驗證。
 :::
 
 :::example[📝 例題 1：加上型別註記]
@@ -205,11 +205,12 @@ class Score:
     name: str
     value: int
 
-print(sorted([Score("小明", 80), Score("小美", 95)]))
-# [Score(name='小明', value=80), Score(name='小美', value=95)]
+print(sorted([Score("小美", 80), Score("小明", 95)]))
+# 先比 name（宣告在前）：'小明' < '小美'
+# [Score(name='小明', value=95), Score(name='小美', value=80)]
 ```
 
-### __post_init__：初始化後再做點事
+### `__post_init__`：初始化後再做點事
 
 ```python
 @dataclass
@@ -491,15 +492,15 @@ T = TypeVar("T")
 def first(items: list[T]) -> T:
     return items[0]
 
-print(first([1, 2, 3]))       # int
-print(first(["a", "b"]))      # str
+print(first([1, 2, 3]))       # 1
+print(first(["a", "b"]))      # a
 ```
 
-`T` 代表「某種型別」——呼叫時傳 `list[int]` 就回 `int`，傳 `list[str]` 就回 `str`。
+`T` 代表「某種型別」——呼叫時傳 `list[int]` 就回 `int`，傳 `list[str]` 就回 `str`。程式實際印出的是 `1` 和 `a`；型別檢查器則會由傳入的引數推得 `T` 分別是 `int` 和 `str`（靜態型別，不會印出來）。
 
 ### 一些實務建議
 
-- Python 3.9+ 可以直接用小寫 `list[int]`、`dict[str, int]`，不必再從 `typing` 匯入 `List`、`Dict`。
+- Python 3.9+ 可以直接用小寫 `list[int]`、`dict[str, int]`，不必再從 `typing` 匯入 `List`、`Dict`。`X | None` 這種聯集寫法則需要 Python 3.10+（3.9 可搭配 `from __future__ import annotations` 或改用 `Optional`）。
 - `from __future__ import annotations` 可以讓註記變成字串，避免循環匯入的問題。
 - 大型專案可以用 `mypy --strict` 或 `pyright` 當作 CI 的一部分。
 

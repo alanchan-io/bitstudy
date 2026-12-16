@@ -31,18 +31,19 @@ def add(a, b):
 dis.dis(add)
 ```
 
-Output (excerpt):
+Output (Python 3.12+; the `2` on the far left is the source line number):
 
 ```text
-  2           0 LOAD_FAST                0 (a)
-              2 LOAD_FAST                1 (b)
-              4 BINARY_OP                0 (+)
-              6 RETURN_VALUE
+  2           0 RESUME                   0
+              2 LOAD_FAST                0 (a)
+              4 LOAD_FAST                1 (b)
+              6 BINARY_OP                0 (+)
+             10 RETURN_VALUE
 ```
 
-Each line is one instruction of the CPython virtual machine. This is a **stack-based virtual machine**: `LOAD_FAST` pushes a local variable onto the stack, `BINARY_OP` pops two values, computes and pushes the result back, and `RETURN_VALUE` returns.
+Each line is one instruction of the CPython virtual machine (output before Python 3.11 looks slightly different: there is no `RESUME`, and the instruction offsets differ). This is a **stack-based virtual machine**: `LOAD_FAST` pushes a local variable onto the stack, `BINARY_OP` pops two values, computes and pushes the result back, and `RETURN_VALUE` returns.
 
-The source code is compiled into a **code object**, which contains: `co_code` (bytecode), `co_consts` (constants), `co_names` (global names), `co_varnames` (local variable names) and so on. Running `hello.py` creates `__pycache__/hello.cpython-313.pyc`, which is the cached bytecode.
+The source code is compiled into a **code object**, which contains: `co_code` (bytecode), `co_consts` (constants), `co_names` (global names), `co_varnames` (local variable names) and so on. A `.pyc` file holds cached bytecode, but it is only written for **modules that are imported**: for example, when another program runs `import hello`, CPython writes the compiled result to `__pycache__/hello.cpython-313.pyc`, and the next import loads it directly without recompiling (the version number in the filename depends on your Python version). When you run `python hello.py` directly, `hello.py` is the main script and no `.pyc` is produced.
 
 ### What is inside a code object?
 
@@ -57,7 +58,7 @@ print(len(code.co_code))  # length of the bytecode
 ```
 
 :::tip[💡 Tip]
-Run `dis.dis(fn)` on a small function and you can immediately see what Python is doing. For example, `x += 1` has completely different bytecode for a list and for an integer.
+Run `dis.dis(fn)` on a small function and you can immediately see what Python is doing. For example, in CPython 3.11+, `x += 1` compiles to `BINARY_OP 13 (+=)` whether `x` is a list or an integer; the difference is at runtime: a list dispatches to `list.__iadd__` and is modified in place, while an integer goes through `int.__add__`, creates a new object and rebinds the name.
 :::
 
 :::warning[⚠️ Common mistake]
@@ -82,8 +83,11 @@ def f(a, b):
     return a + b       # BINARY_OP 0 (+)
 
 def g(a, b):
-    a += b
-    return a           # BINARY_OP 13 (+=)
+    a += b             # BINARY_OP 13 (+=)
+    return a
+
+dis.dis(f)
+dis.dis(g)
 ```
 :::
 
@@ -165,7 +169,7 @@ print(sys.getrefcount(a))   # 2
 :::
 
 :::warning[⚠️ Common mistake]
-Thinking `is` and `==` are the same. `1 is 1` is usually True (the small integer cache), but `1000 is 1000` may be False in different places. Compare "values" with `==`.
+Thinking `is` and `==` are the same. `is` compares object identity (whether they are the same object), while `==` compares values. Small integers (-5 to 256) are cached, so `1 is 1` is True; whether larger integers share an object depends on the situation. For example, with `a = 1000; b = int("1000")`, `a is b` is False: the 1000 in `a` comes from a constant placed in the code object at compile time, while `int("1000")` creates a new int object at runtime. Compare "values" with `==`.
 :::
 
 :::example[📝 Example 1: Watching reference counts]
@@ -267,7 +271,7 @@ def run():
 run()   # almost as slow as a single thread, because of the GIL
 ```
 
-> **Recent development**: Starting with Python 3.13 there is an experimental **free-threaded** build (PEP 703, also called no-GIL) that can run multiple threads at the same time without the GIL. It is still evolving; generally speaking, the default CPython build still has the GIL.
+> **Recent development**: Starting with Python 3.13 there is an experimental **free-threaded** build (PEP 703, also called no-GIL) that can run multiple threads at the same time without the GIL; starting with Python 3.14, PEP 779 makes it an officially supported build option. However, the default CPython build still keeps the GIL, and using the free-threaded build requires installing or selecting it separately.
 
 :::tip[💡 Tip]
 Not sure whether your program is CPU-bound or I/O-bound? Measure first! Time it with `time.perf_counter()`, then use `cProfile` to find the function that takes the most time.
@@ -364,7 +368,7 @@ import sys
 
 print(sys.getsizeof(1))        # 28
 print(sys.getsizeof([]))       # 56 (empty list)
-print(sys.getsizeof("a"))      # around 50
+print(sys.getsizeof("a"))      # about 42 on 3.12+; about 50 before 3.11
 print(sys.getsizeof([1, 2, 3]))  # 88
 ```
 
@@ -594,7 +598,7 @@ Use `timeit` to compare the time for "summing 0 to 999999 with a `for` loop" and
 :::
 
 :::challenge[🔥 Challenge]
-Use `dis` to look at the similarities and differences in the bytecode of `a += b` for a mutable object (list) and an immutable object (int), and explain why `a += b` modifies a list "in place".
+Use `dis` to compare the bytecode of `x += 1` and `x = x + 1`, then use `__iadd__` and `__add__` to explain why `x += 1` modifies a list in place but creates a new object for an integer.
 :::
 
 :::key[🔑 Glossary]
@@ -621,14 +625,6 @@ Use `dis` to look at the similarities and differences in the bytecode of `a += b
 - [x] A set uses a hash table, so lookup is O(1); a list is O(n)
 - [ ] Sets are smaller
 - [ ] Lists cannot be searched
-:::
-
-:::try[🧪 Try it]
-Use `multiprocessing` to rewrite the example from 11-3 and observe the difference in timing.
-:::
-
-:::challenge[🔥 Challenge]
-Write a small program that first uses `timeit` to measure the speed difference between "reversing a string with a loop" and "`s[::-1]`", then uses `dis` to explain why `s[::-1]` is faster.
 :::
 
 :::exam[🏆 Chapter 5 test]
@@ -662,8 +658,8 @@ Write a small program that first uses `timeit` to measure the speed difference b
 - [ ] `threading`
 - [ ] `asyncio`
 
-**7. `1000 is 1000` may be False. Why?**
-- [x] Large integers are not always cached, and `is` compares object identity
+**7. After `a = 1000; b = int("1000")`, `a is b` is usually False. Why?**
+- [x] `int("1000")` creates a new object at runtime, and `is` compares object identity (not value)
 - [ ] Because 1000 is not an integer
 - [ ] Because `is` compares strings
 

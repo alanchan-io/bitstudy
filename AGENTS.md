@@ -18,7 +18,9 @@
 - **站長後台** `/admin/`（`src/pages/admin.astro`，noindex）：以 `ADMIN_TOKEN` 金鑰登入（`POST /api/admin/login` → HttpOnly session `bs_session`，角色 `admin`）；顯示即時在線人數、線上頁面、註冊數、匿名回饋清單（可改狀態 new／reviewed／resolved／spam）與使用者清單。
 - **全站 toast**：同步／登入／回饋的 API 錯誤（429、5xx、網路）以 `window.BitStudyToast` 顯示四語訊息。在線心跳失敗不顯示提示。
 - **GitHub Pages 靜態鏡像備援**（`MIRROR=1`，`base: '/bitstudy/'`，無 API；見 `docs/hosting-fallback.md`）。
-- 尚未實作：GitHub PR 修改建議、即時按讚（Durable Objects）、Pagefind 搜尋、推薦系統、直接線上編輯書。
+- **站內搜尋** `/[lang]/search/`（四語）：建置時由 `src/pages/[lang]/search-index.json.ts` 產生 `/<lang>/search-index.json`（每語 305 筆，章首／`##`／`###` 為單位，含內文與程式碼）；前端支援多關鍵字（空格＝AND）、範圍（全部／文字／程式碼）、高亮與小節錨點跳轉；零後端，鏡像亦可用。
+- **AI 生成內容聲明**：全站頁尾（`Footer.astro` 的 `aiNoticeShort`）與「關於」頁（`aboutAiTitle`／`aboutAiText`）註明教材與網站內容由 AI 工具協助生成、整理、翻譯，經站長審閱後仍可能有錯誤；四語同步。
+- 尚未實作：GitHub PR 修改建議、即時按讚（Durable Objects）、推薦系統、獨立術語字典頁、直接線上編輯書。
 - 授權：內容 CC BY-SA 4.0、程式 MIT。
 
 - GitHub repo：<https://github.com/alanchan20121201-prog/bitstudy>（`main`）
@@ -32,7 +34,7 @@
 ```bash
 npm install          # 第一次
 npm run dev          # 開發 http://localhost:4321
-npm run build        # 產出 dist/（目前 157 頁：20 章 × 4 語 + 書本頁／方向頁等）
+npm run build        # 產出 dist/（目前 166 頁＋四語 /<lang>/search-index.json）
 npm run build:mirror # GitHub Pages 靜態鏡像（base=/bitstudy/，停用 API）
 npm run preview
 npx astro build      # 同上
@@ -261,6 +263,14 @@ summary: 一句話說明
 
 ## 7. 目前狀態與下一步
 
+**已完成（2026-12-16 第五輪，v3.5）**
+- 站內搜尋（文字＋程式碼）：`src/pages/[lang]/search.astro`、`src/pages/[lang]/search-index.json.ts`；Header 新增「搜尋」；`github-slugger` 已列為直接相依（package.json）。
+- 站長後台回饋小改進：狀態篩選、關鍵字搜尋、筆數統計、一鍵複製（`admin.astro`，後端未改）。
+- Python 兩本教材四語審查與修正（技術錯誤、學習順序說明、題目／輸出／交叉引用；詳見 `docs/planning.md` §14.3）。
+- 下一本規劃：`docs/next-book-plan.md`（《Python 專案實戰：自動化、資料與 API》L2–L3）；`docs/learning-map.md` 加入「下一本預定」。
+- AI 生成內容聲明：頁尾＋關於頁（四語）。
+- `astro build` 166 頁；內容／譯文驗證通過；詳見 `docs/planning.md` §14。
+
 **已完成（2026-12-15 第三輪）**
 - 4 語系首頁、12 方向頁、書本頁、閱讀頁、學習路徑、我的收藏、關於、帳號頁。
 - 教材重整：《Python 入門》10 章 × 4 語（L1–L2，212 分鐘）；《Python 進階》10 章 × 4 語（L3–L4，278 分鐘）；依官方 Python 教學順序排列，跨書難度 L2 → L3 連貫，舊網址 301。
@@ -306,6 +316,9 @@ summary: 一句話說明
 - `content/books/<book>/<locale>/book.md` 不存在 → 該語系的 `/books/<book>/` 與其章節都不會產出（`getBookEntry` 找不到會 throw）。
 - `npm run build` 時 Astro 會先 sync content；frontmatter 出錯的訊息會指到檔案行號。
 - 未登入時：所有讚／收藏／進度只在當前瀏覽器有效（localStorage）；登入後才有 D1 同步。
+- 搜尋索引：`search-index.json.ts` 的 `cleanInline()` 不要移除反引號再處理 `__xxx__`（會把 `__main__`、`__slots__` 吃成粗體）；標題 slug 要模擬 Astro「去掉結尾一個 `-`」；內容標題中的 dunder 名稱務必用反引號包起來（`` `__slots__` ``），否則 Markdown 會把雙底線當粗體且錨點會對不上。
+- 搜尋索引端點是建置時產物，不提交；若 `dist` 缺少 `/<lang>/search-index.json` 請確認 build 有成功跑完。
+- wrangler：`node "C:/Users/alanc/AppData/Local/npm-cache/_npx/32026684e21afda6/node_modules/wrangler/bin/wrangler.js" whoami/login/deploy`（需先 OAuth 登入；CLI 與瀏覽器 dashboard 登入是分開的）。
 - Account 頁在沒有後端（例如純靜態伺服器）時會停在訪客畫面（fetch 失敗被 catch）。
 - `wrangler dev` 的 D1 local 資料在 `.wrangler/state/`；`d1 execute --local` 要先用 migration 建表。
 - Node 需 18+（本次 Node 22）。Windows 上 emoji 正常；headless 截圖環境可能顯示 □（字型問題，非 bug）。

@@ -173,9 +173,10 @@ b.append(4)
 print(a)          # [1, 2, 3, 4]  ← a も書き換わった
 ```
 
-本当にコピーするには：
+本当にコピーするには（ここで `a = [1, 2, 3]` からやり直します）：
 
 ```python
+a = [1, 2, 3]
 b = a.copy()      # または b = a[:] または b = list(a)
 b.append(4)
 print(a)          # [1, 2, 3]
@@ -191,7 +192,7 @@ print(grid)                # [[1, 0, 0], [1, 0, 0]]
 grid = [[0] * 3 for _ in range(2)]   # ✅ 各行が新しい list になる
 ```
 
-完全に独立した深いコピーが必要なときは、`copy.deepcopy()` を使えます：
+`.copy()`、`[:]`、`list(a)` はどれも**浅いコピー**です：外側のリストは新しくなりますが、内側のリストは共有されたままです。完全に独立した深いコピーが必要なときは、`copy.deepcopy()` を使えます：
 
 ```python
 import copy
@@ -337,7 +338,7 @@ print(list(set(names)))    # リストに戻す
 ```
 
 :::tip[💡 小ワザ]
-重複を除きつつ元の順序を残したいときは、`dict.fromkeys(names)` を使えます（7-4 節で dict を扱います）。
+重複を除きつつ元の順序を残したいときは、`list(dict.fromkeys(names))` を使えます（7-4 節で dict を扱います）。
 :::
 
 :::warning[⚠️ よくある間違い]
@@ -365,7 +366,7 @@ for n in names:
         dups.add(n)
     else:
         seen.add(n)
-print(dups)      # {'ミン', 'メイ'}
+print(dups)      # {'ミン', 'メイ'}（順序は異なることがある）
 ```
 :::
 
@@ -523,8 +524,9 @@ print(counts)     # {'b': 1, 'a': 3, 'n': 2}
 
 1. `groups = {}` を用意する。
 2. `(name, city)` を走査する。
-3. `groups.setdefault(city, []).append(name)` を使う。
-4. 結果を出力する。
+3. `city` がまだ `groups` にないなら、空のリストを入れておく：`if city not in groups: groups[city] = []`。
+4. `groups[city]` に `name` を追加する：`groups[city].append(name)`。
+5. 結果を出力する。
 
 **答え**：
 
@@ -532,7 +534,9 @@ print(counts)     # {'b': 1, 'a': 3, 'n': 2}
 people = [("ミン", "台北"), ("メイ", "高雄"), ("ホア", "台北")]
 groups = {}
 for name, city in people:
-    groups.setdefault(city, []).append(name)
+    if city not in groups:
+        groups[city] = []
+    groups[city].append(name)
 print(groups)
 # {'台北': ['ミン', 'ホア'], '高雄': ['メイ']}
 ```
@@ -570,7 +574,7 @@ print(groups)
 | --- | --- | --- | --- | --- | --- |
 | `list` | ✔ | ✔ | ✔ | インデックスでアクセス | 順序のあるデータの列 |
 | `tuple` | ✔ | ✘ | ✔ | 不変 | 変わらない組（座標、戻り値） |
-| `dict` | ✔（挿入順を保持） | ✔ | キーは重複不可 | キーで値をすばやく引く | 名前のある項目、カウント、表引き |
+| `dict` | ✔（挿入順を保持） | ✔ | キーは重複不可、値は重複可 | キーで値をすばやく引く | 名前のある項目、カウント、表引き |
 | `set` | ✘ | ✔ | ✘ | 重複の除去、集合演算 | 重複しない集合、すばやい検索 |
 
 ### 総合：生徒の成績管理
@@ -632,7 +636,7 @@ print(totals)      # {'国語': 163, '数学': 90}
 :::
 
 :::try[🧪 やってみよう]
-`students` を点数の高い順に並べ替えましょう（ヒント：`sorted(students, key=lambda s: s["score"], reverse=True)`）。
+`students` を点数の高い順に並べ替えましょう（ヒント：`sorted(students, key=lambda s: s["score"], reverse=True)`。`lambda s: s["score"]` は名前のない小さな関数で、`def score_of(s): return s["score"]` と同じ働きをし、`sorted` にどの値で並べ替えるかを伝えます）。
 :::
 
 :::challenge[🔥 チャレンジ]

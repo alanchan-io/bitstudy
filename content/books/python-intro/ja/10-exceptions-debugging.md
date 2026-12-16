@@ -212,7 +212,8 @@ except ValueError:
 
 ```python
 try:
-    data = open("config.json")
+    with open("config.json", encoding="utf-8") as f:
+        data = f.read()
 except FileNotFoundError as e:
     raise RuntimeError("設定の読み込みに失敗しました") from e
 ```
@@ -320,8 +321,9 @@ ZeroDivisionError: division by zero
 ```
 
 - **下から上へ見る**：最後の行がエラーの種類とメッセージです。
-- 下から 2 番目の `File ...` が、あなたのコードで実際にエラーが起きた場所です。
-- 途中の `File` はコールスタック（誰が誰を呼んだか）です。
+- その 1 行上が、エラーになったコードの行です（たとえば `print(1 / 0)`）。
+- さらにその上の `File ...` の行（いちばん下にある `File` の行、たとえば `File "app.py", line 8, in main`）が、あなたのコードで実際にエラーが起きた場所です。
+- さらに上の `File` の行はコールスタック（誰が誰を呼んだか）です。
 
 ### print デバッグと f-string の `=`
 
@@ -366,6 +368,8 @@ buggy(41)
 | `p 変数` | 変数の値を出力する |
 | `l` | 現在のコードを表示する |
 | `q` | デバッガーを終了する |
+
+Thonny ではグラフィカルなデバッグボタンを使ってください。上のテキストコマンドはコマンドラインの pdb の対照です。
 
 ### デバッグの心構え
 
@@ -509,6 +513,8 @@ logging.basicConfig(
 )
 ```
 
+（`encoding` 引数には Python 3.9 以上が必要です。）
+
 ### root logger ではなく logger を使う
 
 大きなプロジェクトでは、モジュールごとにそれぞれ logger を取得します：
@@ -532,7 +538,7 @@ logger.info("モジュールの読み込みを開始")
 :::
 
 :::example[📝 例題 1：logging で割り算を記録する]
-**問題**：2 つの整数を読み込んで割り算をするコードを書きましょう。成功したら `logging.info` で結果を記録し、0 で割ったときは `logging.error` でエラーを記録します。
+**問題**：`a = 10`、`b = 0` として `a / b` を計算し、`try / except` で 0 による割り算を処理するコードを書きましょう。成功したら `logging.info` で結果を記録し、0 で割ったときは `logging.error` でエラーを記録します。
 
 **手順**：
 

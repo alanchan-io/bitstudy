@@ -240,7 +240,7 @@ print(s[::-1])      # nohtyP ← 反転
 | `s[i]` | `i` 番目の文字（0 から数える） |
 | `s[-1]` | 最後の文字 |
 | `s[a:b]` | `a` から `b-1` まで |
-| `s[a:b:2]` | `a` から `b-1` まで、2 つおきに取る |
+| `s[a:b:2]` | `a` から `b-1` まで、ステップ 2：インデックス `a`、`a+2`、`a+4`……を取る |
 
 ### 文字列は変更できない
 
@@ -261,17 +261,19 @@ print(s)        # Jython
 
 ```python
 s = "  Hello, Python!  "
-print(s.strip())            # "Hello, Python!"  ← 前後の空白を取り除く
-print(s.strip().lower())    # "hello, python!"  ← 小文字にする
-print(s.strip().upper())    # "HELLO, PYTHON!"  ← 大文字にする
+print(s.strip())            # Hello, Python!  ← 前後の空白を取り除く
+print(s.strip().lower())    # hello, python!  ← 小文字にする
+print(s.strip().upper())    # HELLO, PYTHON!  ← 大文字にする
 print("a-b-c".split("-"))   # ['a', 'b', 'c']   ← リストに分割
-print("-".join(["a", "b"])) # 'a-b'             ← つなぐ
+print("-".join(["a", "b"])) # a-b             ← つなぐ
 print("banana".replace("a", "o"))  # bonono    ← 置き換える
 print("banana".count("a"))  # 3                 ← 出現回数
 print("Python".startswith("Py"))   # True
 print("Python".endswith("on"))     # True
 print("thon" in "Python")   # True               ← この文字列があるか
 ```
+
+コメント内の引用符は文字列の内容を示すためのもので、実際の出力には付きません。`['a', 'b', 'c']` のように角かっこで一串のデータを囲む書き方をリストと呼びます（第 7 章で詳しく扱います）。今は一串のデータだと分かっていれば十分です。
 
 :::tip[💡 小ワザ]
 `input()` で読み込んだ文字列には、余分な空白が付いていることがよくあります。使う前に `.strip()` で取り除くのを忘れないでください。
@@ -365,6 +367,8 @@ import math
 print(math.isclose(0.1 + 0.2, 0.3))   # True
 ```
 
+`import math` は Python に組み込みの数学モジュールを読み込む文です。これで `math.isclose()` が使えます（モジュールは第 8 章で紹介します）。
+
 ### int() は切り捨てで、四捨五入ではない
 
 ```python
@@ -384,11 +388,11 @@ print(10 ** 3)          # 1000     ← べき乗
 ```
 
 :::tip[💡 小ワザ]
-金額を扱うときは、`round(金額, 2)` や整数の「セント」単位で計算すると、浮動小数点数の誤差を避けられます。正確な計算が必要なときは `decimal` モジュールが使えます。
+金額を扱うときは、計算は整数の「セント」単位で行うと浮動小数点数の誤差を避けられ、表示には `round(金額, 2)` を使えます。正確な計算が必要なときは `decimal` モジュールが使えます。
 :::
 
 :::warning[⚠️ よくある間違い]
-2 つの浮動小数点数の計算結果を `==` で直接比べないでください（たとえば `0.1 + 0.2 == 0.3`）。`math.isclose()` を使うか、先に `round()` しましょう。
+2 つの浮動小数点数の計算結果を `==` で直接比べないでください（たとえば `0.1 + 0.2 == 0.3`）。`math.isclose()` を使いましょう。先に `round()` しても小数の桁数が減るだけで、正確に等しくなる保証はありません。
 :::
 
 :::example[📝 例題 1：割り算の結果]
@@ -426,7 +430,7 @@ print(round(pi, 2))   # 3.14
 :::
 
 :::try[🧪 やってみよう]
-Python で `0.1 + 0.2` と `0.1 + 0.2 == 0.3` を入力して結果を見てみましょう。さらに `math.isclose()` でもう一度比べてみましょう。
+まず `import math` し、Python で `0.1 + 0.2` と `0.1 + 0.2 == 0.3` を入力して結果を見てみましょう。最後に `math.isclose()` でもう一度比べてみましょう。
 :::
 
 :::challenge[🔥 チャレンジ]

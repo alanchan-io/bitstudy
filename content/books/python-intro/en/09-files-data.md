@@ -38,7 +38,7 @@ Read line by line (good for large files):
 ```python
 with open("notes.txt", "r", encoding="utf-8") as f:
     for line in f:
-        print(line.strip())      # strip() removes the trailing newline
+        print(line.strip())      # strip() removes leading/trailing whitespace (including the trailing newline)
 ```
 
 ### File modes
@@ -90,15 +90,17 @@ with open("hello.txt", "r", encoding="utf-8") as f:
 **Steps**:
 
 1. Open the file with `with open`.
-2. Walk each line with `enumerate(f, start=1)`.
-3. Print the `line number` and `line.strip()`.
+2. Read all lines with `f.readlines()`; `len(lines)` is the total line count, so print it first.
+3. Walk each line with `enumerate(lines, start=1)` and print the `line number` and `line.strip()`.
 
 **Answer**:
 
 ```python
 with open("notes.txt", "r", encoding="utf-8") as f:
-    for i, line in enumerate(f, start=1):
-        print(i, line.strip())
+    lines = f.readlines()
+print(f"Total lines: {len(lines)}")
+for i, line in enumerate(lines, start=1):
+    print(i, line.strip())
 ```
 :::
 
@@ -401,7 +403,16 @@ print(sum(scores) / len(scores))
 :::
 
 :::try[🧪 Try it]
-Write the `scores` list above into `scores2.csv` using `csv.DictWriter`, with the fields `name` and `score`.
+Write the following data into `scores2.csv` using `csv.DictWriter`, with the fields `name` and `score`:
+
+```python
+rows = [
+    {"name": "Ming", "score": 90},
+    {"name": "Mei", "score": 85},
+]
+```
+
+(`rows` is a list of dicts; see the nested data in section 7-4.)
 :::
 
 :::quiz[🧠 Quiz 9-3]

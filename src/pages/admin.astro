@@ -129,6 +129,56 @@ const fallbackUrl = 'https://alanchan20121201-prog.github.io/bitstudy/';
         color: var(--ink-soft);
         font-size: 0.9rem;
       }
+      .admin-filters {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 0.6rem;
+        margin: 0 0 0.8rem;
+      }
+      .admin-filter {
+        display: grid;
+        gap: 0.25rem;
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--ink-soft);
+      }
+      .admin-filter--grow {
+        flex: 1 1 14rem;
+      }
+      .admin-filter input,
+      .admin-filter select {
+        width: 100%;
+        font: inherit;
+        font-weight: 400;
+        font-size: 0.86rem;
+        padding: 0.35rem 0.55rem;
+        color: var(--ink);
+        background: var(--paper);
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius-sm);
+      }
+      .admin-filter__count {
+        margin-inline-start: auto;
+        align-self: center;
+        color: var(--ink-soft);
+        font-size: 0.82rem;
+      }
+      .admin-copy {
+        font: inherit;
+        font-size: 0.78rem;
+        padding: 0.2rem 0.5rem;
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius-sm);
+        background: var(--paper);
+        color: var(--ink-soft);
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .admin-copy:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
       [hidden] {
         display: none !important;
       }
@@ -213,6 +263,28 @@ const fallbackUrl = 'https://alanchan20121201-prog.github.io/bitstudy/';
 
               <section class="admin-card">
                 <h2>匿名回饋</h2>
+                <div class="admin-filters">
+                  <label class="admin-filter">
+                    <span>狀態</span>
+                    <select id="feedback-filter-status">
+                      <option value="all">全部狀態</option>
+                      <option value="new">新回饋</option>
+                      <option value="reviewed">已查看</option>
+                      <option value="resolved">已處理</option>
+                      <option value="spam">垃圾</option>
+                    </select>
+                  </label>
+                  <label class="admin-filter admin-filter--grow">
+                    <span>搜尋</span>
+                    <input
+                      type="search"
+                      id="feedback-filter-query"
+                      placeholder="搜尋內容、章節、聯絡方式"
+                      autocomplete="off"
+                    />
+                  </label>
+                  <span class="admin-filter__count" id="feedback-filter-count"></span>
+                </div>
                 <div class="admin-table-wrap">
                   <table class="admin-table">
                     <thead>
@@ -224,6 +296,7 @@ const fallbackUrl = 'https://alanchan20121201-prog.github.io/bitstudy/';
                         <th>內容</th>
                         <th>聯絡方式</th>
                         <th>狀態</th>
+                        <th>操作</th>
                       </tr>
                     </thead>
                     <tbody id="admin-feedback-rows" />
@@ -287,7 +360,18 @@ const fallbackUrl = 'https://alanchan20121201-prog.github.io/bitstudy/';
         const updatedEl = $('admin-updated');
         const KIND_LABELS = { edit: '建議修改', issue: '頁面有誤', other: '其他' };
         const STATUS_LABELS = { new: '新回饋', reviewed: '已查看', resolved: '已處理', spam: '垃圾' };
+        const feedbackStatusFilter = $('feedback-filter-status');
+        const feedbackQueryFilter = $('feedback-filter-query');
+        const feedbackCount = $('feedback-filter-count');
+        let feedbackRows = [];
         let refreshTimer = 0;
+
+        if (feedbackStatusFilter) {
+          feedbackStatusFilter.addEventListener('change', renderFeedbackFiltered);
+        }
+        if (feedbackQueryFilter) {
+          feedbackQueryFilter.addEventListener('input', renderFeedbackFiltered);
+        }
 
         const el = (tag, className, text) => {
           const node = document.createElement(tag);
@@ -344,12 +428,56 @@ const fallbackUrl = 'https://alanchan20121201-prog.github.io/bitstudy/';
         }
 
         function renderFeedback(rows) {
+          const list = Array.isArray(rows) ? rows : [];
+          feedbackRows = list;
+          renderFeedbackFiltered();
+        }
+
+        async function copyText(text) {
+          try {
+            if (navigator.clipboard && window.isSecureContext) {
+              await navigator.clipboard.writeText(text);
+              return true;
+            }
+          } catch (e) {}
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.append(ta);
+            ta.select();
+            const ok = document.execCommand('copy');
+            ta.remove();
+            return ok;
+          } catch (e) {
+            return false;
+          }
+        }
+
+        function renderFeedbackFiltered() {
           const tbody = $('admin-feedback-rows');
           const empty = $('admin-feedback-empty');
           if (!tbody || !empty) return;
           tbody.textContent = '';
-          const list = Array.isArray(rows) ? rows : [];
+          const statusVal = feedbackStatusFilter ? feedbackStatusFilter.value : 'all';
+          const query = (feedbackQueryFilter ? feedbackQueryFilter.value : '').trim().toLowerCase();
+          const terms = query ? query.split(/\s+/).filter(Boolean) : [];
+          const list = feedbackRows.filter((f) => {
+            if (statusVal !== 'all' && (f.status || 'new') !== statusVal) return false;
+            if (!terms.length) return true;
+            const hay = [f.id, f.chapter, KIND_LABELS[f.kind] || f.kind, f.message, f.contact]
+              .filter(Boolean)
+              .join(' ')
+              .toLowerCase();
+            return terms.every((t) => hay.includes(t));
+          });
+          if (feedbackCount) {
+            feedbackCount.textContent = `顯示 ${list.length} / ${feedbackRows.length} 筆`;
+          }
           empty.hidden = list.length > 0;
+          empty.textContent = feedbackRows.length ? '沒有符合篩選條件的回饋。' : '尚無回饋資料。';
           list.forEach((f) => {
             const tr = document.createElement('tr');
             tr.append(el('td', 'admin-nowrap', `#${f.id}`));
@@ -397,6 +525,23 @@ const fallbackUrl = 'https://alanchan20121201-prog.github.io/bitstudy/';
             });
             statusCell.append(select);
             tr.append(statusCell);
+
+            const actionCell = document.createElement('td');
+            const copyBtn = el('button', 'admin-copy', '複製');
+            copyBtn.type = 'button';
+            copyBtn.title = '複製這則回饋';
+            copyBtn.addEventListener('click', async () => {
+              const text =
+                `#${f.id}｜${KIND_LABELS[f.kind] || f.kind || '其他'}｜${f.chapter}\n` +
+                `${f.message || ''}${f.contact ? '\n聯絡方式：' + f.contact : ''}`;
+              const ok = await copyText(text);
+              copyBtn.textContent = ok ? '已複製' : '複製失敗';
+              window.setTimeout(() => {
+                copyBtn.textContent = '複製';
+              }, 1200);
+            });
+            actionCell.append(copyBtn);
+            tr.append(actionCell);
             tbody.append(tr);
           });
         }

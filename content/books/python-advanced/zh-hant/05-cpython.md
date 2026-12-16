@@ -31,18 +31,19 @@ def add(a, b):
 dis.dis(add)
 ```
 
-輸出（節錄）：
+輸出（Python 3.12+，最左側的 `2` 是原始碼行號）：
 
 ```text
-  2           0 LOAD_FAST                0 (a)
-              2 LOAD_FAST                1 (b)
-              4 BINARY_OP                0 (+)
-              6 RETURN_VALUE
+  2           0 RESUME                   0
+              2 LOAD_FAST                0 (a)
+              4 LOAD_FAST                1 (b)
+              6 BINARY_OP                0 (+)
+             10 RETURN_VALUE
 ```
 
-每一行是 CPython 虛擬機器的一條指令。這是一個**堆疊式虛擬機器**：`LOAD_FAST` 把區域變數推上堆疊，`BINARY_OP` 取兩個值運算後推回結果，`RETURN_VALUE` 回傳。
+每一行是 CPython 虛擬機器的一條指令（Python 3.11 以前的輸出略有不同：沒有 `RESUME`，指令位移量也不一樣）。這是一個**堆疊式虛擬機器**：`LOAD_FAST` 把區域變數推上堆疊，`BINARY_OP` 取兩個值運算後推回結果，`RETURN_VALUE` 回傳。
 
-原始碼會被編譯成 **code object**，裡面包含：`co_code`（位元組碼）、`co_consts`（常數）、`co_names`（全域名稱）、`co_varnames`（區域變數名稱）等。`hello.py` 執行後會產生 `__pycache__/hello.cpython-313.pyc`，就是快取的位元組碼。
+原始碼會被編譯成 **code object**，裡面包含：`co_code`（位元組碼）、`co_consts`（常數）、`co_names`（全域名稱）、`co_varnames`（區域變數名稱）等。`.pyc` 是快取的位元組碼，但只有**被 import 的模組**才會產生：例如其他程式執行 `import hello` 時，CPython 會把編譯結果寫成 `__pycache__/hello.cpython-313.pyc`，下次 import 直接載入，不必重新編譯（檔名中的版本號依實際 Python 版本而定）。直接執行 `python hello.py` 時，`hello.py` 是主腳本，不會產生 `.pyc`。
 
 ### code object 裡面有什麼？
 
@@ -57,7 +58,7 @@ print(len(code.co_code))  # 位元組碼的長度
 ```
 
 :::tip[💡 小技巧]
-對一個小函式執行 `dis.dis(fn)`，能立刻看懂 Python 在做什麼。例如 `x += 1` 對清單和整數的位元組碼完全不同。
+對一個小函式執行 `dis.dis(fn)`，能立刻看懂 Python 在做什麼。例如 `x += 1` 在 CPython 3.11+ 不論 `x` 是清單還是整數，位元組碼都是 `BINARY_OP 13 (+=)`；差別在執行時：清單會分派到 `list.__iadd__` 原地修改，整數則走 `int.__add__` 建立新物件再重新綁定。
 :::
 
 :::warning[⚠️ 常見錯誤]
@@ -82,8 +83,11 @@ def f(a, b):
     return a + b       # BINARY_OP 0 (+)
 
 def g(a, b):
-    a += b
-    return a           # BINARY_OP 13 (+=)
+    a += b             # BINARY_OP 13 (+=)
+    return a
+
+dis.dis(f)
+dis.dis(g)
 ```
 :::
 
@@ -165,7 +169,7 @@ print(sys.getrefcount(a))   # 2
 :::
 
 :::warning[⚠️ 常見錯誤]
-以為 `is` 和 `==` 一樣。`1 is 1` 通常為 True（小整數快取），但 `1000 is 1000` 在不同地方可能是 False。比較「值」請用 `==`。
+以為 `is` 和 `==` 一樣。`is` 比較的是物件身分（是不是同一個物件），`==` 比較的是值。小整數（-5 到 256）會被快取，所以 `1 is 1` 為 True；但較大的整數是否共用同一個物件依情況而定。例如 `a = 1000; b = int("1000")` 時 `a is b` 是 False：`a` 的 1000 來自編譯期放進 code object 的常數，而 `int("1000")` 在執行期建立新的 int 物件。比較「值」請用 `==`。
 :::
 
 :::example[📝 例題 1：參考計數觀察]
@@ -267,7 +271,7 @@ def run():
 run()   # 幾乎和單執行緒一樣慢，因為 GIL
 ```
 
-> **新進展**：Python 3.13 起提供實驗性的 **free-threaded** 版本（PEP 703，又稱 no-GIL），可以同時跑多個執行緒而不需要 GIL。它仍在發展中；一般情況下，CPython 預設版本仍有 GIL。
+> **新進展**：Python 3.13 起提供實驗性的 **free-threaded** 版本（PEP 703，又稱 no-GIL），可以同時跑多個執行緒而不需要 GIL；Python 3.14 起依 PEP 779 成為官方正式支援的建置選項。不過預設的 CPython 建置仍保留 GIL，要用 free-threaded 版本需要另外安裝或指定。
 
 :::tip[💡 小技巧]
 不確定程式是 CPU 密集還是 I/O 密集？先量！用 `time.perf_counter()` 計時，再用 `cProfile` 找出最花時間的函式。
@@ -364,7 +368,7 @@ import sys
 
 print(sys.getsizeof(1))        # 28
 print(sys.getsizeof([]))       # 56（空 list）
-print(sys.getsizeof("a"))      # 50 左右
+print(sys.getsizeof("a"))      # 3.12+ 約 42；3.11 以前約 50
 print(sys.getsizeof([1, 2, 3]))  # 88
 ```
 
@@ -594,7 +598,7 @@ tracemalloc.stop()
 :::
 
 :::challenge[🔥 挑戰題]
-用 `dis` 觀察 `a += b` 對可變物件（list）與不可變物件（int）的位元組碼異同，並解釋為什麼 `a += b` 對列表會「原地修改」。
+用 `dis` 觀察 `x += 1` 與 `x = x + 1` 的位元組碼異同，再用 `__iadd__` 與 `__add__` 解釋：為什麼 `x += 1` 對清單會「原地修改」，對整數卻會建立新物件。
 :::
 
 :::key[🔑 名詞卡]
@@ -621,14 +625,6 @@ tracemalloc.stop()
 - [x] set 用雜湊表，查找是 O(1)；list 是 O(n)
 - [ ] set 比較小
 - [ ] list 不能查找
-:::
-
-:::try[🧪 試試看]
-用 `multiprocessing` 改寫 11-3 的例子，觀察兩者的時間差異。
-:::
-
-:::challenge[🔥 挑戰題]
-寫一個小程式，先用 `timeit` 量出「用迴圈反轉字串」和「`s[::-1]`」的速度差，再用 `dis` 解釋為什麼 `s[::-1]` 比較快。
 :::
 
 :::exam[🏆 大測：第 5 章]
@@ -662,8 +658,8 @@ tracemalloc.stop()
 - [ ] `threading`
 - [ ] `asyncio`
 
-**7. `1000 is 1000` 可能為 False，為什麼？**
-- [x] 大整數不一定被快取，`is` 比較的是物件身分
+**7. `a = 1000; b = int("1000")` 之後，`a is b` 通常為 False，為什麼？**
+- [x] `int("1000")` 在執行期建立新物件，`is` 比較的是物件身分（不是值）
 - [ ] 因為 1000 不是整數
 - [ ] 因為 `is` 比較字串
 

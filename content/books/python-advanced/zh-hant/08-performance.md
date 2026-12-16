@@ -177,7 +177,7 @@ s = set(data)
 ### 用 join 接字串，不要在迴圈裡 `+=`
 
 ```python
-# ❌ 慢：每次 += 都建立一個新字串
+# ❌ 慢：反覆拷貝字串，總成本是 O(n²)
 result = ""
 for s in words:
     result += s
@@ -216,9 +216,11 @@ for n in numbers:
 
 ```python
 def work(data):
+    result_list = []                   # 區域變數
     append = result_list.append        # 先取好方法
     for x in data:
         append(x * 2)
+    return result_list
 ```
 
 ### 用 enumerate／zip 取代索引存取
@@ -328,7 +330,7 @@ def fib(n):
 print(fib(50))    # 幾乎瞬間
 ```
 
-沒有快取時，`fib(50)` 要算好幾億次；有快取只算 50 次。
+沒有快取時，`fib(50)` 要遞迴呼叫約 407 億次（2 × F(51) − 1 ≈ 4.07 × 10¹⁰）；有快取時每個 n 只算一次，共 51 個不同的輸入（0–50）。
 
 Python 3.9 以後有 `@functools.cache`（等於 `lru_cache(maxsize=None)`）。
 
@@ -359,7 +361,7 @@ squares = (x * x for x in range(10_000_000))
 print(sum(squares))
 ```
 
-### 用 __slots__ 省記憶體
+### 用 `__slots__` 省記憶體
 
 ```python
 class Point:
@@ -501,13 +503,15 @@ print(len(nums))     # 1000000
 
 **步驟**：
 
-1. 寫 `class A: pass` 與 `class B: __slots__ = ("x",)`。
-2. 建立實例。
-3. 印出 `hasattr(a, "__dict__")` 與 `hasattr(b, "__dict__")`。
+1. 寫 `class A`（一般類別）與 `class B`（`__slots__ = ("x",)`），兩者都在 `__init__` 設定 `self.x = x`。
+2. 建立實例 `a = A(1)`、`b = B(1)`。
+3. 印出 `hasattr(a, "__dict__")`、`hasattr(b, "__dict__")`，再用 `sys.getsizeof` 比較 `a`、`b` 與 `a.__dict__` 的大小。
 
 **解答**：
 
 ```python
+import sys
+
 class A:
     def __init__(self, x):
         self.x = x
@@ -518,9 +522,13 @@ class B:
         self.x = x
 
 a, b = A(1), B(1)
-print(hasattr(a, "__dict__"))   # True
-print(hasattr(b, "__dict__"))   # False
+print(hasattr(a, "__dict__"))              # True
+print(hasattr(b, "__dict__"))              # False
+print(sys.getsizeof(a), sys.getsizeof(b))  # 3.12：48、40
+print(sys.getsizeof(a.__dict__))           # 296（a 另外還有一個字典）
 ```
+
+沒有 `__slots__` 的實例除了物件本身，還多了一個 `__dict__` 字典（上例約 296 位元組）；`__slots__` 把屬性直接存在物件裡，不需要字典，所以大量建立小物件時能省下可觀的記憶體。
 :::
 
 :::example[📝 例題 2：找出瓶頸再修]

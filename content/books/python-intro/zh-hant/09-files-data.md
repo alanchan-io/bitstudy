@@ -38,7 +38,7 @@ print(text)
 ```python
 with open("notes.txt", "r", encoding="utf-8") as f:
     for line in f:
-        print(line.strip())      # strip() 去掉行尾的換行
+        print(line.strip())      # strip() 去掉前後空白（包含行尾的換行）
 ```
 
 ### 檔案模式
@@ -90,15 +90,17 @@ with open("hello.txt", "r", encoding="utf-8") as f:
 **步驟**：
 
 1. 用 `with open` 開啟檔案。
-2. 用 `enumerate(f, start=1)` 走訪每一行。
-3. 印出 `行號` 與 `line.strip()`。
+2. 用 `f.readlines()` 一次讀入所有行，`len(lines)` 就是總行數，先印出來。
+3. 用 `enumerate(lines, start=1)` 走訪每一行，印出 `行號` 與 `line.strip()`。
 
 **解答**：
 
 ```python
 with open("notes.txt", "r", encoding="utf-8") as f:
-    for i, line in enumerate(f, start=1):
-        print(i, line.strip())
+    lines = f.readlines()
+print(f"總共有 {len(lines)} 行")
+for i, line in enumerate(lines, start=1):
+    print(i, line.strip())
 ```
 :::
 
@@ -288,7 +290,7 @@ print(text)
 
 - `json.dumps()`：Python 物件 → JSON 字串（**d**ump **s**tring）。
 - `json.loads()`：JSON 字串 → Python 物件。
-- `ensure_ascii=False`：中文直接顯示，不變成 `小` 這種編碼。
+- `ensure_ascii=False`：中文直接顯示，不變成 `\u5c0f` 這種 Unicode 跳脫序列。
 - `indent=2`：縮排 2 個空格，方便閱讀。
 
 **寫進檔案、從檔案讀**：
@@ -401,7 +403,16 @@ print(sum(scores) / len(scores))
 :::
 
 :::try[🧪 試試看]
-把上面的 `scores` 清單用 `csv.DictWriter` 寫成 `scores2.csv`，欄位為 `name`、`score`。
+把下面這組資料用 `csv.DictWriter` 寫成 `scores2.csv`，欄位為 `name`、`score`：
+
+```python
+rows = [
+    {"name": "小明", "score": 90},
+    {"name": "小美", "score": 85},
+]
+```
+
+（`rows` 是放字典的清單，可參考 7-4 節的巢狀資料。）
 :::
 
 :::quiz[🧠 小測 9-3]

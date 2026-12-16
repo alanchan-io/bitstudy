@@ -49,6 +49,8 @@ taskbox/
 
 Separate “logic” from “interface”: `core.py` only handles data, `cli.py` only parses command-line arguments. That way `core.py` is easy to test.
 
+The `pyproject.toml` is explained in full in 10-4. If you want to run `python -m taskbox.cli` and `pytest` already in 10-2 and 10-3, create the `pyproject.toml` from 10-4 and run `python -m pip install -e .` once, so that Python can find the package under `src/taskbox/`. If you would rather not install it yet, set `PYTHONPATH=src` each time you run (on Windows PowerShell: `$env:PYTHONPATH="src"`), or add `pythonpath = ["src"]` under `[tool.pytest.ini_options]` in `pyproject.toml`.
+
 ### argparse: parsing command-line arguments
 
 ```python
@@ -74,7 +76,7 @@ print(args)
 - `--priority`: an optional argument; `choices` restricts the allowed values and `default` gives the default.
 - `type=int`: converts to an integer automatically.
 - `sub.add_parser(...)`: creates subcommands like `git add`, `git commit`.
-- Running `python -m taskbox.cli add "Buy milk"` gives `Namespace(command='add', title='Buy milk', priority='mid')`.
+- Save the program above as `demo.py`; running `python demo.py add "Buy milk"` prints `Namespace(command='add', title='Buy milk', priority='mid')`. The real `cli.py` builds the same parser with `build_parser()`, but instead of printing the `Namespace` it runs the action for `args.command`.
 
 :::tip[💡 Tip]
 `argparse` generates `--help` automatically. Write `prog="taskbox"`, `help="..."` and `description="..."` clearly, and users won't have to guess.
@@ -168,19 +170,24 @@ from pathlib import Path
 DEFAULT_PATH = Path.home() / ".taskbox.json"
 
 
-def load_tasks(path: Path = DEFAULT_PATH) -> list[dict]:
+def load_tasks(path: Path | None = None) -> list[dict]:
+    if path is None:
+        path = DEFAULT_PATH
     if not path.exists():
         return []
     with path.open(encoding="utf-8") as f:
         return json.load(f)
 
 
-def save_tasks(tasks: list[dict], path: Path = DEFAULT_PATH) -> None:
+def save_tasks(tasks: list[dict], path: Path | None = None) -> None:
+    if path is None:
+        path = DEFAULT_PATH
     path.write_text(json.dumps(tasks, ensure_ascii=False, indent=2), encoding="utf-8")
 ```
 
 - When the file does not exist, return an empty list, so callers don't have to check first.
 - `Path.home()` is the user's home directory; storing data there keeps it from mixing with the project files.
+- The default path is written as `path=None` and `DEFAULT_PATH` is looked up inside the function, instead of using `DEFAULT_PATH` directly as the default argument value: default arguments are bound **when the function is defined**, so changing the module variable later with `monkeypatch.setattr(storage, "DEFAULT_PATH", ...)` would have no effect; with `None` it sees the updated `DEFAULT_PATH`.
 
 ### core.py: core logic
 
@@ -319,7 +326,7 @@ elif args.command == "delete":
 :::
 
 :::try[🧪 Try it]
-Put `core.py`, `storage.py` and `cli.py` into `src/taskbox/`, add an empty `__init__.py`, and run `python -m taskbox.cli add "First task"` on your own computer.
+Put `core.py`, `storage.py` and `cli.py` into `src/taskbox/`, add an empty `__init__.py`, run `python -m pip install -e .` first as described in 10-1 (or prefix the command with `PYTHONPATH=src`), and then run `python -m taskbox.cli add "First task"`.
 :::
 
 :::quiz[🧠 Quiz 10-2]
@@ -407,10 +414,11 @@ Run:
 
 ```text
 python -m pip install pytest
+python -m pip install -e .      # if not installed yet (so pytest can find src/taskbox)
 pytest -q
 ```
 
-→ `8 passed in 0.05s`
+→ `7 passed in 0.05s`
 
 :::tip[💡 Tip]
 Use `tmp_path` for testing file-related code: every test gets a clean folder, tests don't affect each other, and the real `~/.taskbox.json` isn't touched.
@@ -421,7 +429,7 @@ If a `storage` test calls `save_tasks(tasks)` directly (with the default path), 
 :::
 
 :::example[📝 Example 1: Write tests for delete_task]
-**Question**: Write two tests for the `delete_task` from 8-2: deleting an existing task, and deleting a task that doesn't exist.
+**Question**: Write two tests for the `delete_task` from 10-2: deleting an existing task, and deleting a task that doesn't exist.
 
 **Steps**:
 
@@ -467,7 +475,7 @@ def test_cli_add(tmp_path, monkeypatch):
 :::
 
 :::try[🧪 Try it]
-Put the tests above in the `tests/` folder and run `pytest -q` from the project root to see all of them pass.
+Put the tests above in the `tests/` folder and run `pytest -q` from the project root (after `python -m pip install -e .`, or with `PYTHONPATH=src` set) to see all of them pass.
 :::
 
 :::quiz[🧠 Quiz 10-3]
@@ -514,6 +522,7 @@ where = ["src"]
 - `[project]`: the package name, version and description.
 - `[project.scripts]`: creates the `taskbox` command, which calls `taskbox.cli:main` when it runs.
 - `[tool.setuptools.packages.find]`: tells setuptools that the packages are under `src/`.
+- `readme = "README.md"`: packaging reads `README.md` from the project root, so create that file at the start of 10-4 (even just one line, `# TaskBox`); otherwise installing or building will fail.
 
 ### Installing and running
 

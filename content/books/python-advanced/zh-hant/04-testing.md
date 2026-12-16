@@ -65,7 +65,7 @@ class TestDivide(unittest.TestCase):
 ```
 
 :::tip[💡 小技巧]
-測試檔名和函式名都用 `test_` 開頭，測試工具才會自動找到它們。
+測試檔名用 `test*.py`（慣例寫成 `test_` 開頭）、測試方法用 `test` 開頭，測試工具才會自動找到它們。
 :::
 
 :::warning[⚠️ 常見錯誤]
@@ -124,7 +124,7 @@ class TestSafeDiv(unittest.TestCase):
 :::
 
 :::quiz[🧠 小測 4-1]
-**1. `unittest.TestCase` 裡，檢查兩個值相等的方是？**
+**1. `unittest.TestCase` 裡，檢查兩個值相等的方法是？**
 - [x] `assertEqual`
 - [ ] `assertTrue`
 - [ ] `checkEqual`
@@ -354,7 +354,7 @@ def test_roll(monkeypatch):
 `monkeypatch` 會在測試結束後自動還原，很適合替換模組裡的函式或環境變數。
 
 :::tip[💡 小技巧]
-mock 的目標是「**你使用它的地方**」：`app.py` 裡寫了 `import random`，所以要 patch `"app.random.randint"`，而不是 `"random.randint"`。
+mock 的目標是「**你使用它的地方**」：`app.py` 裡寫 `import random` 時，`app.random` 和 `random` 是同一個模組物件，所以 patch `"app.random.randint"` 或 `"random.randint"` 都有效；但如果寫的是 `from random import randint`，`randint` 已經被綁進 `app` 的名字空間，就必須 patch `"app.randint"`，patch `"random.randint"` 對 `app.roll()` 沒有影響。
 :::
 
 :::warning[⚠️ 常見錯誤]
@@ -362,7 +362,7 @@ mock 的目標是「**你使用它的地方**」：`app.py` 裡寫了 `import ra
 :::
 
 :::example[📝 例題 1：mock 掉時間]
-**題目**：`def is_weekend(): return datetime.date.today().weekday() >= 5`。寫一個測試，把 `today` mock 成星期六（weekday() == 5），確認回傳 `True`。
+**題目**：`app.py` 裡有 `from datetime import date`，以及 `def is_weekend(): return date.today().weekday() >= 5`。寫一個測試，把 `today` mock 成星期六（weekday() == 5），確認回傳 `True`。
 
 **步驟**：
 

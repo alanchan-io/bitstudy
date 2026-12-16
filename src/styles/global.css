@@ -2044,6 +2044,23 @@ h4 {
   color: var(--accent);
 }
 
+.footer-ai {
+  margin: 1.2rem 0 0;
+  max-width: 62em;
+  padding: 0.55rem 0.85rem;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  line-height: 1.65;
+  border-inline-start: 3px solid var(--highlight);
+  background: color-mix(in srgb, var(--highlight) 10%, transparent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.about-ai {
+  margin-top: 1.2rem;
+  border-color: var(--highlight);
+}
+
 .footer-legal {
   margin-top: 1.5rem;
   padding-top: 0.9rem;

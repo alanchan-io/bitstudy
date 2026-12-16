@@ -212,7 +212,8 @@ except ValueError:
 
 ```python
 try:
-    data = open("config.json")
+    with open("config.json", encoding="utf-8") as f:
+        data = f.read()
 except FileNotFoundError as e:
     raise RuntimeError("加载配置失败") from e
 ```
@@ -320,8 +321,9 @@ ZeroDivisionError: division by zero
 ```
 
 - **从最下面往上看**：最后一行是错误的种类与信息。
-- 倒数第二个 `File ...` 是你代码里实际出错的地方。
-- 中间的 `File` 是调用栈（谁调用了谁）。
+- 往上一行是出错的那行代码（例如 `print(1 / 0)`）。
+- 再往上的 `File ...` 行（也就是最下面那个 `File` 行，例如 `File "app.py", line 8, in main`）才是代码实际出错的位置。
+- 更上面的 `File` 行是调用栈（谁调用了谁）。
 
 ### print 调试与 f-string `=`
 
@@ -366,6 +368,8 @@ buggy(41)
 | `p 变量` | 打印变量的值 |
 | `l` | 显示当前的代码 |
 | `q` | 离开调试器 |
+
+在 Thonny 请用图形调试按钮；上面的文字命令是命令行 pdb 的对照。
 
 ### 调试的心法
 
@@ -509,6 +513,8 @@ logging.basicConfig(
 )
 ```
 
+（`encoding` 参数需要 Python 3.9 以上。）
+
 ### 用 logger 而不是 root logger
 
 大型项目中，每个模块各自拿一个 logger：
@@ -532,7 +538,7 @@ logger.info("模块开始加载")
 :::
 
 :::example[📝 例题 1：用 logging 记录除法]
-**题目**：写一段程序：读进两个整数并相除。成功时用 `logging.info` 记录结果，除以 0 时用 `logging.error` 记录错误。
+**题目**：写一段程序：令 `a = 10`、`b = 0`，计算 `a / b` 并用 `try / except` 处理除以 0。成功时用 `logging.info` 记录结果，除以 0 时用 `logging.error` 记录错误。
 
 **步骤**：
 

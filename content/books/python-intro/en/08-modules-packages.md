@@ -72,7 +72,7 @@ Before you need a feature, first ask “does the standard library have it?”: f
 :::
 
 :::warning[⚠️ Common mistake]
-A module name colliding with a variable name: after `math = 3`, if you then `import math`, `math` is still the number 3, and `math.sqrt` will give you `AttributeError`. Don't use module names as ordinary variables.
+A module name colliding with a variable name: after `import math`, if you then use `math = 3` as an ordinary variable, the module name is overwritten by the number 3, and calling `math.sqrt(16)` gives `AttributeError: 'int' object has no attribute 'sqrt'`. Don't use module names as ordinary variables, and don't name function parameters `math` or other module names.
 :::
 
 :::example[📝 Example 1: Computing a right triangle's hypotenuse with math]
@@ -189,12 +189,12 @@ print(shout("hello"))      # HELLO!
 
 ### Where does Python look for modules?
 
-When you write `import utils`, Python looks in several places, in this order:
+When you write `import utils`, Python checks the paths listed in `sys.path` in this order:
 
-1. The folder containing the file that is running.
-2. The standard library's location.
-3. `site-packages` (packages installed with `pip`).
-4. Any other folders listed in `sys.path`.
+1. The folder containing the executable (the program you are running).
+2. The folders named by the `PYTHONPATH` environment variable (if set).
+3. The standard library's location.
+4. `site-packages` (packages installed with `pip`).
 
 ```python
 import sys
@@ -369,13 +369,15 @@ python -m pip freeze > requirements.txt
 
 ```text
 python -m venv .venv
-.venv\Scripts\activate          (Windows; on macOS use source .venv/bin/activate)
+.venv\Scripts\activate
 python -m pip install -r requirements.txt
 ```
+
+The activation line above is for Windows; on macOS/Linux, replace the second line with `source .venv/bin/activate`.
 :::
 
 :::try[🧪 Try it]
-Create a folder, run `python -m venv .venv` and activate it, then `pip install requests`, then `pip freeze` to see what `requirements.txt` would look like.
+Create a folder, run `python -m venv .venv` and activate it, then `python -m pip install requests`, then run `python -m pip freeze > requirements.txt`, and open `requirements.txt` to see what is inside.
 :::
 
 :::quiz[🧠 Quiz 8-3]
@@ -501,7 +503,7 @@ print(median(scores))   # 84.0
 :::
 
 :::try[🧪 Try it]
-In a folder, run `python -m http.server 8000` and open `http://localhost:8000` in your browser to see what happens (it turns the current folder into a little website).
+In a folder, run `python -m http.server 8000` (optional, requires a terminal; press Ctrl+C to stop), then open `http://localhost:8000` in your browser to see what happens (it turns the current folder into a little website).
 :::
 
 :::challenge[🔥 Challenge]

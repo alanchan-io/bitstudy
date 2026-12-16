@@ -38,7 +38,7 @@ print(text)
 ```python
 with open("notes.txt", "r", encoding="utf-8") as f:
     for line in f:
-        print(line.strip())      # strip() で行末の改行を取り除く
+        print(line.strip())      # strip() で前後の空白（行末の改行を含む）を取り除く
 ```
 
 ### ファイルモード
@@ -90,15 +90,17 @@ with open("hello.txt", "r", encoding="utf-8") as f:
 **手順**：
 
 1. `with open` でファイルを開く。
-2. `enumerate(f, start=1)` で各行をたどる。
-3. 行番号と `line.strip()` を出力する。
+2. `f.readlines()` で全行を一度に読み込み、`len(lines)` が総行数なので先に出力する。
+3. `enumerate(lines, start=1)` で各行をたどり、行番号と `line.strip()` を出力する。
 
 **答え**：
 
 ```python
 with open("notes.txt", "r", encoding="utf-8") as f:
-    for i, line in enumerate(f, start=1):
-        print(i, line.strip())
+    lines = f.readlines()
+print(f"全部で {len(lines)} 行")
+for i, line in enumerate(lines, start=1):
+    print(i, line.strip())
 ```
 :::
 
@@ -288,7 +290,7 @@ print(text)
 
 - `json.dumps()`：Python オブジェクト → JSON 文字列（**d**ump **s**tring）。
 - `json.loads()`：JSON 文字列 → Python オブジェクト。
-- `ensure_ascii=False`：日本語をそのまま表示し、`小` のようなエンコードにならない。
+- `ensure_ascii=False`：日本語をそのまま表示し、`\u5c0f` のような Unicode エスケープシーケンスにならない。
 - `indent=2`：2 空白でインデントし、読みやすくする。
 
 **ファイルに書く・ファイルから読む**：
@@ -401,7 +403,16 @@ print(sum(scores) / len(scores))
 :::
 
 :::try[🧪 やってみよう]
-上の `scores` リストを `csv.DictWriter` で `scores2.csv` に書き出しましょう。フィールドは `name`、`score` です。
+次のデータを `csv.DictWriter` で `scores2.csv` に書き出しましょう。フィールドは `name`、`score` です：
+
+```python
+rows = [
+    {"name": "ミン", "score": 90},
+    {"name": "メイ", "score": 85},
+]
+```
+
+（`rows` は辞書を入れたリストです。7-4 節のネストしたデータを参考にしてください。）
 :::
 
 :::quiz[🧠 小テスト 9-3]

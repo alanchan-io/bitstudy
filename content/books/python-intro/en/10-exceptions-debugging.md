@@ -212,7 +212,8 @@ except ValueError:
 
 ```python
 try:
-    data = open("config.json")
+    with open("config.json", encoding="utf-8") as f:
+        data = f.read()
 except FileNotFoundError as e:
     raise RuntimeError("Failed to load configuration") from e
 ```
@@ -320,8 +321,9 @@ ZeroDivisionError: division by zero
 ```
 
 - **Read from the bottom up**: the last line is the exception type and message.
-- The second-to-last `File ...` line is where your own code actually went wrong.
-- The `File` lines in between are the call stack (who called whom).
+- One line above that is the line of code that went wrong (for example `print(1 / 0)`).
+- The `File ...` line above that (the lowest `File` line, for example `File "app.py", line 8, in main`) is where your code actually went wrong.
+- The `File` lines further up are the call stack (who called whom).
 
 ### print debugging and the f-string `=`
 
@@ -366,6 +368,8 @@ Common commands:
 | `p variable` | Print the value of a variable |
 | `l` | Show the current code |
 | `q` | Quit the debugger |
+
+In Thonny, use the graphical debug buttons; the text commands above are a reference for command-line pdb.
 
 ### A debugging mindset
 
@@ -509,6 +513,8 @@ logging.basicConfig(
 )
 ```
 
+(The `encoding` parameter requires Python 3.9 or later.)
+
 ### Use a logger, not the root logger
 
 In large projects, each module takes its own logger:
@@ -532,7 +538,7 @@ Calling `logging.info` over and over inside a loop prints huge amounts of repeat
 :::
 
 :::example[📝 Example 1: Logging a division with logging]
-**Question**: Write a program that reads two integers and divides them. On success, log the result with `logging.info`; when dividing by 0, log the error with `logging.error`.
+**Question**: Write a program that sets `a = 10` and `b = 0`, computes `a / b`, and handles division by 0 with `try / except`. On success, log the result with `logging.info`; when dividing by 0, log the error with `logging.error`.
 
 **Steps**:
 

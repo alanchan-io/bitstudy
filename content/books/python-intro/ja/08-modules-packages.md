@@ -72,7 +72,7 @@ print(mean([80, 90, 100]))             # 90
 :::
 
 :::warning[⚠️ よくある間違い]
-モジュール名と変数名がぶつかるケース：`math = 3` としたあとに `import math` すると、`math` は数値の 3 になってしまい、続けて `math.sqrt` と書くと `AttributeError` が出ます。モジュール名をふつうの変数として使わないでください。
+モジュール名と変数名がぶつかるケース：先に `import math` したあと、`math = 3` をふつうの変数として使うと、モジュール名が数値の 3 で上書きされてしまいます。その状態で `math.sqrt(16)` を呼ぶと `AttributeError: 'int' object has no attribute 'sqrt'` が出ます。モジュール名をふつうの変数として使わないでください。また、関数の引数に `math` のようなモジュール名を付けないようにしましょう。
 :::
 
 :::example[📝 例題 1：math で直角三角形の斜辺を計算する]
@@ -189,12 +189,12 @@ print(shout("hello"))      # HELLO!
 
 ### モジュールはどこから探される？
 
-`import utils` と書くと、Python は順番にいくつかの場所を探します。
+`import utils` と書くと、Python は `sys.path` に並んでいるパスを順番に調べます：
 
-1. 実行中のファイルがあるフォルダ。
-2. 標準ライブラリの場所。
-3. `site-packages`（`pip` でインストールしたパッケージ）。
-4. `sys.path` に列挙されたその他のフォルダ。
+1. 実行ファイル（実行しているプログラム）があるフォルダ。
+2. `PYTHONPATH` 環境変数で指定されたフォルダ（設定されている場合）。
+3. 標準ライブラリの場所。
+4. `site-packages`（`pip` でインストールしたパッケージ）。
 
 ```python
 import sys
@@ -369,13 +369,15 @@ python -m pip freeze > requirements.txt
 
 ```text
 python -m venv .venv
-.venv\Scripts\activate          （Windows；macOS は source .venv/bin/activate）
+.venv\Scripts\activate
 python -m pip install -r requirements.txt
 ```
+
+上の有効化コマンドは Windows 用です。macOS／Linux では 2 行目を `source .venv/bin/activate` に置き換えてください。
 :::
 
 :::try[🧪 やってみよう]
-フォルダを作り、`python -m venv .venv` を実行して有効化し、続けて `pip install requests`、それから `pip freeze` を実行して `requirements.txt` がどんな見た目になるか見てみましょう。
+フォルダを作り、`python -m venv .venv` を実行して有効化し、続けて `python -m pip install requests`、それから `python -m pip freeze > requirements.txt` を実行し、`requirements.txt` を開いて中身を見てみましょう。
 :::
 
 :::quiz[🧠 小テスト 8-3]
@@ -501,7 +503,7 @@ print(median(scores))   # 84.0
 :::
 
 :::try[🧪 やってみよう]
-フォルダの中で `python -m http.server 8000` を実行し、ブラウザで `http://localhost:8000` を開いてみましょう。何が起きるでしょう（現在のフォルダが小さなウェブサイトになります）。
+フォルダの中で `python -m http.server 8000` を実行し（任意、ターミナルが必要、Ctrl+C で終了）、ブラウザで `http://localhost:8000` を開いてみましょう。何が起きるでしょう（現在のフォルダが小さなウェブサイトになります）。
 :::
 
 :::challenge[🔥 チャレンジ]

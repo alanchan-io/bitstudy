@@ -48,7 +48,7 @@ print(b1.title, b2.title)
 :::
 
 :::warning[⚠️ 常見錯誤]
-忘記寫 `self`：`def summary():` 會出錯（`TypeError: summary() takes 0 positional arguments but 1 was given`）。方法的第一個參數永遠是 `self`。
+忘記寫 `self`：`def summary():` 會出錯（`TypeError: summary() takes 0 positional arguments but 1 was given`；Python 3.10+ 的訊息會帶類別名稱，例如 `Book.summary() takes 0 positional arguments but 1 was given`）。方法的第一個參數通常是 `self`（`@classmethod` 的第一個參數是類別 `cls`，`@staticmethod` 則沒有自動傳入的參數）。
 :::
 
 :::example[📝 例題 1：建立一個座標點]
@@ -161,7 +161,7 @@ print(Point(1, 2))                 # Point(1, 2)
 print(Point(1, 2) == Point(1, 2))  # True
 ```
 
-- `__repr__`：給開發者看的字串表示，print 時就會用到。
+- `__repr__`：給開發者看的字串表示，用於 `repr()`、互動模式與除錯；`print()` 會優先使用 `__str__`，沒有定義 `__str__` 時才退回使用 `__repr__`（所以上例 `print(Point(1, 2))` 印出 `Point(1, 2)`）。
 - `__eq__`：定義 `==` 的行為。
 
 ### 封裝與 `@property`
@@ -282,7 +282,7 @@ print(e.summary())   # 《Python 入門》共 320 頁（5.2 MB）
 
 ## 1-3 更多特殊方法與運算子重載
 
-上一節看過 `__repr__` 與 `__eq__`。事實上 Python 的每一個運算子、每一個內建函式，都對應到一個特殊方法：
+上一節看過 `__repr__` 與 `__eq__`。Python 的許多運算子與內建函式都對應到特殊方法（dunder methods），常見的如下：
 
 | 你寫的 | Python 呼叫的 |
 | --- | --- |
@@ -707,10 +707,10 @@ def count_by_author(self):
 :::
 
 :::exam[🏆 大測：第 1 章]
-**1. 建立物件的正確寫法是？（`Book` 需要一個 `title` 參數）**
-- [x] `b = Book("Python 入門")`
-- [ ] `b = Book.new("Python 入門")`
-- [ ] `b = new Book("Python 入門")`
+**1. 建立物件的正確寫法是？（`Book` 的建構子需要 `title` 與 `pages` 兩個參數）**
+- [x] `b = Book("Python 入門", 320)`
+- [ ] `b = Book.new("Python 入門", 320)`
+- [ ] `b = new Book("Python 入門", 320)`
 
 **2. `self.title = title` 的作用是？**
 - [x] 設定這個物件的 title 屬性
@@ -727,8 +727,8 @@ def count_by_author(self):
 - [ ] 建立新物件
 - [ ] 刪除物件
 
-**5. `__repr__` 回傳的內容會被誰使用？**
-- [x] `print()`、除錯時顯示物件
+**5. `__repr__` 回傳的內容主要會被誰使用？**
+- [x] `repr()`、互動模式與除錯時顯示物件（`print()` 優先使用 `__str__`）
 - [ ] 計算機
 - [ ] 只有 `==` 會用
 

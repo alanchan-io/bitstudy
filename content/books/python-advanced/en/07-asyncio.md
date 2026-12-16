@@ -194,7 +194,7 @@ async def main():
 
 ### Common traps
 
-1. **Blocking calls**: doing CPU-heavy work (for example a big loop) inside the event loop freezes the whole loop. CPU-heavy work should be handed to `asyncio.to_thread()` or `multiprocessing`.
+1. **Blocking calls**: doing CPU-heavy work (for example a big loop) directly inside the event loop freezes the whole loop; handing it to `asyncio.to_thread()` does not help either, because threads are still limited by the GIL. CPU-heavy work should be given to `multiprocessing` or `ProcessPoolExecutor`.
 2. **Forgetting await**: see the previous section.
 3. **Too many Tasks at once**: use `asyncio.Semaphore` to limit how many run at the same time.
 
@@ -477,7 +477,7 @@ Use `asyncio.Queue` to write a producer (puts a number 0–4 every 0.1 seconds) 
 | **I/O-bound** (always waiting) | Network requests, reading files, querying databases | `asyncio` |
 | **CPU-bound** (always computing) | Image processing, heavy math | `multiprocessing`, `concurrent.futures.ProcessPoolExecutor` |
 
-Putting CPU-heavy work in the event loop blocks all the coroutines together. In that case you can use `asyncio.to_thread()` to hand it to a thread (good for "blocking functions that do not support async"):
+Putting CPU-heavy work in the event loop blocks all the coroutines together; in that case use `ProcessPoolExecutor` or `multiprocessing` to move the work to other processes (threads are limited by the GIL, so `asyncio.to_thread()` does not help). By contrast, for a "blocking I/O function that does not support async" (such as `time.sleep` below), you can use `asyncio.to_thread()` to hand it to a thread, and the event loop can still run other coroutines while it waits:
 
 ```python
 import asyncio, time
@@ -658,7 +658,7 @@ Without using any asyncio library, write a **mini event loop**: a queue plus a s
 - [ ] `time.sleep`
 
 **5. For CPU-heavy work inside a coroutine, the right approach is?**
-- [x] Hand it to `asyncio.to_thread()` or `multiprocessing`
+- [x] Hand it to `ProcessPoolExecutor` or `multiprocessing`
 - [ ] Run it with a plain `while` loop
 - [ ] Speed it up with `time.sleep(0)`
 
