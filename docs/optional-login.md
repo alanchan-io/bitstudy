@@ -143,6 +143,14 @@ npx wrangler dev            # http://localhost:8787 （未設 RESEND_API_KEY 時
 - 手動備份（本機已登入時）：`npx wrangler d1 export bitstudy-db --remote --skip-confirmation --output=backup.sql`
 - 還原：`npx wrangler d1 execute bitstudy-db --remote --file=backup.sql`（會重建表；建議先備份現有資料，且注意 D1 遠端匯入大小限制）。
 
+## 用 GitHub Actions 自動部署 Worker（`.github/workflows/deploy-worker.yml`，2026-12-16 v3.8 新增）
+
+- 每次 push 到 `main`（或 Actions →「Deploy Worker to Cloudflare」→ Run workflow）時執行：檢查 secrets → `npm ci` → 依序套用 `migrations/*.sql`（全部 `IF NOT EXISTS`，可重複執行）→ `npm run build` → `wrangler deploy`。
+- 需要的 repo secrets（與 D1 每週備份相同）：
+  - `CLOUDFLARE_API_TOKEN`：Cloudflare Dashboard → My Profile → API Tokens → Create Token → 用「Edit Cloudflare Workers」模板（含 Workers Scripts:Edit、D1:Edit；另需 Account 讀取權限）。
+  - `CLOUDFLARE_ACCOUNT_ID`：`4be33144d35bc6fddd51f4bd86bce426`。
+- 未設定 secrets 時 workflow 會 warning 並略過（不會失敗），只由 `pages-mirror.yml` 更新 GitHub Pages 鏡像。
+
 ## 本地測試與 CI
 
 - `npm run test:worker`：`scripts/test-worker.mjs`（Node 22.5+ 的 `node:sqlite` 模擬 D1，不連網；包含 auth／sync／feedback／presence／admin／使用者管理）。

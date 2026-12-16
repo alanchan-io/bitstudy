@@ -226,6 +226,7 @@ npx wrangler deploy
 - `wrangler.jsonc`：`main: worker/index.js`、`assets.directory: ./dist`、D1 binding `DB`、`vars.MAIL_FROM`；寄信需 `wrangler secret put RESEND_API_KEY`（未設定時登入功能停用）。2026-12-16 起 `RESEND_API_KEY` 已設定，但 `MAIL_FROM` 仍是測試寄件者，只有站長信箱收得到驗證碼；在 Resend 驗證自有網域後改 `MAIL_FROM`，並重新 `wrangler deploy`，才能開放給所有讀者。
 - 靜態鏡像：推送到 `main` 會觸發 `.github/workflows/pages-mirror.yml` 部署 GitHub Pages（需在 repo Settings → Pages → Source 選 GitHub Actions）；詳見 `docs/hosting-fallback.md`。
 - 沒有 Cloudflare 登入時可用 `npx wrangler deploy --temporary`（temporary account，60 分鐘內以 claim URL 認領）。
+- GitHub Actions 自動部署 Worker：`.github/workflows/deploy-worker.yml`（push `main` 或手動 Run workflow）會套用 `migrations/*.sql`、建置並 `wrangler deploy`；需要 repo secrets `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`（與每週 D1 備份相同），未設定時 warning 略過。
 - 可選登入的設定、API、環境變數詳見 `docs/optional-login.md`。
 - 上線前記得改 `astro.config.mjs` 的 `site` 與 `src/config.ts` 的 `SITE.github`。
 
