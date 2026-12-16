@@ -11,6 +11,46 @@ export interface ChangelogEntry {
 /** 網站更新日誌（最新在前）。 */
 export const changelog: ChangelogEntry[] = [
   {
+    version: 'v3.18',
+    date: '2026-12-16',
+    title: {
+      'zh-hant': '新書《版本控制與 Git：從第一個 commit 到 GitHub 協作》',
+      'zh-hans': '新书《版本控制与 Git：从第一个 commit 到 GitHub 协作》',
+      en: 'New book: Version Control with Git — From Your First Commit to GitHub Collaboration',
+      ja: '新刊『バージョン管理と Git：最初のコミットから GitHub での協働まで』',
+    },
+    items: {
+      'zh-hant': [
+        '新書《版本控制與 Git》上架（10 章 × 4 語，L2）：為什麼要版本控制、開啟終端機與安裝 Git、第一個儲存庫、diff 與 restore、分支與合併、GitHub 遠端、Pull Request 與 Code Review、stash／amend／rebase／reflog、標籤與 bisect、hooks 與 GitHub Actions、開源貢獻。',
+        '配合讀者需求，終端機的開啟方式分別說明 Windows、macOS 與 Linux；操作以終端機指令為主，並適時附上 VS Code 圖形介面的對照。',
+        '每節至少 2 個例題與小測，每題附「解析」；章末大測 10–11 題。',
+        '書本歸入「程式設計基礎」方向（type: language）；學習路徑「網頁前端工程師」第 3 步接上本書；先修：無。',
+        '新增封面 `covers/git-version-control.svg`。',
+      ],
+      'zh-hans': [
+        '新书《版本控制与 Git》上架（10 章 × 4 语，L2）：为什么需要版本控制、打开终端与安装 Git、第一个仓库、diff 与 restore、分支与合并、GitHub 远程、Pull Request 与 Code Review、stash／amend／rebase／reflog、标签与 bisect、hooks 与 GitHub Actions、开源贡献。',
+        '按读者需求，终端打开方式分别说明 Windows、macOS 与 Linux；操作以终端命令为主，并适时附上 VS Code 图形界面的对照。',
+        '每节至少 2 个例题与小测，每题附“解析”；章末大测 10–11 题。',
+        '本书归入“程序设计基础”方向（type: language）；学习路径“网页前端工程师”第 3 步接上本书；先修：无。',
+        '新增封面 `covers/git-version-control.svg`。',
+      ],
+      en: [
+        'New book: Version Control with Git (10 chapters × 4 languages, L2): why version control, opening a terminal and installing Git, your first repository, diff and restore, branches and merging, GitHub remotes, pull requests and code review, stash / amend / rebase / reflog, tags and bisect, hooks and GitHub Actions, and contributing to open source.',
+        'At the reader’s request, opening a terminal is explained separately for Windows, macOS and Linux. Operations are taught with terminal commands as the main path, with VS Code’s graphical interface noted alongside.',
+        'Every section has at least two worked examples and a quiz; every question includes an explanation shown after you check your answer, and each chapter ends with a 10–11-question exam.',
+        'Filed under the Programming Fundamentals track (type: language) and wired into step 3 of the Front-end Web Developer learning path. No prerequisites.',
+        'New cover art: `covers/git-version-control.svg`.',
+      ],
+      ja: [
+        '新刊『バージョン管理と Git』（10 章 × 4 言語、L2）を公開：なぜバージョン管理が必要か、ターミナルの開き方と Git のインストール、最初のリポジトリ、diff と restore、ブランチとマージ、GitHub のリモート、Pull Request とコードレビュー、stash／amend／rebase／reflog、タグと bisect、hooks と GitHub Actions、オープンソースへの貢献まで。',
+        '読者の要望に合わせ、ターミナルの開き方は Windows・macOS・Linux それぞれを説明。操作はターミナルのコマンドを主軸にし、VS Code のグラフィカルな画面にも随時触れています。',
+        '各節に例題 2 題以上と小テスト、各問には答え合わせ後に表示される「解説」を用意。章末には 10–11 題の大テストがあります。',
+        '「プログラミングの基礎」の方向（type: language）に分類し、学習パス「フロントエンドエンジニア」のステップ 3 に組み込みました。前提知識は不要です。',
+        '表紙 `covers/git-version-control.svg` を追加しました。',
+      ],
+    },
+  },
+  {
     version: 'v3.17',
     date: '2026-12-16',
     title: {

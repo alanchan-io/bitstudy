@@ -1243,3 +1243,17 @@ bitstudy/
 - `src/data/paths.ts`：「網頁前端工程師」學習路徑第 2 步「JavaScript 入門」接上 `book: 'javascript-intro'`。
 - `src/data/changelog.ts` 加 v3.17；`docs/book-plan.md`、`docs/learning-map.md`、README、AGENTS、HANDOFF、NEXT-STEPS 更新。
 - 驗證：validate／validate-translations／check-content／check-code 通過、`npm run build` 通過、check-a11y 0 警；另以 `node --check` 檢查四語 229 個 js 程式碼區塊（除 2 個故意示範語法錯誤與 2 個雙檔範例，其餘全數通過）。
+
+---
+
+## 31. v3.18：新書《版本控制與 Git：從第一個 commit 到 GitHub 協作》（2026-12-16）
+
+- 使用者指示寫《版本控制與 Git》（`docs/book-plan.md` 方向 5「程式設計基礎」第 6 本、階段 1 入門主幹），並指定：Git 可以使用終端機，但要說明終端機怎麼開（Windows／macOS／Linux 都教），以終端機指令為主、附註 VS Code 圖形介面。
+- 新增 `content/books/git-version-control/{zh-hant,zh-hans,en,ja}/`：`book.md`＋10 章 × 4 語（40 章節檔）。等級 L2、240 分鐘、`track: programming`、`type: language`、`order: 8`、`prereq: []`、`cover: /covers/git-version-control.svg`、`appliesTo: 'Git 2.40+／GitHub'`。封面新增 `public/covers/git-version-control.svg`。
+- 章節（四語檔名一致）：`01-why-version-control`、`02-first-repository`、`03-changes-restore-ignore`、`04-branching-merging`、`05-github-remote`、`06-collaboration-pr`、`07-stash-amend-rebase`、`08-tags-history-debug`、`09-hooks-ci-advanced`、`10-capstone-open-source`。
+- 每章 4 節、每節 2 個例題（每章共 8 個）＋小測 4 題、章末大測 10–11 題、`:::try`／`:::challenge`／`:::key`、小技巧與常見錯誤（四語結構一致）。
+- 每題小測／大測都附解析（`> 解析：…`／`> Explanation: …`／`> 解説：…` blockquote，v3.15 格式）：每章 26–27 題。
+- 第 1 章 1-3 節專門教終端機（Windows 11 終端機、macOS Spotlight、Linux `Ctrl`+`Alt`+`T`；提示字元、複製貼上、`pwd`／`ls`／`cd`），1-4 節教安裝 Git 與 `git config` 第一次設定。
+- `src/data/paths.ts`：「網頁前端工程師」學習路徑在第 2 步「JavaScript 入門」之後新增第 3 步「版本控制與 Git」，接上 `book: 'git-version-control'`。
+- `src/data/changelog.ts` 加 v3.18；`docs/book-plan.md`、`docs/learning-map.md`、README、AGENTS、HANDOFF、NEXT-STEPS 更新。
+- 驗證（乾淨基線＋本書）：validate／validate-translations／check-content／check-code 通過、`npm run build` = **711 頁**（623＋88：40 章節頁＋40 章節測驗頁＋4 書本頁＋4 書本測驗總覽）、check-links 27094 個連結通過、check-a11y 0 警；另在含同期未完成新書的工作樹 build 955 頁亦通過，該次的壞連結全來自同期未完成的 `sql-relational-databases`（本書 0 個）。
