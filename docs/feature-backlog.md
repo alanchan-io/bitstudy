@@ -42,7 +42,7 @@
 
 ## 仍待辦（需要使用者提供或決定）
 
-1. **Email OTP 開放給所有讀者**：`RESEND_API_KEY` 已設定（存在 `.secrets/resend_api_key`）；尚餘：到 Resend 驗證自有網域 → 把 `wrangler.jsonc` 的 `MAIL_FROM` 改成該網域地址 → 重新 `wrangler deploy`。完成後線上測試登入並更新帳號頁文案。
+1. **Email OTP 開放給所有讀者（2026-12-16 晚決定：暫緩）**：`RESEND_API_KEY` 已設定（存在 `.secrets/resend_api_key`）；Brevo 免費方案 code 已備（見 §v3.8.1），但決定**唔再追** Brevo／網域／OTP 對外開放——先以匿名回饋＋本機收藏／進度為主（見 `docs/planning.md` §21）。登入 code 保留，日後有需要再開。
 2. **D1 備份啟用**：在 GitHub repo Secrets 加 `CLOUDFLARE_API_TOKEN`（D1 讀寫）與 `CLOUDFLARE_ACCOUNT_ID`（`4be33144d35bc6fddd51f4bd86bce426`），手動 dispatch `D1 weekly backup` 驗證。
 3. ~~正式 D1 遷移（`migrations/0004_admin_audit.sql`）~~：已完成（已套用到正式 D1）。
 4. **部署 v3.8 前**：先對正式 D1 執行 `migrations/0005_feedback_reply.sql`（新增 `feedback_replies` 表），再 `wrangler deploy`（Worker 的 `adminOverview`／CSV／回覆端點需要此表）。

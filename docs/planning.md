@@ -1107,3 +1107,12 @@ bitstudy/
 - **作者署名**：`src/config.ts` 加 `SITE.author = 'Alan Chan'` 與 `SITE.authorUrl`；套用於：頁尾 `© 2026 位元書房 BitStudy · Alan Chan`（en 為 `© 2026 BitStudy · Alan Chan`）、首頁 hero、關於頁作者卡、書本頁「維護者」、封面 SVG（並順手把封面文字修正為 L1→L2／L3→L4／10 chapters）、`<meta name="author">`、WebSite／Book JSON-LD 的 author。四語 keys：`homeAuthorNote`、`aboutAuthorTitle`、`aboutAuthorText`、`bookMaintainer`。
 - **驗證**：validate、build 186 頁、check-links 6823、check-a11y 0 警、test-worker 10/10、Playwright 35/35 通過。
 - **GitHub Actions 部署**：新增 `.github/workflows/deploy-worker.yml`（commit `0040869`）：第一次 run 的 D1 migrations 成功（0005 表已套用到正式 D1），但 `wrangler deploy` 因 repo secret 的 `CLOUDFLARE_API_TOKEN` 缺 Workers Scripts:Edit 權限而失敗（`No access to the specified service`）——待使用者更新 token 後重跑。
+
+---
+
+## 21. 2026-12-16 晚決定：登入功能暫緩（以匿名回饋為主）
+
+- 使用者問：登入是否值得繼續做，還是用內建（匿名）回饋就夠？**決定：登入暫時凍結（唔再追 Brevo／網域／OTP 對外開放）**，網站以匿名回饋＋本機收藏／閱讀進度為主。
+- 理由：閱讀本來就唔需登入；按讚／收藏／進度用 localStorage 已可用（跨裝置同步屬 nice-to-have）；匿名回饋已足以收集修正與問題回報；登入要額外維護寄信服務、OTP、session、D1 同步、私隱同濫用問題；目前零預算、讀者量細，投入唔划算。
+- 已寫好嘅登入 code（Email OTP、D1 同步、Brevo 支援）**保留唔刪**，日後有實際需求（固定讀者／有人願意 setup 免費寄信）再開返。
+- 未變：v3.8 新功能要上主站仍需使用者更新 `CLOUDFLARE_API_TOKEN` 權限（同登入無關）；GitHub Pages 鏡像已更新。
