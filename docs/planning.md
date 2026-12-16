@@ -1191,3 +1191,15 @@ bitstudy/
 - **i18n**：`src/i18n/ui.ts` 新增 29 個 `suggest*` key × 4 語；隱私權政策四語補「建議修改（Pull Request）」資料說明；changelog v3.13。
 - **測試**：`scripts/test-worker.mjs` 加 5 個測試（共 12/12，mock GitHub API）：source、建分支／commit／PR、限流與 mine 狀態、admin 列表＋合併／關閉＋審計＋非站長 403、GitHub 側狀態同步；另以 Playwright + 本機 mock server 做 E2E（對話框載入／diff／送出／我的提案；admin 登入／合併／關閉）全通過。
 - 驗證：validate 通過、build 227 頁、check-links 8886、check-a11y 0 警、test:worker 12/12。
+
+
+---
+
+## 27. v3.14：新書《電腦的第一堂課：從開機到上網》（2026-12-16）
+
+- 使用者選擇寫《電腦的第一堂課》（`docs/book-plan.md` 備選方向 A，方向 1「數位入門與電腦素養」第一本）。
+- 新增 `content/books/first-computer-lesson/{zh-hant,zh-hans,en,ja}/`：`book.md`＋10 章 × 4 語（40 章節檔）。等級 L1、200 分鐘、`track: basics`、`type: literacy`、`prereq: []`、`cover: /covers/first-computer-lesson.svg`。封面新增 `public/covers/first-computer-lesson.svg`。
+- 章節（四語檔名一致）：`01-meet-the-computer`、`02-power-on-desktop`、`03-mouse-keyboard`、`04-windows-apps`、`05-files-folders`、`06-install-apps`、`07-internet-browser`、`08-accounts-passwords`、`09-cloud-backup`、`10-digital-safety-help`。
+- 每章 4 節、每節 2 個例題＋小測 3 題、章末大測 10 題、`:::try`／`:::challenge`／`:::key`、小技巧與常見錯誤（四語結構一致）。
+- `src/data/paths.ts`「電腦新手 14 天」第 1 步加上 `book: 'first-computer-lesson'`；`changelog.ts` 加 v3.14；`docs/book-plan.md`、`docs/learning-map.md`、README、AGENTS、HANDOFF、NEXT-STEPS 更新。
+- 驗證：`npm run build` = **271 頁**（227 + 40 章 + 4 書本頁）、check-links 11206、check-a11y 0 警、test:worker 12/12、validate 通過。

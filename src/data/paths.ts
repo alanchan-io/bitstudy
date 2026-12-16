@@ -34,7 +34,7 @@ export const paths: LearningPath[] = [
       ja: 'パソコンはじめて？ 電源オンからファイル、ネット、安全まで。',
     },
     steps: [
-      { title: { 'zh-hant': '電腦的第一堂課', 'zh-hans': '电脑的第一堂课', en: 'The First Computer Lesson', ja: 'はじめてのコンピューター' } },
+      { title: { 'zh-hant': '電腦的第一堂課', 'zh-hans': '电脑的第一堂课', en: 'The First Computer Lesson', ja: 'はじめてのコンピューター' }, book: 'first-computer-lesson' },
       { title: { 'zh-hant': '檔案、資料夾與雲端硬碟', 'zh-hans': '文件、文件夹与云盘', en: 'Files, Folders & Cloud Drives', ja: 'ファイル・フォルダ・クラウド' } },
       { title: { 'zh-hant': '安全上網與防詐入門', 'zh-hans': '安全上网与防诈入门', en: 'Safe Browsing & Scam Basics', ja: '安全なネット利用と詐欺対策' } },
     ],

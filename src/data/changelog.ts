@@ -11,6 +11,38 @@ export interface ChangelogEntry {
 /** 網站更新日誌（最新在前）。 */
 export const changelog: ChangelogEntry[] = [
   {
+    version: 'v3.14',
+    date: '2026-12-16',
+    title: {
+      'zh-hant': '新書《電腦的第一堂課：從開機到上網》',
+      'zh-hans': '新书《电脑的第一堂课：从开机到上网》',
+      en: 'New book: Your First Computer Lesson — From Power-On to Online',
+      ja: '新刊『はじめてのコンピューター：電源オンからインターネットまで』',
+    },
+    items: {
+      'zh-hant': [
+        '新書《電腦的第一堂課：從開機到上網》上架（10 章 × 4 語，L1）：認識電腦、開機與桌面、滑鼠鍵盤、視窗操作、檔案與資料夾、安裝應用程式、瀏覽器與搜尋、帳號密碼、雲端備份、數位安全與求助。',
+        '學習路徑「電腦新手 14 天」第一步加入這本書。',
+        '新增封面 `covers/first-computer-lesson.svg`。',
+      ],
+      'zh-hans': [
+        '新书《电脑的第一堂课：从开机到上网》上架（10 章 × 4 语，L1）：认识电脑、开机与桌面、鼠标键盘、窗口操作、文件与文件夹、安装应用程序、浏览器与搜索、账号密码、云盘备份、数字安全与求助。',
+        '学习路径“电脑新手 14 天”第一步加入这本书。',
+        '新增封面 `covers/first-computer-lesson.svg`。',
+      ],
+      en: [
+        'New book: Your First Computer Lesson — From Power-On to Online (10 chapters × 4 languages, L1): meet the computer, power on and the desktop, mouse and keyboard, windows, files and folders, installing apps, browser and search, accounts and passwords, cloud backup, and digital safety.',
+        'Added the book as step 1 of the “14 Days to Computer Confidence” learning path.',
+        'New cover art: `covers/first-computer-lesson.svg`.',
+      ],
+      ja: [
+        '新刊『はじめてのコンピューター：電源オンからインターネットまで』（10 章 × 4 言語、L1）を公開：パソコンの各部、電源とデスクトップ、マウスとキーボード、ウィンドウ、ファイルとフォルダー、アプリのインストール、ブラウザーと検索、アカウントとパスワード、クラウドバックアップ、デジタル安全。',
+        '学習パス「はじめてのコンピューター 14 日」の第 1 歩にこの本を追加しました。',
+        '表紙 `covers/first-computer-lesson.svg` を追加しました。',
+      ],
+    },
+  },
+  {
     version: 'v3.13',
     date: '2026-12-16',
     title: {
