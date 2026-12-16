@@ -34,16 +34,21 @@
 ```bash
 npm install          # 第一次
 npm run dev          # 開發 http://localhost:4321
-npm run build        # 產出 dist/（目前 170 頁＋四語 /<lang>/search-index.json＋sitemap.xml／robots.txt）
+npm run build        # 產出 dist/（目前 178 頁＋CSP 的 dist/_headers＋搜尋 manifest/分片＋sitemap.xml／robots.txt）；= astro build && postbuild-headers
 npm run build:mirror # GitHub Pages 靜態鏡像（base=/bitstudy/，停用 API）
 npm run preview
 npx astro build      # 同上
 
 python scripts/validate-content.py         # 內容結構檢查（frontmatter／節號／例題／小測／大測）
 python scripts/validate-translations.py    # 四語譯文與 zh-hant 結構一致
+python scripts/check-content.py            # metadata／track／type／cover／prereq／i18n key／dunder／md 內鏈
+python scripts/check-code.py               # python／json 程式碼區塊語法
+npm run test:worker                        # Worker 測試（node:sqlite 模擬 D1，9 tests）
+node scripts/check-links.mjs               # 建置後內部連結＋#id 檢查
+node scripts/check-a11y.mjs                # 建置後靜態無障礙檢查
 
-npx wrangler d1 execute bitstudy-db --local --file=migrations/0001_init.sql   # 本機 D1 建表（已含 feedback）
-npx wrangler d1 execute bitstudy-db --local --file=migrations/0002_feedback.sql  # 舊資料庫升級
+npx wrangler d1 execute bitstudy-db --local --file=migrations/0001_init.sql   # 本機 D1 建表（已含全部表，含 audit_log）
+npx wrangler d1 execute bitstudy-db --local --file=migrations/0004_admin_audit.sql  # 舊資料庫升級（audit_log）
 npx wrangler dev     # Worker＋D1＋靜態網站（http://localhost:8787；未設 RESEND_API_KEY 時 /api/auth/request-code 回 503）
 ```
 
@@ -66,11 +71,20 @@ bitstudy/
 │         → /zh-hant/books/python-intro/01-first-program/
 ├─ public/                     favicon.svg、covers/*.svg（書封）、_redirects（舊網址 301）
 ├─ worker/index.js             Cloudflare Worker：/api/*（可選登入＋同步）；其他交給 env.ASSETS
-├─ migrations/0001_init.sql    D1 schema（users / otp_codes / sessions / signup_events / user_data / feedback）
-├─ migrations/0002_feedback.sql  舊資料庫補建 feedback 表（0001 亦已包含）
+├─ migrations/0001_init.sql    D1 schema（users / otp_codes / sessions / signup_events / user_data / feedback / presence / audit_log）
+├─ migrations/0002_feedback.sql、0003_presence.sql、0004_admin_audit.sql  舊資料庫增量升級（0001 已包含）
 ├─ .github/workflows/pages-mirror.yml  GitHub Pages 靜態鏡像自動部署
+├─ .github/workflows/ci.yml            push／PR：內容檢查 → Worker 測試 → build → 連結／無障礙檢查
+├─ .github/workflows/health-check.yml  每 6 小時主站／鏡像健康檢查
+├─ .github/workflows/d1-backup.yml     每週 D1 匯出備份（需 repo secrets）
 ├─ scripts/validate-content.py       內容結構驗證
 ├─ scripts/validate-translations.py  譯文與 zh-hant 結構一致驗證
+├─ scripts/check-content.py          跨檔一致性（metadata、prereq、i18n、dunder、內鏈）
+├─ scripts/check-code.py             python／json 程式碼語法
+├─ scripts/check-links.mjs、check-a11y.mjs  建置後連結與靜態無障礙檢查
+├─ scripts/test-worker.mjs           Worker 測試（node:test + node:sqlite）
+├─ scripts/postbuild-headers.mjs     產生 dist/_headers（安全標頭＋CSP hash）
+├─ scripts/new-book.mjs、new-chapter.mjs、content-report.py  寫書工具
 ├─ scripts/build-mirror.mjs          跨平台鏡像建置（MIRROR=1、PUBLIC_NO_API=1）
 ├─ src/
 │  ├─ config.ts                SITE、CONTENT_DIR、BASE／withBase()、API_ENABLED
@@ -78,19 +92,24 @@ bitstudy/
 │  ├─ pages/[lang]/…           四語系頁面（見下）
 │  ├─ pages/[lang]/index.astro          首頁
 │  ├─ pages/[lang]/tracks/[track].astro  方向頁（12 個）
-│  ├─ pages/[lang]/books/[book]/index.astro  書本頁
-│  ├─ pages/[lang]/books/[book]/[chapter].astro  閱讀頁（含匿名回饋 dialog）
+│  ├─ pages/[lang]/books/index.astro      書庫目錄（搜尋、方向／類型／等級／閱讀狀態篩選）
+│  ├─ pages/[lang]/books/[book]/index.astro  書本頁（含繼續閱讀、目錄已讀標記）
+│  ├─ pages/[lang]/books/[book]/[chapter].astro  閱讀頁（含匿名回饋 dialog、字體大小）
+│  ├─ pages/[lang]/glossary.astro        術語字典（彙整 :::key 名詞卡）
+│  ├─ pages/[lang]/search-index/[book].json.ts  每書搜尋索引分片
 │  ├─ pages/[lang]/paths/index.astro     學習路徑
 │  ├─ pages/[lang]/library.astro         我的收藏（localStorage）
 │  ├─ pages/[lang]/about.astro
 │  ├─ pages/[lang]/account.astro         我的帳號（可選登入／同步）
-│  ├─ components/  Header.astro / Footer.astro / LevelBadge.astro
+│  ├─ components/  Header.astro / Footer.astro / LevelBadge.astro / BookCover.astro（無封面時自動文字封面）
 │  ├─ layouts/BaseLayout.astro   head、hreflang、全站 <script>（測驗、toast、同步）
 │  ├─ data/tracks.ts            12 方向（四語名稱／描述、hue、icon）
 │  ├─ data/paths.ts             7 條學習路徑（四語）
 │  ├─ i18n/ui.ts                介面字串（四語）＋ LOCALES、LEVEL_NAMES…
 │  ├─ plugins/remark-callouts.mjs  :::tip / :::quiz 等外掛
 │  ├─ lib/content.ts            內容查詢工具（splitId、getChapterEntries…）
+│  ├─ lib/search.ts             搜尋索引解析（cleanInline、parseChapter）
+│  ├─ lib/plan.ts               解析 docs/book-plan.md §4 規劃書單
 │  └─ styles/global.css         設計系統（tokens、版面、callout、響應式）
 ├─ docs/
 │  ├─ planning.md               規劃方案 v3.1（第 10 節：可選登入/後台/多帳號/內容深度/MVP）
@@ -263,6 +282,18 @@ summary: 一句話說明
 ---
 
 ## 7. 目前狀態與下一步
+
+**已完成（2026-12-16 第二批，v3.7，commit `9a4098a`，主站 Version `55fc4d21-6552-4ffd-843d-6bf2f5599de0`，`npm run build` = 178 頁）**
+- 內容品質 CI＋寫書工具：`scripts/check-content.py`、`check-code.py`、`check-links.mjs`、`new-chapter.mjs`、升級 `new-book.mjs`／`content-report.py`；`.github/workflows/ci.yml`；修掉 `ui.ts` zhHans 缺 9 個 key。`validate`／`check:content`／`check:links`／`check:a11y`／`test:worker` npm scripts。
+- 搜尋分片：`/<lang>/search-index.json` 為 manifest，`/<lang>/search-index/<book>.json` 為每書分片；`search.astro` 按類型篩選後以最多 6 並行載入、快取、進度與部分失敗提示、結果按書分組、`/` 聚焦、↑↓ 移動。
+- 互動測驗成績：`bitstudy:quiz-results` 最佳成績＋章節進度 `quizzes`（可同步）；章節頁顯示章內測驗最佳；修正 progress 存檔保留其他欄位。
+- Worker 測試：`scripts/test-worker.mjs`（`node:sqlite` D1 mock、Resend mock；9 tests 全通過）＋ `npm run test:worker`；修 presence `//`、sync 空 key。
+- 後台使用者管理＋審計：`migrations/0004_admin_audit.sql`（已套用到正式 D1）；`GET /api/admin/users`、`POST /api/admin/user-action`、`GET /api/admin/audit`；後台使用者分頁篩選、停權／恢復／設為站長／取消站長、操作紀錄卡片；保護 admin-local、不可改自己、停權即刪 sessions。
+- 無障礙＋CSP：`scripts/check-a11y.mjs`（178 頁 0 錯 0 警）；root／admin skip-link、Header aria-current、dialog 焦點返回、全域 `[hidden]`；`scripts/postbuild-headers.mjs` 自動產生 `dist/_headers` 的 CSP（9 個 inline script sha256 hash）。**注意：直接跑 `astro build` 後要補跑 `node scripts/postbuild-headers.mjs`（`npm run build` 已整合）。**
+- 術語字典 `/[lang]/glossary/`（每語 150 術語，頁尾連結）；先修依賴圖（書本頁「讀完可以接著讀」＋路徑頁「書本先修關係」）；書庫目錄 `/[lang]/books/`（BookCover 自動封面、搜尋＋方向／類型／等級／閱讀狀態篩選、URL 同步）；方向頁統計與規劃中書目（解析 `book-plan.md` §4）；首頁只列前 4 本＋連結；Header 加「書庫」。
+- 閱讀體驗：程式碼複製按鈕、字體大小 A−／A／A+（`bitstudy:fontsize`，`--prose-scale`）、書本頁「繼續閱讀」與目錄已讀標記、列印樣式。
+- 運維：`/api/health` 版本 `0.5.0` 加 `features.emailLogin`；`.github/workflows/d1-backup.yml`（每週一 03:00 UTC；需 repo secrets `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`，缺少時 warning 略過）；health-check 改檢查 manifest／分片。
+- 線上驗證：主站／鏡像 200；CSP 標頭 9 hashes；`/api/admin/users`、`/api/admin/audit`、`/api/admin/user-action` 守門、CSV 匯出、`request-code` 503 正常；GitHub Actions `CI`、`pages-mirror`、`health-check`、`d1-backup`（缺 secrets 正常略過）皆 success。
 
 **已完成（2026-12-16 功能批次，v3.6）**
 - 隱私權政策與資料說明頁 `/[lang]/privacy/`（四語，`src/data/privacy.ts`）；頁尾連結。

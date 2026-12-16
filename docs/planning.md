@@ -1054,3 +1054,25 @@ bitstudy/
 - 安全與運維：`public/_headers`（Cloudflare 靜態資產實際套用：nosniff、Referrer-Policy、X-Frame-Options、Permissions-Policy、HSTS）＋ Worker `withSecurityHeaders` 備援；`.github/workflows/health-check.yml` 每 6 小時檢查主站 API／搜尋頁與鏡像（GitHub Pages 不支援 `_headers`，故鏡像沒有這些自訂標頭）。
 - 教材類型：schema 可選 `type`（六類）；Python 兩書 `type: language`；搜尋索引 entry 加 `ty`，搜尋頁新增「教材類型」下拉（`?subject=`）。
 - 更新文件：`docs/optional-login.md`（API 參數與 CSV 端點、安全標頭）、`docs/feature-backlog.md`（已實作清單）、README、HANDOFF、記憶檔。
+
+---
+
+## 17. v3.7 功能批次（2026-12-16 第二階段，使用者同意做 1–13 項）
+
+1. **內容品質 CI＋寫書工具**：`scripts/check-content.py`、`check-code.py`、`check-links.mjs`、`new-chapter.mjs`、升級 `new-book.mjs`／`content-report.py`；`.github/workflows/ci.yml`。修掉 zh-hans 因 `...zhHant` 缺少 9 個 key（原本顯示繁中）。
+2. **可擴展搜尋**：manifest `/<lang>/search-index.json` ＋每書分片 `/<lang>/search-index/<book>.json`；共用 `src/lib/search.ts`；搜尋頁依類型載入分片（6 並行、快取）、進度／部分失敗提示、按書分組、`/` 與 ↑↓ 鍵盤操作。
+3. **互動測驗成績**：`bitstudy:quiz-results` 最佳成績＋章節進度 `quizzes`（可同步）；章節頁「章內測驗最佳」。
+4. **Worker 測試入 repo**：`scripts/test-worker.mjs`（node:test＋node:sqlite D1 mock＋Resend mock；9 tests）；修正 presence `//` 與 sync 空 key。
+5. **D1 備份**：`.github/workflows/d1-backup.yml`（每週一 03:00 UTC；需 GitHub secrets `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`；缺少時 warning 略過）。
+6. **無障礙巡檢**：`scripts/check-a11y.mjs`（178 頁 0 錯 0 警）；skip-link／main#main、Header aria-current、dialog aria-describedby＋焦點返回、全域 `[hidden]` 修正。
+7. **術語字典** `/[lang]/glossary/`（每語 150 術語，關鍵字／書本篩選）。
+8. **先修依賴圖**：書本頁「讀完可以接著讀」、路徑頁「書本先修關係」、prereq 驗證。
+9. **CSP**：`scripts/postbuild-headers.mjs` 自動產生 `dist/_headers` 的 `Content-Security-Policy`（9 個 inline script sha256 hash）；`npm run build` 整合。
+10. **Email OTP 準備**：`/api/health` 加 `features.emailLogin`；流程由測試覆蓋；**待使用者提供 Resend API key＋寄件者**。
+11. **後台使用者管理＋審計**：`migrations/0004_admin_audit.sql`（已對正式 D1 執行）；`/api/admin/users`、`/api/admin/user-action`、`/api/admin/audit`；後台分頁篩選／操作按鈕／操作紀錄卡片；保護 `admin-local`、不可改自己、停權即刪 sessions。
+12. **82 本書規模化**：`src/lib/plan.ts`（解析 `book-plan.md` §4，12 方向／83 格）、`BookCover.astro` 自動封面、書庫目錄 `/[lang]/books/`、首頁只列前 4 本＋連結、方向頁統計與規劃中書目、Header「書庫」。
+13. **閱讀體驗**：程式碼複製按鈕、字體大小 A−／A／A+、書本頁「繼續閱讀」＋目錄已讀標記、列印樣式。
+
+**驗證**：`npm run build` = **178 頁**（CSP 9 hashes）；validate-content／validate-translations／check-content／check-code／check-links（5935 連結）／check-a11y（178 頁）／test-worker（9/9）全部通過。commit `9a4098a` 已推送；Cloudflare 部署 Version `55fc4d21-6552-4ffd-843d-6bf2f5599de0`；GitHub Actions CI、pages-mirror、health-check、d1-backup（缺 secrets 時正常略過）皆 success；主站與鏡像線上驗證（新頁面、搜尋 manifest/分片、CSP 標頭與 inline hash、admin users／audit／守門、CSV、health 0.5.0、request-code 503）皆正常。
+
+**仍需使用者**：① Resend API key＋寄件者（啟用 Email OTP）；② GitHub repo secrets `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`（啟用每週 D1 備份）。
