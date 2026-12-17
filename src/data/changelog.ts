@@ -11,6 +11,46 @@ export interface ChangelogEntry {
 /** 網站更新日誌（最新在前）。 */
 export const changelog: ChangelogEntry[] = [
   {
+    version: 'v3.25',
+    date: '2026-12-17',
+    title: {
+      'zh-hant': '新書《什麼是網站：第一個 HTML/CSS 頁面》',
+      'zh-hans': '新书《什么是网站：第一个 HTML/CSS 页面》',
+      en: 'New book: What Is a Website? Your First HTML/CSS Page',
+      ja: '新刊『Web サイトとは何か：はじめての HTML/CSS ページ』',
+    },
+    items: {
+      'zh-hant': [
+        '新書《什麼是網站：第一個 HTML/CSS 頁面》上架（10 章 × 4 語，L1）：網站與網頁 → 第一個 HTML 頁面 → 文字與清單 → 連結與圖片 → 表格與語意標籤 → CSS 入門 → 盒子模型 → Flexbox 與 Grid 版面 → 響應式設計 → 實作專案：個人作品集首頁。',
+        '從用記事本寫出第一個 HTML 檔開始，逐步學會標籤、屬性、相對路徑與語意標籤；再用 CSS 的顏色、字體、盒子模型、Flexbox／Grid 與 media query，做出一頁在手機上也好看的作品集。',
+        '每節 2 個例題與小測、章末大測 10 題，每題附「解析」。',
+        '書本歸入「網頁與應用開發」方向（type: devdata）；學習路徑「網頁前端工程師」第 1 步接上本書；先修：無。',
+        '新增封面 `covers/what-is-a-website.svg`。',
+      ],
+      'zh-hans': [
+        '新书《什么是网站：第一个 HTML/CSS 页面》上架（10 章 × 4 语，L1）：网站与网页 → 第一个 HTML 页面 → 文字与清单 → 链接与图片 → 表格与语义标签 → CSS 入门 → 盒子模型 → Flexbox 与 Grid 布局 → 响应式设计 → 实战项目：个人作品集首页。',
+        '从用记事本写出第一个 HTML 文件开始，逐步学会标签、属性、相对路径与语义标签；再用 CSS 的颜色、字体、盒子模型、Flexbox／Grid 与 media query，做出一页在手机上也很漂亮的作品集。',
+        '每节 2 个例题与小测、章末大测 10 题，每题附“解析”。',
+        '本书归入“网页与应用开发”方向（type: devdata）；学习路径“网页前端工程师”第 1 步接上本书；先修：无。',
+        '新增封面 `covers/what-is-a-website.svg`。',
+      ],
+      en: [
+        'New book: What Is a Website? Your First HTML/CSS Page (10 chapters × 4 languages, L1): websites and web pages → your first HTML page → text and lists → links and images → tables and semantic tags → CSS basics → the box model → Flexbox and Grid layout → responsive design → a hands-on project: a personal portfolio home page.',
+        'Starting from writing your first HTML file in Notepad, you learn tags, attributes, relative paths and semantic markup step by step, then use CSS colour, fonts, the box model, Flexbox/Grid and media queries to build a portfolio page that looks good on a phone too.',
+        'Two worked examples and a quiz in every section, a 10-question exam at the end of each chapter, and an explanation for every question.',
+        'Filed under the Web & App Development track (type: devdata); it is now step 1 of the Front-end Web Developer path, with no prerequisites.',
+        'New cover art: `covers/what-is-a-website.svg`.',
+      ],
+      ja: [
+        '新刊『Web サイトとは何か：はじめての HTML/CSS ページ』（10 章 × 4 言語、L1）を公開：Web サイトと Web ページ → はじめての HTML ページ → 文字とリスト → リンクと画像 → 表と意味付けタグ → CSS 入門 → ボックスモデル → Flexbox と Grid のレイアウト → レスポンシブデザイン → 実践プロジェクト：個人ポートフォリオのトップページ。',
+        'メモ帳で最初の HTML ファイルを書くところから始め、タグ・属性・相対パス・意味付けタグを順に学びます。続いて CSS の色・フォント・ボックスモデル・Flexbox／Grid・メディアクエリを使って、スマートフォンでも見やすいポートフォリオページを作ります。',
+        '各節に例題 2 題と小テスト、章末に大テスト 10 題、各問には「解説」付き。',
+        '「Web とアプリ開発」の方向（type: devdata）に分類。学習パス「フロントエンドエンジニア」の第 1 ステップに本書を接続。前提知識は不要です。',
+        '表紙 `covers/what-is-a-website.svg` を追加しました。',
+      ],
+    },
+  },
+  {
     version: 'v3.24',
     date: '2026-12-17',
     title: {

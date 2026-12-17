@@ -78,7 +78,7 @@ export const paths: LearningPath[] = [
       ja: '最初の HTML ページから React、デプロイまで。',
     },
     steps: [
-      { title: { 'zh-hant': '第一個 HTML/CSS 頁面', 'zh-hans': '第一个 HTML/CSS 页面', en: 'Your First HTML/CSS Page', ja: 'はじめての HTML/CSS ページ' } },
+      { title: { 'zh-hant': '第一個 HTML/CSS 頁面', 'zh-hans': '第一个 HTML/CSS 页面', en: 'Your First HTML/CSS Page', ja: 'はじめての HTML/CSS ページ' }, book: 'what-is-a-website' },
       { title: { 'zh-hant': 'JavaScript 入門', 'zh-hans': 'JavaScript 入门', en: 'JavaScript Basics', ja: 'JavaScript 入門' }, book: 'javascript-intro' },
       { title: { 'zh-hant': '版本控制與 Git', 'zh-hans': '版本控制与 Git', en: 'Version Control with Git', ja: 'バージョン管理と Git' }, book: 'git-version-control' },
       { title: { 'zh-hant': '現代前端框架 React', 'zh-hans': '现代前端框架 React', en: 'Modern Front-end with React', ja: 'モダンフロントエンド React' } },

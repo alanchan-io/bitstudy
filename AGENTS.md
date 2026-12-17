@@ -21,6 +21,7 @@
 - 《SQL 與關聯式資料庫》`sql-relational-databases`：**10 章 × 4 語，L2**（資料庫是什麼 → 建立資料表與寫入資料 → 條件篩選與排序 → 函式、彙總與分組 → JOIN → 子查詢、CTE 與檢視表 → 新增、修改、刪除與交易 → 資料表設計與正規化 → 索引、效能與 SQL 注入 → 實戰專案：書店資料庫）。`track: data`、`type: devdata`、`prereq: []`；範例以 SQLite 為主，附 MySQL／PostgreSQL 差異。
 - 《用 AI 工具提升工作效率》`ai-tools-productivity`：**10 章 × 4 語，L1**（認識 AI 工具 → 提示詞基本功 → 摘要與閱讀長文件 → 寫信、回覆與報告 → 試算表、公式與資料整理 → 簡報大綱、投影片與講稿 → 圖片與視覺素材 → 會議紀錄與逐字稿 → 查資料與事實查核 → 工作流、隱私與 30 天導入計畫）。`track: ai`、`type: ai`、`prereq: []`。
 - 《拆開一台電腦：零件總覽》`inside-a-pc`：**10 章 × 4 語，L1**（電腦裡有什麼 → CPU → 主機板 → 記憶體 → 硬碟與固態硬碟 → 顯示卡與螢幕 → 電源、機殼與散熱 → 連接埠與周邊 → 筆電、手機與迷你電腦的零件 → 看懂規格、升級與選購）。`track: hardware`、`type: systems`、`prereq: []`。
+- 《什麼是網站：第一個 HTML/CSS 頁面》`what-is-a-website`：**10 章 × 4 語，L1**（網站與網頁 → 第一個 HTML 頁面 → 文字與清單 → 連結與圖片 → 表格與語意標籤 → CSS 入門 → 盒子模型 → Flexbox 與 Grid 版面 → 響應式設計 → 實作專案：個人作品集首頁）。`track: web`、`type: devdata`、`prereq: []`；不用框架、不用終端機，記事本＋瀏覽器即可。
 - 兩本書合起來涵蓋 L1–L4，且跨書難度不倒退（入門 L1–L2 → 進階 L3–L4）。**不可再把 L3–L4 內容放回《Python 入門》**（使用者明確要求：入門只教 L1–L2）。
 - **沒有讀者帳號**：全部內容免登入可讀；讚／收藏／進度存 localStorage。2026-12-16 v3.9 已整組移除讀者登入（Email OTP、`/api/auth/*`、`/api/me`、`/api/sync`）與 D1 同步。
 - **匿名回饋**（免登入）：章節頁「建議修改／回報問題」開啟對話框 → `POST /api/feedback` → D1 `feedback` 表（IP 雜湊限流每日 100 則）。
@@ -300,6 +301,11 @@ summary: 一句話說明
   `01-inside-a-computer`、`02-cpu`、`03-motherboard`、`04-memory`、`05-storage`、
   `06-gpu-display`、`07-power-case-cooling`、`08-ports-peripherals`、`09-laptop-phone`、`10-specs-buying`。
   方向 `hardware`（硬體與電腦組成）；封面 `/covers/inside-a-pc.svg`；`appliesTo: '以 2025–2026 年的桌上型電腦與筆記型電腦為例'`；先修：無；學習路徑「硬體 DIY 玩家」第 1 步。每題小測／大測都附解析。
+- 《什麼是網站：第一個 HTML/CSS 頁面》`what-is-a-website`，**10 章 × 4 語（40 章節檔 + 4 book.md；合計 200 分鐘）**，L1（2026-12-17 v3.25 上架）：
+  `01-what-is-a-website`、`02-first-html-page`、`03-text-and-lists`、`04-links-and-images`、`05-tables-and-semantic-tags`、
+  `06-css-basics`、`07-box-model`、`08-layout-flexbox-grid`、`09-responsive-design`、`10-portfolio-project`。
+  方向 `web`（網頁與應用開發）；封面 `/covers/what-is-a-website.svg`；`appliesTo: 'HTML5／CSS3（現代瀏覽器：Chrome、Edge、Firefox、Safari）'`；先修：無；學習路徑「網頁前端工程師」第 1 步。
+  每節 2 個例題＋小測 3 題、章末大測 10 題，每題附解析；第 10 章為完整專案（個人作品集首頁）。
 - 其他方向的書尚未寫（`docs/learning-map.md`）。
 
 ---

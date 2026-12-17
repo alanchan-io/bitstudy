@@ -1300,3 +1300,19 @@ bitstudy/
 - `src/data/changelog.ts` 加 v3.24（四語）；`docs/book-plan.md`、`docs/learning-map.md`、README、AGENTS、HANDOFF、NEXT-STEPS 更新。
 - 寫作方式：zh-hant 各章由 fork subagent 依相同規格並行撰寫；每章再由 fork subagent 翻譯成 zh-hans／en／ja（callout 標題、解析前綴依現有譯本慣例），`validate-translations.py` 驗收。
 - 驗證：validate-content／validate-translations／check-content（12 本書、0 警告）／check-code 通過；`npm run build` = **1151 頁**（含兩書各 88 頁：4 書本頁＋40 章節頁＋40 章節測驗頁＋4 書本測驗總覽）；check-links 44778 個連結通過；check-a11y 1151 頁 0 警告。
+
+---
+
+## 35. v3.25：新書《什麼是網站：第一個 HTML/CSS 頁面》（2026-12-17）
+
+- 使用者指定寫《什麼是網站：第一個 HTML/CSS 頁面》（`docs/book-plan.md` 方向 6「網頁與應用開發」前端第 1 本）。
+- 新增 `content/books/what-is-a-website/{zh-hant,zh-hans,en,ja}/`：`book.md`＋10 章 × 4 語（40 章節檔）。等級 L1、200 分鐘、`track: web`、`type: devdata`、`order: 11`、`prereq: []`、`cover: /covers/what-is-a-website.svg`、`appliesTo: 'HTML5／CSS3（現代瀏覽器：Chrome、Edge、Firefox、Safari）'`。封面新增 `public/covers/what-is-a-website.svg`。
+- 章節（四語檔名一致）：`01-what-is-a-website`、`02-first-html-page`、`03-text-and-lists`、`04-links-and-images`、`05-tables-and-semantic-tags`、`06-css-basics`、`07-box-model`、`08-layout-flexbox-grid`、`09-responsive-design`、`10-portfolio-project`。
+- 每章 4 節、每節 2 個例題（每章共 8 個）＋小測 3 題、章末大測 10 題、`:::try`／`:::challenge`／`:::key`、小技巧與常見錯誤（四語結構一致）。每題小測／大測都附解析（`> 解析：…`／`> Explanation: …`／`> 解説：…` blockquote，v3.15 格式）。
+- 內容路線：網站與網頁 → 第一個 HTML 頁面（記事本、標籤／元素／屬性）→ 文字與清單 → 連結與圖片 → 表格與語意標籤 → CSS 入門（選擇器、顏色、層疊與繼承）→ 盒子模型 → Flexbox 與 Grid → 響應式設計（viewport、相對單位、media query）→ 實作專案：個人作品集首頁（完整 HTML／CSS 與手機版）。
+- `src/data/paths.ts`：「網頁前端工程師」學習路徑第 1 步「第一個 HTML/CSS 頁面」接上 `book: 'what-is-a-website'`。
+- `src/data/changelog.ts` 加 v3.25；`docs/book-plan.md`、`docs/learning-map.md`、README、AGENTS、HANDOFF、NEXT-STEPS 更新。
+- 驗證：validate／validate-translations（本書 0 錯）／check-content（本書 0 警告）／check-code 通過；`astro build` = **1239 頁**（含 v3.24 兩本新書的 1151 頁＋本書 88 頁：4 書本頁＋40 章節頁＋40 章節測驗頁＋4 書本測驗總覽）；check-links 48526 個連結通過；check-a11y 1239 頁 0 警。
+- 修正過程：`04-links-and-images` 的 `summary` 含原樣 `<img>`（被輸出到 meta description，無障礙檢查判為缺 alt）→ 移除 summary 的角括號；`06-css-basics`、`10-portfolio-project` 行內程式碼含 `id="main"`／`id="about"` 字樣，被 a11y 檢查當成重複 id → 改寫句子；`04` 名詞卡的 `**`<img>`**` 會進 glossary 的 `data-search` 屬性（未跳脫）→ 名詞改寫成「圖片標籤」。
+
+> 備註：多個 AI session 同時在同一工作目錄寫不同新書，commit 只挑本書檔案（其他 session 的未提交變更不一同提交）。本輪另一 session 已先推 `b742986`（v3.24，兩本書）；本 session 的改動在新 clone 上重做並接在其後（v3.25）。
