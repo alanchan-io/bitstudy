@@ -1316,3 +1316,26 @@ bitstudy/
 - 修正過程：`04-links-and-images` 的 `summary` 含原樣 `<img>`（被輸出到 meta description，無障礙檢查判為缺 alt）→ 移除 summary 的角括號；`06-css-basics`、`10-portfolio-project` 行內程式碼含 `id="main"`／`id="about"` 字樣，被 a11y 檢查當成重複 id → 改寫句子；`04` 名詞卡的 `**`<img>`**` 會進 glossary 的 `data-search` 屬性（未跳脫）→ 名詞改寫成「圖片標籤」。
 
 > 備註：多個 AI session 同時在同一工作目錄寫不同新書，commit 只挑本書檔案（其他 session 的未提交變更不一同提交）。本輪另一 session 已先推 `b742986`（v3.24，兩本書）；本 session 的改動在新 clone 上重做並接在其後（v3.25）。
+
+---
+
+## 36. v3.26：新書《加密與網路安全：對稱、非對稱、雜湊與 VPN》（2026-12-17）
+
+- 使用者指示：同時由其他 session 撰寫的 5 本書中，由本 session 寫 2 本；本 session 選定《加密與網路安全》與《大型語言模型與生成式 AI》。
+- 新增 `content/books/cryptography-network-security/{zh-hant,zh-hans,en,ja}/`：`book.md`＋10 章 × 4 語（40 章節檔）。等級 L2、230 分鐘、`track: security`、`type: security`、`order: 13`、`prereq: []`、`cover: /covers/cryptography-network-security.svg`、`appliesTo: '以 2026 年的 TLS 1.3、WPA3、WireGuard 與 OpenSSL 3 為例'`。
+- 章節（四語檔名一致）：`01-why-encryption`、`02-symmetric-encryption`、`03-key-exchange`、`04-public-key-cryptography`、`05-hashing-passwords`、`06-signatures-certificates`、`07-tls-https`、`08-wifi-security`、`09-vpn-wireguard`、`10-crypto-in-practice`。
+- 每章 4 節、每節 2 個例題＋小測 4 題、章末大測 10 題、`:::try`／`:::challenge`／`:::key`、小技巧與常見錯誤（四語結構一致）；每題小測／大測都附解析（`> 解析：…`／`> Explanation: …`／`> 解説：…` blockquote，v3.15 格式）。
+- `src/data/paths.ts`：「資安入門到實務」學習路徑第 2 步改為「加密與網路安全」並接上 `book: 'cryptography-network-security'`。
+- `src/data/changelog.ts` 加 v3.26；`docs/book-plan.md`、`docs/learning-map.md`、README、AGENTS、HANDOFF、NEXT-STEPS 更新。
+- 驗證：validate-content／validate-translations／check-content／check-code 對本書均通過；`astro build` 通過（含同期書目 1449 頁）、check-a11y 0 警。
+
+---
+
+## 37. v3.27：新書《大型語言模型與生成式 AI》（2026-12-17）
+
+- 新增 `content/books/llm-generative-ai/{zh-hant,zh-hans,en,ja}/`：`book.md`＋10 章 × 4 語（40 章節檔）。等級 L2、222 分鐘、`track: ai`、`type: ai`、`order: 11`、`prereq: [what-is-ai]`、`cover: /covers/llm-generative-ai.svg`、`appliesTo: '以 2025–2026 年的生成式 AI 工具與大型語言模型為例'`。
+- 章節（四語檔名一致）：`01-what-are-llms`、`02-tokens-and-embeddings`、`03-transformer-attention`、`04-pretraining-alignment`、`05-prompt-engineering`、`06-rag-and-tools`、`07-image-generation`、`08-speech-video-multimodal`、`09-hallucinations-evaluation`、`10-safety-ai-ecosystem`。
+- 每章 4 節、每節 2 個例題＋小測 3–4 題、章末大測 10 題、`:::try`／`:::challenge`／`:::key`、小技巧與常見錯誤（四語結構一致）；每題小測／大測都附解析（`> 解析：…`／`> Explanation: …`／`> 解説：…` blockquote，v3.15 格式）。
+- `src/data/paths.ts`：「AI 素養與應用」學習路徑第 2 步接上 `book: 'llm-generative-ai'`。
+- `src/data/changelog.ts` 加 v3.27；`public/covers/llm-generative-ai.svg` 封面新增；`docs/book-plan.md`、`docs/learning-map.md`、README、AGENTS、HANDOFF、NEXT-STEPS 更新。
+- 驗證：validate／validate-translations／check-content／check-code 對本書通過；`astro build` = **1449 頁**（含同期書目）、check-a11y 0 警；check-links 57150 個連結，30 個壞連結全來自同期未完成的 `ai-productivity`（本書 0 個）。

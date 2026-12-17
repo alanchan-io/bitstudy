@@ -11,6 +11,78 @@ export interface ChangelogEntry {
 /** 網站更新日誌（最新在前）。 */
 export const changelog: ChangelogEntry[] = [
   {
+    version: 'v3.27',
+    date: '2026-12-17',
+    title: {
+      'zh-hant': '新書《大型語言模型與生成式 AI》',
+      'zh-hans': '新书《大型语言模型与生成式 AI》',
+      en: 'New book: Large Language Models & Generative AI',
+      ja: '新刊『大規模言語モデルと生成 AI』',
+    },
+    items: {
+      'zh-hant': [
+        '新書《大型語言模型與生成式 AI》上架（10 章 × 4 語，L2）：大型語言模型是什麼 → 分詞、詞向量與上下文 → Transformer 與注意力 → 預訓練與對齊 → 提示工程 → 檢索增強與工具呼叫 → 文字生圖（擴散模型）→ 語音、影片與多模態 → 幻覺、偏誤與評測 → 提示注入、安全與模型生態（含 API 範例）。',
+        '每節 2 個例題與小測、章末大測 10 題，每題附「解析」。',
+        '先修：《AI 是什麼：不用數學也能懂》；書本歸入「人工智慧與新科技」方向（type: ai）；學習路徑「AI 素養與應用」第 2 步接上本書。',
+        '新增封面 `covers/llm-generative-ai.svg`。',
+      ],
+      'zh-hans': [
+        '新书《大型语言模型与生成式 AI》上架（10 章 × 4 语，L2）：大型语言模型是什么 → 分词、词向量与上下文 → Transformer 与注意力 → 预训练与对齐 → 提示工程 → 检索增强与工具调用 → 文字生图（扩散模型）→ 语音、影片与多模态 → 幻觉、偏差与评测 → 提示注入、安全与模型生态（含 API 示例）。',
+        '每节 2 个例题与小测、章末大测 10 题，每题附“解析”。',
+        '先修：《AI 是什么：不用数学也能懂》；本书归入“人工智能与新科技”方向（type: ai）；学习路径“AI 素养与应用”第 2 步接上本书。',
+        '新增封面 `covers/llm-generative-ai.svg`。',
+      ],
+      en: [
+        'New book: Large Language Models & Generative AI (10 chapters × 4 languages, L2): what a large language model is → tokens, embeddings and context → Transformers and attention → pre-training and alignment → prompt engineering → retrieval augmentation and tool calling → text-to-image (diffusion models) → speech, video and multimodality → hallucination, bias and evaluation → prompt injection, safety and the model ecosystem (with an API example).',
+        'Two worked examples and a quiz in every section, a 10-question exam at the end of each chapter, and an explanation for every question.',
+        'Prerequisite: What Is AI?; filed under the AI & Emerging Tech track (type: ai); it is now step 2 of the AI Literacy & Practice path.',
+        'New cover art: `covers/llm-generative-ai.svg`.',
+      ],
+      ja: [
+        '新刊『大規模言語モデルと生成 AI』（10 章 × 4 言語、L2）を公開：大規模言語モデルとは何か → トークン化・単語ベクトル・文脈 → Transformer とアテンション → 事前訓練とアラインメント → プロンプトエンジニアリング → 検索拡張とツール呼び出し → テキストからの画像生成（拡散モデル）→ 音声・動画・マルチモーダル → 幻覚・バイアス・評価 → プロンプトインジェクション・安全・モデル生態系（API の例付き）。',
+        '各節に例題 2 題と小テスト、章末に大テスト 10 題、各問には「解説」付き。',
+        '前提：『AI とは何か：数学なしでわかる』。分類は「人工知能と新技術」の方向（type: ai）。学習パス「AI リテラシーと活用」の第 2 ステップに本書を接続。',
+        '表紙 `covers/llm-generative-ai.svg` を追加しました。',
+      ],
+    },
+  },
+  {
+    version: 'v3.26',
+    date: '2026-12-17',
+    title: {
+      'zh-hant': '新書《加密與網路安全：對稱、非對稱、雜湊與 VPN》',
+      'zh-hans': '新书《加密与网络安全：对称、非对称、哈希与 VPN》',
+      en: 'New book: Cryptography & Network Security',
+      ja: '新刊『暗号とネットワークセキュリティ』',
+    },
+    items: {
+      'zh-hant': [
+        '新書《加密與網路安全：對稱、非對稱、雜湊與 VPN》上架（10 章 × 4 語，L2）：威脅模型與古典密碼 → 對稱式加密（AES 與區塊模式）→ 金鑰交換（Diffie–Hellman）→ 公開金鑰密碼學（RSA 與橢圓曲線）→ 雜湊與密碼儲存 → 數位簽章與憑證 → TLS 與 HTTPS → Wi-Fi 安全（WEP、WPA2、WPA3）→ VPN 與 WireGuard → 實務、金鑰管理與後量子密碼。',
+        '每節 2 個例題與小測、章末大測 10 題，每題附「解析」。',
+        '書本歸入「資訊安全與隱私」方向（type: security）；學習路徑「資安入門到實務」第 2 步接上本書；先修：無。',
+        '新增封面 `covers/cryptography-network-security.svg`。',
+      ],
+      'zh-hans': [
+        '新书《加密与网络安全：对称、非对称、哈希与 VPN》上架（10 章 × 4 语，L2）：威胁模型与古典密码 → 对称加密（AES 与分组模式）→ 密钥交换（Diffie–Hellman）→ 公钥密码学（RSA 与椭圆曲线）→ 哈希与密码存储 → 数字签名与证书 → TLS 与 HTTPS → Wi-Fi 安全（WEP、WPA2、WPA3）→ VPN 与 WireGuard → 实务、密钥管理与后量子密码。',
+        '每节 2 个例题与小测、章末大测 10 题，每题附“解析”。',
+        '本书归入“信息安全与隐私”方向（type: security）；学习路径“安全入门到实务”第 2 步接上本书；先修：无。',
+        '新增封面 `covers/cryptography-network-security.svg`。',
+      ],
+      en: [
+        'New book: Cryptography & Network Security: Symmetric, Asymmetric, Hashing and VPNs (10 chapters × 4 languages, L2): threat models and classical ciphers → symmetric encryption (AES and block modes) → key exchange (Diffie–Hellman) → public-key cryptography (RSA and elliptic curves) → hashing and password storage → digital signatures and certificates → TLS and HTTPS → Wi-Fi security (WEP, WPA2, WPA3) → VPNs and WireGuard → cryptography in practice, key management and post-quantum cryptography.',
+        'Two worked examples and a quiz in every section, a 10-question exam at the end of each chapter, and an explanation for every question.',
+        'Filed under the Security & Privacy track (type: security); it is now step 2 of the Security: Basics to Practice path, with no prerequisites.',
+        'New cover art: `covers/cryptography-network-security.svg`.',
+      ],
+      ja: [
+        '新刊『暗号とネットワークセキュリティ：対称暗号・非対称暗号・ハッシュ・VPN』（10 章 × 4 言語、L2）を公開：脅威モデルと古典暗号 → 対称暗号（AES とブロックモード）→ 鍵交換（Diffie–Hellman）→ 公開鍵暗号（RSA と楕円曲線）→ ハッシュとパスワード保存 → デジタル署名と証明書 → TLS と HTTPS → Wi-Fi の安全性（WEP・WPA2・WPA3）→ VPN と WireGuard → 実務・鍵管理・ポスト量子暗号。',
+        '各節に例題 2 題と小テスト、章末に大テスト 10 題、各問には「解説」付き。',
+        '「情報セキュリティとプライバシー」の方向（type: security）に分類。学習パス「セキュリティ入門から実践まで」の第 2 ステップに本書を接続。前提知識は不要です。',
+        '表紙 `covers/cryptography-network-security.svg` を追加しました。',
+      ],
+    },
+  },
+  {
     version: 'v3.25',
     date: '2026-12-17',
     title: {

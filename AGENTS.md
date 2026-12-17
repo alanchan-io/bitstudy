@@ -19,6 +19,8 @@
 - 《AI 是什麼：不用數學也能懂》`what-is-ai`：**10 章 × 4 語，L1**（生活裡的 AI → 規則式程式與機器學習 → 資料如何變成答案 → 分類 → 預測 → 模型與訓練 → 神經網路與深度學習 → 生成式 AI 與大型語言模型 → 偏誤、幻覺與安全 → 怎麼和 AI 一起工作）。`track: ai`、`type: ai`、`prereq: []`，全書不使用數學公式。
 - 《安全上網、密碼與防詐入門》`internet-safety-basics`：**10 章 × 4 語，L1**（網路風險與四字口訣 → 密碼與密碼句 → 密碼管理器、兩步驟驗證與通行金鑰 → 釣魚網站與假訊息 → 常見詐騙手法 → 惡意程式與可疑下載 → 個人資料與隱私 → 裝置、Wi-Fi 與備份 → 出事之後的處理 → 每月的安全習慣）。`track: basics`、`extraTracks: [security]`（與方向 8 共用，見下方 `extraTracks`）、`type: literacy`、`prereq: []`。
 - 《SQL 與關聯式資料庫》`sql-relational-databases`：**10 章 × 4 語，L2**（資料庫是什麼 → 建立資料表與寫入資料 → 條件篩選與排序 → 函式、彙總與分組 → JOIN → 子查詢、CTE 與檢視表 → 新增、修改、刪除與交易 → 資料表設計與正規化 → 索引、效能與 SQL 注入 → 實戰專案：書店資料庫）。`track: data`、`type: devdata`、`prereq: []`；範例以 SQLite 為主，附 MySQL／PostgreSQL 差異。
+- 《加密與網路安全：對稱、非對稱、雜湊與 VPN》`cryptography-network-security`：**10 章 × 4 語，L2**（威脅模型與古典密碼 → 對稱式加密：AES 與區塊模式 → 金鑰交換：Diffie–Hellman → 公開金鑰密碼學：RSA 與橢圓曲線 → 雜湊與密碼儲存 → 數位簽章與憑證 → TLS 與 HTTPS → Wi-Fi 安全：WEP／WPA2／WPA3 → VPN 與 WireGuard → 實務、金鑰管理與後量子密碼）。`track: security`、`type: security`、`prereq: []`。
+- 《大型語言模型與生成式 AI》`llm-generative-ai`：**10 章 × 4 語，L2**（大型語言模型是什麼 → 分詞、詞向量與上下文 → Transformer 與注意力 → 預訓練與對齊 → 提示工程 → 檢索增強與工具呼叫 → 文字生圖 → 語音、影片與多模態 → 幻覺、偏誤與評測 → 提示注入、安全與模型生態）。`track: ai`、`type: ai`、`prereq: [what-is-ai]`。
 - 《用 AI 工具提升工作效率》`ai-tools-productivity`：**10 章 × 4 語，L1**（認識 AI 工具 → 提示詞基本功 → 摘要與閱讀長文件 → 寫信、回覆與報告 → 試算表、公式與資料整理 → 簡報大綱、投影片與講稿 → 圖片與視覺素材 → 會議紀錄與逐字稿 → 查資料與事實查核 → 工作流、隱私與 30 天導入計畫）。`track: ai`、`type: ai`、`prereq: []`。
 - 《拆開一台電腦：零件總覽》`inside-a-pc`：**10 章 × 4 語，L1**（電腦裡有什麼 → CPU → 主機板 → 記憶體 → 硬碟與固態硬碟 → 顯示卡與螢幕 → 電源、機殼與散熱 → 連接埠與周邊 → 筆電、手機與迷你電腦的零件 → 看懂規格、升級與選購）。`track: hardware`、`type: systems`、`prereq: []`。
 - 《什麼是網站：第一個 HTML/CSS 頁面》`what-is-a-website`：**10 章 × 4 語，L1**（網站與網頁 → 第一個 HTML 頁面 → 文字與清單 → 連結與圖片 → 表格與語意標籤 → CSS 入門 → 盒子模型 → Flexbox 與 Grid 版面 → 響應式設計 → 實作專案：個人作品集首頁）。`track: web`、`type: devdata`、`prereq: []`；不用框架、不用終端機，記事本＋瀏覽器即可。
@@ -293,6 +295,16 @@ summary: 一句話說明
   `06-subqueries-views`、`07-modify-and-transactions`、`08-schema-design`、`09-indexes-performance-security`、`10-project-bookstore`。
   方向 `data`（資料與資料庫）；封面 `/covers/sql-relational-databases.svg`；`appliesTo: 'SQLite 3.35+（主要）／MySQL 8／PostgreSQL 14+'`；先修：無；學習路徑「後端與資料庫」第 4 步。
   範例資料庫「書香書店」五張表貫穿全書，所有範例 SQL 皆實際以 SQLite 執行過；每題小測／大測都附解析。
+- 《加密與網路安全：對稱、非對稱、雜湊與 VPN》`cryptography-network-security`，**10 章 × 4 語（40 章節檔 + 4 book.md；合計 230 分鐘）**，L2（2026-12-17 v3.26 上架）：
+  `01-why-encryption`、`02-symmetric-encryption`、`03-key-exchange`、`04-public-key-cryptography`、`05-hashing-passwords`、
+  `06-signatures-certificates`、`07-tls-https`、`08-wifi-security`、`09-vpn-wireguard`、`10-crypto-in-practice`。
+  方向 `security`（資訊安全與隱私）；封面 `/covers/cryptography-network-security.svg`；`appliesTo: '以 2026 年的 TLS 1.3、WPA3、WireGuard 與 OpenSSL 3 為例'`；先修：無；學習路徑「資安入門到實務」第 2 步。
+  每節 2 個例題＋小測 4 題、章末大測 10 題，每題附解析。
+- 《大型語言模型與生成式 AI》`llm-generative-ai`，**10 章 × 4 語（40 章節檔 + 4 book.md；合計 222 分鐘）**，L2（2026-12-17 v3.27 上架）：
+  `01-what-are-llms`、`02-tokens-and-embeddings`、`03-transformer-attention`、`04-pretraining-alignment`、`05-prompt-engineering`、
+  `06-rag-and-tools`、`07-image-generation`、`08-speech-video-multimodal`、`09-hallucinations-evaluation`、`10-safety-ai-ecosystem`。
+  方向 `ai`（人工智慧與新科技）；封面 `/covers/llm-generative-ai.svg`；先修：《AI 是什麼：不用數學也能懂》（`what-is-ai`）；學習路徑「AI 素養與應用」第 2 步。
+  每節 2 個例題＋小測 3–4 題、章末大測 10 題，每題附解析。
 - 《用 AI 工具提升工作效率》`ai-tools-productivity`，**10 章 × 4 語（40 章節檔 + 4 book.md；合計 190 分鐘）**，L1（2026-12-17 v3.24 上架）：
   `01-ai-tools-landscape`、`02-prompt-basics`、`03-summarize-documents`、`04-writing-email-reports`、`05-spreadsheets-formulas`、
   `06-presentations`、`07-images-design`、`08-meetings-notes`、`09-research-factcheck`、`10-workflow-safety`。

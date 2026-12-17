@@ -128,7 +128,7 @@ export const paths: LearningPath[] = [
     },
     steps: [
       { title: { 'zh-hant': '密碼與帳號安全', 'zh-hans': '密码与账号安全', en: 'Passwords & Account Security', ja: 'パスワードとアカウントの安全' }, book: 'internet-safety-basics' },
-      { title: { 'zh-hant': '加密是什麼', 'zh-hans': '加密是什么', en: 'What Is Encryption?', ja: '暗号とは何か' } },
+      { title: { 'zh-hant': '加密與網路安全', 'zh-hans': '加密与网络安全', en: 'Cryptography & Network Security', ja: '暗号とネットワークセキュリティ' }, book: 'cryptography-network-security' },
       { title: { 'zh-hant': 'Web 安全實作', 'zh-hans': 'Web 安全实践', en: 'Web Security in Practice', ja: 'Web セキュリティ実践' } },
     ],
   },
@@ -151,7 +151,7 @@ export const paths: LearningPath[] = [
     steps: [
       { title: { 'zh-hant': 'AI 是什麼', 'zh-hans': 'AI 是什么', en: 'What Is AI?', ja: 'AI とは何か' }, book: 'what-is-ai' },
       { title: { 'zh-hant': '用 AI 工具提升工作效率', 'zh-hans': '用 AI 工具提升工作效率', en: 'Boost Your Productivity with AI Tools', ja: 'AI ツールで仕事の効率を上げる' }, book: 'ai-tools-productivity' },
-      { title: { 'zh-hant': '大型語言模型與生成式 AI', 'zh-hans': '大语言模型与生成式 AI', en: 'LLMs & Generative AI', ja: '大規模言語モデルと生成 AI' } },
+      { title: { 'zh-hant': '大型語言模型與生成式 AI', 'zh-hans': '大语言模型与生成式 AI', en: 'LLMs & Generative AI', ja: '大規模言語モデルと生成 AI' }, book: 'llm-generative-ai' },
       { title: { 'zh-hant': '機器學習入門', 'zh-hans': '机器学习入门', en: 'Machine Learning Basics', ja: '機械学習入門' } },
     ],
   },
