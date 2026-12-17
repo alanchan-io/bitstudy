@@ -56,7 +56,7 @@ export const paths: LearningPath[] = [
       ja: '自分でパソコンを組みたい、スペックを読み解きたい。',
     },
     steps: [
-      { title: { 'zh-hant': '拆開一台電腦：零件總覽', 'zh-hans': '拆开一台电脑：零件总览', en: 'Inside a PC: Parts Overview', ja: 'パソコンの中身：部品の全体像' } },
+      { title: { 'zh-hant': '拆開一台電腦：零件總覽', 'zh-hans': '拆开一台电脑：零件总览', en: 'Inside a PC: Parts Overview', ja: 'パソコンの中身：部品の全体像' }, book: 'inside-a-pc' },
       { title: { 'zh-hant': 'CPU 如何思考', 'zh-hans': 'CPU 如何思考', en: 'How a CPU Thinks', ja: 'CPU の考え方' } },
       { title: { 'zh-hant': 'DIY 組裝與選購指南', 'zh-hans': 'DIY 组装与选购指南', en: 'DIY Build & Buying Guide', ja: '自作とパーツ選びガイド' } },
     ],
@@ -150,6 +150,7 @@ export const paths: LearningPath[] = [
     },
     steps: [
       { title: { 'zh-hant': 'AI 是什麼', 'zh-hans': 'AI 是什么', en: 'What Is AI?', ja: 'AI とは何か' }, book: 'what-is-ai' },
+      { title: { 'zh-hant': '用 AI 工具提升工作效率', 'zh-hans': '用 AI 工具提升工作效率', en: 'Boost Your Productivity with AI Tools', ja: 'AI ツールで仕事の効率を上げる' }, book: 'ai-tools-productivity' },
       { title: { 'zh-hant': '大型語言模型與生成式 AI', 'zh-hans': '大语言模型与生成式 AI', en: 'LLMs & Generative AI', ja: '大規模言語モデルと生成 AI' } },
       { title: { 'zh-hant': '機器學習入門', 'zh-hans': '机器学习入门', en: 'Machine Learning Basics', ja: '機械学習入門' } },
     ],

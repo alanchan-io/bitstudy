@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" role="img" aria-label="用 AI 工具提升工作效率 — Boost Your Productivity with AI Tools · Alan Chan">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0e3b3a"/>
+      <stop offset="0.55" stop-color="#0a2526"/>
+      <stop offset="1" stop-color="#071417"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.75" cy="0.34" r="0.45">
+      <stop offset="0" stop-color="#f2c14e" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#f2c14e" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="600" height="800" fill="url(#bg)"/>
+  <rect width="600" height="800" fill="url(#glow)"/>
+
+  <text x="56" y="84" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" letter-spacing="4" fill="#bfe6d8">BITSTUDY</text>
+  <text x="56" y="128" font-family="'Noto Serif TC', 'Songti TC', Georgia, serif" font-size="30" fill="#f2fbf6">位元書房</text>
+  <text x="56" y="196" font-family="'Noto Serif TC', 'Songti TC', Georgia, serif" font-size="34" fill="#f2fbf6">用 AI 工具提升工作效率</text>
+
+  <text x="48" y="350" font-family="Georgia, 'Times New Roman', serif" font-size="100" font-weight="700" fill="#f7fffb">Work</text>
+  <text x="48" y="440" font-family="Georgia, 'Times New Roman', serif" font-size="100" font-weight="700" fill="#f7fffb">with AI</text>
+  <text x="56" y="488" font-family="Georgia, 'Times New Roman', serif" font-size="28" font-style="italic" fill="#f2c14e">smarter, not harder</text>
+
+  <!-- 打勾清單 -->
+  <g>
+    <rect x="452" y="222" width="112" height="150" rx="14" fill="#0b2a2a" stroke="#3d8578" stroke-width="2"/>
+    <circle cx="478" cy="254" r="8" fill="#f2c14e"/>
+    <rect x="496" y="249" width="48" height="7" rx="3.5" fill="#cfeade"/>
+    <circle cx="478" cy="288" r="8" fill="#f2c14e"/>
+    <rect x="496" y="283" width="40" height="7" rx="3.5" fill="#cfeade"/>
+    <circle cx="478" cy="322" r="8" fill="#5fae9b"/>
+    <rect x="496" y="317" width="52" height="7" rx="3.5" fill="#cfeade"/>
+  </g>
+
+  <rect x="48" y="540" width="504" height="120" rx="16" fill="#06191a" stroke="#2e6b62" stroke-width="2"/>
+  <circle cx="78" cy="570" r="6" fill="#f2c14e"/>
+  <circle cx="98" cy="570" r="6" fill="#5fae9b"/>
+  <circle cx="118" cy="570" r="6" fill="#f7fffb" opacity="0.5"/>
+  <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="20">
+    <text x="78" y="612" fill="#f2c14e">&gt; 幫我把這份報告縮成五點</text>
+    <text x="78" y="640" fill="#f7fffb">先說結論，再列理由。</text>
+  </g>
+
+  <text x="56" y="712" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" fill="#bfe6d8">L1</text>
+  <text x="544" y="712" text-anchor="end" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" fill="#bfe6d8">10 chapters</text>
+  <rect x="48" y="744" width="504" height="4" rx="2" fill="#2e6b62"/>
+  <text x="56" y="772" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="15" fill="#bfe6d8">Alan Chan</text>
+</svg>

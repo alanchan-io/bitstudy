@@ -1286,3 +1286,17 @@ bitstudy/
 - 驗證：validate／validate-translations／check-content（0 警告）／check-code 通過；`npm run build` = 975 頁（含同期其他新書），本書 88 頁（4 書本頁＋40 章節頁＋40 章節測驗頁＋4 書本測驗總覽）；check-links 37810 個連結通過；check-a11y 975 頁 0 警。
 
 > 備註：多個 AI session 同時在同一工作目錄寫不同新書，commit 只挑本書檔案（其他 session 的未提交變更不一同提交）。
+
+---
+
+## 34. v3.24：新書《用 AI 工具提升工作效率》與《拆開一台電腦：零件總覽》（2026-12-17）
+
+- 使用者指定同時寫兩本書：《用 AI 工具提升工作效率》`ai-tools-productivity`（`docs/book-plan.md` 方向 9「人工智慧與新科技」第 2 本）與《拆開一台電腦：零件總覽》`inside-a-pc`（方向 2「硬體與電腦組成」第 1 本）。
+- 兩本書各 10 章 × 4 語（40 章節檔＋4 `book.md`），皆 L1、各 190 分鐘、每章 4 節、每節 2 例題＋3 題小測、章末大測 10 題、`:::try`／`:::challenge`／`:::key`；每題小測／大測都附解析（`> 解析：…`／`> Explanation: …`／`> 解説：…`，v3.15 格式）。
+- `ai-tools-productivity`：`track: ai`、`type: ai`、`level: 1`、`order: 11`、`cover: /covers/ai-tools-productivity.svg`、`appliesTo: '以 2025–2026 年的 AI 助理與辦公室工具為例'`。章節：`01-ai-tools-landscape`、`02-prompt-basics`、`03-summarize-documents`、`04-writing-email-reports`、`05-spreadsheets-formulas`、`06-presentations`、`07-images-design`、`08-meetings-notes`、`09-research-factcheck`、`10-workflow-safety`。
+- `inside-a-pc`：`track: hardware`、`type: systems`、`level: 1`、`order: 12`、`cover: /covers/inside-a-pc.svg`、`appliesTo: '以 2025–2026 年的桌上型電腦與筆記型電腦為例'`。章節：`01-inside-a-computer`、`02-cpu`、`03-motherboard`、`04-memory`、`05-storage`、`06-gpu-display`、`07-power-case-cooling`、`08-ports-peripherals`、`09-laptop-phone`、`10-specs-buying`。
+- 封面新增 `public/covers/ai-tools-productivity.svg`、`public/covers/inside-a-pc.svg`（600×800，與其他封面同一格式）。
+- `src/data/paths.ts`：「AI 素養與應用」在「AI 是什麼」之後新增第 2 步「用 AI 工具提升工作效率」（其後步驟順延）；「硬體 DIY 玩家」第 1 步「拆開一台電腦：零件總覽」接上 `book: 'inside-a-pc'`。
+- `src/data/changelog.ts` 加 v3.24（四語）；`docs/book-plan.md`、`docs/learning-map.md`、README、AGENTS、HANDOFF、NEXT-STEPS 更新。
+- 寫作方式：zh-hant 各章由 fork subagent 依相同規格並行撰寫；每章再由 fork subagent 翻譯成 zh-hans／en／ja（callout 標題、解析前綴依現有譯本慣例），`validate-translations.py` 驗收。
+- 驗證：validate-content／validate-translations／check-content（12 本書、0 警告）／check-code 通過；`npm run build` = **1151 頁**（含兩書各 88 頁：4 書本頁＋40 章節頁＋40 章節測驗頁＋4 書本測驗總覽）；check-links 44778 個連結通過；check-a11y 1151 頁 0 警告。

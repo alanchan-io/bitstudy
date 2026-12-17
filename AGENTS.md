@@ -19,6 +19,8 @@
 - 《AI 是什麼：不用數學也能懂》`what-is-ai`：**10 章 × 4 語，L1**（生活裡的 AI → 規則式程式與機器學習 → 資料如何變成答案 → 分類 → 預測 → 模型與訓練 → 神經網路與深度學習 → 生成式 AI 與大型語言模型 → 偏誤、幻覺與安全 → 怎麼和 AI 一起工作）。`track: ai`、`type: ai`、`prereq: []`，全書不使用數學公式。
 - 《安全上網、密碼與防詐入門》`internet-safety-basics`：**10 章 × 4 語，L1**（網路風險與四字口訣 → 密碼與密碼句 → 密碼管理器、兩步驟驗證與通行金鑰 → 釣魚網站與假訊息 → 常見詐騙手法 → 惡意程式與可疑下載 → 個人資料與隱私 → 裝置、Wi-Fi 與備份 → 出事之後的處理 → 每月的安全習慣）。`track: basics`、`extraTracks: [security]`（與方向 8 共用，見下方 `extraTracks`）、`type: literacy`、`prereq: []`。
 - 《SQL 與關聯式資料庫》`sql-relational-databases`：**10 章 × 4 語，L2**（資料庫是什麼 → 建立資料表與寫入資料 → 條件篩選與排序 → 函式、彙總與分組 → JOIN → 子查詢、CTE 與檢視表 → 新增、修改、刪除與交易 → 資料表設計與正規化 → 索引、效能與 SQL 注入 → 實戰專案：書店資料庫）。`track: data`、`type: devdata`、`prereq: []`；範例以 SQLite 為主，附 MySQL／PostgreSQL 差異。
+- 《用 AI 工具提升工作效率》`ai-tools-productivity`：**10 章 × 4 語，L1**（認識 AI 工具 → 提示詞基本功 → 摘要與閱讀長文件 → 寫信、回覆與報告 → 試算表、公式與資料整理 → 簡報大綱、投影片與講稿 → 圖片與視覺素材 → 會議紀錄與逐字稿 → 查資料與事實查核 → 工作流、隱私與 30 天導入計畫）。`track: ai`、`type: ai`、`prereq: []`。
+- 《拆開一台電腦：零件總覽》`inside-a-pc`：**10 章 × 4 語，L1**（電腦裡有什麼 → CPU → 主機板 → 記憶體 → 硬碟與固態硬碟 → 顯示卡與螢幕 → 電源、機殼與散熱 → 連接埠與周邊 → 筆電、手機與迷你電腦的零件 → 看懂規格、升級與選購）。`track: hardware`、`type: systems`、`prereq: []`。
 - 兩本書合起來涵蓋 L1–L4，且跨書難度不倒退（入門 L1–L2 → 進階 L3–L4）。**不可再把 L3–L4 內容放回《Python 入門》**（使用者明確要求：入門只教 L1–L2）。
 - **沒有讀者帳號**：全部內容免登入可讀；讚／收藏／進度存 localStorage。2026-12-16 v3.9 已整組移除讀者登入（Email OTP、`/api/auth/*`、`/api/me`、`/api/sync`）與 D1 同步。
 - **匿名回饋**（免登入）：章節頁「建議修改／回報問題」開啟對話框 → `POST /api/feedback` → D1 `feedback` 表（IP 雜湊限流每日 100 則）。
@@ -290,6 +292,14 @@ summary: 一句話說明
   `06-subqueries-views`、`07-modify-and-transactions`、`08-schema-design`、`09-indexes-performance-security`、`10-project-bookstore`。
   方向 `data`（資料與資料庫）；封面 `/covers/sql-relational-databases.svg`；`appliesTo: 'SQLite 3.35+（主要）／MySQL 8／PostgreSQL 14+'`；先修：無；學習路徑「後端與資料庫」第 4 步。
   範例資料庫「書香書店」五張表貫穿全書，所有範例 SQL 皆實際以 SQLite 執行過；每題小測／大測都附解析。
+- 《用 AI 工具提升工作效率》`ai-tools-productivity`，**10 章 × 4 語（40 章節檔 + 4 book.md；合計 190 分鐘）**，L1（2026-12-17 v3.24 上架）：
+  `01-ai-tools-landscape`、`02-prompt-basics`、`03-summarize-documents`、`04-writing-email-reports`、`05-spreadsheets-formulas`、
+  `06-presentations`、`07-images-design`、`08-meetings-notes`、`09-research-factcheck`、`10-workflow-safety`。
+  方向 `ai`（人工智慧與新科技）；封面 `/covers/ai-tools-productivity.svg`；`appliesTo: '以 2025–2026 年的 AI 助理與辦公室工具為例'`；先修：無；學習路徑「AI 素養與應用」第 2 步。每題小測／大測都附解析。
+- 《拆開一台電腦：零件總覽》`inside-a-pc`，**10 章 × 4 語（40 章節檔 + 4 book.md；合計 190 分鐘）**，L1（2026-12-17 v3.24 上架）：
+  `01-inside-a-computer`、`02-cpu`、`03-motherboard`、`04-memory`、`05-storage`、
+  `06-gpu-display`、`07-power-case-cooling`、`08-ports-peripherals`、`09-laptop-phone`、`10-specs-buying`。
+  方向 `hardware`（硬體與電腦組成）；封面 `/covers/inside-a-pc.svg`；`appliesTo: '以 2025–2026 年的桌上型電腦與筆記型電腦為例'`；先修：無；學習路徑「硬體 DIY 玩家」第 1 步。每題小測／大測都附解析。
 - 其他方向的書尚未寫（`docs/learning-map.md`）。
 
 ---
@@ -339,6 +349,12 @@ summary: 一句話說明
 ---
 
 ## 7. 目前狀態與下一步
+
+**已完成（2026-12-17，v3.24：新書《用 AI 工具提升工作效率》與《拆開一台電腦：零件總覽》兩本同時上架）**
+- `ai-tools-productivity`（`track: ai`、`type: ai`、`level: 1`、`order: 11`、190 分鐘）與 `inside-a-pc`（`track: hardware`、`type: systems`、`level: 1`、`order: 12`、190 分鐘）：各 10 章 × 4 語（40 章節檔＋4 `book.md`），每節 2 例題＋3 題小測、章末大測 10 題，每題附解析；封面 `public/covers/ai-tools-productivity.svg`、`public/covers/inside-a-pc.svg`。
+- `src/data/paths.ts`：「AI 素養與應用」新增第 2 步 `ai-tools-productivity`（後續步驟順延）；「硬體 DIY 玩家」第 1 步接上 `inside-a-pc`。`src/data/changelog.ts` 加 v3.24。
+- `docs/book-plan.md`、`docs/learning-map.md`、README、AGENTS、HANDOFF、NEXT-STEPS、`docs/planning.md` §34 更新。
+- 驗證：validate／validate-translations／check-content／check-code 通過；`npm run build` 通過；check-links／check-a11y 通過。
 
 **已完成（2026-12-16，v3.21：新書《安全上網、密碼與防詐入門》；`extraTracks` 跨方向共用書）**
 - `internet-safety-basics`：**10 章 × 4 語，L1**，共 200 分鐘（每章 16–22 分鐘）；四語 `book.md`、40 個章節檔（全部含每題解析）、封面 `/covers/internet-safety-basics.svg`；`track: basics`、`extraTracks: [security]`、`type: literacy`、`order: 9`。

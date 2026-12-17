@@ -11,6 +11,46 @@ export interface ChangelogEntry {
 /** 網站更新日誌（最新在前）。 */
 export const changelog: ChangelogEntry[] = [
   {
+    version: 'v3.24',
+    date: '2026-12-17',
+    title: {
+      'zh-hant': '新書《用 AI 工具提升工作效率》與《拆開一台電腦：零件總覽》',
+      'zh-hans': '新书《用 AI 工具提升工作效率》与《拆开一台电脑：零件总览》',
+      en: 'New books: Boost Your Productivity with AI Tools & Inside a PC: A Tour of the Parts',
+      ja: '新刊『AI ツールで仕事の効率を上げる』『パソコンの中身：部品の全体像』',
+    },
+    items: {
+      'zh-hant': [
+        '新書《用 AI 工具提升工作效率》上架（10 章 × 4 語，L1）：認識 AI 工具 → 提示詞基本功 → 摘要與閱讀長文件 → 寫信、回覆與報告 → 試算表、公式與資料整理 → 簡報大綱、投影片與講稿 → 圖片與視覺素材 → 會議紀錄與逐字稿 → 查資料與事實查核 → 工作流、隱私與 30 天導入計畫。',
+        '新書《拆開一台電腦：零件總覽》上架（10 章 × 4 語，L1）：先看電腦裡有什麼 → CPU → 主機板 → 記憶體 → 硬碟與固態硬碟 → 顯示卡與螢幕 → 電源、機殼與散熱 → 連接埠與周邊 → 筆電、手機與迷你電腦的零件 → 看懂規格、升級與選購。',
+        '每節 2 個例題與小測、章末大測 10 題，每題附「解析」。',
+        '《用 AI 工具提升工作效率》歸入「人工智慧與新科技」方向（type: ai），學習路徑「AI 素養與應用」第 2 步；《拆開一台電腦：零件總覽》歸入「硬體與電腦組成」方向（type: systems），學習路徑「硬體 DIY 玩家」第 1 步。',
+        '新增封面 `covers/ai-tools-productivity.svg`、`covers/inside-a-pc.svg`。',
+      ],
+      'zh-hans': [
+        '新书《用 AI 工具提升工作效率》上架（10 章 × 4 语，L1）：认识 AI 工具 → 提示词基本功 → 摘要与阅读长文档 → 写信、回复与报告 → 电子表格、公式与资料整理 → 演示文稿大纲、幻灯片与讲稿 → 图片与视觉素材 → 会议记录与逐字稿 → 查资料与事实核查 → 工作流、隐私与 30 天导入计划。',
+        '新书《拆开一台电脑：零件总览》上架（10 章 × 4 语，L1）：先看电脑里有什么 → CPU → 主板 → 内存 → 硬盘与固态硬盘 → 显卡与屏幕 → 电源、机箱与散热 → 接口与外设 → 笔记本、手机与迷你电脑的零件 → 读懂规格、升级与选购。',
+        '每节 2 个例题与小测、章末大测 10 题，每题附“解析”。',
+        '《用 AI 工具提升工作效率》归入“人工智能与新科技”方向（type: ai），学习路径“AI 素养与应用”第 2 步；《拆开一台电脑：零件总览》归入“硬件与电脑组成”方向（type: systems），学习路径“硬件 DIY 玩家”第 1 步。',
+        '新增封面 `covers/ai-tools-productivity.svg`、`covers/inside-a-pc.svg`。',
+      ],
+      en: [
+        'New book: Boost Your Productivity with AI Tools (10 chapters × 4 languages, L1): getting to know AI tools → prompt basics → summarising and reading long documents → emails, replies and reports → spreadsheets, formulas and tidy data → presentation outlines, slides and speaker notes → images and visual assets → meeting notes and transcripts → research and fact-checking → workflows, privacy and a 30-day adoption plan.',
+        'New book: Inside a PC: A Tour of the Parts (10 chapters × 4 languages, L1): a tour of what is inside a computer → CPU → motherboard → memory → hard drives and SSDs → graphics cards and monitors → power supply, case and cooling → ports and peripherals → the parts inside laptops, phones and mini PCs → reading specs, upgrading and buying.',
+        'Two worked examples and a quiz in every section, a 10-question exam at the end of each chapter, and an explanation for every question.',
+        'Boost Your Productivity with AI Tools is filed under the AI & Emerging Tech track (type: ai) and is step 2 of the AI Literacy & Practice path; Inside a PC is filed under the Hardware track (type: systems) and is step 1 of the Hardware DIY path.',
+        'New cover art: `covers/ai-tools-productivity.svg` and `covers/inside-a-pc.svg`.',
+      ],
+      ja: [
+        '新刊『AI ツールで仕事の効率を上げる』（10 章 × 4 言語、L1）：AI ツールを知る → プロンプトの基本 → 長い文書の要約と読解 → メール・返信・レポート → 表計算・数式・データ整理 → プレゼンの構成・スライド・原稿 → 画像とビジュアル素材 → 会議メモと文字起こし → 調べものとファクトチェック → 仕事の流れ・プライバシー・30 日導入計画。',
+        '新刊『パソコンの中身：部品の全体像』（10 章 × 4 言語、L1）：パソコンの部品を見渡す → CPU → マザーボード → メモリ → ハードディスクと SSD → グラフィックカードとモニター → 電源・ケース・冷却 → ポートと周辺機器 → ノートパソコン・スマートフォン・ミニ PC の部品 → スペックの読み方・アップグレード・購入。',
+        '各節に例題 2 題と小テスト、章末に大テスト 10 題、各問には「解説」付き。',
+        '『AI ツールで仕事の効率を上げる』は「人工知能と新技術」の方向（type: ai）で学習パス「AI リテラシーと活用」の第 2 ステップ、『パソコンの中身：部品の全体像』は「ハードウェアとパソコンの仕組み」の方向（type: systems）で学習パス「ハードウェア自作派」の第 1 ステップです。',
+        '表紙 `covers/ai-tools-productivity.svg` と `covers/inside-a-pc.svg` を追加しました。',
+      ],
+    },
+  },
+  {
     version: 'v3.23',
     date: '2026-12-16',
     title: {
