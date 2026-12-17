@@ -88,7 +88,7 @@ for (let i = 0; i < LOCALES.length; i += 1) {
     `summary: ${q(opts.summary || '（待補）')}`,
     '---',
     '',
-    '<!-- TODO：依 docs/book-plan.md 與 AGENTS.md 撰寫。每節需 2 個 :::example 與 :::quiz（至少 3 題，- [x] 標正確答案）；章末需 :::try、:::challenge、:::key、:::exam（10–15 題）。 -->',
+    '<!-- TODO：依 AGENTS.md 撰寫。每節需 2 個 :::example 與 :::quiz（至少 3 題，- [x] 標正確答案）；章末需 :::try、:::challenge、:::key、:::exam（10–15 題）。 -->',
     '',
   ];
   for (let s = 1; s <= 4; s += 1) {
@@ -118,4 +118,4 @@ for (let i = 0; i < LOCALES.length; i += 1) {
 console.log('\n下一步：');
 console.log('1. 先寫 zh-hant 定稿，再同步其餘三語（validate-translations.py 會檢查結構一致）。');
 console.log('2. 執行 python scripts/validate-content.py && python scripts/validate-translations.py && python scripts/check-content.py && python scripts/check-code.py');
-console.log('3. 更新 docs/learning-map.md 與 docs/planning.md 的進度記錄。');
+console.log('3. 更新交接文件（AGENTS.md、HANDOFF.md）的進度記錄。');

@@ -45,40 +45,6 @@ export const tracks: Track[] = [
     },
   },
   {
-    id: 'os',
-    icon: '🗂️',
-    hue: 140,
-    name: {
-      'zh-hant': '作業系統與檔案管理',
-      'zh-hans': '操作系统与文件管理',
-      en: 'Operating Systems & Files',
-      ja: 'OS とファイル管理',
-    },
-    description: {
-      'zh-hant': 'Windows、macOS、Linux、檔案系統與命令列。',
-      'zh-hans': 'Windows、macOS、Linux、文件系统与命令行。',
-      en: 'Windows, macOS, Linux, file systems and the command line.',
-      ja: 'Windows・macOS・Linux、ファイルシステム、コマンドライン。',
-    },
-  },
-  {
-    id: 'network',
-    icon: '🌐',
-    hue: 198,
-    name: {
-      'zh-hant': '網路與網際網路',
-      'zh-hans': '网络与互联网',
-      en: 'Networks & the Internet',
-      ja: 'ネットワークとインターネット',
-    },
-    description: {
-      'zh-hant': 'IP、DNS、HTTP、路由器與家中網路設定。',
-      'zh-hans': 'IP、DNS、HTTP、路由器与家庭网络设置。',
-      en: 'IP, DNS, HTTP, routers and setting up your home network.',
-      ja: 'IP・DNS・HTTP・ルーター、家庭内ネットワークの設定。',
-    },
-  },
-  {
     id: 'programming',
     icon: '💻',
     hue: 232,
@@ -161,57 +127,6 @@ export const tracks: Track[] = [
       'zh-hans': 'AI 素养、大语言模型、云计算、区块链与量子计算。',
       en: 'AI literacy, LLMs, cloud, blockchain and quantum computing.',
       ja: 'AI リテラシー、大規模言語モデル、クラウド、ブロックチェーン、量子コンピューティング。',
-    },
-  },
-  {
-    id: 'productivity',
-    icon: '📝',
-    hue: 56,
-    name: {
-      'zh-hant': '軟體應用與生產力',
-      'zh-hans': '软件应用与生产力',
-      en: 'Software & Productivity',
-      ja: 'ソフトウェアと生産性',
-    },
-    description: {
-      'zh-hant': '文書、試算表、簡報、協作與影音編輯。',
-      'zh-hans': '文档、表格、演示、协作与影音编辑。',
-      en: 'Documents, spreadsheets, slides, collaboration and media editing.',
-      ja: '文書、表計算、プレゼン、コラボレーション、メディア編集。',
-    },
-  },
-  {
-    id: 'sysadmin',
-    icon: '🛠️',
-    hue: 96,
-    name: {
-      'zh-hant': '系統管理與雲端',
-      'zh-hans': '系统管理与云',
-      en: 'Sysadmin & Cloud',
-      ja: 'システム管理とクラウド',
-    },
-    description: {
-      'zh-hant': '伺服器、Linux 管理、Docker、CI/CD 與雲端平台。',
-      'zh-hans': '服务器、Linux 管理、Docker、CI/CD 与云平台。',
-      en: 'Servers, Linux administration, Docker, CI/CD and cloud platforms.',
-      ja: 'サーバー、Linux 管理、Docker、CI/CD、クラウド。',
-    },
-  },
-  {
-    id: 'cs',
-    icon: '🧮',
-    hue: 322,
-    name: {
-      'zh-hant': '電腦科學核心',
-      'zh-hans': '计算机科学核心',
-      en: 'Computer Science Core',
-      ja: 'コンピュータサイエンスの核心',
-    },
-    description: {
-      'zh-hant': '二進位、演算法、編譯器、計算理論與密碼學數學。',
-      'zh-hans': '二进制、算法、编译器、计算理论与密码学数学。',
-      en: 'Binary, algorithms, compilers, computation theory and cryptography math.',
-      ja: '2 進法、アルゴリズム、コンパイラ、計算理論、暗号の数学。',
     },
   },
 ];

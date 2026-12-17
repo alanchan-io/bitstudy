@@ -11,6 +11,46 @@ export interface ChangelogEntry {
 /** 網站更新日誌（最新在前）。 */
 export const changelog: ChangelogEntry[] = [
   {
+    version: 'v3.28',
+    date: '2026-12-17',
+    title: {
+      'zh-hant': '網站收尾：書架定案，移除未出版的規劃',
+      'zh-hans': '网站收尾：书架定案，移除未出版的规划',
+      en: 'Site wrap-up: the shelf is final, unpublished plans removed',
+      ja: 'サイトの総仕上げ：書架を確定し、未公開の計画を削除',
+    },
+    items: {
+      'zh-hant': [
+        '專案收尾：網站目前收錄 15 本書（7 個方向、4 個等級、4 種語言），不再顯示尚未出版的書目。',
+        '方向頁移除「規劃中書目」清單與統計，改為只顯示已上線的冊數。',
+        '學習路徑只保留已上架的書；尚未上架的步驟已移除。',
+        '移除 5 個沒有書本的方向（作業系統與檔案管理、網路與網際網路、軟體應用與生產力、系統管理與雲端、電腦科學核心），首頁與書庫改為 7 個方向。',
+        '清理未出版的書單、路線圖與功能待辦等規劃文件。',
+      ],
+      'zh-hans': [
+        '项目收尾：网站目前收录 15 本书（7 个方向、4 个等级、4 种语言），不再显示尚未出版的书目。',
+        '方向页移除“规划中书目”清单与统计，改为只显示已上线的册数。',
+        '学习路径只保留已上架的书；尚未上架的步骤已移除。',
+        '移除 5 个没有书籍的方向（操作系统与文件管理、网络与互联网、软件应用与生产力、系统管理与云、计算机科学核心），首页与书库改为 7 个方向。',
+        '清理未出版的书单、路线图与功能待办等规划文件。',
+      ],
+      en: [
+        'Project wrap-up: the site now presents 15 books across 7 tracks, 4 levels and 4 languages, with no more listings of unpublished titles.',
+        'Track pages no longer show a “planned titles” list or count; they now show only how many published books the track has.',
+        'Learning paths now include only published books; steps without a book have been removed.',
+        'Removed the 5 tracks that had no books (Operating Systems & Files, Networks & the Internet, Software & Productivity, Sysadmin & Cloud, Computer Science Core); the home page and library now list 7 tracks.',
+        'Removed the planning documents for unpublished books and future features.',
+      ],
+      ja: [
+        'プロジェクトの総仕上げ：現在 15 冊（7 分野・4 レベル・4 言語）を公開し、未公開の書名は表示しなくなりました。',
+        '分野ページから「計画中の書名」の一覧と統計を外し、公開済みの冊数のみを表示します。',
+        '学習パスのステップは公開済みの本のみになり、未公開のステップを削除しました。',
+        '本のない 5 分野（オペレーティングシステムとファイル管理、ネットワークとインターネット、ソフトウェアと生産性、システム管理とクラウド、コンピュータサイエンスの核心）を削除し、ホームと書籍一覧は 7 分野になりました。',
+        '未公開の書単・ロードマップ・機能バックログなどの計画文書を削除しました。',
+      ],
+    },
+  },
+  {
     version: 'v3.27',
     date: '2026-12-17',
     title: {

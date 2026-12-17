@@ -83,13 +83,7 @@ for (const b of allBooks) {
                       data-path-step={p.id}
                       data-step-index={String(stepIndex)}
                     />
-                    {s.book ? (
-                      <a href={withBase(`/${lang}/books/${s.book}/`)}>{s.title[lang]}</a>
-                    ) : (
-                      <span class="path-step--soon" title={tr.comingSoon}>
-                        {s.title[lang]}
-                      </span>
-                    )}
+                    <a href={withBase(`/${lang}/books/${s.book}/`)}>{s.title[lang]}</a>
                   </label>
                 </li>
               ))}

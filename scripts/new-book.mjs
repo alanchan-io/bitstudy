@@ -167,4 +167,4 @@ console.log('\n下一步：');
 console.log(`1. 用 scripts/new-chapter.mjs 為 ${slug} 產生章節骨架（每本 10 章，四語同步）。`);
 console.log('2. 若省略 --cover，網站會自動產生文字封面；也可準備 public/covers/*.svg（600×800）。');
 console.log('3. 執行 python scripts/validate-content.py && python scripts/validate-translations.py && python scripts/check-content.py && python scripts/check-code.py');
-console.log('4. 更新 docs/learning-map.md、src/data/paths.ts（若影響路徑）與交接文件。');
+console.log('4. 更新 src/data/paths.ts（若影響路徑）與交接文件。');

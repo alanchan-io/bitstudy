@@ -1,14 +1,14 @@
 # AGENTS.md — 給任何 AI 接手者的說明
 
 > 這份文件是為了讓**任何 AI**（不只原來的 Claude）接手「位元書房 BitStudy」時，能立即知道：這是什麼、怎麼跑、怎麼改、有什麼規則。
-> 請先讀完本檔，再讀 `docs/planning.md`（完整規劃）與 `docs/learning-map.md`（學習地圖）。
+> 專案已於 2026-12-17（v3.28）收尾：書架就是現有的 15 本書，不再規劃新書；未來書單等規劃文件已移除。
 
 ---
 
 ## 1. 這是什麼
 
 **位元書房（BitStudy）**：開放的電腦知識電子書庫。
-- 12 個方向（Track）、4 個等級（L1 入門 → L4 專業）、4 種語言（繁中 `zh-hant`／簡中 `zh-hans`／English `en`／日本語 `ja`）。
+- 7 個方向（Track）、4 個等級（L1 入門 → L4 專業）、4 種語言（繁中 `zh-hant`／簡中 `zh-hans`／English `en`／日本語 `ja`）。
 - 《Python 入門》`python-intro`：**10 章 × 4 語，只含 L1–L2**（依官方 Python 教學順序：第一行程式 → 變數 → 輸出輸入 → 條件 → 迴圈 → 函式 → 資料結構 → 模組套件 → 檔案與資料 → 例外除錯）。
 - 《Python 進階》`python-advanced`：**10 章 × 4 語，只含 L3–L4**（類別 → 迭代器／生成器 → 型別註記 → 測試 → CPython 內部 → 並行 → 非同步 → 效能 → 直譯器 → CLI 專案）。
 - 《Python 專案實戰：自動化、資料與 API》`python-projects`：**10 章 × 4 語，L2–L3**（專案思維 → 檔案自動化 → CSV／Excel → 文字・PDF・正規表達式 → Web API → 網頁擷取 → 自動寄信與排程 → 命令列工具 → Tkinter 與 pytest → 整合專案）。prereq: python-intro。
@@ -107,7 +107,7 @@ bitstudy/
 │  ├─ pages/index.astro        根路徑：依瀏覽器語言轉向 /zh-hant/ 等（支援 base）
 │  ├─ pages/[lang]/…           四語系頁面（見下）
 │  ├─ pages/[lang]/index.astro          首頁
-│  ├─ pages/[lang]/tracks/[track].astro  方向頁（12 個）
+│  ├─ pages/[lang]/tracks/[track].astro  方向頁（7 個）
 │  ├─ pages/[lang]/books/index.astro      書庫目錄（搜尋、方向／類型／等級／閱讀狀態篩選）
 │  ├─ pages/[lang]/books/[book]/index.astro  書本頁（含繼續閱讀、目錄已讀標記）
 │  ├─ pages/[lang]/books/[book]/[chapter].astro  閱讀頁（含匿名回饋 dialog、字體大小）
@@ -118,17 +118,15 @@ bitstudy/
 │  ├─ pages/[lang]/about.astro
 │  ├─ components/  Header.astro / Footer.astro / LevelBadge.astro / BookCover.astro（無封面時自動文字封面）
 │  ├─ layouts/BaseLayout.astro   head、hreflang、全站 <script>（測驗、toast、PWA）
-│  ├─ data/tracks.ts            12 方向（四語名稱／描述、hue、icon）
-│  ├─ data/paths.ts             7 條學習路徑（四語）
+│  ├─ data/tracks.ts            7 方向（四語名稱／描述、hue、icon）
+│  ├─ data/paths.ts             6 條學習路徑（四語）
 │  ├─ i18n/ui.ts                介面字串（四語）＋ LOCALES、LEVEL_NAMES…
 │  ├─ plugins/remark-callouts.mjs  :::tip / :::quiz 等外掛
 │  ├─ lib/content.ts            內容查詢工具（splitId、getChapterEntries…）
 │  ├─ lib/search.ts             搜尋索引解析（cleanInline、parseChapter）
-│  ├─ lib/plan.ts               解析 docs/book-plan.md §4 規劃書單
 │  └─ styles/global.css         設計系統（tokens、版面、callout、響應式）
 ├─ docs/
-│  ├─ planning.md               規劃方案 v3.1（第 10 節：可選登入/後台/多帳號/內容深度/MVP）
-│  ├─ learning-map.md           學習地圖（12 方向書單、7 路徑）
+│  ├─ hosting-fallback.md       免費額度與備援部署（GitHub Pages 鏡像）
 │  ├─ preview-home-desktop.png  預覽截圖（另有 mobile、chapter-quiz）
 │  └─ preview-chapter-quiz.png
 ├─ astro.config.mjs             remarkPlugins 設定、site
@@ -243,7 +241,7 @@ summary: 一句話說明
 - 每節：重點摘要 → 內文＋圖表 → 📝例題（逐步解題）→ 🧪試試看 → 💡小技巧 → 🔑名詞卡 → 🧠小測 → 延伸閱讀；**每節至少 2 個例題**。
 - 每章（大部份）末尾：🏆 大測 10–15 題（MVP 章節目前 6–7 題，擴充時可加長）。
 - 每本書要有 **🧰 工具推薦**（工具名、用途、免費/付費、怎麼選，例：IDLE、Thonny、VS Code、Google Colab、PyCharm）。
-- 完整版目標：一本書約 **250–300 頁、12 章**（完整章節藍圖見 `docs/planning.md` §10.5）。MVP 6 章是精簡版；擴充章節時保留既有 `order`/slug 規則。
+- 完整版目標：一本書約 **250–300 頁、12 章**。MVP 6 章是精簡版；擴充章節時保留既有 `order`/slug 規則。
 - 使用者說「不要缺任何東西，可以詳細一些」：內容要完整、循序、有常見錯誤與考試常見題型。
 - 四語內容要同步（zh-hant 為原文，其餘三個語系是完整翻譯，不是 placeholder）。
 
@@ -318,7 +316,7 @@ summary: 一句話說明
   `06-css-basics`、`07-box-model`、`08-layout-flexbox-grid`、`09-responsive-design`、`10-portfolio-project`。
   方向 `web`（網頁與應用開發）；封面 `/covers/what-is-a-website.svg`；`appliesTo: 'HTML5／CSS3（現代瀏覽器：Chrome、Edge、Firefox、Safari）'`；先修：無；學習路徑「網頁前端工程師」第 1 步。
   每節 2 個例題＋小測 3 題、章末大測 10 題，每題附解析；第 10 章為完整專案（個人作品集首頁）。
-- 其他方向的書尚未寫（`docs/learning-map.md`）。
+- 專案已收尾（v3.28）：書架就是以上 15 本書，不再規劃新書。
 
 ---
 
@@ -326,7 +324,7 @@ summary: 一句話說明
 
 - 設計 tokens 在 `src/styles/global.css` 的 `:root` 與 `[data-theme='dark']`：
   紙白 `#f3f4ef`、墨色 `#16212a`、翡翠綠 `#0c6b5d`、螢光黃 `#f2c14e`；四級色 `--lv1…--lv4`。
-- 首頁書架：12 本直立書脊（`writing-mode: vertical-rl`，顏色用 `hsl(var(--hue) …)` 來自 `tracks.ts` 的 `hue`）。
+- 首頁書架：7 本直立書脊（`writing-mode: vertical-rl`，顏色用 `hsl(var(--hue) …)` 來自 `tracks.ts` 的 `hue`）。
 - 響應式：`clamp()`、`@media (max-width: 900px)` 等；`<900px` 閱讀頁側欄隱藏、出現 `.mobile-toc`。
 - `BaseLayout.astro` 的 `<script>` 是全站 client script，做：
   1. 深色模式（localStorage `bitstudy:theme`）
@@ -335,7 +333,7 @@ summary: 一句話說明
   4. 讚（`bitstudy:likes`）、收藏（`bitstudy:favorites`）— 只存本機
   5. 閱讀進度條 + 紀錄（`bitstudy:progress`，章節頁有 `<script id="bs-progress" type="application/json">`）
   6. ~~可選登入同步~~：2026-12-16 v3.9 已移除（`window.BitStudySync`、`/api/sync`、`/api/me` 與相關 i18n key 全部刪除）。
-- 帳號頁 `/[lang]/account/`、Email OTP、`/api/auth/*` 與 D1 同步已於 2026-12-16 v3.9 **整組刪除**（見 `docs/planning.md` §22）；站長後台改用 `POST /api/admin/logout` 登出。
+- 帳號頁 `/[lang]/account/`、Email OTP、`/api/auth/*` 與 D1 同步已於 2026-12-16 v3.9 **整組刪除**；站長後台改用 `POST /api/admin/logout` 登出。
 - 章節頁「建議修改／回報問題」為**匿名回饋 dialog**（`POST /api/feedback`，免登入；限流：同 IP 每日 100 則），不再連到 GitHub edit／issues。回饋存於 D1 `feedback` 表，由站長於 `/admin/` 審核。`aboutP2`／`aboutOpenText` 已同步改為匿名回饋說明。
 - API 錯誤提示：`BaseLayout.astro` 提供 `window.BitStudyToast(message)` 與底部 toast（`#bs-toast`）；回饋表單在 429、5xx、網路失敗時顯示四語訊息（8 秒內相同訊息去重）。
 - base 路徑：`src/config.ts` 的 `withBase()` 處理所有站內連結與資源（含 `/favicon.svg`、封面 `/covers/*.svg`、`progress.url`、`/api` 前綴）；`altLinks()` 已使用 `withBase`。
@@ -361,7 +359,7 @@ summary: 一句話說明
     `CLOUDFLARE_ACCOUNT_ID=4be33144d35bc6fddd51f4bd86bce426 node "C:/Users/alanc/AppData/Local/npm-cache/_npx/32026684e21afda6/node_modules/wrangler/bin/wrangler.js" deploy`
   - 沙箱內若沒有 Cloudflare 憑證：`npx wrangler deploy --temporary` 可免登入部署到 temporary account（60 分鐘內要打開 claim URL 認領）。**temporary account 的 `apiToken`／account id 會存在 `~/.config/.wrangler/wrangler-temporary-account.toml`**，可拿來 `CLOUDFLARE_API_TOKEN=… CLOUDFLARE_ACCOUNT_ID=… npx wrangler d1 create bitstudy-db`、`d1 execute --remote` 等（實測可行）。部署後新 URL 可能先回 `error code: 1042` 一兩分鐘才生效。
   - 目前網站部署在 temporary account「Plaid Seeker」：<https://bitstudy.plaid-seeker.workers.dev>（claim URL 見 `~/.config/.wrangler/wrangler-temporary-account.toml` 的 `[claim]`）。
-  - D1 schema：`migrations/0001_init.sql`（含已無程式使用的歷史登入表 `otp_codes`／`user_data`／`signup_events`；v3.13 加 `proposals`，另有 `0006_proposals.sql`）；細節見 `docs/planning.md` §22、§26。
+  - D1 schema：`migrations/0001_init.sql`（含已無程式使用的歷史登入表 `otp_codes`／`user_data`／`signup_events`；v3.13 加 `proposals`，另有 `0006_proposals.sql`）。
 - **網域**：未定。
 
 ---
@@ -371,13 +369,13 @@ summary: 一句話說明
 **已完成（2026-12-17，v3.24：新書《用 AI 工具提升工作效率》與《拆開一台電腦：零件總覽》兩本同時上架）**
 - `ai-tools-productivity`（`track: ai`、`type: ai`、`level: 1`、`order: 11`、190 分鐘）與 `inside-a-pc`（`track: hardware`、`type: systems`、`level: 1`、`order: 12`、190 分鐘）：各 10 章 × 4 語（40 章節檔＋4 `book.md`），每節 2 例題＋3 題小測、章末大測 10 題，每題附解析；封面 `public/covers/ai-tools-productivity.svg`、`public/covers/inside-a-pc.svg`。
 - `src/data/paths.ts`：「AI 素養與應用」新增第 2 步 `ai-tools-productivity`（後續步驟順延）；「硬體 DIY 玩家」第 1 步接上 `inside-a-pc`。`src/data/changelog.ts` 加 v3.24。
-- `docs/book-plan.md`、`docs/learning-map.md`、README、AGENTS、HANDOFF、NEXT-STEPS、`docs/planning.md` §34 更新。
+- README、AGENTS、HANDOFF、NEXT-STEPS 更新。
 - 驗證：validate／validate-translations／check-content／check-code 通過；`npm run build` 通過；check-links／check-a11y 通過。
 
 **已完成（2026-12-16，v3.21：新書《安全上網、密碼與防詐入門》；`extraTracks` 跨方向共用書）**
 - `internet-safety-basics`：**10 章 × 4 語，L1**，共 200 分鐘（每章 16–22 分鐘）；四語 `book.md`、40 個章節檔（全部含每題解析）、封面 `/covers/internet-safety-basics.svg`；`track: basics`、`extraTracks: [security]`、`type: literacy`、`order: 9`。
 - 網站支援跨方向共用書：`src/content.config.ts` 新增 `extraTracks`（`z.array(z.string()).default([])`）；`src/pages/[lang]/tracks/[track].astro` 與 `src/pages/[lang]/books/index.astro`（`data-tracks` 篩選）會把共用的書列進多個方向；書庫卡片主要方向名稱仍用 `track`。
-- `src/data/paths.ts`：「電腦新手 14 天」第 3 步與「資安入門到實務」第 1 步接上本書。`src/data/changelog.ts` 加 v3.21；`docs/book-plan.md`、`docs/learning-map.md` 標已上架。
+- `src/data/paths.ts`：「電腦新手 14 天」第 3 步與「資安入門到實務」第 1 步接上本書。`src/data/changelog.ts` 加 v3.21。
 - 驗證：`validate-content.py`、`validate-translations.py`、`check-content.py`、`check-code.py` 通過；`npm run build` 969 頁（含同期其他新書）；`check-a11y` 0 警；`check-links` 無本書相關壞連結。
 
 **已完成（2026-12-16，v3.15：測驗獨立成章節測驗頁＋書本測驗總覽；每題解析答完才顯示）**
@@ -396,7 +394,7 @@ summary: 一句話說明
 - DB：`migrations/0006_proposals.sql`（`proposals`）＋ `0001_init.sql` 同步；`wrangler.jsonc` vars `GITHUB_REPO`、`GITHUB_BRANCH`；Worker secret `GITHUB_TOKEN`（deploy-worker.yml 由 repo secret `BITSTUDY_GITHUB_TOKEN` 推上去）。
 - 前端：章節頁「建議修改」→ `<dialog class="suggest-dialog">`（Markdown textarea、LCS 行級 diff、暱稱＋說明、PR 連結、localStorage `bitstudy:proposals` 我的提案狀態）；`src/styles/global.css` 新增 `.suggest-*` 樣式。
 - 後台：`admin.astro` 新增「修改建議（GitHub Pull Request）」卡片（diff 上色、合併並上線、關閉不採用＋留言 dialog）與「待審修改建議」統計。
-- i18n：29 個 `suggest*` key × 4 語；隱私權政策四語補資料說明；changelog v3.13；`docs/planning.md` §26。
+- i18n：29 個 `suggest*` key × 4 語；隱私權政策四語補資料說明；changelog v3.13。
 - 測試：`npm run test:worker` **12/12**（新增 GitHub mock 5 個測試）；Playwright E2E（對話框載入／diff／送出／我的提案、admin 登入／合併／關閉）全通過；validate、build 227 頁、check-links 8886、check-a11y 0 警。
 
 **已完成（2026-12-16，v3.9：移除讀者登入與列印樣式、Service Worker 快取修正）**
@@ -412,11 +410,11 @@ summary: 一句話說明
 - PWA／離線閱讀：`public/manifest.webmanifest`、`public/sw.js`、`public/icons/*`、`/[lang]/offline/`、BaseLayout `<link rel="manifest">`／`apple-touch-icon`／`data-sw-url`、SW 註冊、CSP `worker-src 'self'`。
 - axe 瀏覽器巡檢修錯（Playwright + axe-core 16 頁含深色）：`--lv1` 改 `#1b6a49`、`.spine` 亮度 30%／取消 `.spine__num` opacity、callout tip `#8a6000`／warning `#a04618`、`.path-step--soon` 移除 opacity、`summary` aria-label 加可見語言、字體按鈕 aria-label 加 `A−／A／A+`、移除 `li.reader-tools` 的 `role=group`。
 - 驗證：`npm run build` = **186 頁**（CSP 8 hashes）；validate／check 系列、check-links、check-a11y、`test:worker` 9/9 通過；Playwright 功能＋axe 35/35 通過；鏡像 `/bitstudy/` 路徑與 SW scope 通過。**部署注意**：正式 D1 要先跑 `migrations/0005_feedback_reply.sql` 再 `wrangler deploy`（sandbox 無 Cloudflare 憑據，Worker 尚未部署；鏡像由 push 後 GitHub Actions 更新）。v3.8 另加 `.github/workflows/deploy-worker.yml`：設定好 repo secrets（`CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`）後，push main／手動 workflow 會自動套用 migrations 並 `wrangler deploy`（未設 secrets 時 warning 略過）。
-- **v3.8.1（2026-12-16 晚）**：Worker 0.6.0 加 Brevo 免費寄信（`BREVO_API_KEY`＋`BREVO_FROM`，用已驗證 Gmail sender、免網域；test:worker 10/10）；`SITE.author = 'Alan Chan'` 作者署名（頁尾／首頁／關於／書本頁／封面 SVG／meta／JSON-LD）；`docs/optional-login.md` 有 Brevo 零成本設定步驟；`docs/planning.md` §20。
+- **v3.8.1（2026-12-16 晚）**：Worker 0.6.0 加 Brevo 免費寄信（`BREVO_API_KEY`＋`BREVO_FROM`，用已驗證 Gmail sender、免網域；test:worker 10/10）；`SITE.author = 'Alan Chan'` 作者署名（頁尾／首頁／關於／書本頁／封面 SVG／meta／JSON-LD）。
 
 **已完成（2026-12-16 晚，小修）**
 - 帳號頁：`request-code` 回 502 `send_failed` 時顯示四語訊息 `accountSendFailed`（「驗證碼未能寄出：登入功能目前僅限站長測試…」）＋ toast，不再誤顯示「伺服器繁忙」；`account.astro` 新增 `data-msg-send-failed`。
-- 文件同步：`README.md`、`docs/feature-backlog.md`、`docs/planning.md` §18、`docs/roadmap.md`、`docs/optional-login.md` 更新 Resend 現況（API key 已設定；`MAIL_FROM` 測試寄件者限制）。
+- 文件同步：`README.md`、AGENTS.md 等更新 Resend 現況（API key 已設定；`MAIL_FROM` 測試寄件者限制）。
 
 **已完成（2026-12-16 第二批，v3.7，commit `9a4098a`，主站 Version `55fc4d21-6552-4ffd-843d-6bf2f5599de0`，`npm run build` = 178 頁）**
 - 內容品質 CI＋寫書工具：`scripts/check-content.py`、`check-code.py`、`check-links.mjs`、`new-chapter.mjs`、升級 `new-book.mjs`／`content-report.py`；`.github/workflows/ci.yml`；修掉 `ui.ts` zhHans 缺 9 個 key。`validate`／`check:content`／`check:links`／`check:a11y`／`test:worker` npm scripts。
@@ -425,7 +423,7 @@ summary: 一句話說明
 - Worker 測試：`scripts/test-worker.mjs`（`node:sqlite` D1 mock、Resend mock；9 tests 全通過）＋ `npm run test:worker`；修 presence `//`、sync 空 key。
 - 後台使用者管理＋審計：`migrations/0004_admin_audit.sql`（已套用到正式 D1）；`GET /api/admin/users`、`POST /api/admin/user-action`、`GET /api/admin/audit`；後台使用者分頁篩選、停權／恢復／設為站長／取消站長、操作紀錄卡片；保護 admin-local、不可改自己、停權即刪 sessions。
 - 無障礙＋CSP：`scripts/check-a11y.mjs`（178 頁 0 錯 0 警）；root／admin skip-link、Header aria-current、dialog 焦點返回、全域 `[hidden]`；`scripts/postbuild-headers.mjs` 自動產生 `dist/_headers` 的 CSP（9 個 inline script sha256 hash）。**注意：直接跑 `astro build` 後要補跑 `node scripts/postbuild-headers.mjs`（`npm run build` 已整合）。**
-- 術語字典 `/[lang]/glossary/`（每語 150 術語，頁尾連結）；先修依賴圖（書本頁「讀完可以接著讀」＋路徑頁「書本先修關係」）；書庫目錄 `/[lang]/books/`（BookCover 自動封面、搜尋＋方向／類型／等級／閱讀狀態篩選、URL 同步）；方向頁統計與規劃中書目（解析 `book-plan.md` §4）；首頁只列前 4 本＋連結；Header 加「書庫」。
+- 術語字典 `/[lang]/glossary/`（每語 150 術語，頁尾連結）；先修依賴圖（書本頁「讀完可以接著讀」＋路徑頁「書本先修關係」）；書庫目錄 `/[lang]/books/`（BookCover 自動封面、搜尋＋方向／類型／等級／閱讀狀態篩選、URL 同步）；方向頁統計（「規劃中書目」已於 v3.28 移除）；首頁只列前 4 本＋連結；Header 加「書庫」。
 - 閱讀體驗：程式碼複製按鈕、字體大小 A−／A／A+（`bitstudy:fontsize`，`--prose-scale`）、書本頁「繼續閱讀」與目錄已讀標記、列印樣式。
 - 運維：`/api/health` 版本 `0.5.0` 加 `features.emailLogin`；`.github/workflows/d1-backup.yml`（每週一 03:00 UTC；需 repo secrets `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`，缺少時 warning 略過）；health-check 改檢查 manifest／分片。
 - 線上驗證：主站／鏡像 200；CSP 標頭 9 hashes；`/api/admin/users`、`/api/admin/audit`、`/api/admin/user-action` 守門、CSV 匯出、`request-code` 503 正常；GitHub Actions `CI`、`pages-mirror`、`health-check`、`d1-backup`（缺 secrets 正常略過）皆 success。
@@ -439,20 +437,18 @@ summary: 一句話說明
 - SEO：`/sitemap.xml`、`/robots.txt`、`WebSite`／`Book`／`LearningResource` JSON-LD（`BaseLayout` 新增可選 `jsonLd` prop）。
 - 安全與運維：`public/_headers`（Cloudflare 靜態資產實際套用 nosniff、Referrer-Policy、X-Frame-Options、Permissions-Policy、HSTS；`dist/_headers` 由 build 產生、部署必帶）＋ Worker `withSecurityHeaders` 備援（靜態資產直接由邊緣提供，通常不經 Worker）；`.github/workflows/health-check.yml` 每 6 小時檢查主站／鏡像。
 - 教材類型：schema 可選 `type`（`language`／`systems`／`devdata`／`security`／`ai`／`literacy`）；搜尋索引 `ty`；搜尋頁「教材類型」下拉（`?subject=`）。
-- `astro build` = **170 頁**；詳見 `docs/planning.md` §16、`docs/feature-backlog.md`（已實作清單與仍待辦）。
+- `astro build` = **170 頁**。
 
 **已完成（2026-12-16 第五輪，v3.5）**
 - 站內搜尋（文字＋程式碼）：`src/pages/[lang]/search.astro`、`src/pages/[lang]/search-index.json.ts`；Header 新增「搜尋」；`github-slugger` 已列為直接相依（package.json）。
 - 站長後台回饋小改進：狀態篩選、關鍵字搜尋、筆數統計、一鍵複製（`admin.astro`，後端未改）。
-- Python 兩本教材四語審查與修正（技術錯誤、學習順序說明、題目／輸出／交叉引用；詳見 `docs/planning.md` §14.3）。
-- 下一本規劃：`docs/next-book-plan.md`（《Python 專案實戰：自動化、資料與 API》L2–L3）；`docs/learning-map.md` 加入「下一本預定」。
-- 教材冊數規劃全面定案：`docs/book-plan.md`（12 方向、6 大類型；核心表列 83 格／不重複約 82 本；長期選修池約 25–30 本含 App 語言分支；長期目標三階段與技術雷達）。`docs/learning-map.md` 原表 91 本保留為原始藍圖，實際以 `book-plan.md` 為準。
-- 角色分工：第二位 AI 負責**教材撰寫**；功能 AI 負責**網站功能／後台／Worker／部署**。功能待辦建議見 `docs/feature-backlog.md`（皆未實作，含隱私權政策頁、學習路徑進度、書本先修連結／版本資訊、寫書輔助工具、後台分頁／CSV、SEO、健康監控與 D1 備份、Worker 自動化測試等）。
+- Python 兩本教材四語審查與修正（技術錯誤、學習順序說明、題目／輸出／交叉引用）。
+- 角色分工：第二位 AI 負責**教材撰寫**；功能 AI 負責**網站功能／後台／Worker／部署**。
 - AI 生成內容聲明：頁尾＋關於頁（四語）。
-- `astro build` 166 頁；內容／譯文驗證通過；詳見 `docs/planning.md` §14。
+- `astro build` 166 頁；內容／譯文驗證通過。
 
 **已完成（2026-12-15 第三輪）**
-- 4 語系首頁、12 方向頁、書本頁、閱讀頁、學習路徑、我的收藏、關於、帳號頁。
+- 4 語系首頁、方向頁、書本頁、閱讀頁、學習路徑、我的收藏、關於。
 - 教材重整：《Python 入門》10 章 × 4 語（L1–L2，212 分鐘）；《Python 進階》10 章 × 4 語（L3–L4，278 分鐘）；依官方 Python 教學順序排列，跨書難度 L2 → L3 連貫，舊網址 301。
 - 全站文案（UI＋教材 zh-hant／zh-hans）改為標準書面語；新增字串四語齊備。
 - 匿名回饋（`POST /api/feedback` → D1 `feedback`、限流每日 100 則）＋章節頁 `<dialog>` 表單。
@@ -461,20 +457,15 @@ summary: 一句話說明
 - GitHub Pages 靜態鏡像（`npm run build:mirror`、`withBase()`、`.nojekyll`、Actions workflow）。
 - `astro build` 157 頁通過；`scripts/validate-*.py` 通過；Worker 邏輯以 Node 模擬 D1 測試通過。
 
-**下一步（優先順序，2026-12-16 晚更新）**
-- 部署 v3.8：先對正式 D1 執行 `migrations/0005_feedback_reply.sql`，再 `wrangler deploy`（沙箱沒有 Cloudflare 憑據，尚未部署；鏡像由 push 後 GitHub Actions 更新）。
+**專案收尾（2026-12-17，v3.28）**
+- 專案已收尾：書架為現有的 15 本書（10 章 × 4 語）、7 個方向、6 條學習路徑，不再規劃新書；未出版的書單、路線圖、功能待辦、規劃方案等文件已刪除。
+- 以下功能未實作，也不在計劃內：Turnstile、線上編輯書（GitHub commit）、即時按讚（Durable Objects）、PDF 下載。
 
-1. Resend 自訂寄件網域：到 resend.com 驗證自有網域 → `wrangler.jsonc` 的 `vars.MAIL_FROM` 改成該網域地址 → 重新 `wrangler deploy`（`RESEND_API_KEY` 已設定；目前測試寄件者只有站長信箱收得到驗證碼）。
-2. GitHub repo secrets：加 `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`（`4be33144d35bc6fddd51f4bd86bce426`），啟用每週 D1 備份。
-3. 內容：下一本《Python 專案實戰：自動化、資料與 API》（`docs/next-book-plan.md`，10 章 L2–L3 × 四語）與其他方向的書（`docs/book-plan.md`）。
-4. 可選：站長後台線上編輯書、即時按讚（Durable Objects）等（見 `docs/feature-backlog.md`；GitHub PR 建議已於 v3.13 實作）。
-
-**使用者第三輪回饋（已全部處理，詳見 docs/planning.md §12）**
+**使用者第三輪回饋（已全部處理）**
 - 跟進第二輪待做：①匿名回饋 ②API 錯誤 toast ③GitHub Pages 靜態鏡像 ④學習順序由易到難（參考官方順序）⑤保持輕量。
 - 追加要求：全站使用書面語；《Python 入門》不可包含 L1–L4 全部等級（入門只到 L2），L3–L4 屬《Python 進階》。
 
 **做這些時要記得**
-- 規劃文件要更新（`docs/planning.md` 增段落／版本）。
 - 使用者的偏好：先做 MVP、分段交付；不要叫他打指令——你直接幫他做並上傳。
 - 所有新增的可見文字一律使用標準書面語（繁體／簡體），不得使用粵語口語。
 
@@ -482,13 +473,13 @@ summary: 一句話說明
 
 **交接入口（2026-12-16 最新）**
 - **2026-12-16 v3.8 交接（最新）**：功能批次（搜尋同義詞、推薦、更新日誌／RSS、後台回饋回覆、PWA 離線閱讀、axe 修錯）；`npm run build` = **186 頁**；新增 `migrations/0005_feedback_reply.sql`（**部署 Worker 前要先對正式 D1 執行**）；`public/sw.js`／`manifest.webmanifest`／`icons/`；Playwright + axe 巡檢 35 項通過；Worker 與 D1 尚未部署（沙箱無 Cloudflare 憑據），鏡像自動更新。
-- **2026-12-16 v3.7 交接**：提交 `9a4098a`（功能）／`2af8605`（文件）／`144ac21`（Resend 狀態說明）；`npm run build` = **178 頁**；主站與鏡像已部署驗證；v3.7 功能批次見 §7 與 `docs/planning.md` §17；`RESEND_API_KEY` 已設定（測試寄件者限制：只有站長信箱收得到驗證碼）。
-- **2026-12-16 第五輪交接**：提交 `de6808b`；`astro build` = **166 頁**；主站與鏡像已部署驗證；新增站內搜尋（`/[lang]/search/`、`/<lang>/search-index.json`）、後台回饋篩選／搜尋／複製、AI 生成內容聲明（頁尾＋關於頁）、`docs/next-book-plan.md`；Python 兩書四語審查修正（`docs/planning.md` §14）。
+- **2026-12-16 v3.7 交接**：提交 `9a4098a`（功能）／`2af8605`（文件）／`144ac21`（Resend 狀態說明）；`npm run build` = **178 頁**；主站與鏡像已部署驗證；v3.7 功能批次見 §7；`RESEND_API_KEY` 已設定（測試寄件者限制：只有站長信箱收得到驗證碼）。
+- **2026-12-16 第五輪交接**：提交 `de6808b`；`astro build` = **166 頁**；主站與鏡像已部署驗證；新增站內搜尋（`/[lang]/search/`、`/<lang>/search-index.json`）、後台回饋篩選／搜尋／複製、AI 生成內容聲明（頁尾＋關於頁）。
 - **2026-12-15 第四輪交接**：提交 `b834fc9`（功能）／`a956a18`（文件）；主站 <https://bitstudy.plaid-seeker.workers.dev>；鏡像 <https://alanchan20121201-prog.github.io/bitstudy/>；後台 `/admin/`（`ADMIN_TOKEN` 值見 `../.secrets/admin_token`）。
-- 本輪新增：`src/pages/admin.astro`（站長後台）、`src/pages/[lang]/tools.astro` ＋ `src/data/tools.ts`（四語工具指南）、`migrations/0003_presence.sql`（在線心跳）、`docs/roadmap.md`（長期計畫）、`docs/hosting-fallback.md`；`src/pages/[lang]/books/[book]/[chapter].astro` 匿名回饋 dialog；`BaseLayout.astro` toast＋presence；`worker/index.js` 0.4.0。
+- 本輪新增：`src/pages/admin.astro`（站長後台）、`src/pages/[lang]/tools.astro` ＋ `src/data/tools.ts`（四語工具指南）、`migrations/0003_presence.sql`（在線心跳）、`docs/hosting-fallback.md`；`src/pages/[lang]/books/[book]/[chapter].astro` 匿名回饋 dialog；`BaseLayout.astro` toast＋presence；`worker/index.js` 0.4.0。
 - 新手路線：《Python 入門》第 1 章四語改為「第一步：選擇寫程式的 App（不用終端機）」（Thonny／線上直譯器），第 8 章 8-3 新增可略過終端機的提示。
 - 目前 Cloudflare 為 temporary account「Plaid Seeker」，claim 期限 `2026-12-15T16:01:07Z`（資訊在 `../.secrets/cloudflare-temp.md`）；未認領則主站失效，改用鏡像或依 `../HANDOFF.md` 重新部署。
-- 詳細交接與長期計畫：`../HANDOFF.md`、`docs/roadmap.md`。
+- 詳細交接：`../HANDOFF.md`。
 
 ---
 
