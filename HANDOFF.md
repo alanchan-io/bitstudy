@@ -5,9 +5,9 @@
 
 ## 一、現在狀態（2026-12-17 v3.28）
 
-- GitHub repo：<https://github.com/alanchan20121201-prog/bitstudy>（public，`main`）
+- GitHub repo：<https://github.com/alanchan-io/bitstudy>（public，`main`）
 - 主站（Cloudflare Worker）：<https://bitstudy.plaid-seeker.workers.dev>；Worker 版本 **0.8.0**（v3.13）；`/api/health` 回 `version: 0.8.0`、`features.suggestPr`
-- 鏡像：<https://alanchan20121201-prog.github.io/bitstudy/>（每次 push 自動更新）
+- 鏡像：<https://alanchan-io.github.io/bitstudy/>（每次 push 自動更新）
 - 建置：`npm run build` 通過；含 `404.html`、章節測驗頁 `/[lang]/books/<book>/<chapter>/quiz/`、書本測驗總覽 `/[lang]/books/<book>/quiz/`、`dist/_headers` CSP、`/<lang>/search-index/*.json`、`/<lang>/feed.xml`、`/sw.js`、`manifest.webmanifest`。
 - 內容：**15 本書 × 10 章 × 4 語**（zh-hant／zh-hans／en／ja），**7 個方向**、**6 條學習路徑**；書單見 `AGENTS.md` §4.5 或 `content/books/`。
 - **專案已收尾（v3.28）**：書架就是這 15 本書，不再規劃新書；未出版的書單、路線圖、功能待辦、規劃方案等文件已刪除（見 §四）。
@@ -33,7 +33,7 @@ push `main` 會觸發 3 個 GitHub Actions：
 - GitHub repo secrets：`CLOUDFLARE_API_TOKEN`（Workers Scripts Edit + D1 Edit + Account read）、`CLOUDFLARE_ACCOUNT_ID`、`BITSTUDY_GITHUB_TOKEN`（＝GitHub token，deploy workflow 會推成 Worker secret `GITHUB_TOKEN`，供「建議修改」自動開 PR）
 - 本機 secrets（勿 commit；`.secrets/` 已 gitignore）：
   - `Desktop\BitStudy\.secrets\github_token`（scope `public_repo,workflow`）
-- push 範例：`TOKEN=$(cat .secrets/github_token); git push "https://x-access-token:${TOKEN}@github.com/alanchan20121201-prog/bitstudy.git" main`
+- push 範例：`TOKEN=$(cat .secrets/github_token); git push "https://x-access-token:${TOKEN}@github.com/alanchan-io/bitstudy.git" main`
 - 敏感資料提示：Cloudflare token、GitHub token 唔好貼去公開地方或寫入文件。
 
 ## 四、v3.28 收尾改動（2026-12-17）

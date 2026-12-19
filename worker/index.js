@@ -8,7 +8,7 @@
  *   - D1 binding：`DB`（migrations/0001_init.sql 建表）
  *   - secret `ADMIN_TOKEN`：站長後台 `/admin/` 的管理金鑰
  *   - secret `GITHUB_TOKEN`：讀者「建議修改」→ 自動開 Pull Request 用（需 contents:write、pull_requests:write；公開 repo 用 classic token 的 public_repo 亦可）
- *   - 可選 vars：`GITHUB_REPO`（owner/name，預設 alanchan20121201-prog/bitstudy）、`GITHUB_BRANCH`（預設 main）
+ *   - 可選 vars：`GITHUB_REPO`（owner/name，預設 alanchan-io/bitstudy）、`GITHUB_BRANCH`（預設 main）
  *   - 可選 secret：AUTH_PEPPER（IP 雜湊用的鹽）
  *
  * 2026-12-16：讀者用的可選登入（Email OTP、跨裝置同步、`/api/auth/*`、`/api/me`、`/api/sync`）
@@ -273,7 +273,7 @@ async function feedbackPost(request, env) {
 /* ───────────────────────── reader edit suggestions → GitHub PR ───────────────────────── */
 
 const GITHUB_API = 'https://api.github.com';
-const DEFAULT_GITHUB_REPO = 'alanchan20121201-prog/bitstudy';
+const DEFAULT_GITHUB_REPO = 'alanchan-io/bitstudy';
 const DEFAULT_GITHUB_BRANCH = 'main';
 const SITE_PUBLIC_URL = 'https://bitstudy.plaid-seeker.workers.dev';
 const SUGGEST_CHAPTER_RE = /^\/(zh-hant|zh-hans|en|ja)\/books\/([a-z0-9][a-z0-9-]*)\/([a-z0-9][a-z0-9-]*)\/$/;

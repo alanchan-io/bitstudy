@@ -3,7 +3,7 @@
 > 開放的電腦知識電子書庫：7 個方向、4 個等級（L1 入門 → L4 專業）、4 種語言（繁中／簡中／英文／日文）。
 > 內容 CC BY-SA 4.0・程式碼 MIT。
 
-目前是 **v3.28（2026-12-17，收尾版）**：Astro 靜態網站，收錄 15 本四語教材（7 個方向、4 個等級），並有分片式站內搜尋（文字＋程式碼，可按教材類型篩選；四語同義詞）＋ 書庫目錄 `/[lang]/books/`＋術語字典 `/[lang]/glossary/`＋章節測驗頁與書本測驗總覽（每題附解析）＋ 測驗成績保存／閱讀工具（程式碼複製、字體大小、繼續閱讀）＋ 書本先修依賴圖＋ 相關書本／為你推薦＋ 更新日誌 `/[lang]/changelog/` 與 RSS `/[lang]/feed.xml`＋ PWA 離線閱讀＋ Cloudflare Worker 的匿名回饋、建議修改自動開 Pull Request 與站長後台（回饋分頁／篩選／CSV／回覆紀錄；使用者管理／停權／角色調整＋操作紀錄）＋ 學習路徑進度＋隱私權政策頁＋SEO（sitemap／robots／JSON-LD）＋ CSP 安全標頭＋ GitHub Pages 靜態鏡像。全站頁尾與「關於」頁附 **AI 生成內容聲明**。主站：<https://bitstudy.plaid-seeker.workers.dev>；鏡像：<https://alanchan20121201-prog.github.io/bitstudy/>
+目前是 **v3.28（2026-12-17，收尾版）**：Astro 靜態網站，收錄 15 本四語教材（7 個方向、4 個等級），並有分片式站內搜尋（文字＋程式碼，可按教材類型篩選；四語同義詞）＋ 書庫目錄 `/[lang]/books/`＋術語字典 `/[lang]/glossary/`＋章節測驗頁與書本測驗總覽（每題附解析）＋ 測驗成績保存／閱讀工具（程式碼複製、字體大小、繼續閱讀）＋ 書本先修依賴圖＋ 相關書本／為你推薦＋ 更新日誌 `/[lang]/changelog/` 與 RSS `/[lang]/feed.xml`＋ PWA 離線閱讀＋ Cloudflare Worker 的匿名回饋、建議修改自動開 Pull Request 與站長後台（回饋分頁／篩選／CSV／回覆紀錄；使用者管理／停權／角色調整＋操作紀錄）＋ 學習路徑進度＋隱私權政策頁＋SEO（sitemap／robots／JSON-LD）＋ CSP 安全標頭＋ GitHub Pages 靜態鏡像。全站頁尾與「關於」頁附 **AI 生成內容聲明**。主站：<https://bitstudy.plaid-seeker.workers.dev>；鏡像：<https://alanchan-io.github.io/bitstudy/>
 
 > 預覽圖：`docs/preview-home-desktop.png`、`docs/preview-home-mobile.png`、`docs/preview-chapter-quiz.png`
 
@@ -245,6 +245,6 @@ npx wrangler deploy
 
 ## 版權
 
-- 作者／維護者：Alan Chan（<https://github.com/alanchan20121201-prog>）
+- 作者／維護者：Alan Chan（<https://github.com/alanchan-io>）
 - 內容：CC BY-SA 4.0
 - 程式碼：MIT

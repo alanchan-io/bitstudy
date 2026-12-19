@@ -16,9 +16,9 @@
 
 ## 2. 備援方案：GitHub Pages 靜態鏡像
 
-- 網址：<https://alanchan20121201-prog.github.io/bitstudy/>
+- 網址：<https://alanchan-io.github.io/bitstudy/>
 - 建置方式：`npm run build:mirror`（等於 `MIRROR=1` 與 `PUBLIC_NO_API=1` 的 Astro build）。
-  - `astro.config.mjs` 會將 `base` 設為 `/bitstudy/`、`site` 設為 `https://alanchan20121201-prog.github.io`。
+  - `astro.config.mjs` 會將 `base` 設為 `/bitstudy/`、`site` 設為 `https://alanchan-io.github.io`。
   - 所有站內連結、資源與語言切換均透過 `src/config.ts` 的 `withBase()` 加上基底路徑。
   - `public/.nojekyll` 確保 `_astro/` 目錄不會被 GitHub Pages 的 Jekyll 忽略。
 - 鏡像模式為**純閱讀版**：

@@ -20,7 +20,7 @@
   ],
   // 讀者「建議修改」→ 自動開 GitHub Pull Request（秘密 GITHUB_TOKEN 用 `wrangler secret put GITHUB_TOKEN` 設定）。
   "vars": {
-    "GITHUB_REPO": "alanchan20121201-prog/bitstudy",
+    "GITHUB_REPO": "alanchan-io/bitstudy",
     "GITHUB_BRANCH": "main"
   }
 }

@@ -645,7 +645,7 @@ function installGithubMock(options = {}) {
         body: body.body,
         state: 'open',
         merged_at: null,
-        html_url: `https://github.com/alanchan20121201-prog/bitstudy/pull/${number}`,
+        html_url: `https://github.com/alanchan-io/bitstudy/pull/${number}`,
         head: { ref: body.head },
         base: { ref: body.base },
       };
@@ -723,7 +723,7 @@ const SAMPLE_BOOK_MD = ['---', 'kind: book', 'title: Python 入門', '---', ''].
 function makeGitHubEnv() {
   const env = makeEnv({
     GITHUB_TOKEN: 'gh-test-token',
-    GITHUB_REPO: 'alanchan20121201-prog/bitstudy',
+    GITHUB_REPO: 'alanchan-io/bitstudy',
     GITHUB_BRANCH: 'main',
   });
   const mock = installGithubMock({
@@ -801,7 +801,7 @@ test('suggest creates a branch, commits the edit and opens a Pull Request', asyn
     assert.equal(res.data.ok, true);
     assert.equal(res.data.number, 1);
     assert.match(res.data.branch, /^suggestion\/[0-9a-f]{8}$/);
-    assert.equal(res.data.url, 'https://github.com/alanchan20121201-prog/bitstudy/pull/1');
+    assert.equal(res.data.url, 'https://github.com/alanchan-io/bitstudy/pull/1');
 
     const pull = mock.state.pulls.get(1);
     assert.equal(pull.title, '[建議修改] Python 入門／安裝 Python 與第一行程式 — 小明');
@@ -905,7 +905,7 @@ test('admin can list proposals with diffs, merge and close them', async () => {
     assert.equal(first.note, '補充一段說明文字');
     assert.equal(first.files.length, 1);
     assert.match(first.files[0].patch, /@@/);
-    assert.equal(first.url, 'https://github.com/alanchan20121201-prog/bitstudy/pull/1');
+    assert.equal(first.url, 'https://github.com/alanchan-io/bitstudy/pull/1');
 
     const merged = await call(env, 'POST', '/api/admin/proposal-action', {
       cookie,

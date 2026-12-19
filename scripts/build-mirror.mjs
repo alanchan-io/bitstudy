@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 
 // 跨平台建置 GitHub Pages 靜態鏡像：
-// base = /bitstudy/、site = https://alanchan20121201-prog.github.io、停用 Worker API。
+// base = /bitstudy/、site = https://alanchan-io.github.io、停用 Worker API。
 const require = createRequire(import.meta.url);
 const astroBin = path.join(path.dirname(require.resolve('astro/package.json')), 'astro.js');
 

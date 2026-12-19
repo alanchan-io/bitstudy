@@ -37,9 +37,9 @@
 - 尚未實作：即時按讚（Durable Objects）、Turnstile、直接線上編輯書、PDF 下載。
 - 授權：內容 CC BY-SA 4.0、程式 MIT。
 
-- GitHub repo：<https://github.com/alanchan20121201-prog/bitstudy>（`main`）
+- GitHub repo：<https://github.com/alanchan-io/bitstudy>（`main`）
 - 部署網址：<https://bitstudy.plaid-seeker.workers.dev>（Cloudflare Workers：Static Assets＋Worker API＋D1；2026-12-15 第四輪以 temporary account「Plaid Seeker」部署，claim URL 見 ../.secrets/cloudflare-temp.md（60 分鐘內有效）。舊站 <https://bitstudy.cooked-guarantee.workers.dev> 是上一版）
-- 擁有者：Alan（GitHub `alanchan20121201-prog`），以**繁體中文**溝通；偏好先做 MVP、分段交付；**不想自己打字執行指令**，希望 AI 直接改、直接上傳。
+- 擁有者：Alan（GitHub `alanchan-io`），以**繁體中文**溝通；偏好先做 MVP、分段交付；**不想自己打字執行指令**，希望 AI 直接改、直接上傳。
 
 ---
 
@@ -345,12 +345,12 @@ summary: 一句話說明
 
 ## 6. 部署 / Git / 秘密
 
-- **GitHub**：repo `alanchan20121201-prog/bitstudy`（public、`main`）。
+- **GitHub**：repo `alanchan-io/bitstudy`（public、`main`）。
   - Token 存於（勿 commit）：`../.secrets/github_token`（即 `outputs/.secrets/github_token`，相對 repo 資料夾的上層）。
   - push 範例：
     ```bash
     TOKEN=$(cat ../.secrets/github_token)
-    git push "https://x-access-token:${TOKEN}@github.com/alanchan20121201-prog/bitstudy.git" main
+    git push "https://x-access-token:${TOKEN}@github.com/alanchan-io/bitstudy.git" main
     ```
     （或 remote 已設定；不要 token 寫進 repo 檔案。）
   - commit 後不需要使用者手動做任何事。
@@ -475,7 +475,7 @@ summary: 一句話說明
 - **2026-12-16 v3.8 交接（最新）**：功能批次（搜尋同義詞、推薦、更新日誌／RSS、後台回饋回覆、PWA 離線閱讀、axe 修錯）；`npm run build` = **186 頁**；新增 `migrations/0005_feedback_reply.sql`（**部署 Worker 前要先對正式 D1 執行**）；`public/sw.js`／`manifest.webmanifest`／`icons/`；Playwright + axe 巡檢 35 項通過；Worker 與 D1 尚未部署（沙箱無 Cloudflare 憑據），鏡像自動更新。
 - **2026-12-16 v3.7 交接**：提交 `9a4098a`（功能）／`2af8605`（文件）／`144ac21`（Resend 狀態說明）；`npm run build` = **178 頁**；主站與鏡像已部署驗證；v3.7 功能批次見 §7；`RESEND_API_KEY` 已設定（測試寄件者限制：只有站長信箱收得到驗證碼）。
 - **2026-12-16 第五輪交接**：提交 `de6808b`；`astro build` = **166 頁**；主站與鏡像已部署驗證；新增站內搜尋（`/[lang]/search/`、`/<lang>/search-index.json`）、後台回饋篩選／搜尋／複製、AI 生成內容聲明（頁尾＋關於頁）。
-- **2026-12-15 第四輪交接**：提交 `b834fc9`（功能）／`a956a18`（文件）；主站 <https://bitstudy.plaid-seeker.workers.dev>；鏡像 <https://alanchan20121201-prog.github.io/bitstudy/>；後台 `/admin/`（`ADMIN_TOKEN` 值見 `../.secrets/admin_token`）。
+- **2026-12-15 第四輪交接**：提交 `b834fc9`（功能）／`a956a18`（文件）；主站 <https://bitstudy.plaid-seeker.workers.dev>；鏡像 <https://alanchan-io.github.io/bitstudy/>；後台 `/admin/`（`ADMIN_TOKEN` 值見 `../.secrets/admin_token`）。
 - 本輪新增：`src/pages/admin.astro`（站長後台）、`src/pages/[lang]/tools.astro` ＋ `src/data/tools.ts`（四語工具指南）、`migrations/0003_presence.sql`（在線心跳）、`docs/hosting-fallback.md`；`src/pages/[lang]/books/[book]/[chapter].astro` 匿名回饋 dialog；`BaseLayout.astro` toast＋presence；`worker/index.js` 0.4.0。
 - 新手路線：《Python 入門》第 1 章四語改為「第一步：選擇寫程式的 App（不用終端機）」（Thonny／線上直譯器），第 8 章 8-3 新增可略過終端機的提示。
 - 目前 Cloudflare 為 temporary account「Plaid Seeker」，claim 期限 `2026-12-15T16:01:07Z`（資訊在 `../.secrets/cloudflare-temp.md`）；未認領則主站失效，改用鏡像或依 `../HANDOFF.md` 重新部署。
