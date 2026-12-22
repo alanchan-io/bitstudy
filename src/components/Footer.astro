@@ -24,6 +24,7 @@ const brand = lang === 'en' ? tr.siteName : `${tr.siteName} BitStudy`;
         <a href={withBase(`/${lang}/changelog/`)}>{tr.footerChangelog}</a>
         <a href={withBase(`/${lang}/privacy/`)}>{tr.footerPrivacy}</a>
         <a href={SITE.github} rel="noopener">{tr.footerOpen}</a>
+        <a href="https://alanchan-io.github.io/" rel="noopener">{lang === 'en' ? 'Alan Chan — personal site' : lang === 'ja' ? 'Alan Chan 個人サイト' : 'Alan Chan 個人站'}</a>
       </div>
     </div>
     <p class="footer-ai">{tr.aiNoticeShort}</p>
