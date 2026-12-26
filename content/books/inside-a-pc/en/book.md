@@ -9,7 +9,7 @@ level: 1
 order: 12
 minutes: 190
 tags: [hardware, computer parts, DIY, L1]
-cover: /covers/inside-a-pc.svg
+cover: /covers/inside-a-pc.en.svg
 prereq: []
 reviewedAt: 2026-12-17
 appliesTo: 'Based on desktop and laptop computers from 2025–2026'

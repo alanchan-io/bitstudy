@@ -9,7 +9,7 @@ level: 1
 order: 4
 minutes: 200
 tags: [電腦入門, 數位素養, L1]
-cover: /covers/first-computer-lesson.svg
+cover: /covers/first-computer-lesson.zh-hant.svg
 prereq: []
 reviewedAt: 2026-12-16
 appliesTo: 'Windows 11／macOS 13+'

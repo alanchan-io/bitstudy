@@ -9,7 +9,7 @@ level: 1
 order: 11
 minutes: 190
 tags: [AI, 生產力, 工作效率, L1]
-cover: /covers/ai-tools-productivity.svg
+cover: /covers/ai-tools-productivity.zh-hant.svg
 prereq: []
 reviewedAt: 2026-12-17
 appliesTo: '以 2025–2026 年的 AI 助理與辦公室工具為例'

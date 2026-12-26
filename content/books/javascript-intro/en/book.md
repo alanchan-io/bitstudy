@@ -9,7 +9,7 @@ level: 2
 order: 6
 minutes: 228
 tags: [JavaScript, programming, L2]
-cover: /covers/javascript-intro.svg
+cover: /covers/javascript-intro.en.svg
 prereq: []
 reviewedAt: 2026-12-16
 appliesTo: 'ECMAScript 2023+ (modern browsers, Node.js 20+)'

@@ -9,7 +9,7 @@ level: 1
 order: 12
 minutes: 190
 tags: [硬體, 電腦零件, DIY, L1]
-cover: /covers/inside-a-pc.svg
+cover: /covers/inside-a-pc.zh-hant.svg
 prereq: []
 reviewedAt: 2026-12-17
 appliesTo: '以 2025–2026 年的桌上型電腦與筆記型電腦為例'

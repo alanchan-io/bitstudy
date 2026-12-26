@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" role="img" aria-label="大型语言模型与生成式 AI · Alan Chan">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12274a"/>
+      <stop offset="0.55" stop-color="#0c1730"/>
+      <stop offset="1" stop-color="#070b18"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.78" cy="0.3" r="0.5">
+      <stop offset="0" stop-color="#38bdf8" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="600" height="800" fill="url(#bg)"/>
+  <rect width="600" height="800" fill="url(#glow)"/>
+
+  <text x="56" y="84" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" letter-spacing="4" fill="#cfe6ff">BITSTUDY</text>
+  <text x="56" y="128" font-family="'Noto Serif TC', 'Songti TC', Georgia, serif" font-size="30" fill="#eef8ff">位元书房</text>
+  <text x="56" y="190" font-family="'Noto Serif TC', 'Songti TC', Georgia, serif" font-size="33" fill="#eef8ff">大型语言模型</text>
+  <text x="56" y="236" font-family="'Noto Serif TC', 'Songti TC', Georgia, serif" font-size="33" fill="#eef8ff">与生成式 AI</text>
+
+  <text x="48" y="352" font-family="Georgia, 'Times New Roman', serif" font-size="96" font-weight="700" fill="#f4fbff">下一个</text>
+  <text x="48" y="442" font-family="Georgia, 'Times New Roman', serif" font-size="96" font-weight="700" fill="#f4fbff">词。</text>
+  <text x="56" y="488" font-family="Georgia, 'Times New Roman', serif" font-size="27" font-style="italic" fill="#7dd3fc">大型语言模型如何学会说话</text>
+
+  <!-- token 序列與機率條 -->
+  <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17">
+    <rect x="330" y="196" width="86" height="34" rx="7" fill="#0d2340" stroke="#38bdf8" stroke-width="1.6"/>
+    <text x="373" y="219" text-anchor="middle" fill="#cfe6ff">台北</text>
+    <rect x="424" y="196" width="62" height="34" rx="7" fill="#0d2340" stroke="#38bdf8" stroke-width="1.6"/>
+    <text x="455" y="219" text-anchor="middle" fill="#cfe6ff">是</text>
+    <rect x="494" y="196" width="70" height="34" rx="7" fill="#2b2410" stroke="#f2c14e" stroke-width="2.2"/>
+    <text x="529" y="219" text-anchor="middle" fill="#f2c14e">？</text>
+  </g>
+
+  <g>
+    <rect x="336" y="262" width="210" height="14" rx="7" fill="#1a3a5c"/>
+    <rect x="336" y="262" width="150" height="14" rx="7" fill="#38bdf8"/>
+    <text x="556" y="274" text-anchor="end" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14" fill="#9ecbf0">首都 68%</text>
+
+    <rect x="336" y="290" width="210" height="14" rx="7" fill="#1a3a5c"/>
+    <rect x="336" y="290" width="58" height="14" rx="7" fill="#7dd3fc"/>
+    <text x="556" y="302" text-anchor="end" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14" fill="#9ecbf0">台湾 24%</text>
+
+    <rect x="336" y="318" width="210" height="14" rx="7" fill="#1a3a5c"/>
+    <rect x="336" y="318" width="22" height="14" rx="7" fill="#f2c14e"/>
+    <text x="556" y="330" text-anchor="end" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14" fill="#9ecbf0">其他 8%</text>
+  </g>
+
+  <rect x="48" y="540" width="504" height="120" rx="16" fill="#0a1424" stroke="#2a5a86" stroke-width="2"/>
+  <circle cx="78" cy="570" r="6" fill="#f2c14e"/>
+  <circle cx="98" cy="570" r="6" fill="#7dd3fc"/>
+  <circle cx="118" cy="570" r="6" fill="#eef8ff" opacity="0.5"/>
+  <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="19">
+    <text x="78" y="612" fill="#7dd3fc">&gt; 台北 是 台湾 的…</text>
+    <text x="78" y="640" fill="#eef8ff">下一个 token：最可能的是「首都」</text>
+  </g>
+
+  <text x="56" y="712" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" fill="#cfe6ff">L2</text>
+  <text x="544" y="712" text-anchor="end" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" fill="#cfe6ff">10 章</text>
+  <rect x="48" y="744" width="504" height="4" rx="2" fill="#2a5a86"/>
+  <text x="56" y="772" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="15" fill="#cfe6ff">Alan Chan</text>
+</svg>

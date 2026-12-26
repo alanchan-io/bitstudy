@@ -9,7 +9,7 @@ level: 1
 order: 5
 minutes: 200
 tags: [spreadsheet, data analysis, L1]
-cover: /covers/spreadsheet-data-analysis.svg
+cover: /covers/spreadsheet-data-analysis.en.svg
 prereq: []
 reviewedAt: 2026-12-16
 appliesTo: 'Microsoft Excel 365 / Google Sheets'

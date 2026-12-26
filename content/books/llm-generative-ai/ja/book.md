@@ -9,7 +9,7 @@ level: 2
 order: 11
 minutes: 222
 tags: [大規模言語モデル, 生成 AI, LLM, プロンプトエンジニアリング, L2]
-cover: /covers/llm-generative-ai.svg
+cover: /covers/llm-generative-ai.ja.svg
 prereq: [what-is-ai]
 reviewedAt: 2026-12-17
 appliesTo: '2025〜2026 年の生成 AI ツールと大規模言語モデルを例として'

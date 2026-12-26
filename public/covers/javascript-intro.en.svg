@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" role="img" aria-label="JavaScript Basics · Alan Chan">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#35330f"/>
+      <stop offset="1" stop-color="#121109"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#59541c" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="600" height="800" fill="url(#bg)"/>
+  <rect width="600" height="800" fill="url(#grid)" opacity="0.5"/>
+
+  <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14" fill="#b8ae55" opacity="0.7">
+    <text x="404" y="70">01001010 01010011</text>
+    <text x="404" y="92">01100011 01101111</text>
+    <text x="404" y="114">01100100 01100101</text>
+  </g>
+
+  <text x="56" y="84" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" letter-spacing="4" fill="#f6efb8">BITSTUDY</text>
+  <text x="56" y="128" font-family="'Noto Serif TC', 'Songti TC', Georgia, serif" font-size="30" fill="#fffbe6">BitStudy</text>
+  <text x="56" y="196" font-family="'Noto Serif TC', 'Songti TC', Georgia, serif" font-size="34" fill="#fffbe6">JavaScript Basics</text>
+
+  <text x="48" y="336" font-family="Georgia, 'Times New Roman', serif" font-size="86" font-weight="700" fill="#fdfbe8">JavaScript</text>
+  <text x="56" y="388" font-family="Georgia, 'Times New Roman', serif" font-size="27" font-style="italic" fill="#f7df1e">from first line to DOM &amp; async</text>
+
+  <circle cx="500" cy="330" r="18" fill="#f7df1e" opacity="0.9"/>
+  <circle cx="500" cy="392" r="18" fill="#fffbe6" opacity="0.8"/>
+
+  <rect x="48" y="470" width="504" height="168" rx="16" fill="#0f0e05" stroke="#6f6925" stroke-width="2"/>
+  <circle cx="78" cy="500" r="6" fill="#f7df1e"/>
+  <circle cx="98" cy="500" r="6" fill="#fffbe6"/>
+  <circle cx="118" cy="500" r="6" fill="#8d873b" opacity="0.6"/>
+  <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="19">
+    <text x="78" y="546" fill="#f7df1e">console.log("Hello, JS!");</text>
+    <text x="78" y="578" fill="#fffbe6">const level = 2;</text>
+    <text x="78" y="612" fill="#b8ae55">&gt; Hello, JS!</text>
+  </g>
+
+  <text x="56" y="712" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" fill="#f6efb8">L2</text>
+  <text x="544" y="712" text-anchor="end" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" fill="#f6efb8">10 chapters</text>
+  <rect x="48" y="744" width="504" height="4" rx="2" fill="#6f6925"/>
+  <text x="56" y="772" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="15" fill="#f6efb8">Alan Chan</text>
+</svg>

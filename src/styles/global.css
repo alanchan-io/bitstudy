@@ -617,6 +617,24 @@ h4 {
   font-size: clamp(1rem, 0.94rem + 0.35vw, 1.16rem);
 }
 
+.hero__quote {
+  margin: 0 0 1.7rem;
+  padding: 0;
+  max-width: 34em;
+}
+.hero__quote p {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.05rem, 1rem + 0.4vw, 1.25rem);
+  line-height: 1.6;
+}
+.hero__quote cite {
+  display: block;
+  margin-top: 0.35rem;
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+  font-style: normal;
+}
 .hero__author {
   margin: 0.9rem 0 0;
   color: var(--ink-soft);
@@ -2294,6 +2312,27 @@ h4 {
 
 /* --- tools guide ---------------------------------------------------------- */
 
+.tools-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.2rem 0 0;
+}
+.tools-filter {
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--line, currentColor);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+.tools-filter.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
 .tools-list {
   display: grid;
   gap: 1rem;

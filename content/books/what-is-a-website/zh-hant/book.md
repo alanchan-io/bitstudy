@@ -9,7 +9,7 @@ level: 1
 order: 11
 minutes: 200
 tags: [HTML, CSS, 網頁設計, L1]
-cover: /covers/what-is-a-website.svg
+cover: /covers/what-is-a-website.zh-hant.svg
 prereq: []
 reviewedAt: 2026-12-16
 appliesTo: 'HTML5／CSS3（現代瀏覽器：Chrome、Edge、Firefox、Safari）'

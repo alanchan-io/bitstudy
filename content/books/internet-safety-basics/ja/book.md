@@ -10,7 +10,7 @@ level: 1
 order: 9
 minutes: 200
 tags: [ネット安全, パスワード, 詐欺対策, 個人情報, L1]
-cover: /covers/internet-safety-basics.svg
+cover: /covers/internet-safety-basics.ja.svg
 prereq: []
 reviewedAt: 2026-12-16
 appliesTo: '2026 年時点のブラウザー・スマートフォン・一般的なオンラインサービスを例に'

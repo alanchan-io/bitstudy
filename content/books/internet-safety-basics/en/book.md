@@ -10,7 +10,7 @@ level: 1
 order: 9
 minutes: 200
 tags: [Online Safety, Passwords, Scams, Privacy, L1]
-cover: /covers/internet-safety-basics.svg
+cover: /covers/internet-safety-basics.en.svg
 prereq: []
 reviewedAt: 2026-12-16
 appliesTo: 'Based on browsers, phones and common online services as of 2026'

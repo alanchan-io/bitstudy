@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { LOCALES, altLinks, t, type Locale } from '../../i18n/ui';
 import { tools } from '../../data/tools';
+import { tracks } from '../../data/tracks';
 
 export async function getStaticPaths() {
   return LOCALES.map((lang) => ({ params: { lang } }));
@@ -9,6 +10,7 @@ export async function getStaticPaths() {
 
 const lang = Astro.params.lang as Locale;
 const tr = t(lang);
+const usedTracks = tracks.filter((track) => tools.some((tool) => tool.track === track.id));
 ---
 
 <BaseLayout
@@ -23,10 +25,23 @@ const tr = t(lang);
       <p class="page-lead">{tr.toolsLead}</p>
     </header>
 
+    <div class="tools-filters" role="group" aria-label={tr.booksFilterTrack}>
+      <button type="button" class="tools-filter is-active" data-tool-filter="all" aria-pressed="true">
+        {tr.booksFilterAllTracks}
+      </button>
+      {
+        usedTracks.map((track) => (
+          <button type="button" class="tools-filter" data-tool-filter={track.id} aria-pressed="false">
+            {track.icon} {track.name[lang]}
+          </button>
+        ))
+      }
+    </div>
+
     <ul class="tools-list">
       {
         tools.map((tool) => (
-          <li class="info-card tool-card" id={tool.id}>
+          <li class="info-card tool-card" id={tool.id} data-track={tool.track}>
             <div class="tool-head">
               <span class="path-card__icon" aria-hidden="true">{tool.icon}</span>
               <h2 class="info-card__title">
@@ -69,4 +84,21 @@ const tr = t(lang);
       }
     </ul>
   </div>
+  <script>
+    const buttons = document.querySelectorAll('[data-tool-filter]');
+    const cards = document.querySelectorAll('.tool-card[data-track]');
+    buttons.forEach((button) => {
+      button.addEventListener('click', () => {
+        const filter = button.getAttribute('data-tool-filter');
+        buttons.forEach((b) => {
+          const active = b === button;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
+        cards.forEach((card) => {
+          card.hidden = filter !== 'all' && card.getAttribute('data-track') !== filter;
+        });
+      });
+    });
+  </script>
 </BaseLayout>

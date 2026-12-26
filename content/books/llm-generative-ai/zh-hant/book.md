@@ -9,7 +9,7 @@ level: 2
 order: 11
 minutes: 222
 tags: [大型語言模型, 生成式 AI, LLM, 提示工程, L2]
-cover: /covers/llm-generative-ai.svg
+cover: /covers/llm-generative-ai.zh-hant.svg
 prereq: [what-is-ai]
 reviewedAt: 2026-12-17
 appliesTo: '以 2025–2026 年的生成式 AI 工具與大型語言模型為例'

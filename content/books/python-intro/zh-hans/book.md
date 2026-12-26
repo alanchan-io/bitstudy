@@ -9,7 +9,7 @@ level: 1
 order: 1
 minutes: 212
 tags: [Python, 编程, L1–L2]
-cover: /covers/python-intro.svg
+cover: /covers/python-intro.zh-hans.svg
 prereq: []
 reviewedAt: 2026-12-16
 appliesTo: 'Python 3.10+'

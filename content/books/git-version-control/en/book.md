@@ -9,7 +9,7 @@ level: 2
 order: 8
 minutes: 240
 tags: [Git, version control, GitHub, L2]
-cover: /covers/git-version-control.svg
+cover: /covers/git-version-control.en.svg
 prereq: []
 reviewedAt: 2026-12-16
 appliesTo: 'Git 2.40+ / GitHub'

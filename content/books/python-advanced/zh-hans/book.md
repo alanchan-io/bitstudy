@@ -9,7 +9,7 @@ level: 3
 order: 2
 minutes: 278
 tags: [Python, 进阶, L3–L4]
-cover: /covers/python-advanced.svg
+cover: /covers/python-advanced.zh-hans.svg
 prereq: [python-intro]
 reviewedAt: 2026-12-16
 appliesTo: 'Python 3.11+'

@@ -9,7 +9,7 @@ level: 1
 order: 12
 minutes: 190
 tags: [ハードウェア, パソコン部品, DIY, L1]
-cover: /covers/inside-a-pc.svg
+cover: /covers/inside-a-pc.ja.svg
 prereq: []
 reviewedAt: 2026-12-17
 appliesTo: '2025–2026 年のデスクトップパソコンとノートパソコンを例に'

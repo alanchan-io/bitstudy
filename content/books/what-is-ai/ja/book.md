@@ -9,7 +9,7 @@ level: 1
 order: 10
 minutes: 180
 tags: [AI, 人工知能, 機械学習, L1]
-cover: /covers/what-is-ai.svg
+cover: /covers/what-is-ai.ja.svg
 prereq: []
 reviewedAt: 2026-12-16
 appliesTo: '2025〜2026 年の AI ツールとサービスを例として'

@@ -9,7 +9,7 @@ level: 2
 order: 13
 minutes: 230
 tags: [暗号, ネットワークセキュリティ, TLS, VPN, L2]
-cover: /covers/cryptography-network-security.svg
+cover: /covers/cryptography-network-security.ja.svg
 prereq: []
 reviewedAt: 2026-12-17
 appliesTo: '2026 年時点の TLS 1.3・WPA3・WireGuard・OpenSSL 3 を例に'

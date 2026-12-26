@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" role="img" aria-label="バージョン管理と Git：最初のコミットから GitHub での協働まで · Alan Chan">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#402019"/>
+      <stop offset="1" stop-color="#170c0a"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#5e3127" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="600" height="800" fill="url(#bg)"/>
+  <rect width="600" height="800" fill="url(#grid)" opacity="0.5"/>
+
+  <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14" fill="#c08a78" opacity="0.7">
+    <text x="404" y="70">a3f9c2e  merge</text>
+    <text x="404" y="92">7b1d40a  feat</text>
+    <text x="404" y="114">e90c5b1  init</text>
+  </g>
+
+  <text x="56" y="84" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" letter-spacing="4" fill="#f6d8ca">BITSTUDY</text>
+  <text x="56" y="128" font-family="'Noto Serif TC', 'Songti TC', Georgia, serif" font-size="30" fill="#fff3ec">位元書房</text>
+  <text x="56" y="196" font-family="'Noto Serif TC', 'Songti TC', Georgia, serif" font-size="34" fill="#fff3ec">バージョン管理と Git</text>
+
+  <text x="48" y="336" font-family="Georgia, 'Times New Roman', serif" font-size="96" font-weight="700" fill="#fff6f0">Git</text>
+  <text x="56" y="388" font-family="Georgia, 'Times New Roman', serif" font-size="26" font-style="italic" fill="#f05033">最初のコミットから GitHub での協働まで</text>
+
+  <!-- commit graph -->
+  <g stroke-width="4" fill="none" stroke-linecap="round">
+    <path d="M70 430 H320" stroke="#f05033"/>
+    <path d="M320 430 C380 430 380 470 440 470 H520" stroke="#f05033"/>
+    <path d="M320 430 C380 430 380 510 440 510 H520" stroke="#f2c14e"/>
+    <path d="M140 430 C200 430 200 470 260 470" stroke="#f7b9a8"/>
+  </g>
+  <circle cx="70" cy="430" r="10" fill="#fff6f0"/>
+  <circle cx="140" cy="430" r="10" fill="#f7b9a8"/>
+  <circle cx="260" cy="470" r="10" fill="#f7b9a8"/>
+  <circle cx="320" cy="430" r="10" fill="#f05033"/>
+  <circle cx="440" cy="470" r="10" fill="#f05033"/>
+  <circle cx="440" cy="510" r="10" fill="#f2c14e"/>
+  <circle cx="520" cy="470" r="10" fill="#f05033"/>
+  <circle cx="520" cy="510" r="10" fill="#f2c14e"/>
+
+  <rect x="48" y="570" width="504" height="140" rx="16" fill="#120807" stroke="#7a3a2b" stroke-width="2"/>
+  <circle cx="78" cy="600" r="6" fill="#f05033"/>
+  <circle cx="98" cy="600" r="6" fill="#f2c14e"/>
+  <circle cx="118" cy="600" r="6" fill="#f6d8ca" opacity="0.6"/>
+  <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="19">
+    <text x="78" y="642" fill="#f05033">$ git commit -m "first commit"</text>
+    <text x="78" y="674" fill="#fff6f0">[main (root-commit) 1a2b3c4] first commit</text>
+    <text x="78" y="700" fill="#c08a78">$ git switch -c feature/login</text>
+  </g>
+
+  <text x="56" y="742" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" fill="#f6d8ca">L2</text>
+  <text x="544" y="742" text-anchor="end" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" fill="#f6d8ca">10章</text>
+  <rect x="48" y="758" width="504" height="4" rx="2" fill="#7a3a2b"/>
+  <text x="56" y="784" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="15" fill="#f6d8ca">Alan Chan</text>
+</svg>

@@ -9,7 +9,7 @@ level: 1
 order: 5
 minutes: 200
 tags: [电子表格, 数据分析, L1]
-cover: /covers/spreadsheet-data-analysis.svg
+cover: /covers/spreadsheet-data-analysis.zh-hans.svg
 prereq: []
 reviewedAt: 2026-12-16
 appliesTo: 'Microsoft Excel 365／Google 表格'

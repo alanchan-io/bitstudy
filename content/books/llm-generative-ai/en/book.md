@@ -9,7 +9,7 @@ level: 2
 order: 11
 minutes: 222
 tags: [Large Language Models, Generative AI, LLM, prompt engineering, L2]
-cover: /covers/llm-generative-ai.svg
+cover: /covers/llm-generative-ai.en.svg
 prereq: [what-is-ai]
 reviewedAt: 2026-12-17
 appliesTo: 'Based on generative AI tools and large language models from 2025–2026'

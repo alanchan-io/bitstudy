@@ -9,7 +9,7 @@ level: 1
 order: 4
 minutes: 200
 tags: [computer basics, digital literacy, L1]
-cover: /covers/first-computer-lesson.svg
+cover: /covers/first-computer-lesson.en.svg
 prereq: []
 reviewedAt: 2026-12-16
 appliesTo: 'Windows 11 / macOS 13+'

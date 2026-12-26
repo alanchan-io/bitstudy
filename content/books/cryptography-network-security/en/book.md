@@ -9,7 +9,7 @@ level: 2
 order: 13
 minutes: 230
 tags: [Cryptography, Network Security, TLS, VPN, L2]
-cover: /covers/cryptography-network-security.svg
+cover: /covers/cryptography-network-security.en.svg
 prereq: []
 reviewedAt: 2026-12-17
 appliesTo: 'Based on TLS 1.3, WPA3, WireGuard and OpenSSL 3 as of 2026'

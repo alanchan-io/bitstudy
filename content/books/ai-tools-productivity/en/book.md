@@ -9,7 +9,7 @@ level: 1
 order: 11
 minutes: 190
 tags: [AI, productivity, efficiency, L1]
-cover: /covers/ai-tools-productivity.svg
+cover: /covers/ai-tools-productivity.en.svg
 prereq: []
 reviewedAt: 2026-12-17
 appliesTo: 'Based on AI assistants and office tools from 2025–2026'

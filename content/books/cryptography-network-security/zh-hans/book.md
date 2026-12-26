@@ -9,7 +9,7 @@ level: 2
 order: 13
 minutes: 230
 tags: [加密, 网络安全, TLS, VPN, L2]
-cover: /covers/cryptography-network-security.svg
+cover: /covers/cryptography-network-security.zh-hans.svg
 prereq: []
 reviewedAt: 2026-12-17
 appliesTo: '以 2026 年的 TLS 1.3、WPA3、WireGuard 与 OpenSSL 3 为例'

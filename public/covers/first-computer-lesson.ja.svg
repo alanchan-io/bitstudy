@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" role="img" aria-label="はじめてのコンピューター：電源オンからインターネットまで · Alan Chan">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3a2a5e"/>
+      <stop offset="1" stop-color="#140d26"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#5a4a8a" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="600" height="800" fill="url(#bg)"/>
+  <rect width="600" height="800" fill="url(#grid)" opacity="0.5"/>
+
+  <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14" fill="#a99bd6" opacity="0.7">
+    <text x="404" y="70">01000011 01101111</text>
+    <text x="404" y="92">01101101 01110000</text>
+    <text x="404" y="114">01110101 01110100</text>
+  </g>
+
+  <text x="56" y="84" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" letter-spacing="4" fill="#d9cff7">BITSTUDY</text>
+  <text x="56" y="128" font-family="'Noto Serif TC', 'Songti TC', Georgia, serif" font-size="30" fill="#f3eeff">位元書房</text>
+  <text x="56" y="196" font-family="'Noto Serif TC', 'Songti TC', Georgia, serif" font-size="34" fill="#f3eeff">はじめてのコンピューター</text>
+
+  <text x="48" y="350" font-family="Georgia, 'Times New Roman', serif" font-size="71" font-weight="700" fill="#f7f3ff">コンピューター</text>
+  <text x="56" y="404" font-family="Georgia, 'Times New Roman', serif" font-size="30" font-style="italic" fill="#c4b5fd">電源オンからインターネットまで</text>
+
+  <circle cx="500" cy="330" r="18" fill="#c4b5fd" opacity="0.9"/>
+  <circle cx="500" cy="392" r="18" fill="#f2c14e" opacity="0.85"/>
+
+  <rect x="48" y="470" width="504" height="168" rx="16" fill="#100a1e" stroke="#6b5aa0" stroke-width="2"/>
+  <circle cx="78" cy="500" r="6" fill="#f2c14e"/>
+  <circle cx="98" cy="500" r="6" fill="#c4b5fd"/>
+  <circle cx="118" cy="500" r="6" fill="#f7f3ff" opacity="0.5"/>
+  <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="20">
+    <text x="78" y="548" fill="#c4b5fd">$ 電源ボタンを押す</text>
+    <text x="78" y="584" fill="#f7f3ff">ようこそ！</text>
+    <text x="78" y="618" fill="#f2c14e">&gt;&gt;&gt; _</text>
+  </g>
+
+  <text x="56" y="712" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" fill="#d9cff7">L1</text>
+  <text x="544" y="712" text-anchor="end" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" fill="#d9cff7">10章</text>
+  <rect x="48" y="744" width="504" height="4" rx="2" fill="#6b5aa0"/>
+  <text x="56" y="772" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="15" fill="#d9cff7">Alan Chan</text>
+</svg>

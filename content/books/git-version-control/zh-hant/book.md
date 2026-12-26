@@ -9,7 +9,7 @@ level: 2
 order: 8
 minutes: 240
 tags: [Git, 版本控制, GitHub, L2]
-cover: /covers/git-version-control.svg
+cover: /covers/git-version-control.zh-hant.svg
 prereq: []
 reviewedAt: 2026-12-16
 appliesTo: 'Git 2.40+／GitHub'

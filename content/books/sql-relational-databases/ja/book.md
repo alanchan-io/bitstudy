@@ -9,7 +9,7 @@ level: 2
 order: 7
 minutes: 220
 tags: [SQL, データベース, データ処理, L2]
-cover: /covers/sql-relational-databases.svg
+cover: /covers/sql-relational-databases.ja.svg
 prereq: []
 reviewedAt: 2026-12-16
 appliesTo: 'SQLite 3.35+（主要）／MySQL 8／PostgreSQL 14+'

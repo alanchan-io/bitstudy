@@ -9,7 +9,7 @@ level: 1
 order: 10
 minutes: 180
 tags: [AI, artificial intelligence, machine learning, L1]
-cover: /covers/what-is-ai.svg
+cover: /covers/what-is-ai.en.svg
 prereq: []
 reviewedAt: 2026-12-16
 appliesTo: 'Based on AI tools and services from 2025–2026'

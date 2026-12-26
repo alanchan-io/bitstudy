@@ -9,7 +9,7 @@ level: 2
 order: 6
 minutes: 228
 tags: [JavaScript, 程式設計, L2]
-cover: /covers/javascript-intro.svg
+cover: /covers/javascript-intro.zh-hant.svg
 prereq: []
 reviewedAt: 2026-12-16
 appliesTo: 'ECMAScript 2023+（現代瀏覽器、Node.js 20+）'

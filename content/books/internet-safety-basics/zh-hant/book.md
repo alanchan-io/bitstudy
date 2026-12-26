@@ -10,7 +10,7 @@ level: 1
 order: 9
 minutes: 200
 tags: [網路安全, 密碼, 防詐騙, 個資, L1]
-cover: /covers/internet-safety-basics.svg
+cover: /covers/internet-safety-basics.zh-hant.svg
 prereq: []
 reviewedAt: 2026-12-16
 appliesTo: '以 2026 年的瀏覽器、手機與常見網路服務為例'

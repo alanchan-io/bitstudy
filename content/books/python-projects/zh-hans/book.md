@@ -9,7 +9,7 @@ level: 2
 order: 3
 minutes: 240
 tags: [Python, 自动化, 数据, L2–L3]
-cover: /covers/python-projects.svg
+cover: /covers/python-projects.zh-hans.svg
 prereq: [python-intro]
 reviewedAt: 2026-12-16
 appliesTo: 'Python 3.11+'

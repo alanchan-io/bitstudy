@@ -10,7 +10,7 @@ level: 1
 order: 9
 minutes: 200
 tags: [网络安全, 密码, 防诈骗, 个人信息, L1]
-cover: /covers/internet-safety-basics.svg
+cover: /covers/internet-safety-basics.zh-hans.svg
 prereq: []
 reviewedAt: 2026-12-16
 appliesTo: '以 2026 年的浏览器、手机与常见网络服务为例'
