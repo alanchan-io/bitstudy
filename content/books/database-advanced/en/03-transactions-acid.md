@@ -7,7 +7,7 @@ summary: 'Use BEGIN/COMMIT/ROLLBACK and storage points to wrap multi-step operat
 ---
 
 :::note[📌 Chapter Focus]
-Deducting money from a transfer but not being credited to the account is the most unacceptable error for the database. A transaction is a mechanism that allows a set of operations to "either all succeed or none of them count."
+Debiting an account without crediting the destination is the one error a database must never allow. A transaction makes a group of operations all succeed or all disappear.
 :::
 
 ## 3-1 BEGIN, COMMIT, ROLLBACK and save points
@@ -33,7 +33,7 @@ If the second `UPDATE` fails and `ROLLBACK;` is executed, the first deduction wi
 Different databases have different default behaviors: each PostgreSQL statement is defaulted to an implicit transaction, and SQLite's DDL (CREATE TABLE, etc.) will be implicitly committed in some modes. When writing portable programs, clearly manage transaction boundaries.
 :::
 
-:::example[📝 Example 1：Wrap transfer with transaction]
+:::example[📝 Example 1: Wrap transfer with transaction]
 **Question:** Transfer 100 yuan from account 1 to account 2 and write out the complete transaction; if you find that account 2 does not exist, how to cancel it?
 
 **Steps:**
@@ -45,7 +45,7 @@ Different databases have different default behaviors: each PostgreSQL statement 
 **Answer:** Wrap it with `BEGIN → 兩條 UPDATE → 檢查 → COMMIT／ROLLBACK`, and the deduction will be revoked if it fails.
 :::
 
-:::example[📝 Example 2：Use SAVEPOINT for partial rollback]
+:::example[📝 Example 2: Use SAVEPOINT for partial rollback]
 **Question:** In an order process, inventory is deducted first and then points are given. The point service may fail but I want to keep the deducted inventory. How to design it?
 
 **Steps:**
@@ -62,7 +62,7 @@ Create two account data in SQLite. First, intentionally only perform deduction w
 :::
 
 :::key[🔑 Key Terms]
-**Transaction **: A set of database operations treated as a single unit.** COMMIT **: Permanently confirms changes within the transaction.** ROLLBACK **: Cancel unsent transactions.** SAVEPOINT **: Named fallback point within the transaction.
+**Transaction**: A set of database operations treated as a single unit.** COMMIT**: Permanently confirms changes within the transaction.** ROLLBACK**: Cancel unsent transactions.** SAVEPOINT**: Named fallback point within the transaction.
 :::
 
 :::quiz[🧠 Quick Quiz 3-1]
@@ -108,7 +108,7 @@ Take transfer as an example: atomicity guarantees that debits and deposits are p
 Successful COMMIT return does not mean "never lost": if the operating system or disk firmware cache is not flushed (fsync is turned off), data may still be lost during a power outage. The formal environment must confirm the persistence settings (such as PostgreSQL's `synchronous_commit`, SQLite's `PRAGMA synchronous`).
 :::
 
-:::example[📝 Example 1：Connect constraints with consistency]
+:::example[📝 Example 1: Connect constraints with consistency]
 **Question:** `accounts` has `CHECK (balance >= 0)`, transferring 200 yuan but account 1 only has 150 yuan. How does the database maintain consistency?
 
 **Steps:**
@@ -120,7 +120,7 @@ Successful COMMIT return does not mean "never lost": if the operating system or 
 **Answer:** Rely on `CHECK` limit and transaction rollback to ensure that consistency is not destroyed.
 :::
 
-:::example[📝 Example 2：Distinguish between atomicity and consistency]
+:::example[📝 Example 2: Distinguish between atomicity and consistency]
 **Question:** Both debit and credit were successfully sent, but because there was no foreign key, the order pointed to a non-existent member. Which one does this mainly damage?
 
 **Steps:**
@@ -137,7 +137,7 @@ Write an example: add `accounts.balance` to `CHECK (balance >= 0)`, then intenti
 :::
 
 :::key[🔑 Key Terms]
-**Atomicity **: Transactions cannot be cut.** Consistency **: All database constraints are met after the transaction.** Isolation **: Parallel transactions do not interfere with each other and do not send data.** Durability **: Committed changes are resistant to failures.
+**Atomicity**: Transactions cannot be cut.** Consistency**: All database constraints are met after the transaction.** Isolation**: Parallel transactions do not interfere with each other and do not send data.** Durability**: Committed changes are resistant to failures.
 :::
 
 :::quiz[🧠 Quick Quiz 3-2]
@@ -186,9 +186,9 @@ UPDATE accounts SET balance = balance + 100 WHERE id = 2;
 COMMIT;
 ```
 
-There are three key points:**① Lock first and then read the balance **,**② Lock in a fixed order **,**③ Clearly check the number of affected columns **. Relying only on `if (balance >= 100)` and then `UPDATE` in programming language, a lost update will occur when two transfers occur at the same time.
+There are three key points:**① Lock first and then read the balance**,**② Lock in a fixed order**,**③ Clearly check the number of affected columns**. Relying only on `if (balance >= 100)` and then `UPDATE` in programming language, a lost update will occur when two transfers occur at the same time.
 
-:::example[📝 Example 1：Added impact column number check]
+:::example[📝 Example 1: Added impact column number check]
 **Question:** Found that `UPDATE accounts SET balance = balance - 100 WHERE id = 1 AND balance >= 100` affects column 0, what should I do next?
 
 **Steps:**
@@ -200,7 +200,7 @@ There are three key points:**① Lock first and then read the balance **,**② L
 **Answer:** Execute `ROLLBACK` and report the failure to avoid the contradiction of only crediting the account but not deducting the money.
 :::
 
-:::example[📝 Example 2：Why should the locking order be fixed?]
+:::example[📝 Example 2: Why should the locking order be fixed?]
 **Question:** What happens when transaction A locks 1 and then locks 2, and transaction B locks 2 and then locks 1? What happens at the same time?
 
 **Steps:**
@@ -217,7 +217,7 @@ Redo the transfer as `BEGIN IMMEDIATE` on SQLite and use two Python threads to t
 :::
 
 :::key[🔑 Key Terms]
-**Lost update **: Two transactions read the same old value and overwrite it successively to make one of the updates disappear.** FOR UPDATE **: PostgreSQL adds an exclusive lock to the selected columns within the transaction.** Number of affected columns **: The number of columns modified after SQL execution, which can be used to verify expectations.
+**Lost update**: Two transactions read the same old value and overwrite it successively to make one of the updates disappear.** FOR UPDATE**: PostgreSQL adds an exclusive lock to the selected columns within the transaction.** Number of affected columns**: The number of columns modified after SQL execution, which can be used to verify expectations.
 :::
 
 :::quiz[🧠 Quick Quiz 3-3]
@@ -254,7 +254,7 @@ Design a transaction process of "inventory deduction + order creation + accounti
 | Tools | Usage | Free/Paid | How to choose |
 | --- | --- | --- | --- |
 | `BEGIN`／`COMMIT`／`ROLLBACK` | Transaction Control | Built-in | All relational databases |
-| ZZI47​​ZZ | Partial rollback within transaction | Built-in | Multi-step process |
+| ZZI47ZZ | Partial rollback within transaction | Built-in | Multi-step process |
 | `SELECT ... FOR UPDATE` | Explicitly lock selected columns | Built-in | PostgreSQL/MySQL |
 | `PRAGMA synchronous` | SQLite persistence level | Built-in | When you need to balance security and speed |
 :::

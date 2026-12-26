@@ -7,7 +7,7 @@ summary: 'Recognize update anomalies caused by data redundancy, pass 1NF/2NF/3NF
 ---
 
 :::note[📌 Chapter Focus]
-Formalization is a method of "breaking down the watch just right". Instead of breaking it into smaller pieces, each column should be attached to the primary key it is attached to.
+Normalisation is a way of splitting tables just enough—not as much as possible. The goal is for every column to depend on the key it truly belongs to.
 :::
 
 ## 9-1 Why regularization is needed: update anomalies and redundancy
@@ -18,7 +18,7 @@ Take a look at a table that crams everything together:
 orders(id, order_date, member_name, member_phone, book_title, book_price, qty)
 ```
 
-If the same member places an order three times, the name and phone number will be repeated three times; this will lead to three **update exceptions **:
+If the same member places an order three times, the name and phone number will be repeated three times; this will lead to three **update exceptions**:
 
 | Exception | Situation |
 | --- | --- |
@@ -28,7 +28,7 @@ If the same member places an order three times, the name and phone number will b
 
 The goal of **normalization** is to reduce duplication, store each fact in only one place, and prevent insertion, update, and deletion from interfering with each other.
 
-:::example[📝 Example 1：Identify three types of update anomalies]
+:::example[📝 Example 1: Identify three types of update anomalies]
 **Question:** Continuing from the `orders` big table, it explains what kind of anomalies correspond to "new members have not yet spent money" and "members have changed their phone numbers".
 
 **Steps:**
@@ -40,7 +40,7 @@ The goal of **normalization** is to reduce duplication, store each fact in only 
 **Answer:** They are insertion exceptions, update exceptions, and deletion exceptions; they can be alleviated by removing the `members` table.
 :::
 
-:::example[📝 Example 2：Duplication disappears after disassembling the watch]
+:::example[📝 Example 2: Duplication disappears after disassembling the watch]
 **Question:** After splitting the above table into `members(id, name, phone)`, `books(id, title, price)`, `orders(id, member_id, order_date)`, and `order_items(...)`, how many times will the member's phone number be saved?
 
 **Steps:**
@@ -57,7 +57,7 @@ Find an example of "the same thing appearing repeatedly in multiple columns" in 
 :::
 
 :::key[🔑 Key Terms]
-**Formalization **: The process of systematically splitting data tables to reduce redundancy and update anomalies.** Redundant **: The same information is stored repeatedly in multiple places.** Update exception **: Inconsistency or loss when inserting, modifying or deleting due to duplication of data.
+**Formalization**: The process of systematically splitting data tables to reduce redundancy and update anomalies.** Redundant**: The same information is stored repeatedly in multiple places.** Update exception**: Inconsistency or loss when inserting, modifying or deleting due to duplication of data.
 :::
 
 :::quiz[🧠 Quick Quiz 9-1]
@@ -93,12 +93,12 @@ Formalization has a series of "Normal Forms", and in practice 3NF is most common
 | Hierarchy | Requirements | Vernacular Check |
 | --- | --- | --- |
 |**1NF** | Each cell is an indivisible single value; each column is uniquely identifiable | Do not stuff `電話: 0912, 0933` into the same cell, and do not duplicate group fields |
-|**2NF** | Complies with 1NF, and the non-primary key field is ** completely dependent on the entire primary key** | When a composite primary key is used, it cannot be dependent on only half of it |
-|**3NF** | Comply with 2NF, and the non-primary key field ** does not pass dependent on the primary key** | In "Order → Member Number → Member Phone", the phone number should not be left in the order table |
+|**2NF** | Complies with 1NF, and the non-primary key field is** completely dependent on the entire primary key** | When a composite primary key is used, it cannot be dependent on only half of it |
+|**3NF** | Comply with 2NF, and the non-primary key field** does not pass dependent on the primary key** | In "Order → Member Number → Member Phone", the phone number should not be left in the order table |
 
 Take `order_items(order_id, book_id, qty, book_title)` as an example: the primary key is `(order_id, book_id)`; `qty` depends on the entire primary key (compliant with 2NF), but `book_title` only depends on `book_id` and has a transitive relationship with the primary key → Violates 2NF/3NF, `book_title` should be moved back to the `books` table.
 
-:::example[📝 Example 1：Check 1NF]
+:::example[📝 Example 1: Check 1NF]
 **Question:** `members(id, name, phones)` in `phones = '0912, 0933'`, does it comply with 1NF? How to fix it?
 
 **Steps:**
@@ -110,7 +110,7 @@ Take `order_items(order_id, book_id, qty, book_title)` as an example: the primar
 **Answer:** Does not comply with 1NF; it is recommended to build another `member_phones` one-to-many table.
 :::
 
-:::example[📝 Example 2：Check for transitive dependencies in 3NF]
+:::example[📝 Example 2: Check for transitive dependencies in 3NF]
 **Question:** Among `orders(id, member_id, member_name, total)`, why does `member_name` violate 3NF?
 
 **Steps:**
@@ -127,7 +127,7 @@ Check to which NF `enrollments(student_id, course_id, student_name, course_name,
 :::
 
 :::key[🔑 Key Terms]
-**1NF **: Field values cannot be subdivided, and each column can be uniquely identified.** 2NF **: Non-primary key fields are completely dependent on the entire primary key.** 3NF **: Non-primary key fields do not pass dependent primary keys.** Transitive attachment **: A → B → C, C is indirectly attached to A.
+**1NF**: Field values cannot be subdivided, and each column can be uniquely identified.** 2NF**: Non-primary key fields are completely dependent on the entire primary key.** 3NF**: Non-primary key fields do not pass dependent primary keys.** Transitive attachment**: A → B → C, C is indirectly attached to A.
 :::
 
 :::quiz[🧠 Quick Quiz 9-2]
@@ -158,7 +158,7 @@ Check to which NF `enrollments(student_id, course_id, student_name, course_name,
 
 ## 9-3 When to denormalize appropriately
 
-Normalization makes writes consistent, but reports may require frequent JOINs on multiple tables. In order to read performance,**deliberately adding a small amount of controlled repetition** is called ** denormalization **.
+Normalization makes writes consistent, but reports may require frequent JOINs on multiple tables. In order to read performance,**deliberately adding a small amount of controlled repetition** is called** denormalization **.
 
 A common approach is to retain "derived fields" or make "read models": for example, retain `member_name_snapshot` (a snapshot of the name at the time of placing the order) in the `orders` table, or retain `review_count` and `avg_rating` in the `books` table to avoid real-time statistics every time.
 
@@ -172,7 +172,7 @@ A common approach is to retain "derived fields" or make "read models": for examp
 Denormalization is not about "just copying a few more columns." Every redundancy must be answered: Who updates it? How long does it take to sync? How to tolerate the gap if there is one? If you don't have an answer, don't add it.
 :::
 
-:::example[📝 Example 1：Should avg_rating be saved?]
+:::example[📝 Example 1: Should avg_rating be saved?]
 **Question:** The book details page displays the average rating every time, and there are millions of ratings. Should that be `AVG` or `books` plus `avg_rating`?
 
 **Steps:**
@@ -184,7 +184,7 @@ Denormalization is not about "just copying a few more columns." Every redundancy
 **Answer:** Suitable for denormalization: retain `avg_rating` and establish an explicit update mechanism.
 :::
 
-:::example[📝 Example 2：Historical snapshots are not redundant errors]
+:::example[📝 Example 2: Historical snapshots are not redundant errors]
 **Question:** Why does the order form need to record the "address when placing the order" instead of just storing `member_id` and letting it check the member's current address?
 
 **Steps:**
@@ -201,7 +201,7 @@ Find a website you have used, speculate on which fields it may have denormalized
 :::
 
 :::key[🔑 Key Terms]
-**Denormalization **: Deliberately adding controlled repetitions to improve reading performance.** Derived fields **: Fields that can be calculated from other data and saved in advance.** Snapshot **: Record the facts at a certain point in time to avoid being overwritten by changes in the future.
+**Denormalization**: Deliberately adding controlled repetitions to improve reading performance.** Derived fields**: Fields that can be calculated from other data and saved in advance.** Snapshot**: Record the facts at a certain point in time to avoid being overwritten by changes in the future.
 :::
 
 :::quiz[🧠 Quick Quiz 9-3]

@@ -3,16 +3,16 @@ title: 'Account organization: Password managers and unique passwords'
 order: 2
 level: 2
 minutes: 20
-summary: 'Understand credential stuffing and credential stuffing, create strong and unique passwords and passphrases, and import them into password managers step by step.'
+summary: 'Understand credential stuffing, create strong and unique passwords and passphrases, and import them into password managers step by step.'
 ---
 
 :::note[📌 Chapter Focus]
-Most accounts were stolen not because of cracking AES, but because "the same password was leaked on a small website." Cleaning up your account is the highest-paying security action.
+Most account takeovers happen not because AES was cracked, but because 'the same password leaked from a small website.' Cleaning up your accounts is the highest-return security action you can take.
 :::
 
-## 2-1 Why is it most dangerous to use one password all over the world?
+## 2-1 Why is reusing the same password everywhere so dangerous?
 
-**Credential stuffing **: The attacker takes the "account + password" list leaked from website A and automatically tries hundreds of websites such as B, C, and D. Anytime you reuse a password anywhere, that's the weakest point of entry.
+**Credential stuffing**: The attacker takes the "account + password" list leaked from website A and automatically tries hundreds of websites such as B, C, and D. Anytime you reuse a password anywhere, that's the weakest point of entry.
 
 Common chain paths:
 
@@ -26,28 +26,28 @@ In addition to reuse, the following habits are also high-risk:
 
 - Use birthday, name, phone number, keyboard sequence (`123456`, `qwerty`) as password.
 - Write passwords in desktop notes, browser notes or public cloud files.
-- I think too complicatedly that I forget it every time and reset it over and over again.
+- Making passwords overly complex so you forget them and keep resetting them.
 
-:::example[📝 Example 1：Deducing the impact of credential stuffing]
-**Question:** A Ming registered in a small forum using `ming@example.com` + `Ming1990!`, and also used the same group in online banking. What might happen after a forum leak?
+:::example[📝 Example 1: Deducing the impact of credential stuffing]
+**Question:** Ming registered in a small forum using `ming@example.com` + `Ming1990!`, and also used the same password in online banking. What might happen after a forum leak?
 
 **Steps:**
 
-1. The attacker obtained the email and password and directly tried to log in to online banking.
-2. If online banking does not have multi-factor authentication, the funds may be transferred.
-3. Attackers will also use the same group to test mailboxes and other services.
+1. The attacker takes the leaked email and password and tries to log in to online banking directly.
+2. If online banking has no multi-factor authentication, the funds could be transferred out.
+3. Attackers will also try the same password on email and other services.
 
 **Answer:** A single website breach spreads to multiple service compromises; the solution is unique password + MFA.
 :::
 
-:::example[📝 Example 2：Identify weak passwords]
-**Question:** Which of the following is the least resistant to collision or guessing: `Ming1990!`, `Tr0ub4dor&3`, `correcthorsebatterystaple`, `P@ssw0rd`?
+:::example[📝 Example 2: Identify weak passwords]
+**Question:** Which of the following is the least resistant to credential stuffing or guessing: `Ming1990!`, `Tr0ub4dor&3`, `correcthorsebatterystaple`, `P@ssw0rd`?
 
 **Steps:**
 
 1. `Ming1990!` contains name and birthday, making it easy to guess the personal information.
 2. `P@ssw0rd` is a common variant found in dictionary files.
-3. `Tr0ub4dor&3` is complex but difficult to remember; the password sentence composed of four random words takes into account both length and memory.
+3. `Tr0ub4dor&3` is complex but difficult to remember; the passphrase composed of four random words takes into account both length and memory.
 
 **Answer:** The least secure ones are those with personal data and common variations; long passphrases or random manager passwords are recommended.
 :::
@@ -57,7 +57,7 @@ Among all the passwords that have been used, find at least one set of reused pas
 :::
 
 :::key[🔑 Key Terms]
-**Credential Stuffing **: An attack that uses leaked credentials to automatically try other services in batches.** Credential Stuffing **: Another common translation of credential stuffing.** Unique Password **: Use a different, unique password for each service.
+**Credential Stuffing**: An attack that uses leaked credentials to automatically try other services in batches.** Credential Stuffing**: Another common translation of credential stuffing.** Unique Password**: Use a different, unique password for each service.
 :::
 
 :::quiz[🧠 Quick Quiz 2-1]
@@ -90,23 +90,23 @@ Among all the passwords that have been used, find at least one set of reused pas
 
 Length is more important than fancy symbols. Modern advice:
 
--**Artificially remembered password **: Use 4 to 6 ** irrelevant** words to form a "password sentence", such as `correct-horse-battery-staple`, 20+ characters in length, easy to remember and difficult to guess. You can add personal but not public associations.
--**Password generated by the manager **: Each website uses a random string of 16 to 24 characters (uppercase and lowercase + numbers + symbols). You don't need to remember it at all.
+-**Artificially remembered password**: Use 4 to 6 ** irrelevant** words to form a "passphrase", such as `correct-horse-battery-staple`, 20+ characters in length, easy to remember and difficult to guess. You can add personal but not public associations.
+-**Password generated by the manager**: Each website uses a random string of 16 to 24 characters (uppercase and lowercase + numbers + symbols). You don't need to remember it at all.
 -**Don't** use formulas like "SiteName + fixed suffix" that may seem unique but are actually regular.
 
 | Usage scenarios | Recommended practices |
 | --- | --- |
-| Main mailbox and password manager | Super long random password + pass key/hardware MFA |
+| Main mailbox and password manager | Super long random password + passkey/hardware MFA |
 | Online banking, important services | Manager random password + MFA |
 | One-time registration forum | Random password for the manager, no need to remember it |
-| Need to be spoken or typed into the TV | Long password sentence |
+| Need to be spoken or typed into the TV | Long passphrase |
 
 :::tip[💡 Tip]
-Think of "password strength" as the **total number of combinations required to guess **: increasing the length is much more efficient than replacing `a` with `@`. Instead of racking your brains to memorize `Tr0ub4dor&3`, why not memorize a long sentence that only you can understand the picture of cat and dog quarreling.
+Think of "password strength" as the **total number of combinations required to guess**: increasing the length is much more efficient than replacing `a` with `@`. Instead of racking your brains to memorize `Tr0ub4dor&3`, why not memorize a long sentence that only you can understand the picture of cat and dog quarreling.
 :::
 
-:::example[📝 Example 1：Design a set of password sentences that are easy to remember]
-**Question:** To design a password for a NAS that requires occasional manual entry, demonstrate the principles of password sentences and explain what to avoid.
+:::example[📝 Example 1: Design a set of passphrases that are easy to remember]
+**Question:** To design a password for a NAS that requires occasional manual entry, demonstrate the principles of passphrases and explain what to avoid.
 
 **Steps:**
 
@@ -117,7 +117,7 @@ Think of "password strength" as the **total number of combinations required to g
 **Answer:** Example: `lamp-river-piano-cloud` (please choose completely unrelated words for actual use).
 :::
 
-:::example[📝 Example 2：Evaluating the "seemingly unique" formula]
+:::example[📝 Example 2: Evaluating the "seemingly unique" formula]
 **Question:** Some people use `Facebook!2026`, `Google!2026`, and `Bank!2026`. Are they considered unique passwords?
 
 **Steps:**
@@ -134,7 +134,7 @@ Use the passphrase principle to create a new password for a manually entered dev
 :::
 
 :::key[🔑 Key Terms]
-**Passphrase **: A password composed of multiple unrelated words that takes into account both length and memorability.** Pseudo-unique password **: A password generated using a fixed formula that can actually be deduced.** Entropy **: A concept that measures the unpredictability of a password. Length contributes greatly.
+**Passphrase**: A password composed of multiple unrelated words that takes into account both length and memorability.** Pseudo-unique password**: A password generated using a fixed formula that can actually be deduced.** Entropy**: A concept that measures the unpredictability of a password. Length contributes greatly.
 :::
 
 :::quiz[🧠 Quick Quiz 2-2]
@@ -172,14 +172,14 @@ Key points for selection and import:
 | Considerations | Suggestions |
 | --- | --- |
 | Trust and Audit | Choose services with public security audits, open source transparency, or reputable services (such as Bitwarden, 1Password) |
-| Master Password | Long password sentence, never used elsewhere, must be paired with MFA |
+| Master Password | Long passphrase, never used elsewhere, must be paired with MFA |
 | Synchronization and offline | Confirm that offline reading and safe synchronization are possible, and the export format is portable |
 | Supplementary information | TOTP, security notes, and identity information can be stored, but those with extremely high dexterity should be separated into separate databases |
 
 Three steps to import:**① First change the most important accounts (mailbox, password manager itself, online banking) → ② Change frequently used website passwords to random passwords month by month and save them in the manager → ③ Use leak query and mailbox to search and clean up old accounts that are no longer used (log out if you can)**.
 
-:::example[📝 Example 1：Plan the import sequence]
-**Question:** Xiaomei has 60 accounts and wants to stop reusing passwords within a month. Write out your priorities for the first three weeks.
+:::example[📝 Example 1: Plan the import sequence]
+**Question:** Mei has 60 accounts and wants to stop reusing passwords within a month. Write out your priorities for the first three weeks.
 
 **Steps:**
 
@@ -190,7 +190,7 @@ Three steps to import:**① First change the most important accounts (mailbox, p
 **Answer:** Spreading outward from "highest chain risk" is safer than changing in alphabetical order.
 :::
 
-:::example[📝 Example 2：Assess the risk of losing your primary password]
+:::example[📝 Example 2: Assess the risk of losing your primary password]
 **Question:** Only use one master password to manage all accounts. What if you forget the master password? How to prepare in advance?
 
 **Steps:**
@@ -207,7 +207,7 @@ Register a password manager (or create a local encryption library), first genera
 :::
 
 :::key[🔑 Key Terms]
-**Password Manager **: A tool for decrypting and centrally storing unique passwords with a single master password.** Master password **: The only key to unlock the password vault, requires MFA and emergency recovery.** Emergency Access **: A prearranged mechanism for trusted parties to retrieve data in the event of an accident.
+**Password Manager**: A tool for decrypting and centrally storing unique passwords with a single master password.** Master password**: The only key to unlock the password vault, requires MFA and emergency recovery.** Emergency Access**: A prearranged mechanism for trusted parties to retrieve data in the event of an accident.
 :::
 
 :::quiz[🧠 Quick Quiz 2-3]
@@ -268,7 +268,7 @@ Develop a "30-day account organization plan" for yourself or a small team of fiv
 
 **3. Which of the following best balances "easy to remember" and "high intensity"?**
 - [ ] birthday plus name
-- [x] A long password sentence composed of more than four unrelated words
+- [x] A long passphrase composed of more than four unrelated words
 - [ ] 12345678
 - [ ] phone number
 

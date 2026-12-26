@@ -1,18 +1,18 @@
 ---
-title: 'Practical project: Design and query the book lending database'
+title: 'Practical project: Design and query the library lending database'
 order: 10
 level: 2
 minutes: 26
-summary: 'From requirements to creating tables, importing data and ten practical queries, we will completely walk through the design process of the book lending system.'
+summary: 'From requirements to creating tables, importing data and ten practical queries, we will completely walk through the design process of the library lending system.'
 ---
 
 :::note[📌 Chapter Focus]
-The building blocks of the previous nine chapters are assembled into a complete work in this chapter: you will design the "Bit Library" book lending database and use SQL to answer questions that librarians encounter every day.
+This chapter assembles everything from the previous nine into one complete project: designing a library-lending database and answering the questions librarians ask every day.
 :::
 
 ## 10-1 Requirements inventory and data sheet design
 
-**Requirements **: Readers can borrow multiple books, and each book can only be borrowed by one reader at a time; librarians must record the loan date, due date and return date, and can check overdue and popular books.
+**Requirements**: Readers can borrow multiple books, and each book can only be borrowed by one reader at a time; librarians must record the loan date, due date and return date, and can check overdue and popular books.
 
 Find four core tables from nouns:
 
@@ -25,7 +25,7 @@ Find four core tables from nouns:
 
 If there are multiple books with the same name in the library, a more rigorous approach is to remove `book_copies` (physical collection), and `loans` refers to `copy_id` instead of `book_id`, so that we can accurately know "which book has been borrowed." This project first uses `books` to record the total number of volumes in the collection, and `loans` to record borrowing events, keeping the entry burden moderate and extending the challenges.
 
-:::example[📝 Example 1：Determine foreign keys and restrictions]
+:::example[📝 Example 1: Determine foreign keys and restrictions]
 **Question:** `loans` What foreign keys and restrictions should be in place to avoid "non-existent readers borrowing books" and "the return date is earlier than the lending date"?
 
 **Steps:**
@@ -37,7 +37,7 @@ If there are multiple books with the same name in the library, a more rigorous a
 **Answer:** Use two foreign keys + check restrictions to allow the database to reject unreasonable data.
 :::
 
-:::example[📝 Example 2：Determine whether an intermediary table is needed]
+:::example[📝 Example 2: Determine whether an intermediary table is needed]
 **Question:** Are readers and books "many-to-many"? Why can `loans` itself be considered an intermediary table?
 
 **Steps:**
@@ -50,11 +50,11 @@ If there are multiple books with the same name in the library, a more rigorous a
 :::
 
 :::try[🧪 Try It]
-Add `categories(id, name)` and ZZI47​​ZZ to this project, write the modified `CREATE TABLE`, and explain that this is a several-to-several relationship.
+Add `categories(id, name)` and ZZI47ZZ to this project, write the modified `CREATE TABLE`, and explain that this is a several-to-several relationship.
 :::
 
 :::key[🔑 Key Terms]
-**Demand-oriented design **: First find entities, fields and associations from business terms and rules.** Intermediary table role **: The borrowing record table simultaneously records the foreign keys and borrowing time at both ends, which is a natural implementation of many-to-many.
+**Demand-oriented design**: First find entities, fields and associations from business terms and rules.** Intermediary table role**: The borrowing record table simultaneously records the foreign keys and borrowing time at both ends, which is a natural implementation of many-to-many.
 :::
 
 :::quiz[🧠 Quick Quiz 10-1]
@@ -119,8 +119,8 @@ CREATE TABLE loans (
 
 Then use batch `INSERT` to create three readers, four books and five borrowing records, and you can start practicing query. Dates are always in ISO format `YYYY-MM-DD`, and the string comparison order is consistent with the time order.
 
-:::example[📝 Example 1：Fill in seed information]
-**Question:** Write the SQL that inserts readers A Ming (ming@example.com) and Xiao Mei (mei@example.com), and insert a book of "Introduction to SQL".
+:::example[📝 Example 1: Fill in seed information]
+**Question:** Write the SQL that inserts readers Ming (ming@example.com) and Xiao Mei (mei@example.com), and insert a book of "Introduction to SQL".
 
 **Steps:**
 
@@ -131,7 +131,7 @@ Then use batch `INSERT` to create three readers, four books and five borrowing r
 **Answer:** For example, the above two batch INSERTs can be verified with `SELECT * FROM readers;` and `SELECT * FROM books;`.
 :::
 
-:::example[📝 Example 2：Insert a loan and check limits]
+:::example[📝 Example 2: Insert a loan and check limits]
 **Question:** Ming (`id=1`) borrowed "Introduction to SQL" (`id=1`) today `2026-12-01` and should return it on `2026-12-15` but has not yet returned it.
 
 **Steps:**
@@ -148,7 +148,7 @@ Save the table creation statement in this section as `library.sql`, use `sqlite3
 :::
 
 :::key[🔑 Key Terms]
-**Seed data **: A small amount of demonstration data placed in advance for development and testing.** ISO date format **: `YYYY-MM-DD`, dictionary order is time order, which is convenient for comparison and sorting.
+**Seed data**: A small amount of demonstration data placed in advance for development and testing.** ISO date format**: `YYYY-MM-DD`, dictionary order is time order, which is convenient for comparison and sorting.
 :::
 
 :::quiz[🧠 Quick Quiz 10-2]
@@ -203,7 +203,7 @@ JOIN books AS b ON b.id = l.book_id
 WHERE l.returned_at IS NULL AND l.due_at < '2026-12-26';
 ```
 
-:::example[📝 Example 1：Write "a book that has never been lent"]
+:::example[📝 Example 1: Write "a book that has never been lent"]
 **Question:** Use `NOT EXISTS` to find book titles that do not have any borrowing records.
 
 **Steps:**
@@ -222,7 +222,7 @@ WHERE NOT EXISTS (
 ```
 :::
 
-:::example[📝 Example 2：Calculate average borrowing days]
+:::example[📝 Example 2: Calculate average borrowing days]
 **Question:** SQLite How to calculate the average number of days a returned book has been borrowed?
 
 **Steps:**
@@ -244,7 +244,7 @@ Execute all ten queries in the above table on your `library.db`, and check wheth
 :::
 
 :::key[🔑 Key Terms]
-**Acceptance **: Use real data to perform queries one by one and confirm that the results are consistent with business intuition.** julianday **: SQLite function that converts dates to Julian days to calculate the difference in days.
+**Acceptance**: Use real data to perform queries one by one and confirm that the results are consistent with business intuition.** julianday**: SQLite function that converts dates to Julian days to calculate the difference in days.
 :::
 
 :::quiz[🧠 Quick Quiz 10-3]

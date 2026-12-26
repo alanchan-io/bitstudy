@@ -7,7 +7,7 @@ summary: 'Understand dirty reads, non-repeatable reads, and phantom reads, compa
 ---
 
 :::note[📌 Chapter Focus]
-If transactions are not isolated, parallel users will see each other's chaotic in-progress status; too strong isolation will slow down throughput. The SQL standard depicts this spectrum with four levels.
+Without isolation, concurrent users see each other's half-finished work; with too much isolation, throughput suffers. The SQL standard defines four levels along that spectrum.
 :::
 
 ## 5-1 Three anomalies caused by parallelism
@@ -20,7 +20,7 @@ If transactions are not isolated, parallel users will see each other's chaotic i
 
 The three are from least to most severe: non-repeatable read locks "existing columns", while phantom read involves "new columns that meet the conditions". The higher the isolation level, the more exceptions are blocked, but the degree of parallelism is usually lower.
 
-:::example[📝 Example 1：Identify dirty reads]
+:::example[📝 Example 1: Identify dirty reads]
 **Question:** Transaction A executes `UPDATE accounts SET balance = 50 WHERE id = 1` but has not yet COMMITted; transaction B reads 50, and then A executes ROLLBACK. What did B encounter?
 
 **Steps:**
@@ -32,7 +32,7 @@ The three are from least to most severe: non-repeatable read locks "existing col
 **Answer:** Dirty read; can be avoided by raising the isolation level to `READ COMMITTED`.
 :::
 
-:::example[📝 Example 2：Non-repeatable reads vs phantom reads]
+:::example[📝 Example 2: Non-repeatable reads vs phantom reads]
 **Question:** Transaction A first `SELECT * FROM orders WHERE member_id = 1` (3 transactions), then B adds an order with member_id=1 and COMMITs it, and A checks 4 more transactions. What kind of anomaly is it?
 
 **Steps:**
@@ -49,7 +49,7 @@ Use two psql connections (or two SQLite connections) to try to reproduce the "no
 :::
 
 :::key[🔑 Key Terms]
-**Dirty read **: Read unsent data.** Non-repeatable reading **: Rereading the same column within the same transaction results in different values.** Phantom reading **: A new matching column appears in the query with the same conditions in the same transaction.
+**Dirty read**: Read unsent data.** Non-repeatable reading**: Rereading the same column within the same transaction results in different values.** Phantom reading**: A new matching column appears in the query with the same conditions in the same transaction.
 :::
 
 :::quiz[🧠 Quick Quiz 5-1]
@@ -100,7 +100,7 @@ COMMIT;
 PostgreSQL's `REPEATABLE READ` is implemented with MVCC snapshots, and most phantom reads will not actually occur; MySQL InnoDB's `REPEATABLE READ` with next-key lock also blocks many phantom reads. The actual behavior of the isolation level depends on the database file used. For critical paths such as financial transfers, it is still recommended to explicitly select `SERIALIZABLE` or match the row lock.
 :::
 
-:::example[📝 Example 1：Select a level for financial transactions]
+:::example[📝 Example 1: Select a level for financial transactions]
 **Question:** A transfer system reads the balance and then deducts money based on the result. If parallel transactions do not want to interfere with the judgment, which isolation level should be selected?
 
 **Steps:**
@@ -112,7 +112,7 @@ PostgreSQL's `REPEATABLE READ` is implemented with MVCC snapshots, and most phan
 **Answer:** `SERIALIZABLE` (or `REPEATABLE READ` + `FOR UPDATE`), try again if the cooperation fails.
 :::
 
-:::example[📝 Example 2：Level selection of report query]
+:::example[📝 Example 2: Level selection of report query]
 **Question:** A month-end reconciliation report needs to read multiple tables, and requires the entire report to see a consistent snapshot at the same point in time, but does not want to block other writes. Is this suitable?
 
 **Steps:**
@@ -129,7 +129,7 @@ Execute `SET TRANSACTION ISOLATION LEVEL` in two connections in PostgreSQL, and 
 :::
 
 :::key[🔑 Key Terms]
-**Isolation Level **: Defines the level of visibility and tolerance of exceptions between transactions.** SERIALIZABLE **: The effect is equivalent to the highest isolation of transactions executed sequentially.** Consistent Snapshot **: A transaction sees a version of data at a certain point in time.
+**Isolation Level**: Defines the level of visibility and tolerance of exceptions between transactions.** SERIALIZABLE**: The effect is equivalent to the highest isolation of transactions executed sequentially.** Consistent Snapshot**: A transaction sees a version of data at a certain point in time.
 :::
 
 :::quiz[🧠 Quick Quiz 5-2]
@@ -170,11 +170,11 @@ accounts(id=1) 的歷史版本：
                     ↑ 交易 B 的快照在 txn 12 之後，讀到 80
 ```
 
-The advantage is that **readers do not block writers and writers do not block readers **, which greatly improves parallel throughput. The price is that the old version needs to be retained for a period of time, so PostgreSQL needs `VACUUM` to recycle the old version that no one reads anymore; if transactions that have not been submitted for a long time keep old snapshots, VACUUM cannot clean them, which may cause table expansion.
+The advantage is that **readers do not block writers and writers do not block readers**, which greatly improves parallel throughput. The price is that the old version needs to be retained for a period of time, so PostgreSQL needs `VACUUM` to recycle the old version that no one reads anymore; if transactions that have not been submitted for a long time keep old snapshots, VACUUM cannot clean them, which may cause table expansion.
 
 SQLite uses WAL (Write-Ahead Log) with version pages to achieve similar effects; MySQL InnoDB uses undo log to save old versions.
 
-:::example[📝 Example 1：Understanding snapshot visibility]
+:::example[📝 Example 1: Understanding snapshot visibility]
 **Question:** Transaction A creates a snapshot at t1 and reads `balance=100`; transaction B changes it to 80 at t2 and commits it; A reads the same column (REPEATABLE READ) at t3. How many will it see?
 
 **Steps:**
@@ -186,7 +186,7 @@ SQLite uses WAL (Write-Ahead Log) with version pages to achieve similar effects;
 **Answer:** 100; this is exactly the snapshot semantics of repeatable reads.
 :::
 
-:::example[📝 Example 2：Why long transactions cause table inflation]
+:::example[📝 Example 2: Why long transactions cause table inflation]
 **Question:** If an analysis transaction is opened without COMMIT for three hours, and the system is updated a thousand times per minute during this period, why can't VACUUM recycle the old version?
 
 **Steps:**
@@ -203,7 +203,7 @@ Create a small table in PostgreSQL, start a transaction without submitting it, u
 :::
 
 :::key[🔑 Key Terms]
-**MVCC **: A technology that retains multiple versions of data so that parallel reads and writes do not block each other.** Snapshot **: The point in time when a transaction's data version is visible.** VACUUM **: PostgreSQL recycles maintenance procedures for older versions that are no longer visible.
+**MVCC**: A technology that retains multiple versions of data so that parallel reads and writes do not block each other.** Snapshot**: The point in time when a transaction's data version is visible.** VACUUM**: PostgreSQL recycles maintenance procedures for older versions that are no longer visible.
 :::
 
 :::quiz[🧠 Quick Quiz 5-3]

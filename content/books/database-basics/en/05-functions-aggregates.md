@@ -7,7 +7,7 @@ summary: 'Use scalar functions to organize text and dates, use COUNT/SUM/AVG to 
 ---
 
 :::note[📌 Chapter Focus]
-Looking at data one by one is "inquiry", and organizing multiple data into numbers is "analysis". In this chapter, you learn to convert details into meaningful reports.
+Looking at rows one by one is querying; turning many rows into numbers is analysis. This chapter shows how to turn raw records into a meaningful report.
 :::
 
 ## 5-1 Commonly used scalar functions and CASE
@@ -35,7 +35,7 @@ FROM books;
 The result of `NULL` participating in any arithmetic operation is still `NULL`, for example, `price + discount`. If `discount` is NULL, the entire column will become NULL. Use `COALESCE(discount, 0)` to give the preset value first.
 :::
 
-:::example[📝 Example 1：combine literal function]
+:::example[📝 Example 1: combine literal function]
 **Question:** Convert the member's name to uppercase letters, remove the mailbox domain, and display empty phone numbers as "not filled in".
 
 **Steps:**
@@ -54,7 +54,7 @@ FROM members;
 ```
 :::
 
-:::example[📝 Example 2：Use CASE for price grading]
+:::example[📝 Example 2: Use CASE for price grading]
 **Question:** According to `price`, the book is divided into `>=300 高價`, `150–299 中價`, and `<150 平價`. How to query?
 
 **Steps:**
@@ -71,7 +71,7 @@ Write a query to convert the book title of `books` to lower case, round it to an
 :::
 
 :::key[🔑 Key Terms]
-**Scalar function **: A function that calculates a single value in a single column and returns a single result.** COALESCE **: Returns the first non-NULL parameter, often used to supplement the default value.** CASE **: SQL conditional expression.
+**Scalar function**: A function that calculates a single value in a single column and returns a single result.** COALESCE**: Returns the first non-NULL parameter, often used to supplement the default value.** CASE**: SQL conditional expression.
 :::
 
 :::quiz[🧠 Quick Quiz 5-1]
@@ -107,7 +107,7 @@ Write a query to convert the book title of `books` to lower case, round it to an
 | Function | Purpose | Note |
 | --- | --- | --- |
 | `COUNT(*)` | Calculate the number of rows (including NULL columns) | Most commonly used |
-| ZZI47​​ZZ | Count the number of "not NULL" in this field | NULL will be ignored |
+| ZZI47ZZ | Count the number of "not NULL" in this field | NULL will be ignored |
 | `SUM(欄位)` | Sum | Ignore NULL, return NULL if all are NULL |
 | `AVG(欄位)` | Average | Ignore NULL |
 | `MIN` / `MAX` | Minimum/maximum value | Can be used for numbers, text, dates |
@@ -125,7 +125,7 @@ FROM books;
 The results of `COUNT(*)` and `COUNT(price)` may be different: if a column `price` is NULL, `COUNT(*)` still counts it, but `COUNT(price)` does not. To calculate "how many books have prices filled in" use `COUNT(price)`.
 :::
 
-:::example[📝 Example 1：Calculate total inventory value]
+:::example[📝 Example 1: Calculate total inventory value]
 **Question:** How to write the "total inventory quantity" and "total inventory price (sum of price × stock)" of all the books in the bookstore?
 
 **Steps:**
@@ -143,7 +143,7 @@ FROM books;
 ```
 :::
 
-:::example[📝 Example 2：COUNT(*) and COUNT(field)]
+:::example[📝 Example 2: COUNT(*) and COUNT(field)]
 **Question:** `members` has 5 columns, 2 of which `phone` are NULL. What are `COUNT(*)` and `COUNT(phone)`?
 
 **Steps:**
@@ -160,7 +160,7 @@ Simultaneously calculate on `books`: total number of book types, total number of
 :::
 
 :::key[🔑 Key Terms]
-**Aggregation function **: A function that combines multiple rows to calculate a single result.** COUNT(*)**: Counts the number of columns without ignoring any columns.** COUNT(field)**: Only count non-NULL values.
+**Aggregation function**: A function that combines multiple rows to calculate a single result.** COUNT(*)**: Counts the number of columns without ignoring any columns.** COUNT(field)**: Only count non-NULL values.
 :::
 
 :::quiz[🧠 Quick Quiz 5-2]
@@ -200,7 +200,7 @@ GROUP BY city
 ORDER BY members DESC;
 ```
 
-`WHERE` filters columns **before** grouping, and `HAVING` filters groups ** after** grouping. Looking for "a city with at least 3 members":
+`WHERE` filters columns **before** grouping, and `HAVING` filters groups** after** grouping. Looking for "a city with at least 3 members":
 
 ```sql
 SELECT city, COUNT(*) AS members
@@ -215,7 +215,7 @@ ORDER BY members DESC;
 When using `GROUP BY`, the fields listed in `SELECT` either appear in `GROUP BY` or are wrapped by the summary function. Writing ungrouped `name` directly into `SELECT` will produce unexpected results (some databases will report errors directly).
 :::
 
-:::example[📝 Example 1：Group statistics for each category]
+:::example[📝 Example 1: Group statistics for each category]
 **Question:** `books` There is a `category` column. Please list the number of books in each category and the average price.
 
 **Steps:**
@@ -235,7 +235,7 @@ ORDER BY category;
 ```
 :::
 
-:::example[📝 Example 2：WHERE and HAVING division of labor]
+:::example[📝 Example 2: WHERE and HAVING division of labor]
 **Question:** If you want to count "books with a price of more than 100 yuan" and only display categories with "number of books ≥ 2", where should you put the two conditions?
 
 **Steps:**
@@ -259,7 +259,7 @@ Query the `orders` table: Group by `member_id`, list the number of orders and to
 :::
 
 :::key[🔑 Key Terms]
-**GROUP BY **: Group by specified fields and summarize group by group.** HAVING **: Filter the grouped results.** WHERE vs HAVING **: `WHERE` filters the rows before grouping, and `HAVING` filters the groups after grouping.
+**GROUP BY**: Group by specified fields and summarize group by group.** HAVING**: Filter the grouped results.** WHERE vs HAVING**: `WHERE` filters the rows before grouping, and `HAVING` filters the groups after grouping.
 :::
 
 :::quiz[🧠 Quick Quiz 5-3]

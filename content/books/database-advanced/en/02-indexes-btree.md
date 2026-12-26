@@ -7,7 +7,7 @@ summary: 'Starting from the cost of full table scan, understand the structure of
 ---
 
 :::note[📌 Chapter Focus]
-Indexes trade space and writing costs in exchange for query speed. Only by understanding its structure will you know why some indexes are not used.
+An index trades storage space and write overhead for faster reads. Understanding its structure explains why some indexes are used and others are ignored.
 :::
 
 ## 2-1 Without indexes: cost of full table scan
@@ -28,7 +28,7 @@ EXPLAIN QUERY PLAN SELECT * FROM orders WHERE member_id = 42;
 
 The index itself is also a sorted data structure, which stores "key value → row position". When querying, first search the index to find the location, and then return to the table to capture the complete row.
 
-:::example[📝 Example 1：Estimated number of scanned pages]
+:::example[📝 Example 1: Estimated number of scanned pages]
 **Question:** `orders` has 1 million columns, about 100 columns per page. Execute `WHERE status = 'cancelled'` without index (about 1% match), approximately how many pages should be read?
 
 **Steps:**
@@ -40,7 +40,7 @@ The index itself is also a sorted data structure, which stores "key value → ro
 **Answer:** Approximately 10,000 pages; this illustrates the reliance on indexes for highly selective queries.
 :::
 
-:::example[📝 Example 2：Indexing is not free]
+:::example[📝 Example 2: Indexing is not free]
 **Question:** Why not index every field?
 
 **Steps:**
@@ -57,7 +57,7 @@ For a self-built test table with 100,000 columns, first execute `EXPLAIN QUERY P
 :::
 
 :::key[🔑 Key Terms]
-**Full table scan **: Read the entire table page by page to find matching columns. The cost increases linearly with the amount of data.** Index **: A saved sorting structure that records the correspondence between key values ​​and row positions.** Return to table **: After finding the position from the index, read the data table to obtain the complete fields.
+**Full table scan**: Read the entire table page by page to find matching columns. The cost increases linearly with the amount of data.** Index**: A saved sorting structure that records the correspondence between key values and row positions.** Return to table**: After finding the position from the index, read the data table to obtain the complete fields.
 :::
 
 :::quiz[🧠 Quick Quiz 2-1]
@@ -88,7 +88,7 @@ For a self-built test table with 100,000 columns, first execute `EXPLAIN QUERY P
 
 ## 2-2 How B-Tree indexes shorten search paths
 
-The most commonly used index structure for relational databases is **B-Tree (balanced tree)**: the root node divides the key value range, the internal nodes continue to reduce the range, the leaf nodes store the actual key values ​​and column indicators, and all leaf nodes are at the same depth.
+The most commonly used index structure for relational databases is **B-Tree (balanced tree)**: the root node divides the key value range, the internal nodes continue to reduce the range, the leaf nodes store the actual key values and column indicators, and all leaf nodes are at the same depth.
 
 ```text
               [ 100 | 500 ]
@@ -101,7 +101,7 @@ When checking `id = 350`, from the root node to 100–500, to the internal node 
 
 Because the leaf nodes are connected to each other and sorted, B-Tree is also good at **range queries** (`BETWEEN`, `>`, `ORDER BY`) and `LIKE 'abc%'` (prefix comparison), but not `LIKE '%abc%'`.
 
-:::example[📝 Example 1：Under what conditions can B-Tree be used?]
+:::example[📝 Example 1: Under what conditions can B-Tree be used?]
 **Question:** `books(title, price)` each has its own index. Which of the following conditions can make good use of the index: `price > 200`, `price * 2 > 400`, `title LIKE 'SQL%'`, title LIKE '%SQL%''?
 
 **Steps:**
@@ -113,7 +113,7 @@ Because the leaf nodes are connected to each other and sorted, B-Tree is also go
 **Answer:** Available: `price > 200`, `title LIKE 'SQL%'`; the latter two are not available.
 :::
 
-:::example[📝 Example 2：Why ORDER BY sometimes does not need to be sorted]
+:::example[📝 Example 2: Why ORDER BY sometimes does not need to be sorted]
 **Question:** `CREATE INDEX idx_orders_created ON orders(created_at);`, why is `SELECT * FROM orders ORDER BY created_at LIMIT 20;` so fast?
 
 **Steps:**
@@ -130,7 +130,7 @@ Create `idx_books_price`, execute `EXPLAIN QUERY PLAN` on `WHERE price = 200`, `
 :::
 
 :::key[🔑 Key Terms]
-**B-Tree **: Balanced multi-path search tree, the mainstream structure of relational database indexes.** Leaf node **: The underlying node that stores key values ​​and column indicators, connected to each other to support range scanning.** Prefix comparison **: This type of string comparison starts with `LIKE 'abc%'`.
+**B-Tree**: Balanced multi-path search tree, the mainstream structure of relational database indexes.** Leaf node**: The underlying node that stores key values and column indicators, connected to each other to support range scanning.** Prefix comparison**: This type of string comparison starts with `LIKE 'abc%'`.
 :::
 
 :::quiz[🧠 Quick Quiz 2-2]
@@ -161,9 +161,9 @@ Create `idx_books_price`, execute `EXPLAIN QUERY PLAN` on `WHERE price = 200`, `
 
 ## 2-3 Composite index, leftmost prefix and covering index
 
-When putting multiple fields into the same index, such as `CREATE INDEX idx_orders_member_status ON orders(member_id, status);`, the order is **very important **.
+When putting multiple fields into the same index, such as `CREATE INDEX idx_orders_member_status ON orders(member_id, status);`, the order is **very important**.
 
-**Leftmost prefix principle **: The index `(A, B, C)` can be used for `A`, `A AND B`, and `A AND B AND C`, but this index is usually not used to query `B` or `C` alone. The reason is that B-Tree sorts by A first, and then sorts by B if A is the same.
+**Leftmost prefix principle**: The index `(A, B, C)` can be used for `A`, `A AND B`, and `A AND B AND C`, but this index is usually not used to query `B` or `C` alone. The reason is that B-Tree sorts by A first, and then sorts by B if A is the same.
 
 | Query conditions | Can `(member_id, status)` be used |
 | --- | --- |
@@ -172,9 +172,9 @@ When putting multiple fields into the same index, such as `CREATE INDEX idx_orde
 | `WHERE status = 'paid'` | Usually not possible (leftmost column missing) |
 | `WHERE member_id = 42 ORDER BY status` | Yes (also supports sorting) |
 
-**Covering index **: If all the fields required for the query are in the index (for example, ZZI47​​ZZ matches the index `(member_id, status)`), there is no need to return the table, which is called an index-only scan, which is faster.
+**Covering index**: If all the fields required for the query are in the index (for example, ZZI47ZZ matches the index `(member_id, status)`), there is no need to return the table, which is called an index-only scan, which is faster.
 
-:::example[📝 Example 1：Determine composite index field order]
+:::example[📝 Example 1: Determine composite index field order]
 **Question:** The most commonly run query is `WHERE member_id = ? AND status = ?`, and `status` is rarely searched separately. Should the index be built as `(status, member_id)` or `(member_id, status)`?
 
 **Steps:**
@@ -186,7 +186,7 @@ When putting multiple fields into the same index, such as `CREATE INDEX idx_orde
 **Answer:** Select `(member_id, status)`; if there is a large need to query `status` separately, consider creating another index.
 :::
 
-:::example[📝 Example 2：Design covering index]
+:::example[📝 Example 2: Design covering index]
 **Question:** `SELECT COUNT(*) FROM orders WHERE member_id = ? AND status = 'paid'` is executed thousands of times per second, how to avoid returning the table?
 
 **Steps:**
@@ -203,7 +203,7 @@ Create `(member_id, status)` for `orders`, use `EXPLAIN QUERY PLAN` to test four
 :::
 
 :::key[🔑 Key Terms]
-**Compound index **: An index containing multiple fields.** Leftmost prefix principle **: Compound indexes can only be used sequentially starting from the leftmost column.** Covered index **: An index that contains all the fields required for the query, eliminating the need for table back.
+**Compound index**: An index containing multiple fields.** Leftmost prefix principle**: Compound indexes can only be used sequentially starting from the leftmost column.** Covered index**: An index that contains all the fields required for the query, eliminating the need for table back.
 :::
 
 :::quiz[🧠 Quick Quiz 2-3]

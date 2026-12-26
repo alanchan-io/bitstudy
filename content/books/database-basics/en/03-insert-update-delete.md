@@ -7,7 +7,7 @@ summary: 'Be proficient in the three writing instructions of INSERT, UPDATE, and
 ---
 
 :::note[📌 Chapter Focus]
-After creating the data table, you must put the data into it and maintain it. The three instructions in this chapter will all change data, so "confirm the WHERE condition first" is the most critical habit.
+Once the tables exist, you need to put data in and keep it up to date. All three statements in this chapter change data, so checking your WHERE clause first is the single most important habit.
 :::
 
 ## 3-1 INSERT: Write one or more items at a time
@@ -26,7 +26,7 @@ INSERT INTO members (name, email, joined_at) VALUES
 
 When `id` is omitted, SQLite automatically assigns an incremental value. If some fields contain `DEFAULT`, they can be omitted. If you want to confirm the writing result, then execute `SELECT * FROM members;`.
 
-:::example[📝 Example 1：Insert a member]
+:::example[📝 Example 1: Insert a member]
 **Question:** Insert a book into `books(id, title, price, stock)`: "Introduction to SQL", list price 280, stock 12, do not specify `id`.
 
 **Steps:**
@@ -38,7 +38,7 @@ When `id` is omitted, SQLite automatically assigns an incremental value. If some
 **Answer:** A new column is added, `id` is automatically assigned by SQLite.
 :::
 
-:::example[📝 Example 2：Inserting multiple items at once and common mistakes]
+:::example[📝 Example 2: Inserting multiple items at once and common mistakes]
 **Question:** What happens if you want to insert two books at once and write `VALUES` instead of `VALUES ('A', 100), ('B', 200, 3)`?
 
 **Steps:**
@@ -55,7 +55,7 @@ Insert three items of your own book list information into `books`, and then exec
 :::
 
 :::key[🔑 Key Terms]
-**INSERT **: SQL command to add new rows.** VALUES **: Provides clauses for inserting values.** Batch Insertion **: Attaching multiple groups of `VALUES` to one `INSERT` statement can reduce round-trip costs.
+**INSERT**: SQL command to add new rows.** VALUES**: Provides clauses for inserting values.** Batch Insertion**: Attaching multiple groups of `VALUES` to one `INSERT` statement can reduce round-trip costs.
 :::
 
 :::quiz[🧠 Quick Quiz 3-1]
@@ -86,7 +86,7 @@ Insert three items of your own book list information into `books`, and then exec
 
 ## 3-2 UPDATE: Accurate modification and the importance of WHERE
 
-`UPDATE 表名 SET 欄位 = 新值 WHERE 條件;` is used to modify existing rows.**If you forget to write `WHERE`, every column of the entire table will be changed **. This is one of the most common SQL accidents that cause accidents.
+`UPDATE 表名 SET 欄位 = 新值 WHERE 條件;` is used to modify existing rows.**If you forget to write `WHERE`, every column of the entire table will be changed**. This is one of the most common SQL accidents that cause accidents.
 
 ```sql
 -- 只改 id = 1 的這一位會員
@@ -98,7 +98,7 @@ UPDATE books SET price = 260, stock = stock - 1 WHERE id = 3;
 
 The original field value can be referenced on the right side. For example, `stock = stock - 1` will deduct 1 based on the current inventory of the column. Make it a habit:**Write `SELECT * FROM 表名 WHERE 條件;` first to see which columns it will hit, then rewrite it as `UPDATE`.**
 
-:::example[📝 Example 1：Safely modify single data]
+:::example[📝 Example 1: Safely modify single data]
 **Question:** Member `id = 2` moved to Tainan. To update the `city` field, please write two sentences to check first and then modify.
 
 **Steps:**
@@ -110,7 +110,7 @@ The original field value can be referenced on the right side. For example, `stoc
 **Answer:** Select first, then change and then verify to avoid accidentally changing multiple columns.
 :::
 
-:::example[📝 Example 2：The consequences of not forgetting WHERE]
+:::example[📝 Example 2: The consequences of not forgetting WHERE]
 **Question:** If someone executes `UPDATE books SET price = 0;` (without WHERE), what will be the result?
 
 **Steps:**
@@ -127,7 +127,7 @@ Add 10 to `stock` for all `stock < 5` books in `books`, and first use `SELECT` t
 :::
 
 :::key[🔑 Key Terms]
-**UPDATE **: A command to modify an existing row.** SET **: Specify the fields and new values ​​to be updated.** WHERE **: Filters the columns to be affected; when omitted, the entire table will be affected.
+**UPDATE**: A command to modify an existing row.** SET**: Specify the fields and new values to be updated.** WHERE**: Filters the columns to be affected; when omitted, the entire table will be affected.
 :::
 
 :::quiz[🧠 Quick Quiz 3-2]
@@ -137,7 +137,7 @@ Add 10 to `stock` for all `stock < 5` books in `books`, and first use `SELECT` t
 - [ ] no columns
 - [ ] Only columns with primary key 1
 
-> Explanation: Without ZZI47​​ZZ, the conditions are considered to be all true and all columns will be updated.
+> Explanation: Without ZZI47ZZ, the conditions are considered to be all true and all columns will be updated.
 
 **2. What does `UPDATE books SET stock = stock - 1 WHERE id = 5;` mean?**
 - [ ] Set stock to -1
@@ -158,13 +158,13 @@ Add 10 to `stock` for all `stock < 5` books in `books`, and first use `SELECT` t
 
 ## 3-3 DELETE and secure deletion of data
 
-`DELETE FROM 表名 WHERE 條件;` deletes the columns that meet the conditions;**Omitting `WHERE` will clear the entire table **.
+`DELETE FROM 表名 WHERE 條件;` deletes the columns that meet the conditions;**Omitting `WHERE` will clear the entire table**.
 
 ```sql
 DELETE FROM members WHERE id = 3;
 ```
 
-If you just don't want a certain piece of data to appear in general queries, but you need to keep historical records, you often use **soft delete **: add a `is_active` or `deleted_at` field, and add `WHERE deleted_at IS NULL` when querying.
+If you just don't want a certain piece of data to appear in general queries, but you need to keep historical records, you often use **soft delete**: add a `is_active` or `deleted_at` field, and add `WHERE deleted_at IS NULL` when querying.
 
 | Method | Statement | Features |
 | --- | --- | --- |
@@ -172,7 +172,7 @@ If you just don't want a certain piece of data to appear in general queries, but
 | Clear the data table | `DELETE FROM table`/`TRUNCATE` (MySQL/PG) | Remove all columns; SQLite can use `DELETE FROM sqlite_sequence` to reset the data |
 | Soft deletion | `UPDATE ... SET deleted_at = ...` | Retain audit and recovery capabilities, query needs to add conditions |
 
-:::example[📝 Example 1：Delete single transaction and verify foreign key]
+:::example[📝 Example 1: Delete single transaction and verify foreign key]
 **Question:** Delete the member `id = 3` in `members`. What will happen if he still has orders and the foreign key is set to `RESTRICT`?
 
 **Steps:**
@@ -184,7 +184,7 @@ If you just don't want a certain piece of data to appear in general queries, but
 **Answer:** Delete failed; child data must be processed (or allowed to CASCADE) before parent column can be deleted.
 :::
 
-:::example[📝 Example 2：Select Soft Delete]
+:::example[📝 Example 2: Select Soft Delete]
 **Question:** A membership management system requires that "after the account is deactivated, his orders in the past two years can still be queried". How should it be designed?
 
 **Steps:**
@@ -201,7 +201,7 @@ Create a `notes` table and insert three entries, practice deleting only one of t
 :::
 
 :::key[🔑 Key Terms]
-**DELETE **: A command to remove a data row.** Soft delete **: Mark the row as deleted with a flag or time field without actually removing the data row.** TRUNCATE **: A command provided by some databases to clear the entire table at once, which is usually faster than column-by-column DELETE.
+**DELETE**: A command to remove a row.** Soft delete**: Mark the row as deleted with a flag or time field without actually removing the row.** TRUNCATE**: A command provided by some databases to clear the entire table at once, which is usually faster than column-by-column DELETE.
 :::
 
 :::quiz[🧠 Quick Quiz 3-3]

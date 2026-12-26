@@ -7,12 +7,12 @@ summary: 'From password hashing, Session and Cookie attributes, to OAuth 2.0/OID
 ---
 
 :::note[📌 Chapter Focus]
-When building your own website, "login" seems to be just a matter of comparing account passwords, but in fact it involves hashing, session, cookies and third-party authorization. This chapter helps you avoid the most common design mistakes.
+When you build a website, 'login' looks like a simple password check, but it really involves hashing, sessions, cookies, and third-party authorisation. This chapter helps you avoid the classic design mistakes.
 :::
 
 ## 4-1 Behind the password login: hashing, salting and session
 
-**Never store passwords in clear text **. The correct approach is to use a slow hash function specifically designed for passwords (Argon2id, bcrypt, scrypt) plus each random ** salt **:
+**Never store passwords in clear text**. The correct approach is to use a slow hash function specifically designed for passwords (Argon2id, bcrypt, scrypt) plus each random ** salt**:
 
 ```text
 註冊：password + 隨機 salt → Argon2id → 存入 「演算法參數 + salt + hash」
@@ -23,7 +23,7 @@ Slow hashing is deliberately time-consuming, making offline brute force cracking
 
 After successful login, the server creates a **Session** (session) and sends `session_id` to the browser through Cookie; subsequent requests only need to carry this "entry certificate" without having to resend the password every time.
 
-:::example[📝 Example 1：Why can’t I use SHA-256 to store passwords directly?]
+:::example[📝 Example 1: Why can’t I use SHA-256 to store passwords directly?]
 **Question:** Some people use `sha256(password)` to save passwords, thinking that "it's safe if it's irreversible." What's wrong?
 
 **Steps:**
@@ -35,7 +35,7 @@ After successful login, the server creates a **Session** (session) and sends `se
 **Answer:** A "slow and salted" password hash is required instead of a fast universal hash.
 :::
 
-:::example[📝 Example 2：Basic differences between Session and Token]
+:::example[📝 Example 2: Basic differences between Session and Token]
 **Question:** Explain the choice between "Storing the Session ID on the server" and "Putting the signature token in the cookie".
 
 **Steps:**
@@ -52,7 +52,7 @@ Check the default password hash algorithm of the framework you are using (Django
 :::
 
 :::key[🔑 Key Terms]
-**Hashing **: One-way conversion, unable to restore the original text.** Salt **: A random value unique to each password to prevent the same password from producing the same hash.** Session **: The mechanism used by the server to remember login status.
+**Hashing**: One-way conversion, unable to restore the original text.** Salt**: A random value unique to each password to prevent the same password from producing the same hash.** Session**: The mechanism used by the server to remember login status.
 :::
 
 :::quiz[🧠 Quick Quiz 4-1]
@@ -100,7 +100,7 @@ Set-Cookie: session=abc123; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=8640
 Put the Session Token into `localStorage`: any XSS can be read directly, and unlike HttpOnly Cookie, it can be protected by the browser. If short-lived tokens must be saved on the front end, their XSS risks should also be understood and strictly controlled.
 :::
 
-:::example[📝 Example 1：Check cookies individually]
+:::example[📝 Example 1: Check cookies individually]
 **Question:** What important properties is missing from `Set-Cookie: sid=xyz; Path=/`? What are the risks of each?
 
 **Steps:**
@@ -112,7 +112,7 @@ Put the Session Token into `localStorage`: any XSS can be read directly, and unl
 **Answer:** `HttpOnly; Secure; SameSite=Lax` (or Strict as required) and reasonable `Max-Age` should be added.
 :::
 
-:::example[📝 Example 2：Selecting SameSite Level]
+:::example[📝 Example 2: Selecting SameSite Level]
 **Question:** An internal backend hardly requires a jump login from an external website. Should I choose `Lax` or `Strict`?
 
 **Steps:**
@@ -129,7 +129,7 @@ Use the browser developer tools to check the Session Cookie of a website you fre
 :::
 
 :::key[🔑 Key Terms]
-**HttpOnly **: Disables front-end scripts from reading cookies.** Secure **: Limit HTTPS.** SameSite **: Restrict whether cross-site requests include cookies to mitigate CSRF.
+**HttpOnly**: Disables front-end scripts from reading cookies.** Secure**: Limit HTTPS.** SameSite**: Restrict whether cross-site requests include cookies to mitigate CSRF.
 :::
 
 :::quiz[🧠 Quick Quiz 4-2]
@@ -160,9 +160,9 @@ Use the browser developer tools to check the Session Cookie of a website you fre
 
 ## 4-3 OAuth 2.0/OIDC and authorization code process
 
-**OAuth 2.0** is an "authorization" framework: it allows users to authorize App A to access limited resources of service B without ** giving the password of service B to App A **.** OpenID Connect (OIDC)** adds "identity verification" on top of OAuth and returns `id_token` to let the app know who the user is.
+**OAuth 2.0** is an "authorization" framework: it allows users to authorize App A to access limited resources of service B without** giving the password of service B to App A **.** OpenID Connect (OIDC)** adds "identity verification" on top of OAuth and returns `id_token` to let the app know who the user is.
 
-The most secure common process is **Authorization Code + PKCE **:
+The most secure common process is **Authorization Code + PKCE**:
 
 ```text
 1. App 產生 code_verifier，算出 code_challenge
@@ -174,7 +174,7 @@ The most secure common process is **Authorization Code + PKCE **:
 
 **PKCE** prevents the authorization code from being intercepted and used fraudulently; `redirect_uri` must be whitelisted on the server side to prevent the authorization code from being directed to the attacker's website; `scope` should comply with the minimum permissions and only require the scope that is truly needed.
 
-:::example[📝 Example 1：Review the OAuth authorization screen]
+:::example[📝 Example 1: Review the OAuth authorization screen]
 **Question:** A note-taking app requests permission to read all Gmail messages and send messages on your behalf, but the function is only to sync attachments. What's the problem?
 
 **Steps:**
@@ -186,7 +186,7 @@ The most secure common process is **Authorization Code + PKCE **:
 **Answer:** Reject scopes that are too wide and require the minimum necessary permissions instead.
 :::
 
-:::example[📝 Example 2：Why PKCE is needed]
+:::example[📝 Example 2: Why PKCE is needed]
 **Question:** If the mobile app uses implicit flow to directly put the access_token back into the redirect URL, what are the risks?
 
 **Steps:**
@@ -203,7 +203,7 @@ Go to the "Third-Party Authorization" page of your commonly used cloud account, 
 :::
 
 :::key[🔑 Key Terms]
-**OAuth 2.0 **: A delegated authorization framework that eliminates the need to share passwords.** OIDC **: Identity layer built on OAuth, providing `id_token`.** PKCE **: Proof Key for Code Exchange, protecting the authorization code process.** scope **: Authorization scope, should be minimized.
+**OAuth 2.0**: A delegated authorization framework that eliminates the need to share passwords.** OIDC**: Identity layer built on OAuth, providing `id_token`.** PKCE**: Proof Key for Code Exchange, protecting the authorization code process.** scope**: Authorization scope, should be minimized.
 :::
 
 :::quiz[🧠 Quick Quiz 4-3]

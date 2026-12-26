@@ -7,7 +7,7 @@ summary: 'First think clearly about who the website should serve and what conten
 ---
 
 :::note[📌 Chapter Focus]
-Many people only find out after finishing the page that "they don't know where to put it, what the domain name is, and who will maintain it after it goes online." Thirty minutes of planning before going online can save thirty hours of rework after going online.
+Many people finish building pages only to wonder where to put them, what domain to use, and who will maintain them. Thirty minutes of planning before launch saves thirty hours of rework afterwards.
 :::
 
 ## 1-1 First think about what problem the website wants to solve
@@ -23,8 +23,8 @@ Before building your first button, answer four questions:
 
 The goals will directly determine the architecture: the portfolio only needs static pages; member login requires servers and databases; e-commerce also requires cash flow, inventory and regulations. Choose the **simplest solution** that can achieve your goals first, rather than starting with the most complex framework.
 
-:::example[📝 Example 1：Reverse function from target]
-**Question:** A Ming wants to build a "personal resume + portfolio" website, with the goal of allowing employers to quickly contact him. Should there be member login, message board and real-time chat?
+:::example[📝 Example 1: Reverse function from target]
+**Question:** Ming wants to build a "personal resume + portfolio" website, with the goal of allowing employers to quickly contact him. Should there be member login, message board and real-time chat?
 
 **Steps:**
 
@@ -35,7 +35,7 @@ The goals will directly determine the architecture: the portfolio only needs sta
 **Answer:** No; the simplest static website + contact portal is most suitable for the purpose.
 :::
 
-:::example[📝 Example 2：Define measurable success metrics]
+:::example[📝 Example 2: Define measurable success metrics]
 **Question:** Is "making the website beautiful" a good goal? How to rewrite it?
 
 **Steps:**
@@ -52,7 +52,7 @@ Write down your website goals in five lines: audience, core mission, success met
 :::
 
 :::key[🔑 Key Terms]
-**Goal-oriented planning **: First determine the specific results the website wants to achieve, and then work backwards on functions and technologies.** Minimum Viable Website (MVP)**: The most streamlined version that meets your core goals.** Feature creep **: The continuous addition of unnecessary features, leading to increased costs and risks.
+**Goal-oriented planning**: First determine the specific results the website wants to achieve, and then work backwards on functions and technologies.** Minimum Viable Website (MVP)**: The most streamlined version that meets your core goals.** Feature creep**: The continuous addition of unnecessary features, leading to increased costs and risks.
 :::
 
 :::quiz[🧠 Quick Quiz 1-1]
@@ -97,11 +97,11 @@ Write down your website goals in five lines: audience, core mission, success met
 
 Three practical principles:
 
-1. **One URL corresponds to one topic **: It is easy to maintain and is also conducive to search engine inclusion.
-2. **Less than three clicks **: Important content should not be buried in deep menus.
-3. **The URL is readable and stable **: Use `/works/case-a/` instead of `/?p=123`; try not to change the URL after going online, and set up a 301 redirect if it is changed.
+1. **One URL corresponds to one topic**: It is easy to maintain and is also conducive to search engine inclusion.
+2. **Less than three clicks**: Important content should not be buried in deep menus.
+3. **The URL is readable and stable**: Use `/works/case-a/` instead of `/?p=123`; try not to change the URL after going online, and set up a 301 redirect if it is changed.
 
-:::example[📝 Example 1：Design a small sitemap]
+:::example[📝 Example 1: Design a small sitemap]
 **Question:** A small coffee shop wants to build a website: menu, store location, business hours, and reservation information. Draw the page structure and URL.
 
 **Steps:**
@@ -113,7 +113,7 @@ Three practical principles:
 **Answer:** Four clear pages are linked to each other by the navigation bar, and a summary is provided on the home page.
 :::
 
-:::example[📝 Example 2：Avoid website earthquakes]
+:::example[📝 Example 2: Avoid website earthquakes]
 **Question:** What are the consequences of changing `/works/case-a` to `/portfolio/project-1` three months after going online?
 
 **Steps:**
@@ -130,7 +130,7 @@ Draw a sitemap of your website on paper or in a tool (no more than 8 main pages)
 :::
 
 :::key[🔑 Key Terms]
-**Information Architecture **: The organization, naming, and navigation structure of website content.** Sitemap **: A diagram that presents the relationships between pages in a tree or process.** 301 Redirect **: A status code that tells browsers and search engines that "the URL has been permanently moved."
+**Information Architecture**: The organization, naming, and navigation structure of website content.** Sitemap**: A diagram that presents the relationships between pages in a tree or process.** 301 Redirect**: A status code that tells browsers and search engines that "the URL has been permanently moved."
 :::
 
 :::quiz[🧠 Quick Quiz 1-2]
@@ -169,13 +169,13 @@ Technology selection only needs to correspond to three levels:
 | Static + API / Serverless | Requires forms, messages, lightweight dynamics | Cloudflare Workers, Netlify Functions, Vercel |
 | Complete server/VPS | Requires long-term connection, self-built database, special environment | Linux+Nginx+Node/Python/PostgreSQL |
 
-Prepare a Basic checklist before going online:**Domain name and DNS, hosting account, HTTPS certificate, build instructions, environment variables, backup and rollback methods, analysis and monitoring **. Write all the settings into a file and you will be able to save your website after half a year.
+Prepare a Basic checklist before going online:**Domain name and DNS, hosting account, HTTPS certificate, build instructions, environment variables, backup and rollback methods, analysis and monitoring**. Write all the settings into a file and you will be able to save your website after half a year.
 
 :::tip[💡 Tip]
 First choose a "platform that can be deployed with one command and has free quota" to complete the first online launch, and then migrate as the traffic grows. A perfect architecture has zero value if it never comes online.
 :::
 
-:::example[📝 Example 1：Select the technology level for the scenario]
+:::example[📝 Example 1: Select the technology level for the scenario]
 **Question:** A technical note site updated once a month, with full-text search, but no membership system. Which tier should I choose?
 
 **Steps:**
@@ -187,7 +187,7 @@ First choose a "platform that can be deployed with one command and has free quot
 **Answer:** Pure static website generator (such as Astro/Hugo) + static hosting.
 :::
 
-:::example[📝 Example 2：Make a minimum online list]
+:::example[📝 Example 2: Make a minimum online list]
 **Question:** When deploying a personal website for the first time, what are at least five things you should confirm first?
 
 **Steps:**
@@ -206,7 +206,7 @@ Write down the technology choices and reasons for your website, and create a go-
 :::
 
 :::key[🔑 Key Terms]
-**Static website **: It is composed of HTML/CSS/JS files and does not require real-time server operation.** Serverless functions **: event-triggered, on-demand backend code.** Go-live Checklist **: A standard procedure for verifying each item before deployment.
+**Static website**: It is composed of HTML/CSS/JS files and does not require real-time server operation.** Serverless functions**: event-triggered, on-demand backend code.** Go-live Checklist**: A standard procedure for verifying each item before deployment.
 :::
 
 :::quiz[🧠 Quick Quiz 1-3]

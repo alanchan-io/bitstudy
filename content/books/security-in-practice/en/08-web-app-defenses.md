@@ -7,7 +7,7 @@ summary: 'Implement SQL injection, XSS, and CSRF protection from the OWASP Top 1
 ---
 
 :::note[📌 Chapter Focus]
-When setting up your own website or developing an API, the most common problems are still these old problems. This chapter discusses each piece of defense based on "what an attacker would do."
+When you host a site or build an API, the same old vulnerabilities keep showing up. This chapter works backwards from 'what would an attacker do?' to derive each defence.
 :::
 
 ## 8-1 SQL injection and parameterized queries
@@ -20,7 +20,7 @@ sql = f"SELECT * FROM users WHERE name = '{name}'"
 # 輸入：' OR '1'='1' --  → 列出所有使用者
 ```
 
-Protection core:**Always use parameterized queries/prepared statements **, and use minimum privilege database accounts, input validation (type, length, whitelist) and WAF as defense in depth.
+Protection core:**Always use parameterized queries/prepared statements**, and use minimum privilege database accounts, input validation (type, length, whitelist) and WAF as defense in depth.
 
 ```python
 # 安全
@@ -29,7 +29,7 @@ cur.execute("SELECT * FROM users WHERE name = ?", (name,))
 
 Don't forget that when the `ORDER BY` field and `LIMIT` quantity cannot use parameter placeholders, you must use **whitelist control** (for example, only `created_at` and `price` are allowed), and user strings must not be spliced directly.
 
-:::example[📝 Example 1：Fix login query]
+:::example[📝 Example 1: Fix login query]
 **Question:** Change `f"SELECT * FROM users WHERE email='{email}' AND password='{pwd}'"` to safe writing and explain which two layers of protection are needed.
 
 **Steps:**
@@ -41,7 +41,7 @@ Don't forget that when the `ORDER BY` field and `LIMIT` quantity cannot use para
 **Answer:** Parameterization is the foundation, minimum permissions + current limit are the depth.
 :::
 
-:::example[📝 Example 2：Secure dynamic ORDER BY]
+:::example[📝 Example 2: Secure dynamic ORDER BY]
 **Question:** API allows `?sort=price|created_at&dir=asc|desc`, how to avoid injection?
 
 **Steps:**
@@ -58,7 +58,7 @@ Write a query API that receives `?sort=`, change it to whitelist mapping, and us
 :::
 
 :::key[🔑 Key Terms]
-**SQL injection **: A vulnerability where input is parsed into SQL syntax.** Prepared statement **: A query method that separates syntax and parameters.** Whitelist **: Only accepts a predefined set of legal values.
+**SQL injection**: A vulnerability where input is parsed into SQL syntax.** Prepared statement**: A query method that separates syntax and parameters.** Whitelist**: Only accepts a predefined set of legal values.
 :::
 
 :::quiz[🧠 Quick Quiz 8-1]
@@ -98,7 +98,7 @@ Write a query API that receives `?sort=`, change it to whitelist mapping, and us
 
 - Protection: `SameSite=Lax/Strict` Cookie +**CSRF Token** (carried by form or custom header) + `POST/PUT/DELETE` instead of `GET` is required for state changes.
 
-:::example[📝 Example 1：Block XSS]
+:::example[📝 Example 1: Block XSS]
 **Question:** The message board directly inserted the user input into `innerHTML`, and someone posted `<img src=x onerror=alert(1)>`. How to fix it?
 
 **Steps:**
@@ -110,7 +110,7 @@ Write a query API that receives `?sort=`, change it to whitelist mapping, and us
 **Answer:** Output encoding/sanitization is fundamental and CSP is deep.
 :::
 
-:::example[📝 Example 2：Block CSRF]
+:::example[📝 Example 2: Block CSRF]
 **Question:** A logged-in user clicks on a malicious link and automatically sends a transfer POST. List three layers of protection.
 
 **Steps:**
@@ -127,7 +127,7 @@ Deliberately enter `<script>alert(1)</script>` in a simple message board, observ
 :::
 
 :::key[🔑 Key Terms]
-**XSS **: Malicious scripts are injected into the page and executed in other users' browsers.** Output encoding **: Convert special characters into safe representations according to the output context.** CSRF **: Pretending to use the logged-in user's cookie to send unintentional requests.
+**XSS**: Malicious scripts are injected into the page and executed in other users' browsers.** Output encoding**: Convert special characters into safe representations according to the output context.** CSRF**: Pretending to use the logged-in user's cookie to send unintentional requests.
 :::
 
 :::quiz[🧠 Quick Quiz 8-2]
@@ -160,15 +160,15 @@ Deliberately enter `<script>alert(1)</script>` in a simple message board, observ
 
 Many vulnerabilities are not complex cryptography, but "forgetting to check whether the user can read this information":
 
--**IDOR (Insecure Direct Object Reference)**: Change the URL `/orders/1001` to `/orders/1002` to see other people's orders. Every time you read or write, you must verify ** resource ownership and authorization** on the server side. You cannot just rely on the front-end to hide the button.
--**Rate Limiting **: Login, OTP, password reset, and API endpoints are limited based on IP + account to slow down brute force cracking and credential stuffing.
--**Dependency Management **: Update packages in a timely manner, use `npm audit`, `pip-audit`, `Dependabot` to track CVEs; remove packages that are no longer maintained.
+-**IDOR (Insecure Direct Object Reference)**: Change the URL `/orders/1001` to `/orders/1002` to see other people's orders. Every time you read or write, you must verify** resource ownership and authorization** on the server side. You cannot just rely on the front-end to hide the button.
+-**Rate Limiting**: Login, OTP, password reset, and API endpoints are limited based on IP + account to slow down brute force cracking and credential stuffing.
+-**Dependency Management**: Update packages in a timely manner, use `npm audit`, `pip-audit`, `Dependabot` to track CVEs; remove packages that are no longer maintained.
 
 :::tip[💡 Tip]
 All authorization judgments are placed on the server side, close to data access (such as `WHERE id = ? AND owner_id = ?`), and consistent responses are returned for "non-existent resources" and "no access" to avoid leaking the existence of resources.
 :::
 
-:::example[📝 Example 1：Fix IDOR]
+:::example[📝 Example 1: Fix IDOR]
 **Question:** `GET /api/invoices/42` only checks "logged in" and then returns the invoice, allowing any member to change his account to view other people's invoices. How to fix it?
 
 **Steps:**
@@ -180,7 +180,7 @@ All authorization judgments are placed on the server side, close to data access 
 **Answer:** Enforce checking of owner_id at the data access layer instead of just trusting the frontend.
 :::
 
-:::example[📝 Example 2：Design login current limit]
+:::example[📝 Example 2: Design login current limit]
 **Question:** To prevent brute-force cracking and credential stuffing when logging into API, how should we design the current limit?
 
 **Steps:**
@@ -197,7 +197,7 @@ Add "resource ownership check" and a rate limit of 20 times per minute to a simp
 :::
 
 :::key[🔑 Key Terms]
-**IDOR **: Access other people's resources through predictable identifiers.** Rate Limit **: Limit the number of requests per unit time.** CVE **: A publicly disclosed vulnerability number used to track package fixes.
+**IDOR**: Access other people's resources through predictable identifiers.** Rate Limit**: Limit the number of requests per unit time.** CVE**: A publicly disclosed vulnerability number used to track package fixes.
 :::
 
 :::quiz[🧠 Quick Quiz 8-3]

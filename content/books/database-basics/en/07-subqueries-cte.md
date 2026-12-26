@@ -7,7 +7,7 @@ summary: 'Use IN, EXISTS and pure quantum queries to express complex conditions,
 ---
 
 :::note[📌 Chapter Focus]
-Some questions require you to calculate an answer first and then use it to check another batch of information. Subquery, CTE and view table are three tools to write "calculate first" cleanly.
+Some questions need an answer first, then a second lookup using that answer. Subqueries, CTEs, and views are three clean ways to write that 'compute one step first' logic.
 :::
 
 ## 7-1 IN, EXISTS and pure quantum queries
@@ -34,7 +34,7 @@ WHERE EXISTS (SELECT 1 FROM orders AS o WHERE o.member_id = m.id);
 When `NOT IN` encounters a subquery return value containing `NULL`, the result will be an empty set (because `x NOT IN (1, NULL)` is not true). For this kind of "finding that does not exist" requirement, priority is given to using `NOT EXISTS`, which has a safer and more reliable semantics.
 :::
 
-:::example[📝 Example 1：Find books that are above average]
+:::example[📝 Example 1: Find books that are above average]
 **Question:** Write a query: List the titles and prices of books priced higher than the store's average price.
 
 **Steps:**
@@ -51,7 +51,7 @@ WHERE price > (SELECT AVG(price) FROM books);
 ```
 :::
 
-:::example[📝 Example 2：The pitfalls of EXISTS and NOT IN]
+:::example[📝 Example 2: The pitfalls of EXISTS and NOT IN]
 **Question:** Some of `orders.member_id` are listed as NULL. Why is it not recommended to use `NOT IN (SELECT member_id FROM orders)` when "looking for members who have never placed an order"?
 
 **Steps:**
@@ -68,7 +68,7 @@ Use a subquery to find the names and total amounts of members whose "total order
 :::
 
 :::key[🔑 Key Terms]
-**Subquery **: A query embedded in another `SELECT`.** Pure quantum query **: A subquery that only returns a single value and can be used for comparison operators.** EXISTS **: Check whether the subquery returns at least one column, suitable for existence judgment.
+**Subquery**: A query embedded in another `SELECT`.** Pure quantum query**: A subquery that only returns a single value and can be used for comparison operators.** EXISTS**: Check whether the subquery returns at least one column, suitable for existence judgment.
 :::
 
 :::quiz[🧠 Quick Quiz 7-1]
@@ -114,9 +114,9 @@ WHERE revenue >= 1000
 ORDER BY month;
 ```
 
-The CTE only exists for the duration of this statement and does not create a permanent table. It requires SQLite 3.8.3+, PostgreSQL 8.4+, MySQL 8+. Compared with nested subqueries, CTE **reads from top to bottom **, making it easier to repeatedly reference the same intermediate result in the same statement.
+The CTE only exists for the duration of this statement and does not create a permanent table. It requires SQLite 3.8.3+, PostgreSQL 8.4+, MySQL 8+. Compared with nested subqueries, CTE **reads from top to bottom**, making it easier to repeatedly reference the same intermediate result in the same statement.
 
-:::example[📝 Example 1：Rewrite the nested subquery as CTE]
+:::example[📝 Example 1: Rewrite the nested subquery as CTE]
 **Question:** Rewrite "First calculate the total order amount of each member, and then find the top 3 total orders" as CTE.
 
 **Steps:**
@@ -137,7 +137,7 @@ ORDER BY s.s DESC LIMIT 3;
 ```
 :::
 
-:::example[📝 Example 2：Concatenate multiple CTEs]
+:::example[📝 Example 2: Concatenate multiple CTEs]
 **Question:** We need to first use one CTE to filter out orders for 2026, and then use another CTE to calculate the total number of members. How to organize it?
 
 **Steps:**
@@ -152,7 +152,7 @@ Rewrite the previous section "Books priced above average" into CTE: first use CT
 :::
 
 :::key[🔑 Key Terms]
-**CTE **: The temporary naming result defined by `WITH` is only valid within a single statement.** Readability **: CTE allows multi-step calculations to be carried out from top to bottom, without having to read nested subqueries from the inside out.
+**CTE**: The temporary naming result defined by `WITH` is only valid within a single statement.** Readability**: CTE allows multi-step calculations to be carried out from top to bottom, without having to read nested subqueries from the inside out.
 :::
 
 :::quiz[🧠 Quick Quiz 7-2]
@@ -192,28 +192,28 @@ FROM books
 GROUP BY category;
 ```
 
-Then just `SELECT * FROM v_book_stock;` to get the result, just like looking up a real table. View **does not store a copy of the data **, and dynamically executes the underlying `SELECT` every time it is queried. Therefore, after the underlying data is updated, View will always see the latest results.
+Then just `SELECT * FROM v_book_stock;` to get the result, just like looking up a real table. View **does not store a copy of the data**, and dynamically executes the underlying `SELECT` every time it is queried. Therefore, after the underlying data is updated, View will always see the latest results.
 
 | COMPARISON | VIEW | ACTUAL FACTS TABLE |
 | --- | --- | --- |
 | Whether to store data | No, only save definitions | Yes |
 | After the bottom layer is updated | Reflected immediately | Need to update by yourself |
 | Can be used to simplify permissions | Only some fields can be exposed | Requires field-level permissions |
-| Suitable for scenarios | Fixed reports, simplified interface | Long-term data storage |
+| Best for | Fixed reports, simplified interface | Long-term data storage |
 
-:::example[📝 Example 1：Create and query the view table]
+:::example[📝 Example 1: Create and query the view table]
 **Question:** Create a `v_member_orders` view table, display each member's name and order number (including 0), and query it.
 
 **Steps:**
 
-1. ZZI47​​ZZ
+1. ZZI47ZZ
 2. Reserve all members as `LEFT JOIN`, `GROUP BY m.id, m.name`.
 3. After `SELECT * FROM v_member_orders ORDER BY orders DESC;`
 
 **Answer:** View reflects the latest status of `members` and `orders` at any time, without manual synchronization.
 :::
 
-:::example[📝 Example 2：Differences between View and table updates]
+:::example[📝 Example 2: Differences between View and table updates]
 **Question:** After adding 1 to `stock`, does `v_book_stock` need to be rebuilt?
 
 **Steps:**
@@ -230,7 +230,7 @@ Create a `v_cheap_books` view table, exposing only the `title` and `price` colum
 :::
 
 :::key[🔑 Key Terms]
-**View table (VIEW)**: A virtual table defined with `SELECT`, which only stores definitions but not data.** CREATE VIEW **: A command to create a view table.** DROP VIEW **: Remove the view table definition (does not affect the underlying data).
+**View table (VIEW)**: A virtual table defined with `SELECT`, which only stores definitions but not data.** CREATE VIEW**: A command to create a view table.** DROP VIEW**: Remove the view table definition (does not affect the underlying data).
 :::
 
 :::quiz[🧠 Quick Quiz 7-3]

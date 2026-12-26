@@ -7,7 +7,7 @@ summary: 'Understand the basic logic of crawling, indexing and ranking, correctl
 ---
 
 :::note[📌 Chapter Focus]
-Being online does not mean being found. Search engine optimization (SEO) is not keyword stacking, but a basic project that “allows crawlers to understand and satisfy readers.”
+Going live is not the same as being found. SEO is not keyword stuffing; it is the basic craft of making your pages legible to crawlers and genuinely useful to readers.
 :::
 
 ## 7-1 Basic logic of crawlers, indexing and ranking
@@ -20,9 +20,9 @@ Search engines generally do three things:
 | Indexing | Parse and store in a queryable database | Does not block crawlers and avoid duplicate/thin content |
 | Ranking | Sort by hundreds of signals such as relevance and authority | Write content that truly answers search intent |
 
-Key concepts:**Being indexed is the prerequisite for ranking **. You can first use `site:example.com` or Search Console's "Web Page Index Coverage" to confirm whether the page is indexed; if it is not indexed, then check `robots.txt`, noindex tag, 404 or the content is too thin.
+Key concepts:**Being indexed is the prerequisite for ranking**. You can first use `site:example.com` or Search Console's "Web Page Index Coverage" to confirm whether the page is indexed; if it is not indexed, then check `robots.txt`, noindex tag, 404 or the content is too thin.
 
-:::example[📝 Example 1：The diagnostic page was not found]
+:::example[📝 Example 1: The diagnostic page was not found]
 **Question:** Newly published articles cannot be found. What are the possible reasons? How to investigate in an organized manner?
 
 **Steps:**
@@ -34,7 +34,7 @@ Key concepts:**Being indexed is the prerequisite for ranking **. You can first u
 **Answer:** Sort in the order of "Crawlable → Indexable → Linked → Valuable Content".
 :::
 
-:::example[📝 Example 2：Avoid duplicate content dilution]
+:::example[📝 Example 2: Avoid duplicate content dilution]
 **Question:** What are the risks if the same article appears on `/post/1`, `/post/1?utm_source=fb`, and `/post/1?print=1` at the same time?
 
 **Steps:**
@@ -51,7 +51,7 @@ Use `site:你的網域` to check whether the three pages have been indexed, and 
 :::
 
 :::key[🔑 Key Terms]
-**Crawling **: Search engines read pages along links.** Index **: Organize page content into a searchable database.** Rank **: Display order based on relevance, quality, and authority.** Crawling budget **: The number of pages that a search engine is willing to crawl within a certain period of time.
+**Crawling**: Search engines read pages along links.** Index**: Organize page content into a searchable database.** Rank**: Display order based on relevance, quality, and authority.** Crawling budget**: The number of pages that a search engine is willing to crawl within a certain period of time.
 :::
 
 :::quiz[🧠 Quick Quiz 7-1]
@@ -91,7 +91,7 @@ Use `site:你的網域` to check whether the three pages have been indexed, and 
 
 Use **a `<h1>`** in the main text to express the page theme, and then use `<h2>` and `<h3>` to break it down layer by layer. Don't jump around with title tags just for the sake of font size. This also helps search engines and screen readers understand the structure.
 
-:::example[📝 Example 1：Rewrite page title]
+:::example[📝 Example 1: Rewrite page title]
 **Question:** The `<title>` of an article is the "Home Page", and the content is actually "Teaching on Deployment of Django to VPS". How to rewrite?
 
 **Steps:**
@@ -103,7 +103,7 @@ Use **a `<h1>`** in the main text to express the page theme, and then use `<h2>`
 **Answer:** Put the descriptive core topic in the front of the title and attach the brand.
 :::
 
-:::example[📝 Example 2：Check title hierarchy]
+:::example[📝 Example 2: Check title hierarchy]
 **Question:** A certain page jumps directly from `<h1>` to `<h4>`, using only `<h2>` to make the words smaller. What's the problem?
 
 **Steps:**
@@ -120,7 +120,7 @@ Check the `<title>`, `<meta description>` and title classes for five pages on yo
 :::
 
 :::key[🔑 Key Terms]
-**`<title>`**: Page title, displayed in search results and browser pagination.** meta description **: Page summary suggestions, affecting click intention.** Title level **: The semantic outline formed by h1~h6.
+**`<title>`**: Page title, displayed in search results and browser pagination.** meta description**: Page summary suggestions, affecting click intention.** Title level**: The semantic outline formed by h1~h6.
 :::
 
 :::quiz[🧠 Quick Quiz 7-2]
@@ -151,18 +151,18 @@ Check the `<title>`, `<meta description>` and title classes for five pages on yo
 
 ## 7-3 Content quality, internal links and credibility
 
-Modern search algorithms focus on **whether a page actually answers the search intent **. Instead of heaping keywords, why not do:
+Modern search algorithms focus on **whether a page actually answers the search intent**. Instead of heaping keywords, why not do:
 
--**Original and complete **: Gives the steps, examples and common mistakes that readers really need.
--**Clear structure **: summary, sections, tables, code and FAQ, easy to read for both humans and crawlers.
--**Internal links **: Use descriptive anchor text to link related articles to each other to help crawlers discover the page and convey context.
+-**Original and complete**: Gives the steps, examples and common mistakes that readers really need.
+-**Clear structure**: summary, sections, tables, code and FAQ, easy to read for both humans and crawlers.
+-**Internal links**: Use descriptive anchor text to link related articles to each other to help crawlers discover the page and convey context.
 -**Credibility (E-E-A-T)**: Experience, expertise, authority and trustworthiness - identify author, date updated, source and review information.
 
 :::warning[⚠️ Common Mistake]
 Generating a large number of empty and repetitive "AI-generated articles" or buying backlinks from unknown sources in order to increase traffic may be effective in the short term, but in the long term they are easily devalued by the algorithm. Content quality and real value are the foundation for sustainability.
 :::
 
-:::example[📝 Example 1：Improve internal links]
+:::example[📝 Example 1: Improve internal links]
 **Question:** In a "DNS Settings" article, it says "click here" everywhere to link to other pages. How to improve it?
 
 **Steps:**
@@ -174,7 +174,7 @@ Generating a large number of empty and repetitive "AI-generated articles" or buy
 **Answer:** Use descriptive anchor text to link to related articles, taking into account both readers and crawlers.
 :::
 
-:::example[📝 Example 2：Improve credibility of signals]
+:::example[📝 Example 2: Improve credibility of signals]
 **Question:** How should a technical teaching article demonstrate E-E-A-T?
 
 **Steps:**
@@ -191,7 +191,7 @@ Pick an old article, add three descriptive internal links, update at least one o
 :::
 
 :::key[🔑 Key Terms]
-**Internal links **: Links between pages within the site to help discover and convey context.** Anchor text **: Link clickable text that should describe the target content.** E-E-A-T **: A quality assessment framework for Experience, Expertise, Authoritativeness, and Trustworthiness.
+**Internal links**: Links between pages within the site to help discover and convey context.** Anchor text**: Link clickable text that should describe the target content.** E-E-A-T**: A quality assessment framework for Experience, Expertise, Authoritativeness, and Trustworthiness.
 :::
 
 :::quiz[🧠 Quick Quiz 7-3]
@@ -215,7 +215,7 @@ Pick an old article, add three descriptive internal links, update at least one o
 - [ ] The ranking will definitely rise
 - [x] May be devalued as low-value content
 - [ ] Automatic backup
-- [ ] Speed ​​up DNS
+- [ ] Speed up DNS
 
 > Explanation: Search engines value originality and problem-solving.
 :::

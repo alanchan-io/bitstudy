@@ -7,7 +7,7 @@ summary: 'Enable TLS credentials with auto-renewal, force HTTPS, handle mixed co
 ---
 
 :::note[📌 Chapter Focus]
-Without HTTPS, passwords and forms would be like postcards on the Internet; with HTTPS, but lacking security headers, several important guardrails are still missing.
+Without HTTPS, passwords and form data travel across the network like postcards; with HTTPS but no security headers, several important guardrails are still missing.
 :::
 
 ## 5-1 TLS certificates and automatic renewal
@@ -26,7 +26,7 @@ Expired credentials are one of the most common causes of online failures. After 
 
 The certificate should cover both `example.com` and `www.example.com` (or set up SAN), and confirm that the relay certificate chain is complete.
 
-:::example[📝 Example 1：Choose a voucher plan]
+:::example[📝 Example 1: Choose a voucher plan]
 **Question:** For a personal website hosted on Cloudflare Pages, do I need to use Certbot to apply for a certificate?
 
 **Steps:**
@@ -38,7 +38,7 @@ The certificate should cover both `example.com` and `www.example.com` (or set up
 **Answer:** No; use platform automated credentials and regularly verify renewal and expiration dates.
 :::
 
-:::example[📝 Example 2：VPS automatic renewal]
+:::example[📝 Example 2: VPS automatic renewal]
 **Question:** How to avoid expiration after 90 days when building a self-built Nginx certificate using Let's Encrypt?
 
 **Steps:**
@@ -55,7 +55,7 @@ Use your browser to check your site's credentials: issuer, covered domain, expir
 :::
 
 :::key[🔑 Key Terms]
-**TLS Certificate **: Proves a domain's identity and enables encrypted electronic files.** Let's Encrypt **: A free, automated credential authority.** SAN **: Multiple domain names listed in the certificate.
+**TLS Certificate**: Proves a domain's identity and enables encrypted electronic files.** Let's Encrypt**: A free, automated credential authority.** SAN**: Multiple domain names listed in the certificate.
 :::
 
 :::quiz[🧠 Quick Quiz 5-1]
@@ -86,11 +86,11 @@ Use your browser to check your site's credentials: issuer, covered domain, expir
 
 ## 5-2 Enforcing HTTPS, HSTS and mixed content
 
-After enabling the credentials, you must also ensure that visitors **must use encrypted connections **:
+After enabling the credentials, you must also ensure that visitors **must use encrypted connections**:
 
-1. **HTTP → HTTPS 301 Permanent Redirect **: Set at the CDN or server level.
-2. **HSTS header **: `Strict-Transport-Security: max-age=31536000; includeSubDomains; preload`, tells the browser to connect directly via HTTPS in the future to resist downgrade attacks. Make sure all subdomains support HTTPS before enabling preload.
-3. **Clear mixed content **: If an HTTPS page loads images, scripts or styles from `http://`, the browser will block or warn you, and it may be tampered with in the process.
+1. **HTTP → HTTPS 301 Permanent Redirect**: Set at the CDN or server level.
+2. **HSTS header**: `Strict-Transport-Security: max-age=31536000; includeSubDomains; preload`, tells the browser to connect directly via HTTPS in the future to resist downgrade attacks. Make sure all subdomains support HTTPS before enabling preload.
+3. **Clear mixed content**: If an HTTPS page loads images, scripts or styles from `http://`, the browser will block or warn you, and it may be tampered with in the process.
 
 ```html
 <!-- 避免 -->
@@ -99,7 +99,7 @@ After enabling the credentials, you must also ensure that visitors **must use en
 <img src="/images/a.jpg">
 ```
 
-:::example[📝 Example 1：Fix mixed content]
+:::example[📝 Example 1: Fix mixed content]
 **Question:** Browser DevTools warns "Mixed Content: Loading http://cdn.old.com/lib.js", how to fix it?
 
 **Steps:**
@@ -111,7 +111,7 @@ After enabling the credentials, you must also ensure that visitors **must use en
 **Answer:** Change all resources to HTTPS/relative paths and confirm in DevTools that there are no warnings.
 :::
 
-:::example[📝 Example 2：Be careful about enabling HSTS preload]
+:::example[📝 Example 2: Be careful about enabling HSTS preload]
 **Question:** The webmaster added all subdomains to HSTS preload, but `old.example.com` still only supports HTTP. what happens?
 
 **Steps:**
@@ -128,7 +128,7 @@ Use the Console and Network panels of your browser's DevTools to check the websi
 :::
 
 :::key[🔑 Key Terms]
-**HSTS **: Security header that requires browsers to only use HTTPS connections.** Mixed content **: When an HTTPS page loads HTTP resources.** 301 Redirect **: Status code for permanent relocation, suitable for HTTP→HTTPS.
+**HSTS**: Security header that requires browsers to only use HTTPS connections.** Mixed content**: When an HTTPS page loads HTTP resources.** 301 Redirect**: Status code for permanent relocation, suitable for HTTP→HTTPS.
 :::
 
 :::quiz[🧠 Quick Quiz 5-2]
@@ -144,7 +144,7 @@ Use the Console and Network panels of your browser's DevTools to check the websi
 - [ ] Compress pictures
 - [x] Require browsers to connect only via HTTPS to prevent downgrade attacks
 - [ ] Automatic backup
-- [ ] Speed ​​up DNS
+- [ ] Speed up DNS
 
 > Explanation: Avoid first-time connections being downgraded to clear text HTTP.
 
@@ -180,7 +180,7 @@ X-Frame-Options: DENY
 CSP first observes the violation report with `Content-Security-Policy-Report-Only` to confirm that it does not accidentally block legitimate resources, and then officially activates it. If you use inline script, give priority to changing it to an external file or adding a nonce/hash, rather than opening `'unsafe-inline'` hastily.
 :::
 
-:::example[📝 Example 1：Write a set of headers for a static website]
+:::example[📝 Example 1: Write a set of headers for a static website]
 **Question:** For a purely static portfolio (CSS/JS/images from my own domain, no third-party scripts), what headers are recommended?
 
 **Steps:**
@@ -192,7 +192,7 @@ CSP first observes the violation report with `Content-Security-Policy-Report-Onl
 **Answer:** The above four items, plus HTTPS and HSTS, cover most basic protections.
 :::
 
-:::example[📝 Example 2：Step by step import of CSP]
+:::example[📝 Example 2: Step by step import of CSP]
 **Question:** After launching strict CSP directly, one of the embedded maps on the website suddenly went blank. How to make safe adjustments?
 
 **Steps:**
@@ -209,7 +209,7 @@ Include the above security headers in the hosting platform or `_headers` archive
 :::
 
 :::key[🔑 Key Terms]
-**CSP **: Restricting the headers of resources that can be loaded and executed on a page is an important aspect of preventing XSS.** nosniff **: Disable MIME guessing.** Referrer-Policy **: Controls how much source URL information is disclosed for cross-site requests.
+**CSP**: Restricting the headers of resources that can be loaded and executed on a page is an important aspect of preventing XSS.** nosniff**: Disable MIME guessing.** Referrer-Policy**: Controls how much source URL information is disclosed for cross-site requests.
 :::
 
 :::quiz[🧠 Quick Quiz 5-3]

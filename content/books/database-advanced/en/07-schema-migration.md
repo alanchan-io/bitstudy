@@ -7,7 +7,7 @@ summary: 'Use versioned migration to manage structural changes, achieve non-stop
 ---
 
 :::note[📌 Chapter Focus]
-The data table will still evolve after going online. A direct `ALTER TABLE` may lock the entire table on millions of columns, causing service interruption; this chapter teaches you how to break down the revision into safe steps.
+Tables keep evolving after launch. A direct ALTER TABLE can lock a table with millions of rows and take the service down; this chapter shows how to break changes into safe small steps.
 :::
 
 ## 7-1 Migration tools and version discipline
@@ -23,12 +23,12 @@ The data table will still evolve after going online. A direct `ALTER TABLE` may 
 
 Discipline:
 
-1. **Migration that has been executed in the official environment cannot be modified **. If you want to modify it, add a new version.
-2. Each migration should be **short, single-purpose, repeatable, or idempotent **.
+1. **Migration that has been executed in the official environment cannot be modified**. If you want to modify it, add a new version.
+2. Each migration should be **short, single-purpose, repeatable, or idempotent**.
 3. First conduct a drill in the local and preliminary environments to estimate the locking time and backfill cost.
 4. Separate the structure and program release: first make the program compatible with the old and new structures at the same time, and then switch.
 
-:::example[📝 Example 1：Safely add fields]
+:::example[📝 Example 1: Safely add fields]
 **Question:** To replace `orders` add `coupon_code TEXT`. PostgreSQL 11+ How to do it with minimum lock time?
 
 **Steps:**
@@ -40,7 +40,7 @@ Discipline:
 **Answer:** Direct `ADD COLUMN` (can be NULL) is almost instantaneous; presets are handled separately from backfilling.
 :::
 
-:::example[📝 Example 2：why migrated script cannot be changed]
+:::example[📝 Example 2: why migrated script cannot be changed]
 **Question:** A colleague directly modified the `V007__add_email.sql` that was launched last week. What problems will it cause?
 
 **Steps:**
@@ -57,7 +57,7 @@ Write the first two migrations for a small project: V001 creates `users`, V002 a
 :::
 
 :::key[🔑 Key Terms]
-**Migration **: Versioned database structure change script.** checksum **: A hash value tool used to verify that the applied script has not been tampered with.** Forward Compatibility **: New programs can run safely on old structures.
+**Migration**: Versioned database structure change script.** checksum**: A hash value tool used to verify that the applied script has not been tampered with.** Forward Compatibility**: New programs can run safely on old structures.
 :::
 
 :::quiz[🧠 Quick Quiz 7-1]
@@ -102,7 +102,7 @@ Take "Change `status TEXT` to enum/integer number" as an example: first add `sta
 Directly `ALTER TABLE orders RENAME COLUMN status TO state` seems painless at the moment, but the old version of the program that is running will immediately report an error because `status` cannot be found. The key to zero downtime is "expand first, switch later, and remove last."
 :::
 
-:::example[📝 Example 1：Three stages of planning field renaming]
+:::example[📝 Example 1: Three stages of planning field renaming]
 **Question:** To rename `members.nickname` to `display_name`, write down the three-stage rough SQL and program coordination method.
 
 **Steps:**
@@ -114,7 +114,7 @@ Directly `ALTER TABLE orders RENAME COLUMN status TO state` seems painless at th
 **Answer:** According to the three stages of Expand → Migrate → Contract, both old and new programs can be run throughout the process.
 :::
 
-:::example[📝 Example 2：Risks of remodeling]
+:::example[📝 Example 2: Risks of remodeling]
 **Question:** Why is `ALTER TABLE orders ALTER COLUMN total TYPE INTEGER` on the tens of millions list likely to cause long downtime?
 
 **Steps:**
@@ -131,7 +131,7 @@ Choose a field renaming requirement that you are familiar with, and write out th
 :::
 
 :::key[🔑 Key Terms]
-**Expand–Migrate–Contract **: A three-stage model of non-stop revision.** Double write **: During the transition period, the new and old fields are written simultaneously to ensure that no data is lost during the switch.** Contract **: Remove the old structure after confirming the transition is complete.
+**Expand–Migrate–Contract**: A three-stage model of non-stop revision.** Double write**: During the transition period, the new and old fields are written simultaneously to ensure that no data is lost during the switch.** Contract**: Remove the old structure after confirming the transition is complete.
 :::
 
 :::quiz[🧠 Quick Quiz 7-2]
@@ -166,10 +166,10 @@ If `UPDATE orders SET status_code = 1 WHERE status_code IS NULL` affects tens of
 
 Principles of safe backfilling:
 
-1. **Batching **: Process 1,000 to 10,000 columns at a time in the primary key range, with short breaks between batches.
-2. **Update only the required columns **: `WHERE id > :last_id AND id <= :last_id + 5000 AND status_code IS NULL`.
-3. **Monitoring lagging and lock waiting **: Observe the replication delay and the wait event of `pg_stat_activity`.
-4. **Can be interrupted and resumed **: Record the progress and continue from the last primary key after interruption without starting over.
+1. **Batching**: Process 1,000 to 10,000 columns at a time in the primary key range, with short breaks between batches.
+2. **Update only the required columns**: `WHERE id > :last_id AND id <= :last_id + 5000 AND status_code IS NULL`.
+3. **Monitoring lagging and lock waiting**: Observe the replication delay and the wait event of `pg_stat_activity`.
+4. **Can be interrupted and resumed**: Record the progress and continue from the last primary key after interruption without starting over.
 
 ```sql
 -- 單次回填一批（PostgreSQL 範例）
@@ -181,7 +181,7 @@ WHERE id IN (
 );
 ```
 
-:::example[📝 Example 1：Designed for continuous backfilling]
+:::example[📝 Example 1: Designed for continuous backfilling]
 **Question:** To backfill 20 million columns of `orders.status_code`, write out the batch strategy and discontinuous running method.
 
 **Steps:**
@@ -193,7 +193,7 @@ WHERE id IN (
 **Answer:** Primary key cursor type batching + progress record + throttling, taking into account safety and recoverability.
 :::
 
-:::example[📝 Example 2：Avoid backfilling from affecting online traffic]
+:::example[📝 Example 2: Avoid backfilling from affecting online traffic]
 **Question:** Monitoring during backfill found that the replication delay increased from 0.2 seconds to 30 seconds. How should I adjust it?
 
 **Steps:**
@@ -210,7 +210,7 @@ Write a Python script to backfill a table of 10,000 columns in batches with prim
 :::
 
 :::key[🔑 Key Terms]
-**Batched Backfill **: Split a large number of UPDATEs into multiple small transactions.** Replication lag **: The time when the standby database lags behind the primary database in applying WAL.** Throttling **: Actively limit the speed of background jobs to protect online traffic.
+**Batched Backfill**: Split a large number of UPDATEs into multiple small transactions.** Replication lag**: The time when the standby database lags behind the primary database in applying WAL.** Throttling**: Actively limit the speed of background jobs to protect online traffic.
 :::
 
 :::quiz[🧠 Quick Quiz 7-3]

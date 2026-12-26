@@ -7,7 +7,7 @@ summary: 'From device encryption and updates, to cloud sharing permissions and O
 ---
 
 :::note[📌 Chapter Focus]
-Account and data protection is not just about the server: the mobile phone, laptop and cloud sharing settings in your hand are often the weakest link.
+Protecting accounts and data is not only a server problem: the phone in your hand, your laptop, and your cloud sharing settings are often the weakest link.
 :::
 
 ## 9-1 Device encryption, screen locks and software updates
@@ -26,7 +26,7 @@ The device is the "master key" to access all accounts. Basic lines of defense:
 The phone does not have a screen lock, or sensitive verification codes are displayed on the lock screen notification: Even if the device is encrypted, others can directly read the notification and operate the app by picking up the phone.
 :::
 
-:::example[📝 Example 1：Check lock screen notification risks]
+:::example[📝 Example 1: Check lock screen notification risks]
 **Question:** The lock screen of the mobile phone will directly display the online banking OTP and private message content. How to adjust it?
 
 **Steps:**
@@ -38,7 +38,7 @@ The phone does not have a screen lock, or sensitive verification codes are displ
 **Answer:** Turn off alert notifications on lock screen preview and pair with short automatic lock screen.
 :::
 
-:::example[📝 Example 2：What to do if your device is lost]
+:::example[📝 Example 2: What to do if your device is lost]
 **Question:** The laptop was lost in a coffee shop and BitLocker was enabled on the hard drive. What to do next?
 
 **Steps:**
@@ -55,7 +55,7 @@ Check the phone and laptop one by one: screen lock, full disk encryption, automa
 :::
 
 :::key[🔑 Key Terms]
-**Full Disk Encryption **: A mechanism that requires unlocking and protecting off-camera data before booting.** Remote Wipe **: Clear device data remotely if lost.** Lock screen notification preview **: OTP and private message settings are often exposed unintentionally.
+**Full Disk Encryption**: A mechanism that requires unlocking and protecting off-camera data before booting.** Remote Wipe**: Clear device data remotely if lost.** Lock screen notification preview**: OTP and private message settings are often exposed unintentionally.
 :::
 
 :::quiz[🧠 Quick Quiz 9-1]
@@ -88,9 +88,9 @@ Check the phone and laptop one by one: screen lock, full disk encryption, automa
 
 Cloud drive's "anyone with the link can view" and expired collaboration permissions are one of the most common sources of data leakage. Have two physical exams regularly:
 
-**① File Sharing Checkup **: Change "Public Link" to "Limited Personnel", set an expiration date for external collaboration, and withdraw shares with unknown recipients or failures.
+**① File Sharing Checkup**: Change "Public Link" to "Limited Personnel", set an expiration date for external collaboration, and withdraw shares with unknown recipients or failures.
 
-**② OAuth authorization check **: Go to the "Security → Third-party App Access" page of your Google/Microsoft/Apple account and check item by item:
+**② OAuth authorization check**: Go to the "Security → Third-party App Access" page of your Google/Microsoft/Apple account and check item by item:
 
 | Check items | Danger signs |
 | --- | --- |
@@ -100,7 +100,7 @@ Cloud drive's "anyone with the link can view" and expired collaboration permissi
 
 Revoke unnecessary authorizations, leaving only the services you still use and trust.
 
-:::example[📝 Example 1：Convergence shared folder permissions]
+:::example[📝 Example 1: Convergence shared folder permissions]
 **Question:** A project folder is shared with 15 vendors, 3 of which are older than two years ago, and the link is set to "Editable by Anyone." How to fix it?
 
 **Steps:**
@@ -112,7 +112,7 @@ Revoke unnecessary authorizations, leaving only the services you still use and t
 **Answer:** Changed from public to minimum authorization + expiration date + regular cleanup.
 :::
 
-:::example[📝 Example 2：Clean up overly wide OAuth authorization]
+:::example[📝 Example 2: Clean up overly wide OAuth authorization]
 **Question:** A physical examination revealed that an online tool that had not been opened for three years could still "read and send Gmail." How to deal with it?
 
 **Steps:**
@@ -129,7 +129,7 @@ Spend fifteen minutes checking the shared links and third-party authorizations o
 :::
 
 :::key[🔑 Key Terms]
-**Minimal authorization **: Only give the minimum people and minimum permissions required to complete collaboration.** Authorization Checkup **: Regularly review OAuth apps and shared links.** Expiration date **: Limited time authorization, automatically expires to reduce the risk of forgetting.
+**Minimal authorization**: Only give the minimum people and minimum permissions required to complete collaboration.** Authorization Checkup**: Regularly review OAuth apps and shared links.** Expiration date**: Limited time authorization, automatically expires to reduce the risk of forgetting.
 :::
 
 :::quiz[🧠 Quick Quiz 9-2]
@@ -165,8 +165,8 @@ Spend fifteen minutes checking the shared links and third-party authorizations o
 Three practical habits:
 
 1. **If you don’t ask, don’t save.**: The form only leaves the fields that are really useful; if you can, don’t ask about birthdays.
-2. **Set retention period **: Logs, historical orders, and marketing lists each have a retention period, and will be automatically cleared or anonymized upon expiration.
-3. **Implement the right to deletion **: When a user requests to delete an account, active data other than backups must be deleted together with the results of the processing (except those required by regulations to be retained).
+2. **Set retention period**: Logs, historical orders, and marketing lists each have a retention period, and will be automatically cleared or anonymized upon expiration.
+3. **Implement the right to deletion**: When a user requests to delete an account, active data other than backups must be deleted together with the results of the processing (except those required by regulations to be retained).
 
 | Information | Is it really necessary | Alternatives |
 | --- | --- | --- |
@@ -178,7 +178,7 @@ Three practical habits:
 When designing the form, ask column by column, "If this column is leaked, what harm will it cause? If I omit it, will the function still work?" When both questions indicate that it can be omitted, remove it decisively.
 :::
 
-:::example[📝 Example 1：Minimize registration form]
+:::example[📝 Example 1: Minimize registration form]
 **Question:** The registration form for an online note-reading service requires "name, birthday, mobile phone number, address, and ID number." What can be removed?
 
 **Steps:**
@@ -190,7 +190,7 @@ When designing the form, ask column by column, "If this column is leaked, what h
 **Answer:** Only email + verification credentials are left; the remaining fields are excessively collected.
 :::
 
-:::example[📝 Example 2：Design data retention and deletion]
+:::example[📝 Example 2: Design data retention and deletion]
 **Question:** The user requested to delete the account, but the system has 30 days of backup and accounting retention obligations. How to respond?
 
 **Steps:**
@@ -207,7 +207,7 @@ Pick a service you’ve signed up for, check what personal data it collects that
 :::
 
 :::key[🔑 Key Terms]
-**Personal data minimization **: Only the minimum data necessary for the purposes of processing are collected.** Retention period **: The maximum period of time the data is retained. It should be deleted or anonymized after expiration.** De-identification **: Remove or blur fields that directly identify an individual.
+**Personal data minimization**: Only the minimum data necessary for the purposes of processing are collected.** Retention period**: The maximum period of time the data is retained. It should be deleted or anonymized after expiration.** De-identification**: Remove or blur fields that directly identify an individual.
 :::
 
 :::quiz[🧠 Quick Quiz 9-3]
@@ -221,7 +221,7 @@ Pick a service you’ve signed up for, check what personal data it collects that
 
 **2. If the service only needs to determine whether someone is an adult, what is the more appropriate collection method?**
 - [ ] Save complete date of birth
-- [x] Only the Bollinger values ​​of whether you are over 18 years old are stored.
+- [x] Only the Bollinger values of whether you are over 18 years old are stored.
 - [ ] Save ID number
 - [ ] Save the whole family’s birthday
 

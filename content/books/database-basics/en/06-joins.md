@@ -7,12 +7,12 @@ summary: 'Use INNER JOIN and LEFT JOIN to string together data scattered in mult
 ---
 
 :::note[📌 Chapter Focus]
-The power of a relational database lies in its ability to string together members, orders, and books into complete information with one query. This chapter starts with the most intuitive INNER JOIN, and then learns the LEFT JOIN that retains unilateral data.
+The power of a relational database is one query that combines members, orders, and books into a complete picture. We start with the straightforward INNER JOIN, then use LEFT JOIN to keep rows with no match.
 :::
 
 ## 6-1 INNER JOIN: Only take data that exists on both sides
 
-`INNER JOIN` pairs two tables based on common fields (usually primary keys and foreign keys), leaving only **results that can be found on both sides **.
+`INNER JOIN` pairs two tables based on common fields (usually primary keys and foreign keys), leaving only **results that can be found on both sides**.
 
 ```sql
 SELECT m.name, o.id AS order_id, o.total
@@ -21,21 +21,21 @@ INNER JOIN orders AS o ON o.member_id = m.id
 ORDER BY o.id;
 ```
 
-`ON` writes "how to calculate pairing of two columns"; `AS m` and `AS o` are table aliases to keep the statement short and avoid conflicts between fields with the same name (for example, both tables have `id`). If you forget to add `ON`, it will become a **Cartesian product **, where the number of columns is equal to the multiplication of the column numbers of the two tables, and the consequences are usually disaster.
+`ON` writes "how to calculate pairing of two columns"; `AS m` and `AS o` are table aliases to keep the statement short and avoid conflicts between fields with the same name (for example, both tables have `id`). If you forget to add `ON`, it will become a **Cartesian product**, where the number of columns is equal to the multiplication of the column numbers of the two tables, and the consequences are usually disaster.
 
-:::example[📝 Example 1：Connect members and orders]
+:::example[📝 Example 1: Connect members and orders]
 **Question:** `members(1, 阿明)`, `members(2, 小美)`; `orders(101, member_id=1, total=250)`, `orders(102, member_id=1, total=180)`. How many columns are there after Inner JOIN?
 
 **Steps:**
 
-1. The two strokes of `orders` are both 1, and can be matched to A Ming.
-2. Xiaomei has no order and does not appear in the INNER JOIN results.
+1. The two strokes of `orders` are both 1, and can be matched to Ming.
+2. Mei has no order and does not appear in the INNER JOIN results.
 3. Therefore, two columns are returned, both showing Ming, corresponding to the two orders of 101 and 102 respectively.
 
 **Answer:** 2 columns: (Ming, 101, 250) and (Ming, 102, 180).
 :::
 
-:::example[📝 Example 2：Avoid confusion between fields with the same name]
+:::example[📝 Example 2: Avoid confusion between fields with the same name]
 **Question:** `members` and `orders` both have `id`, why should we write `m.name` and `o.id`?
 
 **Steps:**
@@ -52,7 +52,7 @@ Use `INNER JOIN` to connect `books` and `order_items` to list the book title, qu
 :::
 
 :::key[🔑 Key Terms]
-**INNER JOIN **: Only return matching columns that meet the `ON` condition in both tables.** ON **: Specify the conditions for pairing two tables.** Table alias **: `m` in `FROM members AS m`, used to shorten and clarify the field source.
+**INNER JOIN**: Only return matching columns that meet the `ON` condition in both tables.** ON**: Specify the conditions for pairing two tables.** Table alias**: `m` in `FROM members AS m`, used to shorten and clarify the field source.
 :::
 
 :::quiz[🧠 Quick Quiz 6-1]
@@ -94,7 +94,7 @@ ORDER BY m.id, o.id;
 
 All columns in the left table (`members`) must be retained; when no match is found in the right table, `NULL` will be added to the right table column. Therefore, when counting the "number of orders per member", `COUNT(o.id)` will count members who have no orders as 0 (`COUNT(*)` will count them as 1, because the left column still exists).
 
-:::example[📝 Example 1：Find members who haven’t placed an order yet]
+:::example[📝 Example 1: Find members who haven’t placed an order yet]
 **Question:** I want to list "names of members who have never placed an order", how to filter using `LEFT JOIN`?
 
 **Steps:**
@@ -112,8 +112,8 @@ WHERE o.id IS NULL;
 ```
 :::
 
-:::example[📝 Example 2：Calculate the number of orders for each member]
-**Question:** Why do we need to use `COUNT(o.id)` instead of `COUNT(*)` after ZZI47​​ZZ to calculate the number of orders?
+:::example[📝 Example 2: Calculate the number of orders for each member]
+**Question:** Why do we need to use `COUNT(o.id)` instead of `COUNT(*)` after ZZI47ZZ to calculate the number of orders?
 
 **Steps:**
 
@@ -129,7 +129,7 @@ List all books, and the total quantity of each book that has been ordered; books
 :::
 
 :::key[🔑 Key Terms]
-**LEFT JOIN **: Keep all columns of the left table, and fill them with NULL if there is no matching in the right table.** RIGHT JOIN **: Keep all columns of the right table (can be expressed by adjusting the FROM order and use LEFT JOIN instead).** OUTER JOIN **: The collective name for merging methods that retain single-sided unpaired columns.
+**LEFT JOIN**: Keep all columns of the left table, and fill them with NULL if there is no matching in the right table.** RIGHT JOIN**: Keep all columns of the right table (can be expressed by adjusting the FROM order and use LEFT JOIN instead).** OUTER JOIN**: The collective name for merging methods that retain single-sided unpaired columns.
 :::
 
 :::quiz[🧠 Quick Quiz 6-2]
@@ -182,7 +182,7 @@ JOIN books AS b ON b.id = oi.book_id;
 Confirm the "cardinality" before merging: If there are multiple entries for the same left button in the right table, the left column will appear repeatedly after merging. If you don’t want to repeat it, first use `GROUP BY` or subquery to organize the right table into one column per key, and then perform JOIN.
 :::
 
-:::example[📝 Example 1：Find the name of the supervisor since the merger]
+:::example[📝 Example 1: Find the name of the supervisor since the merger]
 **Question:** `staff(id, name, manager_id)`, where `manager_id` points to `id` of the same table. Write a query that lists "employees - supervisors".
 
 **Steps:**
@@ -200,7 +200,7 @@ LEFT JOIN staff AS m ON e.manager_id = m.id;
 ```
 :::
 
-:::example[📝 Example 2：Concatenate four tables]
+:::example[📝 Example 2: Concatenate four tables]
 **Question:** To list "member name, order number, book title, purchase quantity" involving `members`, `orders`, `order_items`, `books`, how to connect them?
 
 **Steps:**
@@ -217,7 +217,7 @@ Practice self-merging on the `staff` table to find "all colleagues with the same
 :::
 
 :::key[🔑 Key Terms]
-**Self join **: Merge the same table as two tables with two aliases.** Multiple table concatenation **: Use multiple `JOIN ... ON ...` continuously to obtain information scattered in multiple tables.** Cardinal effect **: One-to-many merging will cause the "one" end to appear repeatedly.
+**Self join**: Merge the same table as two tables with two aliases.** Multiple table concatenation**: Use multiple `JOIN ... ON ...` continuously to obtain information scattered in multiple tables.** Cardinal effect**: One-to-many merging will cause the "one" end to appear repeatedly.
 :::
 
 :::quiz[🧠 Quick Quiz 6-3]

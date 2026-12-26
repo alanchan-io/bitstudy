@@ -7,7 +7,7 @@ summary: 'Make a list of the accounts, devices, and data you really need to prot
 ---
 
 :::note[📌 Chapter Focus]
-Information security is not the end of buying a set of software, but first figuring out "what is most important, who will attack how, and which one to defend against first." This chapter establishes the basis for all subsequent actions.
+Security is not something you finish by buying a product. First work out what matters most, who might attack it, and what to protect first. This chapter lays that groundwork.
 :::
 
 ## 1-1 Start by making a list of what you really want to protect
@@ -24,8 +24,8 @@ An **asset** is anything of value to you or your organization that would cause h
 
 First mark the "importance (high/medium/low)" and "storage location" of each asset. You will find that the most expensive equipment is often not the most expensive device, but the **main mailbox and password manager** - they can reset almost all other accounts.
 
-:::example[📝 Example 1：Find the assets with the highest chain risk]
-**Question:** Xiaomei has 40 accounts, of which Gmail, the main one, can be used to reset passwords for 35 other services. If time is limited, which one should be protected first?
+:::example[📝 Example 1: Find the assets with the highest chain risk]
+**Question:** Mei has 40 accounts, of which Gmail, the main one, can be used to reset passwords for 35 other services. If time is limited, which one should be protected first?
 
 **Steps:**
 
@@ -36,7 +36,7 @@ First mark the "importance (high/medium/low)" and "storage location" of each ass
 **Answer:** Prioritize protecting your main mailbox, followed by password managers and online banking.
 :::
 
-:::example[📝 Example 2：Taking inventory of overlooked assets]
+:::example[📝 Example 2: Taking inventory of overlooked assets]
 **Question:** What assets are often overlooked by a two-person studio, but could cause significant damage if leaked?
 
 **Steps:**
@@ -53,7 +53,7 @@ List your top ten digital assets, mark their storage location and importance, an
 :::
 
 :::key[🔑 Key Terms]
-**Assets **: Objects that are valuable and need to be protected, including accounts, data, devices, and services.** Chain risk **: The risk that after a single account is compromised, the attacker will be able to obtain other resources laterally.** Inventory **: A systematic list of assets and locations.
+**Assets**: Objects that are valuable and need to be protected, including accounts, data, devices, and services.** Chain risk**: The risk that after a single account is compromised, the attacker will be able to obtain other resources laterally.** Inventory**: A systematic list of assets and locations.
 :::
 
 :::quiz[🧠 Quick Quiz 1-1]
@@ -97,7 +97,7 @@ List your top ten digital assets, mark their storage location and importance, an
 
 The **attack surface** is all possible entry points: login pages, leaked passwords, public Wi-Fi, third-party app authorization, old software vulnerabilities, and community engineering. Every additional entrance means one more place to take care of.
 
-:::example[📝 Example 1：Check login functionality with STRIDE]
+:::example[📝 Example 1: Check login functionality with STRIDE]
 **Question:** When a member logs into the system, please use STRIDE to list at least one possible threat each.
 
 **Steps:**
@@ -109,7 +109,7 @@ The **attack surface** is all possible entry points: login pages, leaked passwor
 **Answer:** Taking inventory item by item according to S/T/R/I/D/E can avoid only thinking about "stolen passwords" and missing other aspects.
 :::
 
-:::example[📝 Example 2：Reduce attack surface]
+:::example[📝 Example 2: Reduce attack surface]
 **Question:** The small company puts all internal files into a publicly linked cloud folder and shares it with twenty vendors. How to reduce the attack surface?
 
 **Steps:**
@@ -126,7 +126,7 @@ Pick a service you use every day (such as online banking or cloud disk), use STR
 :::
 
 :::key[🔑 Key Terms]
-**Threat Model **: A structured approach to analyzing attackers, entry points, and impacts.** STRIDE **: Covers six types of threats: impersonation, tampering, denial, information leakage, blocking and privilege escalation.** Attack Surface **: The sum of all entry points accessible to an attacker.
+**Threat Model**: A structured approach to analyzing attackers, entry points, and impacts.** STRIDE**: Covers six types of threats: impersonation, tampering, denial, information leakage, blocking and privilege escalation.** Attack Surface**: The sum of all entry points accessible to an attacker.
 :::
 
 :::quiz[🧠 Quick Quiz 1-2]
@@ -170,10 +170,10 @@ Not all risks are worthy of immediate attention. Prioritize using a simple two-d
 There are four options for handling risks:**Avoid** (do not engage in high-risk behaviors),** reduce** (add MFA, encryption, backup),** transfer** (insure, hand over to trusted custody),** Accept** (clearly record the reasons when the impact is extremely low and the cost is too high).
 
 :::tip[💡 Tip]
-"Extremely high" usually has two characteristics:**high probability of occurrence** (such as reusing passwords everywhere) and ** high impact** (such as main mailbox). Investing time in solving this grid first has a much higher return rate than studying difficult but rarely used attacks.
+"Extremely high" usually has two characteristics:**high probability of occurrence** (such as reusing passwords everywhere) and** high impact** (such as main mailbox). Investing time in solving this grid first has a much higher return rate than studying difficult but rarely used attacks.
 :::
 
-:::example[📝 Example 1：Rank two risks]
+:::example[📝 Example 1: Rank two risks]
 **Question:** Risk A: Passwords are reused everywhere and may be used for credential stuffing (high likelihood, high impact); Risk B: The notebook casing is scratched (medium likelihood, low impact). Which one to deal with first?
 
 **Steps:**
@@ -185,7 +185,7 @@ There are four options for handling risks:**Avoid** (do not engage in high-risk 
 **Answer:** A is processed first; B is acceptable or ignored.
 :::
 
-:::example[📝 Example 2：Choose risk management method]
+:::example[📝 Example 2: Choose risk management method]
 **Question:** The cost of maintaining physical servers yourself to prevent hardware failures is much higher than entrusting them to trusted cloud hosting. What disposals can be considered?
 
 **Steps:**
@@ -202,7 +202,7 @@ Take the three chain assets listed in the previous section, estimate the likelih
 :::
 
 :::key[🔑 Key Terms]
-**Risk Rating **: Assess priorities based on likelihood and impact.** Risk treatment **: Decisions to avoid, reduce, transfer, or accept risk.** Residual risk **: The risk that remains after protection has been implemented and needs to be explicitly accepted or monitored.
+**Risk Rating**: Assess priorities based on likelihood and impact.** Risk treatment**: Decisions to avoid, reduce, transfer, or accept risk.** Residual risk**: The risk that remains after protection has been implemented and needs to be explicitly accepted or monitored.
 :::
 
 :::quiz[🧠 Quick Quiz 1-3]
@@ -310,11 +310,11 @@ Make a one-page security plan for your personal digital life: list the top five 
 
 **9. Which action reduces both "likelihood" and "impact"?**
 - [ ] buy new mouse
-- [x] Enable a pass key for the main mailbox and make an encrypted backup
+- [x] Enable a passkey for the main mailbox and make an encrypted backup
 - [ ] Change tablecloths
 - [ ] Add tag
 
-> Explanation: The pass key reduces the chance of being phished/leaked, and the backup reduces damage, a two-pronged approach.
+> Explanation: The passkey reduces the chance of being phished/leaked, and the backup reduces damage, a two-pronged approach.
 
 **10. When is the best time to do threat modeling?**
 - [ ] Do it after the accident

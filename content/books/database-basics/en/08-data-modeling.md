@@ -7,7 +7,7 @@ summary: 'Based on requirements, identify one-to-one, one-to-many, and many-to-m
 ---
 
 :::note[📌 Chapter Focus]
-Writing SQL is not difficult. What is difficult is getting the table cut right from the beginning. This chapter gives you a set of design processes from requirements to ER diagrams to avoid constantly changing the structure in the future.
+Writing SQL is easy; splitting your tables correctly from the start is the hard part. This chapter gives you a repeatable path from requirements to an ER diagram so you don't keep reshaping the schema later.
 :::
 
 ## 8-1 One-to-one, one-to-many and many-to-many
@@ -21,10 +21,10 @@ Writing SQL is not difficult. What is difficult is getting the table cut right f
 | Many-to-many (M:N) | Multiple books ↔ Multiple orders | Must add **Mediation table** |
 
 :::tip[💡 Tip]
-Tips for determining the location of foreign keys: "**Take the primary key at the end with more keys **". When it is one-to-many, the order (many) stores the `id` of the member (one); when it is one-to-one, select the table that "may not be available for every transaction" to store the foreign key, and add `UNIQUE` to prevent two transactions from being allocated on one side.
+Tips for determining the location of foreign keys: "**Take the primary key at the end with more keys**". When it is one-to-many, the order (many) stores the `id` of the member (one); when it is one-to-one, select the table that "may not be available for every transaction" to store the foreign key, and add `UNIQUE` to prevent two transactions from being allocated on one side.
 :::
 
-:::example[📝 Example 1：Determine relationships and foreign key positions]
+:::example[📝 Example 1: Determine relationships and foreign key positions]
 **Question:** "A customer can have multiple credit cards, and one credit card belongs to only one customer": What is the base number? Which table should the foreign key be placed in?
 
 **Steps:**
@@ -36,7 +36,7 @@ Tips for determining the location of foreign keys: "**Take the primary key at th
 **Answer:** One-to-many; `cards.customer_id` is a foreign key reference to `customers.id`.
 :::
 
-:::example[📝 Example 2：Why UNIQUE in one-to-one]
+:::example[📝 Example 2: Why UNIQUE in one-to-one]
 **Question:** `users` and `profiles` are one-to-one. If you only set a foreign key on `profiles.user_id` but not `UNIQUE`, what might happen?
 
 **Steps:**
@@ -53,7 +53,7 @@ List three life situations, judge whether they are one-to-one, one-to-many or ma
 :::
 
 :::key[🔑 Key Terms]
-**Cardinality **: The allowed number of correspondences between two tables.** One-to-many **: 1 parent column can correspond to multiple sub-columns, and the foreign key is placed at multiple ends.** Many-to-many **: Both ends can correspond to multiple pens and must be disassembled with an intermediary table.
+**Cardinality**: The allowed number of correspondences between two tables.** One-to-many**: 1 parent column can correspond to multiple sub-columns, and the foreign key is placed at multiple ends.** Many-to-many**: Both ends can correspond to multiple pens and must be disassembled with an intermediary table.
 :::
 
 :::quiz[🧠 Quick Quiz 8-1]
@@ -84,7 +84,7 @@ List three life situations, judge whether they are one-to-one, one-to-many or ma
 
 ## 8-2 Intermediary tables and composite primary keys
 
-Many-to-many must be split into **junction / bridge table **, turning a set of M:N into two 1:N. Take "book-author" as an example:
+Many-to-many must be split into **junction / bridge table**, turning a set of M:N into two 1:N. Take "book-author" as an example:
 
 ```sql
 CREATE TABLE book_authors (
@@ -96,9 +96,9 @@ CREATE TABLE book_authors (
 );
 ```
 
-`PRIMARY KEY (book_id, author_id)` is a **composite primary key **: the two columns are unique together, which not only prevents the same author from being linked to the same book repeatedly, but also allows the index to be used when querying according to `book_id`. The intermediary table is also suitable for placing attributes that "belong to the relationship itself", such as `quantity`, `unit_price` for order details, or `grade` for course selection.
+`PRIMARY KEY (book_id, author_id)` is a **composite primary key**: the two columns are unique together, which not only prevents the same author from being linked to the same book repeatedly, but also allows the index to be used when querying according to `book_id`. The intermediary table is also suitable for placing attributes that "belong to the relationship itself", such as `quantity`, `unit_price` for order details, or `grade` for course selection.
 
-:::example[📝 Example 1：Design order detail intermediary table]
+:::example[📝 Example 1: Design order detail intermediary table]
 **Question:** `orders` and `books` are many-to-many: one order can buy multiple books, and one book can appear in multiple orders. Design `order_items`.
 
 **Steps:**
@@ -122,7 +122,7 @@ CREATE TABLE order_items (
 ```
 :::
 
-:::example[📝 Example 2：Mediating table puts relationship attributes]
+:::example[📝 Example 2: Mediating table puts relationship attributes]
 **Question:** When "students choose courses", should the score `grade` be placed in the `students` table, `courses` table, or the intermediary table?
 
 **Steps:**
@@ -139,7 +139,7 @@ Write `CREATE TABLE` of the three tables `students`, `courses`, and `enrollments
 :::
 
 :::key[🔑 Key Terms]
-**Mediating table **: A data table used to break down many-to-many relationships, holding foreign keys at both ends.** Compound primary key **: A primary key composed of two or more fields, with a unique combined value.** Relationship attributes **: Information that describes the relationship between two pieces of information, such as quantity, price, and performance.
+**Mediating table**: A data table used to break down many-to-many relationships, holding foreign keys at both ends.** Compound primary key**: A primary key composed of two or more fields, with a unique combined value.** Relationship attributes**: Information that describes the relationship between two pieces of information, such as quantity, price, and performance.
 :::
 
 :::quiz[🧠 Quick Quiz 8-2]
@@ -172,11 +172,11 @@ Write `CREATE TABLE` of the three tables `students`, `courses`, and `enrollments
 
 Designing a database can avoid creating structural debt in the first place by following five steps:
 
-1. **List nouns **: Circle candidate entities such as "member, book, order, category" from the demand description.
-2. **Define attributes **: List the required fields and types for each entity, and select the primary key.
-3. **Judge the relationship **: Ask one by one "How many B can A have? How many A can B have?" Determine the cardinality.
-4. **Draw an ER diagram **: Use boxes to represent entities, lines to represent relationships, and mark 1, N and foreign key positions.
-5. **Verification query **: Practice the ten most commonly done queries and confirm that they can all be completed with a reasonable number of JOINs.
+1. **List nouns**: Circle candidate entities such as "member, book, order, category" from the demand description.
+2. **Define attributes**: List the required fields and types for each entity, and select the primary key.
+3. **Judge the relationship**: Ask one by one "How many B can A have? How many A can B have?" Determine the cardinality.
+4. **Draw an ER diagram**: Use boxes to represent entities, lines to represent relationships, and mark 1, N and foreign key positions.
+5. **Verification query**: Practice the ten most commonly done queries and confirm that they can all be completed with a reasonable number of JOINs.
 
 ```text
   members(1) ───< orders(N) ───< order_items(N) >─── books(1)
@@ -186,19 +186,19 @@ Designing a database can avoid creating structural debt in the first place by fo
 
 If a query requires concatenating five or six tables, or a large number of fields must be copied for it, it is often a design signal: go back and check whether it is time to merge, split, or add redundant fields.
 
-:::example[📝 Example 1：List entities and relationships from requirements]
+:::example[📝 Example 1: List entities and relationships from requirements]
 **Question:** Requirement: "Members can collect multiple books, and one book can be collected by multiple members; members can write book reviews, and one book can have multiple reviews." Draw entities and relationships.
 
 **Steps:**
 
 1. Entities: `members`, `books`, `reviews`.
-2. `members` and ZZI47​​ZZ are many-to-many → `favorites` mediation tables.
+2. `members` and ZZI47ZZ are many-to-many → `favorites` mediation tables.
 3. `reviews` is one-to-many: `reviews(member_id, book_id, ...)` or `book_id` + `member_id` to limit one person to one comment.
 
 **Answer:** Three main tables + one collection intermediary table; book reviews can be set to one-to-many or one-to-one according to the business rules.
 :::
 
-:::example[📝 Example 2：Validate designs with common queries]
+:::example[📝 Example 2: Validate designs with common queries]
 **Question:** After the design is completed, the most common ones are to check "all the book titles collected by a certain member" and "the average rating of a certain book". What keys are required for these two queries?
 
 **Steps:**
@@ -215,7 +215,7 @@ Design for a "food blog": articles, categories, tags, comments. Write the relati
 :::
 
 :::key[🔑 Key Terms]
-**ER Diagram (Entity-Relationship Diagram)**: A diagram that visualizes the data model with entities, attributes and relationships.** Entity **: A thing that can be independently identified in reality, corresponding to a data table.** Design Verification **: Use actual queries to infer whether the data table segmentation is reasonable.
+**ER Diagram (Entity-Relationship Diagram)**: A diagram that visualizes the data model with entities, attributes and relationships.** Entity**: A thing that can be independently identified in reality, corresponding to a data table.** Design Verification**: Use actual queries to infer whether the data table segmentation is reasonable.
 :::
 
 :::quiz[🧠 Quick Quiz 8-3]

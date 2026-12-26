@@ -7,14 +7,14 @@ summary: 'Compare pessimistic locking and optimistic locking, dismantle the caus
 ---
 
 :::note[📌 Chapter Focus]
-When thousands of requests modify the same data at the same time, isolation levels alone are not enough. This L4 chapter will help you establish lock and retry disciplines under high parallelism.
+When thousands of requests modify the same row at once, isolation levels alone are not enough. This L4 chapter builds the locking and retry discipline needed for high concurrency.
 :::
 
 ## 6-1 Pessimistic locking and optimistic locking
 
 There are two schools of thought for dealing with parallel modifications:
 
-| Strategy | Practice | Suitable for scenarios |
+| Strategy | Practice | Best for |
 | --- | --- | --- |
 |**Pessimistic lock** | `SELECT ... FOR UPDATE` lock the column first, then modify | Frequent conflicts and high failure costs (financial deductions) |
 |**Optimistic Lock** | Note down `version` or `updated_at` when reading, check unchanged when updating | Fewer conflicts, more reads and less writes, and hope for low latency |
@@ -32,9 +32,9 @@ WHERE id = 7 AND version = 3;
 -- 若影響列數為 0，代表期間被別人改過：重試或回報失敗
 ```
 
-The advantage is that it **does not hold the lock for a long time **; the disadvantage is that the number of retries increases when conflicts are high.
+The advantage is that it **does not hold the lock for a long time**; the disadvantage is that the number of retries increases when conflicts are high.
 
-:::example[📝 Example 1：Implement optimistic lock update]
+:::example[📝 Example 1: Implement optimistic lock update]
 **Question:** Reading `books(id=7, stock=5, version=3)` will deduct 1 copy. Write an optimistic locking UPDATE and explain what to do if column 0 is affected.
 
 **Steps:**
@@ -51,7 +51,7 @@ WHERE id = 7 AND version = 3;
 ```
 :::
 
-:::example[📝 Example 2：Select lock strategy]
+:::example[📝 Example 2: Select lock strategy]
 **Question:** Scenario A: The last 10 tickets for a popular concert are available to 5,000 people at the same time. Scenario B: Multiple people edit files collaboratively and occasionally make changes at the same time. Which lock is suitable for each?
 
 **Steps:**
@@ -68,7 +68,7 @@ Add `version INTEGER NOT NULL DEFAULT 0` to `books`, use two connections to read
 :::
 
 :::key[🔑 Key Terms]
-**Pessimistic lock **: Lock first and then modify, assuming that a conflict will occur.** Optimistic locking **: Use version number or timestamp to verify that the data has not been modified by others, assuming that conflicts are rare.** Version number **: A field that is incremented every time it is updated, used for optimistic lock comparison.
+**Pessimistic lock**: Lock first and then modify, assuming that a conflict will occur.** Optimistic locking**: Use version number or timestamp to verify that the data has not been modified by others, assuming that conflicts are rare.** Version number**: A field that is incremented every time it is updated, used for optimistic lock comparison.
 :::
 
 :::quiz[🧠 Quick Quiz 6-1]
@@ -106,19 +106,19 @@ Add `version INTEGER NOT NULL DEFAULT 0` to `books`, use two connections to read
 交易 B：持有 accounts(2)，等待 accounts(1)   ← 循環
 ```
 
-The database usually has a built-in **deadlock detector **, which checks the waiting graph at regular intervals. If a loop is found, the "less expensive" transaction is selected and aborted (PostgreSQL/MySQL InnoDB will roll it back), and another transaction can be continued.
+The database usually has a built-in **deadlock detector**, which checks the waiting graph at regular intervals. If a loop is found, the "less expensive" transaction is selected and aborted (PostgreSQL/MySQL InnoDB will roll it back), and another transaction can be continued.
 
 Three principles of prevention:
 
-1. **Fixed locking order **: All programs are locked according to the primary key in ascending order.
-2. **Shorten transactions **: Don't make external HTTP calls or wait for user input in transactions.
-3. **Reduce lock granularity and scope **: Only lock necessary columns to avoid locking the entire table.
+1. **Fixed locking order**: All programs are locked according to the primary key in ascending order.
+2. **Shorten transactions**: Don't make external HTTP calls or wait for user input in transactions.
+3. **Reduce lock granularity and scope**: Only lock necessary columns to avoid locking the entire table.
 
 :::warning[⚠️ Common Mistake]
 Calling the external payment API between `BEGIN` and `COMMIT` is the number one culprit of deadlocks and connection exhaustion: network delays will keep the lock open for a long time, so you should complete the local transaction first before making external calls, or use outbox mode.
 :::
 
-:::example[📝 Example 1：Reproduce and understand deadlocks]
+:::example[📝 Example 1: Reproduce and understand deadlocks]
 **Question:** Transaction A first `UPDATE accounts SET ... WHERE id=1` (not submitted), transaction B first `UPDATE ... WHERE id=2` (not submitted); then A changes id=2, and B changes id=1. what happens?
 
 **Steps:**
@@ -130,7 +130,7 @@ Calling the external payment API between `BEGIN` and `COMMIT` is the number one 
 **Answer:** A deadlock occurs; one transaction is aborted by the database, and the application must catch the error and try again.
 :::
 
-:::example[📝 Example 2：Apply fixed locking sequence prevention]
+:::example[📝 Example 2: Apply fixed locking sequence prevention]
 **Question:** If both transactions in the above example are changed to "process the one with the smaller id first, then the larger one", will there still be a deadlock?
 
 **Steps:**
@@ -147,7 +147,7 @@ Use two psql connections to manually create a deadlock according to the above st
 :::
 
 :::key[🔑 Key Terms]
-**Deadlock **: Multiple transactions wait in a loop for locks held by each other.** Deadlock Detection **: The database periodically checks the wait graph and aborts one of the transactions.** Lock waiting **: Waiting for other transactions to release the lock.
+**Deadlock**: Multiple transactions wait in a loop for locks held by each other.** Deadlock Detection**: The database periodically checks the wait graph and aborts one of the transactions.** Lock waiting**: Waiting for other transactions to release the lock.
 :::
 
 :::quiz[🧠 Quick Quiz 6-2]
@@ -178,10 +178,10 @@ Use two psql connections to manually create a deadlock according to the above st
 
 ## 6-3 Exponential backoff retry and idempotent design
 
-Deadlocks, serialization failures, and transient lock timeouts are all **transient errors **. The application should automatically retry, but it must be paired with two things:
+Deadlocks, serialization failures, and transient lock timeouts are all **transient errors**. The application should automatically retry, but it must be paired with two things:
 
 1. **Exponential backoff with jitter (exponential backoff with jitter)**: Wait for `50ms → 100ms → 200ms …`, plus a random small delay to avoid a panic caused by a large number of clients retrying at the same time.
-2. **Idempotency **: Retrying the same request multiple times must have the same effect as executing it once.
+2. **Idempotency**: Retrying the same request multiple times must have the same effect as executing it once.
 
 ```python
 import random, time
@@ -198,7 +198,7 @@ def run_with_retry(fn, attempts=5):
 
 When making payment or creating an order, you can pass in the `idempotency_key` generated by the client and set `UNIQUE`. If it already exists during retry, the existing result will be directly returned to avoid repeated deductions.
 
-:::example[📝 Example 1：Design retry logic]
+:::example[📝 Example 1: Design retry logic]
 **Question:** The transaction occasionally returns `deadlock detected` (SQLSTATE 40P01). Write a retry strategy and explain which errors should not be retried.
 
 **Steps:**
@@ -210,7 +210,7 @@ When making payment or creating an order, you can pass in the `idempotency_key` 
 **Answer:** Capture specific SQLSTATE → Limited exponential backoff retries → Throw an error only if it still fails.
 :::
 
-:::example[📝 Example 2：Idempotent order creation]
+:::example[📝 Example 2: Idempotent order creation]
 **Question:** The user's network was unstable and the "Create Order" request was sent twice. How to use the database to avoid creating two orders?
 
 **Steps:**
@@ -227,7 +227,7 @@ Apply the above `run_with_retry` to the transfer function in this chapter, and u
 :::
 
 :::key[🔑 Key Terms]
-**Temporary errors **: Errors for which retry may succeed later, such as deadlock and serialization failure.** Exponential backoff **: The waiting time is doubled for each retry.** Impotence **: Repeating the same operation does not change the final result.
+**Temporary errors**: Errors for which retry may succeed later, such as deadlock and serialization failure.** Exponential backoff**: The waiting time is doubled for each retry.** Impotence**: Repeating the same operation does not change the final result.
 :::
 
 :::quiz[🧠 Quick Quiz 6-3]

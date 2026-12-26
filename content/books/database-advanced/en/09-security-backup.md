@@ -7,7 +7,7 @@ summary: 'Stick to parameterized queries and least privileges, understand WAL an
 ---
 
 :::note[📌 Chapter Focus]
-No matter how good the performance is, it all means nothing if the data is injected, accidentally deleted, or cannot be recovered due to a hard drive failure. This chapter incorporates security and resiliency into database design.
+No amount of tuning matters if data is injected, accidentally deleted, or unrecoverable after a disk failure. This chapter brings security and recoverability into database design.
 :::
 
 ## 9-1 Parameterized queries and least privilege accounts
@@ -28,7 +28,7 @@ cur.execute("SELECT * FROM members WHERE email = ?", (user_input,))
 
 In addition to injection protection,**least privilege** must be implemented: the application connection account is only granted to the necessary `SELECT／INSERT／UPDATE／DELETE`, and super administrators are not shared; when reading and writing are separated, the reporting account is only given to `SELECT`. The key is placed in the environment variable or key management service and is not entered into the version library.
 
-:::example[📝 Example 1：Fix string splicing]
+:::example[📝 Example 1: Fix string splicing]
 **Question:** Rewrite `f"SELECT * FROM books WHERE title = '{q}'"` as a parameterized query and explain why it can block injection.
 
 **Steps:**
@@ -40,7 +40,7 @@ In addition to injection protection,**least privilege** must be implemented: the
 **Answer:** Pass in the parameters using the placeholder `?` (`%s` for PostgreSQL psycopg).
 :::
 
-:::example[📝 Example 2：Design least privilege accounts]
+:::example[📝 Example 2: Design least privilege accounts]
 **Question:** What permissions should be granted to a service that is only responsible for writing to anonymous feedback forms and needs to read bibliographic lists?
 
 **Steps:**
@@ -57,7 +57,7 @@ Change a string splicing SQL you have written yourself into a parameterized quer
 :::
 
 :::key[🔑 Key Terms]
-**SQL injection **: A vulnerability in which user input is interpreted as SQL syntax for execution.** Parameterized query **: Use placeholders to pass values ​​to separate data from syntax.** Least Permission **: Grant only the minimum permissions needed to get the job done.
+**SQL injection**: A vulnerability in which user input is interpreted as SQL syntax for execution.** Parameterized query**: Use placeholders to pass values to separate data from syntax.** Least Permission**: Grant only the minimum permissions needed to get the job done.
 :::
 
 :::quiz[🧠 Quick Quiz 9-1]
@@ -91,9 +91,9 @@ Change a string splicing SQL you have written yourself into a parameterized quer
 Only by understanding how to write to the database can you back up correctly:
 
 -**WAL (Write-Ahead Log)**: Write changes to the log first and then apply them to the data file; in the event of a crash, the WAL can be replayed to restore to a consistent state.
--**Checkpoint **: Flushes the changes sent in the WAL into the main data file.
--**Logical backup **: `pg_dump`, `mysqldump`, `sqlite3 .backup`, export SQL or portable format, suitable for single database migration.
--**Physical backup **: Directly copy data files + WAL (such as PostgreSQL `pg_basebackup`), suitable for large databases and point-in-time restore (PITR).
+-**Checkpoint**: Flushes the changes sent in the WAL into the main data file.
+-**Logical backup**: `pg_dump`, `mysqldump`, `sqlite3 .backup`, export SQL or portable format, suitable for single database migration.
+-**Physical backup**: Directly copy data files + WAL (such as PostgreSQL `pg_basebackup`), suitable for large databases and point-in-time restore (PITR).
 
 | Backup Types | Advantages | Limitations |
 | --- | --- | --- |
@@ -105,7 +105,7 @@ Only by understanding how to write to the database can you back up correctly:
 Directly copy `.db` or the folder as a backup while the database is running, and you may get half-written files. Please use the backup instructions provided by the database (such as `sqlite3 db .backup out.db`, `pg_dump`).
 :::
 
-:::example[📝 Example 1：Choose backup method]
+:::example[📝 Example 1: Choose backup method]
 **Question:** A 500GB PostgreSQL online system requires "recoverability to 5 minutes before the failure". How to plan?
 
 **Steps:**
@@ -117,7 +117,7 @@ Directly copy `.db` or the folder as a backup while the database is running, and
 **Answer:** Full physical backup + WAL archiving, achieving PITR and 5-minute RPO.
 :::
 
-:::example[📝 Example 2：SQLite secure hot backup]
+:::example[📝 Example 2: SQLite secure hot backup]
 **Question:** The SQLite database is being written to by the website, how to get a consistent backup without downtime?
 
 **Steps:**
@@ -134,7 +134,7 @@ Practice `sqlite3 app.db ".backup backup.db"` on native SQLite, and then perform
 :::
 
 :::key[🔑 Key Terms]
-**WAL **: The mechanism of writing logs first and then modifying data files supports crash recovery.** Checkpoint **: Change WAL to More and flush the master data file.** PITR **: Point-In-Time Recovery, restore to a specified point in time.
+**WAL**: The mechanism of writing logs first and then modifying data files supports crash recovery.** Checkpoint**: Change WAL to More and flush the master data file.** PITR**: Point-In-Time Recovery, restore to a specified point in time.
 :::
 
 :::quiz[🧠 Quick Quiz 9-2]
@@ -181,7 +181,7 @@ SELECT checkpoints_timed, checkpoints_req, buffers_checkpoint
 FROM pg_stat_bgwriter;
 ```
 
-:::example[📝 Example 1：Establish RPO/RTO and backup frequency]
+:::example[📝 Example 1: Establish RPO/RTO and backup frequency]
 **Question:** Business requirements require data to be lost for up to 15 minutes and restored within 2 hours. How to set up backup and drill?
 
 **Steps:**
@@ -193,7 +193,7 @@ FROM pg_stat_bgwriter;
 **Answer:** Use RPO to determine frequency, RTO to determine the degree of process automation, and verify it with drills.
 :::
 
-:::example[📝 Example 2：Backup in case of ransomware]
+:::example[📝 Example 2: Backup in case of ransomware]
 **Question:** The ransomware encrypted the official host and the NAS backup in the same computer room. Which design can save the data?
 
 **Steps:**
@@ -210,7 +210,7 @@ Schedule a restore drill: restore to local machine from last week's backup, exec
 :::
 
 :::key[🔑 Key Terms]
-**RPO **: Tolerable data loss time window.** RTO **: Tolerable service outage time.** Immutable backup **: A backup that cannot be modified or deleted during the retention period.
+**RPO**: Tolerable data loss time window.** RTO**: Tolerable service outage time.** Immutable backup**: A backup that cannot be modified or deleted during the retention period.
 :::
 
 :::quiz[🧠 Quick Quiz 9-3]

@@ -7,7 +7,7 @@ summary: 'Understand the collection and query data of Search Console, choose pri
 ---
 
 :::note[📌 Chapter Focus]
-Going online is not the end: whether you have been found, whether there has been a crash, and which page is the most popular should all be answered based on data, not feelings.
+Launch is not the finish line: whether people find you, whether the site stays up, and which pages resonate should all be answered by data rather than guesswork.
 :::
 
 ## 9-1 Search Console: Coverage, Query & Performance
@@ -21,9 +21,9 @@ Going online is not the end: whether you have been found, whether there has been
 | Core web experience | LCP/INP/CLS on-site data of real users |
 | Problem and security notifications | Alerts for manual operations, malware, broken links, etc. |
 
-When interpreting, remember:**High exposure and low clicks** often mean that the title/description is not attractive enough or does not match the intention;** it is exposed but not included **, go back and check robots/noindex/content quality.
+When interpreting, remember:**High exposure and low clicks** often mean that the title/description is not attractive enough or does not match the intention;** it is exposed but not included**, go back and check robots/noindex/content quality.
 
-:::example[📝 Example 1：Find the first article that should be optimized from GSC]
+:::example[📝 Example 1: Find the first article that should be optimized from GSC]
 **Question:** An article has 10,000 impressions, a CTR of 0.4%, and an average ranking of 8th. What to do first?
 
 **Steps:**
@@ -35,7 +35,7 @@ When interpreting, remember:**High exposure and low clicks** often mean that the
 **Answer:** Prioritize rewriting the title/description and content, and then follow up for two to four weeks.
 :::
 
-:::example[📝 Example 2：Handle index exclusion reasons]
+:::example[📝 Example 2: Handle index exclusion reasons]
 **Question:** GSC shows that most pages are excluded due to "blocked by robots.txt". How to fix it?
 
 **Steps:**
@@ -52,7 +52,7 @@ Verify your domain to Search Console, submit a sitemap, and record the number of
 :::
 
 :::key[🔑 Key Terms]
-**Search Console **: Official report on website indexing and search performance provided by Google.** Impressions **: The number of times the page appears in search results.** Click-through rate (CTR)**: Number of clicks divided by number of impressions.
+**Search Console**: Official report on website indexing and search performance provided by Google.** Impressions**: The number of times the page appears in search results.** Click-through rate (CTR)**: Number of clicks divided by number of impressions.
 :::
 
 :::quiz[🧠 Quick Quiz 9-1]
@@ -92,9 +92,9 @@ Traditional analytics tools often rely on cookies and cross-site tracking, and n
 | Traffic source | Search, social, direct input or external link |
 | Conversion events | Key actions such as form submission, downloading, registration, etc. |
 
-Interpretation principles:**Look at trends rather than single-day numbers **,** Look at both absolute numbers and proportions **,** Connect indicators back to targets** (such as the number of monthly form inquiries), to avoid falling into the vanity indicator of "increased traffic but no inquiries".
+Interpretation principles:**Look at trends rather than single-day numbers**,** Look at both absolute numbers and proportions**,** Connect indicators back to targets** (such as the number of monthly form inquiries), to avoid falling into the vanity indicator of "increased traffic but no inquiries".
 
-:::example[📝 Example 1：Select analysis tools]
+:::example[📝 Example 1: Select analysis tools]
 **Question:** A personal portfolio does not want to put a cookie consent banner and does not need advertising and remarketing. Which tool should I choose?
 
 **Steps:**
@@ -106,7 +106,7 @@ Interpretation principles:**Look at trends rather than single-day numbers **,** 
 **Answer:** Privacy-friendly, cookie-free lightweight analytics are best suited.
 :::
 
-:::example[📝 Example 2：Interpreting traffic and conversions]
+:::example[📝 Example 2: Interpreting traffic and conversions]
 **Question:** The number of pageviews has tripled this month, but the number of form inquiries has remained the same. The possible interpretation?
 
 **Steps:**
@@ -123,7 +123,7 @@ Add a set of privacy-friendly analytics to the website, set a key conversion eve
 :::
 
 :::key[🔑 Key Terms]
-**Privacy-friendly analysis **: A statistical method that does not rely on cross-site cookie tracking.** Conversion events **: Records of actions that are meaningful to the site's goals.** Vanity Metrics **: Numbers that look good but do not correspond to actual goals.
+**Privacy-friendly analysis**: A statistical method that does not rely on cross-site cookie tracking.** Conversion events**: Records of actions that are meaningful to the site's goals.** Vanity Metrics**: Numbers that look good but do not correspond to actual goals.
 :::
 
 :::quiz[🧠 Quick Quiz 9-2]
@@ -163,9 +163,9 @@ Website crashes are often discovered not by oneself, but through messages from f
 | Credential Expiration | TLS Expiration Date Monitoring | Credential Renewal Failed |
 | Content and SEO | Home page keywords and sitemap reachability | Empty version published by mistake or wrong redirection |
 
-Set up alarm channels (Email, Slack, Telegram, SMS) and **duty rules **: notifications should be sent to people who can actually handle them, and avoid "alarm fatigue" - combine short-term jitters, set reasonable thresholds, and regularly test whether alarms are actually delivered.
+Set up alarm channels (Email, Slack, Telegram, SMS) and **duty rules**: notifications should be sent to people who can actually handle them, and avoid "alarm fatigue" - combine short-term jitters, set reasonable thresholds, and regularly test whether alarms are actually delivered.
 
-:::example[📝 Example 1：Design a minimal monitoring portfolio]
+:::example[📝 Example 1: Design a minimal monitoring portfolio]
 **Question:** If there is no one on duty 24 hours a day for a personal website, what are the most cost-effective monitoring methods that should be set up?
 
 **Steps:**
@@ -177,7 +177,7 @@ Set up alarm channels (Email, Slack, Telegram, SMS) and **duty rules **: notific
 **Answer:** HTTP availability + certificate expiration + verifiable notification channel, low cost and covering major faults.
 :::
 
-:::example[📝 Example 2：Avoid alert fatigue]
+:::example[📝 Example 2: Avoid alert fatigue]
 **Question:** The monitoring system sends an alarm every minute due to short-term network jitter, and then all the alarms are silenced after a week. How to improve?
 
 **Steps:**
@@ -194,7 +194,7 @@ Enable a free uptime monitoring, deliberately disable or block the website brief
 :::
 
 :::key[🔑 Key Terms]
-**Availability Monitoring **: Regularly check externally whether the website is responding normally.** Alarm fatigue **: Too much noise causes operators to ignore or mute notifications.** Health check endpoint **: A lightweight path for monitoring and querying service status.
+**Availability Monitoring**: Regularly check externally whether the website is responding normally.** Alarm fatigue**: Too much noise causes operators to ignore or mute notifications.** Health check endpoint**: A lightweight path for monitoring and querying service status.
 :::
 
 :::quiz[🧠 Quick Quiz 9-3]

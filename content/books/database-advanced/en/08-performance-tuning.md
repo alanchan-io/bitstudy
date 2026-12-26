@@ -7,12 +7,12 @@ summary: 'Find out the most common N+1 queries in the application layer, and lea
 ---
 
 :::note[📌 Chapter Focus]
-Slowness does not mean that the SQL is written incorrectly: many bottlenecks actually come from the application hitting the database in circles. This chapter makes overall adjustments from the application layer perspective.
+Slow does not always mean bad SQL: many bottlenecks come from an application looping back to the database again and again. Here we tune from the application layer outward.
 :::
 
 ## 8-1 N+1 query problems and solutions
 
-**N+1 problem **: Check once to get the main information of N pens, and then check the related information once for each pen, issuing a total of `1 + N` queries.
+**N+1 problem**: Check once to get the main information of N pens, and then check the related information once for each pen, issuing a total of `1 + N` queries.
 
 ```python
 # 反例：1 次查 100 筆訂單，再 100 次查會員
@@ -24,11 +24,11 @@ for o in orders:
 
 If each network round trip takes 2ms, 100 transactions will take an extra 200ms; 1,000 transactions will take up to 2 seconds. Three solutions:
 
-1. **JOIN one time retrieval **: `SELECT o.id, m.name FROM orders o JOIN members m ON ... LIMIT 100`.
-2. **IN batch query **: First collect `member_ids`, then `SELECT id, name FROM members WHERE id IN (?, ?, ...)`, and create a dictionary in the memory.
-3. **DataLoader/ORM selectinload **: Let the framework automatically merge batches.
+1. **JOIN one time retrieval**: `SELECT o.id, m.name FROM orders o JOIN members m ON ... LIMIT 100`.
+2. **IN batch query**: First collect `member_ids`, then `SELECT id, name FROM members WHERE id IN (?, ?, ...)`, and create a dictionary in the memory.
+3. **DataLoader/ORM selectinload**: Let the framework automatically merge batches.
 
-:::example[📝 Example 1：Rewrite N+1 as JOIN]
+:::example[📝 Example 1: Rewrite N+1 as JOIN]
 **Question:** The above Python program needs to display 100 order numbers and member names, and is rewritten into a query.
 
 **Steps:**
@@ -46,7 +46,7 @@ LIMIT 100;
 ```
 :::
 
-:::example[📝 Example 2：Avoid JOIN column amps with IN batches]
+:::example[📝 Example 2: Avoid JOIN column amps with IN batches]
 **Question:** If each order needs to aggregate multiple tables, JOIN will multiply the number of columns. How to use IN batch solution?
 
 **Steps:**
@@ -63,7 +63,7 @@ Use `EXPLAIN` or database query counting to measure the number of SQL times and 
 :::
 
 :::key[🔑 Key Terms]
-**N+1 problem **: 1 main query plus N column-wise join queries.** Round trip **: The delay in response to a request between the application and the database.** Batch loading **: Use `IN` to retrieve multiple related data at one time.
+**N+1 problem**: 1 main query plus N column-wise join queries.** Round trip**: The delay in response to a request between the application and the database.** Batch loading**: Use `IN` to retrieve multiple related data at one time.
 :::
 
 :::quiz[🧠 Quick Quiz 8-1]
@@ -106,7 +106,7 @@ ON CONFLICT (book_id) DO UPDATE SET qty = inventory.qty + excluded.qty;
 
 **Connection pool** Pre-establishes and reuses database connections to prevent each request from going through TCP handshake, TLS negotiation and verification. The bigger the pool size, the better: PostgreSQL has a background program for each connection, and too many connections will waste memory and context switching.
 
-:::example[📝 Example 1：Batch inserts and UPSERT]
+:::example[📝 Example 1: Batch inserts and UPSERT]
 **Question:** The inventory of 500 devices is reported every second, and the same device may appear repeatedly. How to accumulate using UPSERT?
 
 **Steps:**
@@ -125,7 +125,7 @@ DO UPDATE SET qty = inventory.qty + excluded.qty;
 ```
 :::
 
-:::example[📝 Example 2：Estimate connection pool size]
+:::example[📝 Example 2: Estimate connection pool size]
 **Question:** For a 4-core/16GB PostgreSQL service, the front end has 500 connections opened and all are active. Why does the performance deteriorate?
 
 **Steps:**
@@ -142,7 +142,7 @@ Using Python `executemany` to batch insert 10,000 columns in a single transactio
 :::
 
 :::key[🔑 Key Terms]
-**UPSERT **: Insert statement updated in case of conflict.** excluded **: The keyword in PostgreSQL/SQLite UPSERT that represents the data to be inserted this time.** Connection Pool **: Reuse a group of database connections to spread the cost of creation.
+**UPSERT**: Insert statement updated in case of conflict.** excluded**: The keyword in PostgreSQL/SQLite UPSERT that represents the data to be inserted this time.** Connection Pool**: Reuse a group of database connections to spread the cost of creation.
 :::
 
 :::quiz[🧠 Quick Quiz 8-2]
@@ -181,13 +181,13 @@ No matter how good the index is, it can't stop hundreds of thousands of the same
 | Distributed cache | Redis/Memcached | Multi-instance sharing, network delay needs to be dealt with |
 | Database cache | shared buffers/page cache | Automatic management, adjustment `work_mem`, `shared_buffers` |
 
-The most difficult thing is **invalidation **: how to ensure that the cache is not stale after the data is updated? Common strategies include Cache-Aside (backfill when reading, delete when writing), Write-Through (write synchronization update cache) and TTL guarantee.
+The most difficult thing is **invalidation**: how to ensure that the cache is not stale after the data is updated? Common strategies include Cache-Aside (backfill when reading, delete when writing), Write-Through (write synchronization update cache) and TTL guarantee.
 
 :::tip[💡 Tip]
 First, speed up the retrieval of data that "reads far more than writes and tolerates expiration in a few seconds" (such as popular book lists, category statistics); for data with extremely high consistency requirements (balance, inventory), database transactions should be the only source of truth, and do not rely on cache to decide whether to deduct money.
 :::
 
-:::example[📝 Example 1：Design Cache-Aside]
+:::example[📝 Example 1: Design Cache-Aside]
 **Question:** The popular book details page is read 5,000 times per second and updated once an hour. Write out the Cache-Aside read and write process.
 
 **Steps:**
@@ -199,7 +199,7 @@ First, speed up the retrieval of data that "reads far more than writes and toler
 **Answer:** Backfill when reading and delete when writing (delete, not update, to avoid concurrent overwriting).
 :::
 
-:::example[📝 Example 2：Avoid cache inconsistencies with the database]
+:::example[📝 Example 2: Avoid cache inconsistencies with the database]
 **Question:** Why does Cache-Aside recommend "delete cache after updating DB" instead of "update cache"?
 
 **Steps:**
@@ -216,7 +216,7 @@ Implement Cache-Aside for a hypothetical API and simulate "two concurrent update
 :::
 
 :::key[🔑 Key Terms]
-**Cache-Aside **: A mode in which the application actively manages cache reads and writes.** Cache invalidation **: After data changes, the old cache will no longer be used.** TTL **: The upper limit of cache item survival time.
+**Cache-Aside**: A mode in which the application actively manages cache reads and writes.** Cache invalidation**: After data changes, the old cache will no longer be used.** TTL**: The upper limit of cache item survival time.
 :::
 
 :::quiz[🧠 Quick Quiz 8-3]

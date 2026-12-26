@@ -7,24 +7,24 @@ summary: 'From the first hour of isolation and preservation, to reporting, revok
 ---
 
 :::note[📌 Chapter Focus]
-What makes an accident inevitable is not "whether it will happen", but "whether it was rehearsed when it happened." This chapter breaks down 24 hours into manageable steps.
+The unavoidable question is not whether an incident will happen, but whether you have rehearsed for it. This chapter breaks the first 24 hours into steps you can actually follow.
 :::
 
 ## 10-1 Hour One: Isolation, Documentation and Preservation of Evidence
 
 When you find an exception (unfamiliar login, abnormal transfer, file encryption), don’t rush to restart your computer or delete files. Do the following in order:
 
-1. **Isolate rather than destroy **: Cut off the infected device from the network, deactivate suspicious accounts and tokens, but ** keep disks and logs **.
-2. **Preserve evidence **: Write down the timeline, source IP, abnormal operations, and screenshots; copy the log to a read-only location to avoid being overwritten.
-3. **Don't be in a hurry to clean up **: Direct formatting will destroy key clues to determine the intrusion path.
-4. **Establish a single command window **: who is responsible for technology, who is responsible for external communication, and who is responsible for laws/regulations to avoid multiple communication.
+1. **Isolate rather than destroy**: Cut off the infected device from the network, deactivate suspicious accounts and tokens, but ** keep disks and logs**.
+2. **Preserve evidence**: Write down the timeline, source IP, abnormal operations, and screenshots; copy the log to a read-only location to avoid being overwritten.
+3. **Don't be in a hurry to clean up**: Direct formatting will destroy key clues to determine the intrusion path.
+4. **Establish a single command window**: who is responsible for technology, who is responsible for external communication, and who is responsible for laws/regulations to avoid multiple communication.
 
 ```text
 T+0～15min  確認警訊、隔離受影響主機／帳號
 T+15～60min 保全日誌與時間軸、盤點受影響範圍、通知核心成員
 ```
 
-:::example[📝 Example 1：Correct action the first time]
+:::example[📝 Example 1: Correct action the first time]
 **Question:** I received a notification "My account was logged in from a strange country" early in the morning. What should I do first?
 
 **Steps:**
@@ -36,7 +36,7 @@ T+15～60min 保全日誌與時間軸、盤點受影響範圍、通知核心成�
 **Answer:** First cut off unauthorized access (change password + revoke session), then preserve records and take stock of the impact.
 :::
 
-:::example[📝 Example 2：Why not reboot or format right away?]
+:::example[📝 Example 2: Why not reboot or format right away?]
 **Question:** It was discovered that the server had a suspicious backdoor, and a colleague suggested shutting down and reinstalling it immediately. What are the disadvantages?
 
 **Steps:**
@@ -53,7 +53,7 @@ Write an "Incident First Hour Check Card", listing five immediate actions and tw
 :::
 
 :::key[🔑 Key Terms]
-**Isolate **: Cut off external connections to affected resources to prevent spread.** Preserve Evidence **: Save logs, timelines and images for analysis.** Incident Command **: Single coordination window, unifying technology and external communication.
+**Isolate**: Cut off external connections to affected resources to prevent spread.** Preserve Evidence**: Save logs, timelines and images for analysis.** Incident Command**: Single coordination window, unifying technology and external communication.
 :::
 
 :::quiz[🧠 Quick Quiz 10-1]
@@ -93,25 +93,25 @@ After the bleeding is stopped, proceed according to the affected area:
 | Service providers and banks | If payment or cloud resources are involved, report immediately for freezing or tracing |
 | Regulatory authorities | Notify within the statutory time limit in accordance with local laws and regulations (such as personal information law/GDPR) |
 
-Reporting principles:**Honest, specific, actionable suggestions **, neither concealment nor exaggeration; provide a single contact window and follow-up update rhythm.
+Reporting principles:**Honest, specific, actionable suggestions**, neither concealment nor exaggeration; provide a single contact window and follow-up update rhythm.
 
 :::warning[⚠️ Common Mistake]
 They only changed the password of the compromised service, but forgot that it had been used to reset other accounts, or forgot to revoke the issued API Token and OAuth App authorization, causing the attacker to return through the backdoor.
 :::
 
-:::example[📝 Example 1：List the voucher rotation list]
+:::example[📝 Example 1: List the voucher rotation list]
 **Question:** The main mailbox was compromised, and the same mailbox was used to register online banking, cloud and 30 websites. How should the rotation be done?
 
 **Steps:**
 
-1. First ensure the security of the mailbox itself (change strong password, revoke all sessions, enable pass key/MFA).
+1. First ensure the security of the mailbox itself (change strong password, revoke all sessions, enable passkey/MFA).
 2. Rotate online banking, cloud, password managers and important services in order of risk from high to low.
 3. Revoke all third-party OAuth authorization and forwarding rules in the mailbox.
 
 **Answer:** From the chain hub outward, residual authorizations are rotated and revoked layer by layer.
 :::
 
-:::example[📝 Example 2：Write a user notification]
+:::example[📝 Example 2: Write a user notification]
 **Question:** The leak included member emails and hashed passwords, but no credit card information. What elements should the notification contain?
 
 **Steps:**
@@ -128,7 +128,7 @@ Simulate a major mailbox breach and write out the voucher rotation sequence with
 :::
 
 :::key[🔑 Key Terms]
-**Certificate Rotation **: Invalidate all passwords, tokens and authorizations that may be leaked.** Regulatory notification **: Report to the competent authority and the parties within the time limit in accordance with personal data protection and other laws and regulations.** After-the-fact updates **: Continue to provide credible progress and avoid rumors.
+**Certificate Rotation**: Invalidate all passwords, tokens and authorizations that may be leaked.** Regulatory notification**: Report to the competent authority and the parties within the time limit in accordance with personal data protection and other laws and regulations.** After-the-fact updates**: Continue to provide credible progress and avoid rumors.
 :::
 
 :::quiz[🧠 Quick Quiz 10-2]
@@ -163,14 +163,14 @@ After handling the incident, do a **blameless postmortem** in a calm state: the 
 
 | Review issues | Turn into action |
 | --- | --- |
-| What is the entrance? (Phished/Leaked credentials/Unpatched vulnerabilities) | Enable pass key/MFA, patching process |
+| What is the entrance? (Phished/Leaked credentials/Unpatched vulnerabilities) | Enable passkey/MFA, patching process |
 | Why wasn't it discovered earlier? (Insufficient logs/no alarms) | Supplementary login alarms, abnormal behavior monitoring |
 | Why spread? (Excessive permissions/no segmentation) | Minimum permissions, network segmentation |
 | How long did it take to recover? (RTO compliance) | Improve backup and restore drills |
 
-Consolidate the conclusions into a **Monthly 15-minute list of security habits **: check MFA and pass keys, update the system, check OAuth authorization, confirm successful backup, practice restore, and review abnormal login notifications.
+Consolidate the conclusions into a **Monthly 15-minute list of security habits**: check MFA and passkeys, update the system, check OAuth authorization, confirm successful backup, practice restore, and review abnormal login notifications.
 
-:::example[📝 Example 1：Turn root causes into institutions]
+:::example[📝 Example 1: Turn root causes into institutions]
 **Question:** The review found that the leak came from "a set of API keys that were not rotated three years ago and there were no alerts." Write two verifiable improvements.
 
 **Steps:**
@@ -182,12 +182,12 @@ Consolidate the conclusions into a **Monthly 15-minute list of security habits *
 **Answer:** Turn one-time remedies into verifiable normalcy.
 :::
 
-:::example[📝 Example 2：Design a monthly safety routine]
+:::example[📝 Example 2: Design a monthly safety routine]
 **Question:** Design a monthly 15-minute safety inspection for a small team of five people, with a list of five checkable actions.
 
 **Steps:**
 
-1. ① Confirm that all main account MFA/pass keys are normal.
+1. ① Confirm that all main account MFA/passkeys are normal.
 2. ② Whether the system and package updates are completed.
 3. ③ Inventory of old and new API keys and OAuth authorization.
 4. ④ Successful backup and latest restore drill record.
@@ -201,7 +201,7 @@ Write a "Monthly 15-Minute Safety Habits List" for yourself or your team, set a 
 :::
 
 :::key[🔑 Key Terms]
-**No-blame review **: A post-mortem that focuses on improving processes and systems rather than placing individuals to blame.** Root cause **: The underlying process factors that allow an incident to occur and spread.** Safety Habits **: Low-cost protective routines that are repeated regularly.
+**No-blame review**: A post-mortem that focuses on improving processes and systems rather than placing individuals to blame.** Root cause**: The underlying process factors that allow an incident to occur and spread.** Safety Habits**: Low-cost protective routines that are repeated regularly.
 :::
 
 :::quiz[🧠 Quick Quiz 10-3]

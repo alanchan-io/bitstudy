@@ -1,5 +1,5 @@
 ---
-title: 'Multi-factor authentication and pass keys'
+title: 'Multi-factor authentication and passkeys'
 order: 3
 level: 2
 minutes: 22
@@ -7,83 +7,83 @@ summary: 'Compare the anti-phishing capabilities of the three verification facto
 ---
 
 :::note[📌 Chapter Focus]
-No matter how strong your password is, it can still be phished or leaked. Multi-factor authentication means that "knowing the password" no longer equals "being able to log in", and the pass key makes phishing difficult to the extreme.
+Even a strong password can be phished or leaked. Multi-factor authentication means knowing the password no longer equals being able to log in, and passkeys push phishing to the limit.
 :::
 
-## 3-1 验证三要素与 MFA 强度排序
+## 3-1 The three authentication factors and MFA strength
 
-Verification of identity relies on three types of factors:
+Verifying identity relies on three kinds of factors:
 
-| Elements | Meaning | Examples |
+| Factor | Meaning | Examples |
 | --- | --- | --- |
-| What you know (Knowledge) | Secrets in the brain | Passwords, code phrases, PINs |
-| What you own (Possession) | Physical or device key | Mobile phone, security key, pass key |
-| You are (Inherence) | Physiological characteristics | Fingerprints, facial recognition |
+| Something you know (Knowledge) | A secret in your memory | Password, passphrase, PIN |
+| Something you have (Possession) | A physical or device-bound key | Phone, security key, passkey |
+| Something you are (Inherence) | A biometric trait | Fingerprint, face recognition |
 
-**多因子验证（MFA）**要求至少**两类不同要素**；同一类 stacking（密码＋安全问题）不算真正的 MFA。 Roughly ranked by strength:
+**Multi-factor authentication (MFA)** requires at least**two different kinds of factors**. Stacking two factors of the same kind (a password plus security questions) is not real MFA. Roughly ranked from strongest to weakest:
 
 ```text
-通行金鑰／FIDO2 硬體金鑰  >  TOTP 驗證器 App  >  推播確認  >  簡訊 OTP  >  僅密碼
+Passkey / FIDO2 hardware key  >  TOTP authenticator app  >  Push approval  >  SMS OTP  >  Password only
 ```
 
-Among them, SMS OTP is better than nothing, but it is susceptible to SIM swap fraud and SMS interception; the TOTP of the authenticator app does not rely on telecom operators and is more secure.
+SMS OTP is still better than nothing, but it is vulnerable to SIM-swap fraud and message interception. TOTP in an authenticator app does not depend on the mobile carrier and is considerably safer.
 
-:::example[📝 Example 1：判断是否为真正 MFA]
-**Question:** 某网站要求「密码＋两题安全问题」，另一网站要求「密码＋验证器 App 六位码」。 Which is the real MFA?
+:::example[📝 Example 1: Telling real MFA from fake MFA]
+**Question:** Site A asks for "a password plus two security questions"; Site B asks for "a password plus a six-digit code from an authenticator app". Which one is real MFA?
 
 **Steps:**
 
-1. 密码与安全问题都属「你知道的」，只有一个要素。
-2. 密码（ Know ）＋ TOTP（你拥有的手机／金钥）跨越两类要素。
-3. The correct answers of the former are often tricked out by social engineering, and their strength is also weak.
+1. A password and security questions are both "something you know" — only one factor.
+2. A password (knowledge) plus a TOTP code generated on your phone (possession) spans two factors.
+3. Security questions are also easy to uncover through social engineering, so they add little strength.
 
-**Answer:** 后者是真正 MFA；前者只是两个同类要素。
+**Answer:** Site B uses real MFA; Site A only asks for two items of the same kind.
 :::
 
-:::example[📝 Example 2：为简讯 OTP 的风险举例]
-**Question:**  attacker 伪装成电信客服，骗门市人员将受害者门号补发新 SIM 卡。 What happens next?
+:::example[📝 Example 2: The risk of SMS OTP]
+**Question:** An attacker impersonates a telecom support agent and tricks a store clerk into issuing a replacement SIM card for the victim's number. What can happen next?
 
 **Steps:**
 
-1. 新 SIM 卡可接收该门号所有简讯。
-2. 攻击者点「忘记密码」后，简讯 OTP 直接落到他手上。
-3. 若该帐号仅靠简讯 OTP，就容易失守。
+1. The new SIM card receives all SMS messages sent to that number.
+2. The attacker clicks "Forgot password", and the SMS OTP lands in their hands.
+3. If the account relies only on SMS OTP, it is compromised.
 
-**Answer:** 这是 SIM swap 攻击；重要帐号应改用 TOTP 或通行金钥。
+**Answer:** This is a SIM-swap attack. High-value accounts should use TOTP or passkeys instead.
 :::
 
 :::try[🧪 Try It]
-Check your main mailbox, online banking, and password manager: Which MFA is enabled in each? Make a list of those who should upgrade from SMS to TOTP or passkeys.
+Check your main email, online banking, and password manager: what kind of MFA does each use? List the accounts that should be upgraded from SMS OTP to TOTP or passkeys.
 :::
 
 :::key[🔑 Key Terms]
-**MFA **：要求两种以上不同验证要素的机制。** TOTP **：基于时间的一次性密码，每 30 秒更新，由验证器 App 产生。** SIM swap **: An attack in which scammers pretend to issue replacement SIM cards to take over SMS verification.
+**MFA**: Authentication that requires two or more different kinds of factors.**TOTP**: Time-based One-Time Password, a code refreshed every 30 seconds by an authenticator app.**SIM swap**: An attack in which scammers impersonate the victim to get a replacement SIM card and take over SMS verification.
 :::
 
 :::quiz[🧠 Quick Quiz 3-1]
-**1. 下列哪组属于真正的多因子验证？**
+**1. Which of the following is real MFA?**
 - [ ] Password + security question
-- [x] 密码＋验证器 App 的 TOTP
-- [ ] Two sets of different passwords
-- [ ] Fingerprint + face
+- [x] Password + TOTP from an authenticator app
+- [ ] Two different passwords
+- [ ] Fingerprint + face recognition
 
-> Explanation: 密码属「知道的」，TOTP 属「拥有的」，跨越两类要素。
+> Explanation: A password is "something you know" and TOTP is "something you have", so the two span different factor categories.
 
-**2. 相较于简讯 OTP，TOTP 的主要优势是？**
-- [ ] larger font size
-- [x] 不依赖电信门号，抵抗 SIM swap
-- [ ] Never need to update
-- [ ] No password required
+**2. Compared with SMS OTP, what is the main advantage of TOTP?**
+- [ ] Larger font size
+- [x] It does not depend on a phone number and resists SIM swap
+- [ ] It never needs to be renewed
+- [ ] It removes the need for a password
 
-> Explanation: TOTP 在本机装置计算，不经简讯通道。
+> Explanation: TOTP is calculated locally on the device and never travels over the SMS channel.
 
-**3. 验证三要素不包含下列哪一项？**
-- [ ] you know
-- [ ] what you have
-- [ ] You are
-- [x] what you like
+**3. Which of the following is NOT one of the three authentication factors?**
+- [ ] Something you know
+- [ ] Something you have
+- [ ] Something you are
+- [x] Something you like
 
-> Explanation: 三要素为知识、持有与固有特征。
+> Explanation: The three factors are knowledge, possession, and inherence.
 :::
 
 ## 3-2 TOTP、简讯与硬体金钥的差异
@@ -97,9 +97,9 @@ Check your main mailbox, online banking, and password manager: Which MFA is enab
 
 When setting up TOTP, the service will display a set of **OTP secrets** or QR codes. Please print out the recovery code or save it in the secure note of the password manager; it can be recovered if the phone is lost.
 
-**MFA fatigue **: After obtaining the password, the attacker repeatedly triggers login notifications, forcing the user to click "Approve". Various services have gradually added "digital matching" to prevent accidental clicks.
+**MFA fatigue**: After obtaining the password, the attacker repeatedly triggers login notifications, forcing the user to click "Approve". Various services have gradually added "digital matching" to prevent accidental clicks.
 
-:::example[📝 Example 1：Choose an MFA Plan]
+:::example[📝 Example 1: Choose an MFA Plan]
 **Question:** A reporter deals with sensitive sources, and his main mailbox is often targeted for phishing. Which MFA should be preferred?
 
 **Steps:**
@@ -111,7 +111,7 @@ When setting up TOTP, the service will display a set of **OTP secrets** or QR co
 **Answer:** 选 FIDO2／通行金钥（另备一支 备用 金钥作备援）。
 :::
 
-:::example[📝 Example 2：Prevent push fatigue bombing]
+:::example[📝 Example 2: Prevent push fatigue bombing]
 **Question:** The user received more than a dozen login approval push requests in the middle of the night and almost clicked on it. What protections can be avoided?
 
 **Steps:**
@@ -128,13 +128,13 @@ Set both TOTP and recovery codes for your main mailbox, and save the recovery co
 :::
 
 :::key[🔑 Key Terms]
-**TOTP **: Time-based One-Time Password, generates one-time code based on time and shared seed.** MFA fatigue **: A social engineering technique that bombards users with fatigue with a large number of push notifications.** Recovery code **: A one-time backup code used to restore MFA if the device is lost.
+**TOTP**: Time-based One-Time Password, generates one-time code based on time and shared seed.** MFA fatigue**: A social engineering technique that bombards users with fatigue with a large number of push notifications.** Recovery code**: A one-time backup code used to restore MFA if the device is lost.
 :::
 
 :::quiz[🧠 Quick Quiz 3-2]
 **1. Which MFA is most resistant to phishing sites?**
 - [ ] SMS OTP
-- [x] FIDO2/pass key
+- [x] FIDO2/passkey
 - [ ] security issues
 - [ ] SMS + voice
 
@@ -159,7 +159,7 @@ Set both TOTP and recovery codes for your main mailbox, and save the recovery co
 
 ## 3-3 通行金钥与 FIDO2：抵抗钓鱼
 
-**Passkey** is the user-friendly name for FIDO2/WebAuthn. When registering, the device generates a set of ** asymmetric key pairs **: the private key remains on the device (or is synchronized to the trusted ecosystem), and the public key is given to the website.
+**Passkey** is the user-friendly name for FIDO2/WebAuthn. When registering, the device generates a set of** asymmetric key pairs **: the private key remains on the device (or is synchronized to the trusted ecosystem), and the public key is given to the website.
 
 When logging in, the website sends a random challenge, and the device signs and sends it back with a private key; the browser will tie the **source domain** into the verification. Even if you click on the `examp1e.com` fake website, it cannot get the `example.com` key and the signature will not pass.
 
@@ -170,32 +170,32 @@ When logging in, the website sends a random challenge, and the device signs and 
 
 Advantages:**No password can be leaked, anti-phishing, anti-credential collision, faster login** (usually paired with fingerprint or face unlock). Things to note:
 
-- The synchronized pass key relies on a cloud account (such as Apple/Google/Microsoft) and its MFA. Please take care of the security of the account first.
-- It is recommended to register **two** pass keys (such as mobile phone + hardware key) for important services at the same time to avoid losing a single device and being locked out.
+- The synchronized passkey relies on a cloud account (such as Apple/Google/Microsoft) and its MFA. Please take care of the security of the account first.
+- It is recommended to register **two** passkeys (such as mobile phone + hardware key) for important services at the same time to avoid losing a single device and being locked out.
 - Some services still retain password login as a backup. Remember to close unnecessary backup paths or tighten protection.
 
-:::example[📝 Example 1：Explain why access keys are resistant to phishing]
+:::example[📝 Example 1: Explain why access keys are resistant to phishing]
 **Question:** The attacker sets up a `bank-login-secure.example` fake page to trick the victim into logging in with a passkey. Why can't it succeed?
 
 **Steps:**
 
-1. The pass key is bound to a regular domain (such as `bank.com`) when registering.
+1. The passkey is bound to a regular domain (such as `bank.com`) when registering.
 2. The browser checks whether the current domain and key binding match.
 3. When the domain does not match, the device does not issue a response to the challenge, and the attacker does not obtain replayable credentials.
 
 **Answer:** Domain binding prevents fake websites from getting valid signatures even if they are deceived.
 :::
 
-:::example[📝 Example 2：Planning access key backup]
-**Question:** Xiaomei only created a pass key on one mobile phone. After the mobile phone fell into the water, she was unable to log in to online banking. How to prevent it?
+:::example[📝 Example 2: Planning access key backup]
+**Question:** Mei only created a passkey on one mobile phone. After the mobile phone fell into the water, she was unable to log in to online banking. How to prevent it?
 
 **Steps:**
 
-1. Register a second pass key for the same service on another trusted device or physical security key.
+1. Register a second passkey for the same service on another trusted device or physical security key.
 2. Keep and properly store the recovery code provided by the service.
 3. A synchronized key confirms that the cloud account has Strong MFA enabled.
 
-**Answer:** At least two pass keys + recovery codes to avoid single points of failure.
+**Answer:** At least two passkeys + recovery codes to avoid single points of failure.
 :::
 
 :::try[🧪 Try It]
@@ -203,11 +203,11 @@ Choose an important service that supports Passkey, register two passkeys (such a
 :::
 
 :::key[🔑 Key Terms]
-**Passkey **: Asymmetric key login credential based on FIDO2/WebAuthn, anti-phishing and password-free.** challenge **: A random number generated by the website when logging in to prevent replays.** Domain binding **: The certificate is only valid for the legal domain at the time of registration.
+**Passkey**: Asymmetric key login credential based on FIDO2/WebAuthn, anti-phishing and password-free.** challenge**: A random number generated by the website when logging in to prevent replays.** Domain binding**: The certificate is only valid for the legal domain at the time of registration.
 :::
 
 :::quiz[🧠 Quick Quiz 3-3]
-**1. What is the core mechanism of pass key to resist phishing?**
+**1. What is the core mechanism of passkey to resist phishing?**
 - [ ] Password is very long
 - [x] The key is bound to the legal domain, and fake websites cannot obtain the signature.
 - [ ] Change password regularly
@@ -223,7 +223,7 @@ Choose an important service that supports Passkey, register two passkeys (such a
 
 > Explanation: The private key does not leave the device, and the website only saves the public key.
 
-**3. What should I pay special attention to when using synchronized pass keys?**
+**3. What should I pay special attention to when using synchronized passkeys?**
 - [x] The cloud account itself (Apple/Google/Microsoft)
 - [ ] Browser bookmarks
 - [ ] DNS cache
@@ -233,7 +233,7 @@ Choose an important service that supports Passkey, register two passkeys (such a
 :::
 
 :::challenge[🔥 Challenge]
-Design an "Account Protection Upgrade Plan" for a family: use the pass key + backup key for the main mailbox and online banking, use TOTP for other services, and list the steps for recovery code storage, old SMS OTP removal, and annual review.
+Design an "Account Protection Upgrade Plan" for a family: use the passkey + backup key for the main mailbox and online banking, use TOTP for other services, and list the steps for recovery code storage, old SMS OTP removal, and annual review.
 :::
 
 :::info[🧰 Recommended Tools]
@@ -294,8 +294,8 @@ Design an "Account Protection Upgrade Plan" for a family: use the pass key + bac
 
 > Explanation: If the source does not match the registered domain, a valid signature will not be generated.
 
-**7. Why is it recommended to register two pass keys for important services?**
-- [ ] Speed ​​up login
+**7. Why is it recommended to register two passkeys for important services?**
+- [ ] Speed up login
 - [x] Avoid being unable to log in due to loss of a single device
 - [ ] Increase password strength
 - [ ] Bypass MFA
@@ -318,7 +318,7 @@ Design an "Account Protection Upgrade Plan" for a family: use the pass key + bac
 
 > Explanation: Domain binding makes it impossible for reverse proxies to forge the source.
 
-**10. What is the root of trust for synchronized pass keys?**
+**10. What is the root of trust for synchronized passkeys?**
 - [x] Cloud account and its MFA
 - [ ] Router model
 - [ ] SIM card

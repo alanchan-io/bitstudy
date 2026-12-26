@@ -7,12 +7,12 @@ summary: 'From reproduction, measurement, execution plan, indexing and rewriting
 ---
 
 :::note[📌 Chapter Focus]
-This is the overall acceptance of this book: a 2-second report query, we do not guess or take chances, but use evidence to reduce it to less than 20 milliseconds step by step.
+This is the book's final exam: starting from a two-second report query, we use evidence—not guesses—to bring it under 20 milliseconds step by step.
 :::
 
 ## 10-1 重现问题与建立效能基线
 
-The first step in calibration is always **reproducible measurement **. Prepare a 2 million column "Bookstore Order Report" test data and record the target query:
+The first step in calibration is always **reproducible measurement**. Prepare a 2 million column "Bookstore Order Report" test data and record the target query:
 
 ```sql
 -- 業務需求：查某會員 2026 年『已付款』訂單，依時間倒序取最近 20 筆與總金額
@@ -27,7 +27,7 @@ LIMIT 20;
 
 Recorded during measurement: ① The first and second execution times (differentiating cold/hot cache); ② The actual number of columns, scanned pages and sorting of `EXPLAIN (ANALYZE, BUFFERS)`; ③ CPU/I/O in the same period. Without a baseline, there is no way to prove that subsequent changes are effective.
 
-:::example[📝 Example 1：Create a baseline record sheet]
+:::example[📝 Example 1: Create a baseline record sheet]
 **Question:**  designs What fields should at least be included in a calibration record sheet to avoid the illusion of "feeling faster"?
 
 **Steps:**
@@ -39,7 +39,7 @@ Recorded during measurement: ① The first and second execution times (different
 **Answer:** Replace subjective feelings with a data baseline, change only one item at a time and retest.
 :::
 
-:::example[📝 Example 2：Find the bottles most worth optimizing]
+:::example[📝 Example 2: Find the bottles most worth optimizing]
 **Question:** The execution plan shows `Seq Scan on orders (actual rows=1800000)` and then `Sort`, but in the end only 20 columns are returned. What are the main bottlenecks?
 
 **Steps:**
@@ -56,7 +56,7 @@ Create 100,000 columns of test data, run the above query three times, and record
 :::
 
 :::key[🔑 Key Terms]
-**Baseline **: A quantifiable performance record before tuning.** Cold Cache/Hot Cache **: Whether the data is already in the memory cache will greatly affect the first and subsequent time consumption.** Single variable factor measurement **: Only change one item at a time to attribute it.
+**Baseline**: A quantifiable performance record before tuning.** Cold Cache/Hot Cache**: Whether the data is already in the memory cache will greatly affect the first and subsequent time consumption.** Single variable factor measurement**: Only change one item at a time to attribute it.
 :::
 
 :::quiz[🧠 Quick Quiz 10-1]
@@ -89,9 +89,9 @@ Create 100,000 columns of test data, run the above query three times, and record
 
 For the three problems found in the baseline, we will prescribe the corrective measures one by one:
 
-**① Rewrite SARGable condition **: Replace `substr(created_at,1,4) = '2026'` with range comparison.
+**① Rewrite SARGable condition**: Replace `substr(created_at,1,4) = '2026'` with range comparison.
 
-**② Design compound index **: put the equation condition first and the sort field last:
+**② Design compound index**: put the equation condition first and the sort field last:
 
 ```sql
 CREATE INDEX idx_orders_member_status_created
@@ -100,11 +100,11 @@ ON orders (member_id, status, created_at DESC);
 
 `member_id` and `status` are used for precise positioning, and `created_at DESC` allows `ORDER BY created_at DESC LIMIT 20` to directly retrieve the first 20 transactions along the index without further sorting.
 
-**③ Avoid unnecessary fields **: Only take `id, created_at, total`. If these are still insufficient when combined with the index key, consider adding `INCLUDE (total)` (PostgreSQL) as a covering index.
+**③ Avoid unnecessary fields**: Only take `id, created_at, total`. If these are still insufficient when combined with the index key, consider adding `INCLUDE (total)` (PostgreSQL) as a covering index.
 
 After rewriting, run `EXPLAIN (ANALYZE, BUFFERS)`, and expect to see `Index Scan` (or `Index Only Scan`) reduced from the original 1.8 million columns to dozens of columns, no `Sort`, and buffer page reads dropped significantly.
 
-:::example[📝 Example 1：Write the final index and query]
+:::example[📝 Example 1: Write the final index and query]
 **Question:** Write the rewritten query and the corresponding composite index, explaining the role of each field in the index.
 
 **Steps:**
@@ -127,7 +127,7 @@ ORDER BY o.created_at DESC LIMIT 20;
 ```
 :::
 
-:::example[📝 Example 2：Why can’t the order of fields be changed at will?]
+:::example[📝 Example 2: Why can’t the order of fields be changed at will?]
 **Question:** What happens if I change the index to `(created_at DESC, member_id, status)`?
 
 **Steps:**
@@ -144,7 +144,7 @@ Actually create the above index and rewrite query in the test database, compare 
 :::
 
 :::key[🔑 Key Terms]
-**SARGable Override **: Remove functions/operations on fields to restore index availability.** Compound index order **: The equation column takes precedence, followed by the range or sort column.** Early termination **: Ordered index with `LIMIT` read-only required number of transactions.
+**SARGable Override**: Remove functions/operations on fields to restore index availability.** Compound index order**: The equation column takes precedence, followed by the range or sort column.** Early termination**: Ordered index with `LIMIT` read-only required number of transactions.
 :::
 
 :::quiz[🧠 Quick Quiz 10-2]
@@ -177,10 +177,10 @@ Actually create the above index and rewrite query in the test database, compare 
 
 Once you improve from 2,000ms to 20ms, don’t call it a day. Also confirm:
 
-1. **Write Cost **: How much slower does the new index make `INSERT／UPDATE`? Is it within the acceptable range?
-2. **Execution plan stability **: After the data volume doubles and the distribution changes, will the plan still select the right index? When is `ANALYZE` needed?
-3. **Automatic regression protection **: Put the slow query threshold and `EXPLAIN` assertion into CI/monitoring (such as PostgreSQL `auto_explain.log_min_duration = '100ms'`) to prevent someone from rewriting and falling back to a full table scan in the future.
-4. **Documentation **: Write down problems, rewrites, before and after data, and choices in the calibration record for the team to learn from.
+1. **Write Cost**: How much slower does the new index make `INSERT／UPDATE`? Is it within the acceptable range?
+2. **Execution plan stability**: After the data volume doubles and the distribution changes, will the plan still select the right index? When is `ANALYZE` needed?
+3. **Automatic regression protection**: Put the slow query threshold and `EXPLAIN` assertion into CI/monitoring (such as PostgreSQL `auto_explain.log_min_duration = '100ms'`) to prevent someone from rewriting and falling back to a full table scan in the future.
+4. **Documentation**: Write down problems, rewrites, before and after data, and choices in the calibration record for the team to learn from.
 
 ```sql
 -- 驗證：應出現 Index Scan 且無 Sort
@@ -191,7 +191,7 @@ WHERE o.member_id = 42 AND o.status = 'paid'
 ORDER BY o.created_at DESC LIMIT 20;
 ```
 
-:::example[📝 Example 1：Evaluate the write cost of an index]
+:::example[📝 Example 1: Evaluate the write cost of an index]
 **Question:** After adding the composite index, the query was 100 times faster, but the latency of writing 5,000 orders per second increased by 15%. How to decide?
 
 **Steps:**
@@ -203,7 +203,7 @@ ORDER BY o.created_at DESC LIMIT 20;
 **Answer:** Based on the trade-off between overall throughput and SLA, reduce indexing when necessary instead of unconditionally retaining it.
 :::
 
-:::example[📝 Example 2：Create regression alert]
+:::example[📝 Example 2: Create regression alert]
 **Question:** How to prevent colleagues from changing the query three months later and causing the report to be returned for 2 seconds?
 
 **Steps:**
@@ -220,7 +220,7 @@ Organize the baseline, index, SQL, execution plan and time consumption before an
 :::
 
 :::key[🔑 Key Terms]
-**Regression **: Performance issues that were originally fixed reappear due to subsequent changes.** auto_explain **: An extension for PostgreSQL to automatically record slow query execution plans.** SLA **: Service level agreement that defines acceptable latency and availability.
+**Regression**: Performance issues that were originally fixed reappear due to subsequent changes.** auto_explain**: An extension for PostgreSQL to automatically record slow query execution plans.** SLA**: Service level agreement that defines acceptable latency and availability.
 :::
 
 :::quiz[🧠 Quick Quiz 10-3]

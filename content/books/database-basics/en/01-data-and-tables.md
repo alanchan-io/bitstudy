@@ -7,7 +7,7 @@ summary: 'Understand data tables, fields, rows and primary keys, understand why 
 ---
 
 :::note[📌 Chapter Focus]
-The database is not mysterious: it turns the lists in life into structured data tables. This chapter first establishes the four core vocabulary of "field, row, primary key, foreign key", and then executes the first query.
+Databases are not mysterious: they turn everyday lists into structured tables. This chapter first defines four core terms—column, row, primary key, and foreign key—and then runs your first query.
 :::
 
 ## 1-1 What is a data table: fields, rows and grids
@@ -21,7 +21,7 @@ Have you ever organized the address book for your class? A piece of paper usuall
 | One cell | A certain classmate’s phone number | Value (value) | `0912-345-678` |
 | Unique number | Student number | Primary key | `S001` |
 
-Data tables have two important characteristics:**the data type of each column is the same **, and ** each column represents the same thing **. Mixing "students" and "orders" in the same table will cause confusion in statistics and maintenance in the future.
+Data tables have two important characteristics:**the data type of each column is the same**, and ** each column represents the same thing**. Mixing "students" and "orders" in the same table will cause confusion in statistics and maintenance in the future.
 
 ```sql
 -- 一張最簡單的會員表（註解以 -- 開頭）
@@ -40,19 +40,19 @@ How to judge "should this be a table?": Use one sentence to say what it represen
 It is recommended that the field names be in English lowercase and underlined, such as `member_id`, `created_at`, and avoid spaces and special symbols, which is the most worry-free when crossing databases.
 :::
 
-:::example[📝 Example 1：Identify fields and rows]
+:::example[📝 Example 1: Identify fields and rows]
 **Question:** How many columns and rows does the following address book have? `id / 姓名 / 電話` has three columns, the data are `(1, 阿明, 0912)` and `(2, 小美, 0933)`.
 
 **Steps:**
 
 1. Look straight at the title: `id`, `姓名`, `電話`, a total of 3 fields.
-2. Horizontal number of data: Ming and Xiaomei each have one column, a total of 2 rows.
+2. Horizontal number of data: Ming and Mei each have one column, a total of 2 rows.
 3. Each cell stores a single value. For example, Ming's phone number is `0912`.
 
 **Answer:** 3 fields, 2 rows.
 :::
 
-:::example[📝 Example 2：Identify inappropriate table designs]
+:::example[📝 Example 2: Identify inappropriate table designs]
 **Question:** A certain table has four columns: `姓名、電話、訂單編號、訂單金額`. If the same customer purchases three times, the three columns are repeated, and each part of the phone number is inconsistent. What's wrong?
 
 **Steps:**
@@ -69,7 +69,7 @@ Take a list you commonly use (e.g. to-do list, shopping list), write 4 column na
 :::
 
 :::key[🔑 Key Terms]
-**Data table (table)**: A two-dimensional structure that stores the same thing, consisting of fields and rows.** Column **: Defines a certain attribute and type of data.** Data row (row)**: a complete record.** Value **: The actual content of a column in a column.
+**Data table (table)**: A two-dimensional structure that stores the same thing, consisting of fields and rows.** Column**: Defines a certain attribute and type of data.** Data row (row)**: a complete record.** Value**: The actual content of a column in a column.
 :::
 
 :::quiz[🧠 Quick Quiz 1-1]
@@ -110,11 +110,11 @@ Taking a bookstore as an example, it can be divided into at least three tables:
 | `books` | `id` | Book title, author, pricing | A book can appear in multiple order details |
 | `orders` | `id` | Member number, order time | `member_id` points to `members.id` |
 
-`orders.member_id` is a **foreign key **: it refers to the primary key of another table, so that we do not have to copy the member's name and phone number repeatedly for each order. After disassembly, you only need to change the `members` column to change the phone number, and all orders will see the new phone number immediately.
+`orders.member_id` is a **foreign key**: it refers to the primary key of another table, so that we do not have to copy the member's name and phone number repeatedly for each order. After disassembly, you only need to change the `members` column to change the phone number, and all orders will see the new phone number immediately.
 
-This design solves four types of problems at the same time:**Less duplicate data **,** Modification is less error-prone **,** Queries are more flexible **, and ** Permissions can be divided according to tables **.
+This design solves four types of problems at the same time:**Less duplicate data**,** Modification is less error-prone**,** Queries are more flexible**, and ** Permissions can be divided according to tables**.
 
-:::example[📝 Example 1：Use foreign keys to avoid duplication]
+:::example[📝 Example 1: Use foreign keys to avoid duplication]
 **Question:** Design "class-student" data. A student only belongs to one class, and there are many students in a class. How to disassemble the watch?
 
 **Steps:**
@@ -126,7 +126,7 @@ This design solves four types of problems at the same time:**Less duplicate data
 **Answer:** Split into two tables `classes` and `students`, and use `students.class_id` to establish a one-to-many relationship.
 :::
 
-:::example[📝 Example 2：Decide whether you should dismantle the watch again]
+:::example[📝 Example 2: Decide whether you should dismantle the watch again]
 **Question:** Someone suggested putting "member's county and city of residence" together with "county and city population" into the `members` table. Do you agree?
 
 **Steps:**
@@ -143,7 +143,7 @@ Draw the relationship between the three tables "Teacher-Course-Student": Which f
 :::
 
 :::key[🔑 Key Terms]
-**Associative model **: A model that organizes data by associating multiple data tables with key values.** Foreign key **: A field pointing to the primary key of another table, used to establish a reference between tables.** One-to-many **: One parent data can correspond to multiple child data, for example, one member corresponds to multiple orders.
+**Associative model**: A model that organizes data by associating multiple data tables with key values.** Foreign key**: A field pointing to the primary key of another table, used to establish a reference between tables.** One-to-many**: One parent data can correspond to multiple child data, for example, one member corresponds to multiple orders.
 :::
 
 :::quiz[🧠 Quick Quiz 1-2]
@@ -174,7 +174,7 @@ Draw the relationship between the three tables "Teacher-Course-Student": Which f
 
 ## 1-3 Prepare practice environment and tool recommendations
 
-All SQL examples in this book are based on **SQLite **. It is a single file database and does not require server installation. Python has a built-in `sqlite3` module, which is most suitable for getting started.
+All SQL examples in this book are based on **SQLite**. It is a single file database and does not require server installation. Python has a built-in `sqlite3` module, which is most suitable for getting started.
 
 Enter `sqlite3 demo.db` in the terminal to open it; or use Python to verify immediately:
 
@@ -198,7 +198,7 @@ If you don’t want to install anything, you can also use the browser version of
 | SQLite Online | No installation required, practice immediately in the browser | Free | Temporary practice and teaching |
 | VS Code SQLite extension module | Preview query results in the editor | Free | People who have used VS Code |
 
-:::example[📝 Example 1：Create the first database file]
+:::example[📝 Example 1: Create the first database file]
 **Question:** Write a Python program to create `club.db` and query the current SQLite version.
 
 **Steps:**
@@ -210,14 +210,14 @@ If you don’t want to install anything, you can also use the browser version of
 **Answer:** As shown in the above equation code; after execution, you will see `club.db` in the current folder.
 :::
 
-:::example[📝 Example 2：Choose the right starter tool]
-**Question:** Xiaomei has never used a terminal before. She just wants to see what the data table looks like and click on the information. Which tool should I recommend?
+:::example[📝 Example 2: Choose the right starter tool]
+**Question:** Mei has never used a terminal before. She just wants to see what the data table looks like and click on the information. Which tool should I recommend?
 
 **Steps:**
 
 1. The command line requires entering commands, which is difficult for complete novices.
 2. DB Browser for SQLite provides a graphical interface for visually browsing data tables and executing SQL.
-3. After you become proficient, you can gradually get into contact with the ZZI47​​ZZ command line.
+3. After you become proficient, you can gradually get into contact with the ZZI47ZZ command line.
 
 **Answer:** DB Browser for SQLite is recommended, followed by the command line or Python.
 :::
@@ -227,7 +227,7 @@ Use any tool to create `practice.db`, execute `SELECT 1 + 1;`, and a confirmatio
 :::
 
 :::key[🔑 Key Terms]
-**SQLite **: A lightweight, single-file, server-free relational database with built-in support for the Python standard library.** DBMS **: Database management system, software responsible for establishing, querying, and maintaining databases, such as SQLite, MySQL, and PostgreSQL.
+**SQLite**: A lightweight, single-file, server-free relational database with built-in support for the Python standard library.** DBMS**: Database management system, software responsible for establishing, querying, and maintaining databases, such as SQLite, MySQL, and PostgreSQL.
 :::
 
 :::quiz[🧠 Quick Quiz 1-3]

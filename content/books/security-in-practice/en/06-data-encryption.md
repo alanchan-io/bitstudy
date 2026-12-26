@@ -7,14 +7,14 @@ summary: 'Layered understanding of TLS, at-rest encryption, key management, and 
 ---
 
 :::note[📌 Chapter Focus]
-Encryption is not a single switch, but a system design of "where is the data and who can get the key". This chapter breaks down the common three-layer protection.
+Encryption is not a single switch; it is a system design question about where data lives and who can reach the keys. This chapter breaks down the three common layers of protection.
 :::
 
 ## 6-1 TLS and Credential Verification: Protecting Data in Transit
 
 **TLS (Transport Layer Security, currently mainstream 1.3)** provides three things between the client and the server: confidentiality (encryption), integrity (anti-tampering) and identity verification (certificate).
 
-Key points of the process: The server presents the X.509 certificate issued by the Certificate Authority (CA), the browser verifies the **domain name, validity period and trust chain **, and then negotiates the symmetric key to transmit the data. Only by using `https://` and the certificate is valid can the password and personal information be transmitted securely.
+Key points of the process: The server presents the X.509 certificate issued by the Certificate Authority (CA), the browser verifies the **domain name, validity period and trust chain**, and then negotiates the symmetric key to transmit the data. Only by using `https://` and the certificate is valid can the password and personal information be transmitted securely.
 
 ```text
 瀏覽器 → ClientHello（支援版本、加密套件）
@@ -27,7 +27,7 @@ Key points of the process: The server presents the X.509 certificate issued by t
 Just seeing the lock and assuming it is completely secure is not enough: if the user ignores the credential warning or encounters a similar domain name like `evil-example.com`, they may still give their password to a fake site. Be sure to check the complete domain and be aware of your browser's credential warnings.
 :::
 
-:::example[📝 Example 1：Identifying the meaning of credential warnings]
+:::example[📝 Example 1: Identifying the meaning of credential warnings]
 **Question:** The browser displayed "Certificate not trusted", and my colleague suggested clicking "Continue". Why shouldn't you do this?
 
 **Steps:**
@@ -39,7 +39,7 @@ Just seeing the lock and assuming it is completely secure is not enough: if the 
 **Answer:** Do not proceed; first check the source of the domain and certificate issues.
 :::
 
-:::example[📝 Example 2：What TLS protects and what it doesn’t protect]
+:::example[📝 Example 2: What TLS protects and what it doesn’t protect]
 **Question:** Account theft is still happening on HTTPS websites. Is TLS invalid?
 
 **Steps:**
@@ -56,7 +56,7 @@ Use a browser to open the certificate information of a commonly used website and
 :::
 
 :::key[🔑 Key Terms]
-**TLS **: An encryption protocol that protects network transmission. The current mainstream is 1.3.** X.509 Certificate **: An electronic document issued by a CA that proves the identity of a domain.** Man-in-the-middle attack (MITM)**: The attacker intervenes in the communication between the two parties and may read and modify the content.
+**TLS**: An encryption protocol that protects network transmission. The current mainstream is 1.3.** X.509 Certificate**: An electronic document issued by a CA that proves the identity of a domain.** Man-in-the-middle attack (MITM)**: The attacker intervenes in the communication between the two parties and may read and modify the content.
 :::
 
 :::quiz[🧠 Quick Quiz 6-1]
@@ -97,9 +97,9 @@ Common practices are divided into three levels:
 | Database Transparent Encryption (TDE) | SQL Server TDE, PostgreSQL file-level encryption | Data files and backup files |
 | Application layer field encryption | Encrypt ID number and card number individually | Even if the DBA reads the table directly, the plain text cannot be seen |
 
-The key point is that **the key cannot be placed together with the ciphertext **: ideally the KMS/HSM manages the master key, and the application obtains the data encryption key with role permissions and rotates it regularly.
+The key point is that **the key cannot be placed together with the ciphertext**: ideally the KMS/HSM manages the master key, and the application obtains the data encryption key with role permissions and rotates it regularly.
 
-:::example[📝 Example 1：Distinguish between disk encryption and field encryption]
+:::example[📝 Example 1: Distinguish between disk encryption and field encryption]
 **Question:** After BitLocker is enabled on the laptop, the web administrator can still see the member ID number by directly querying the database. Why?
 
 **Steps:**
@@ -111,7 +111,7 @@ The key point is that **the key cannot be placed together with the ciphertext **
 **Answer:** Disk encryption prevents hard disk loss and does not prevent authorized application layer from reading.
 :::
 
-:::example[📝 Example 2：Where to put the key]
+:::example[📝 Example 2: Where to put the key]
 **Question:** Someone wrote the AES encryption key directly into the configuration file on the same host as the database, and set the permissions to be readable by everyone. What's the problem?
 
 **Steps:**
@@ -128,7 +128,7 @@ Check whether BitLocker/FileVault is enabled on your laptop, and make sure the r
 :::
 
 :::key[🔑 Key Terms]
-**Encryption at rest **: Encryption to protect data in storage.** TDE **: Transparent Data Encryption, transparent encryption at the database file level.** KMS **: Key Management Service, a service that centrally manages the key life cycle.
+**Encryption at rest**: Encryption to protect data in storage.** TDE**: Transparent Data Encryption, transparent encryption at the database file level.** KMS**: Key Management Service, a service that centrally manages the key life cycle.
 :::
 
 :::quiz[🧠 Quick Quiz 6-2]
@@ -168,14 +168,14 @@ Not all fields are worth encrypting: encryption complicates searching, sorting, 
 | Alert | ID number, medical records, payment information | Field encryption + mask display + audit |
 | Extremely alert | Password, private key | Use slow hashing for passwords; use HSM for private keys, and never decrypt back to the original password |
 
-**Masking **: Only `****1234` is displayed on the screen to reduce shoulder peeking and leakage of screenshots.** Audit log **: records "who read which sensitive information at what time", and the log itself cannot be tampered with by the application account.
+**Masking**: Only `****1234` is displayed on the screen to reduce shoulder peeking and leakage of screenshots.** Audit log**: records "who read which sensitive information at what time", and the log itself cannot be tampered with by the application account.
 
 ```sql
 -- 只回傳後四碼，不把完整卡號送到前端
 SELECT RIGHT(card_number, 4) AS last4 FROM payments WHERE id = 42;
 ```
 
-:::example[📝 Example 1：Design membership profile grading]
+:::example[📝 Example 1: Design membership profile grading]
 **Question:** `members(id, name, email, national_id, password_hash)`: Which fields should be encrypted, which should be hashed, and which should only be access-controlled?
 
 **Steps:**
@@ -187,7 +187,7 @@ SELECT RIGHT(card_number, 4) AS last4 FROM payments WHERE id = 42;
 **Answer:** Password hashing, ID number encryption mask, and other controlled access.
 :::
 
-:::example[📝 Example 2：Avoid secondary leakage of logs]
+:::example[📝 Example 2: Avoid secondary leakage of logs]
 **Question:** When debugging, the complete credit card number was printed to the application log. Even though the database was encrypted, where was it leaked?
 
 **Steps:**
@@ -204,7 +204,7 @@ Encrypt the fields of `national_id` in a test table, and only return the last fo
 :::
 
 :::key[🔑 Key Terms]
-**Field encryption **: Only specific sensitive fields are encrypted, leaving other fields queryable.** Mask **: Show only some characters to reduce exposure.** Audit records **: Unchangeable operation tracks, used for subsequent accountability.
+**Field encryption**: Only specific sensitive fields are encrypted, leaving other fields queryable.** Mask**: Show only some characters to reduce exposure.** Audit records**: Unchangeable operation tracks, used for subsequent accountability.
 :::
 
 :::quiz[🧠 Quick Quiz 6-3]

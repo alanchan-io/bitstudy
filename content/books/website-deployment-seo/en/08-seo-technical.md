@@ -7,7 +7,7 @@ summary: 'Correctly generate sitemap.xml and robots.txt, handle canonical URLs, 
 ---
 
 :::note[📌 Chapter Focus]
-After the content is prepared, technical settings determine whether search engines can successfully read your website. These files usually only need to be created once, but can save debugging time in the long term.
+Once the content is ready, technical settings decide whether search engines can read your site properly. These files usually need to be set up only once, yet save hours of debugging later.
 :::
 
 ## 8-1 sitemap.xml and robots.txt
@@ -24,11 +24,11 @@ After the content is prepared, technical settings determine whether search engin
 </urlset>
 ```
 
-List only URLs that **post back 200, are canonical, and allow indexing **; submit to Search Console and point at `robots.txt`: `Sitemap: https://example.com/sitemap.xml`.
+List only URLs that **post back 200, are canonical, and allow indexing**; submit to Search Console and point at `robots.txt`: `Sitemap: https://example.com/sitemap.xml`.
 
 **robots.txt** tells the crawler which paths should not be crawled (such as `/admin/`, `/api/`), but it is a "polite request", not access control; sensitive data must be protected by verification and permissions, not robots.txt alone.
 
-:::example[📝 Example 1：Compose robots.txt]
+:::example[📝 Example 1: Compose robots.txt]
 **Question:** A website has public articles, `/admin/` backend and `/api/feedback` endpoints. Write an appropriate robots.txt.
 
 **Steps:**
@@ -47,7 +47,7 @@ Sitemap: https://example.com/sitemap.xml
 ```
 :::
 
-:::example[📝 Example 2：Avoid common sitemap mistakes]
+:::example[📝 Example 2: Avoid common sitemap mistakes]
 **Question:** What happens if someone puts all 301 redirect pages, 404 pages, and `noindex` pages into sitemap.xml?
 
 **Steps:**
@@ -64,7 +64,7 @@ Generate `sitemap.xml` and `robots.txt` for your site, submit the sitemap to Sea
 :::
 
 :::key[🔑 Key Terms]
-**sitemap.xml **: An XML file that lists the indexable URLs of your site.** robots.txt **: Fetching rule file for crawlers.** Crawling budget **: Search engines have limited crawling resources.
+**sitemap.xml**: An XML file that lists the indexable URLs of your site.** robots.txt**: Fetching rule file for crawlers.** Crawling budget**: Search engines have limited crawling resources.
 :::
 
 :::quiz[🧠 Quick Quiz 8-1]
@@ -95,9 +95,9 @@ Generate `sitemap.xml` and `robots.txt` for your site, submit the sitemap to Sea
 
 ## 8-2 Canonical URLs, multilingual hreflangs and 404s
 
-**Canonical URL **: When similar content has multiple URLs (including parameters, http/https, www/non-www), use `<link rel="canonical" href="https://example.com/...">` to indicate the representative page, and use 301 to unify the external URL.
+**Canonical URL**: When similar content has multiple URLs (including parameters, http/https, www/non-www), use `<link rel="canonical" href="https://example.com/...">` to indicate the representative page, and use 301 to unify the external URL.
 
-**Multi-language hreflang **: If the same page has Traditional Chinese/Simplified Chinese/English versions, mark each other to allow search engines to display the correct version to users of the correct language:
+**Multi-language hreflang**: If the same page has Traditional Chinese/Simplified Chinese/English versions, mark each other to allow search engines to display the correct version to users of the correct language:
 
 ```html
 <link rel="alternate" hreflang="zh-Hant" href="https://example.com/zh-hant/about/">
@@ -107,9 +107,9 @@ Generate `sitemap.xml` and `robots.txt` for your site, submit the sitemap to Sea
 
 `hreflang` must be **two-way equivalent** (A refers to B, and B also refers to A), and each version is marked as its own canonical to avoid being judged as duplicate content.
 
-**404 and 410 **: Pages that do not exist will return 404 (permanently removed and available 410). Do not return all 200 "not found" soft 404s, otherwise search engines will mistakenly think that they are all valid pages.
+**404 and 410**: Pages that do not exist will return 404 (permanently removed and available 410). Do not return all 200 "not found" soft 404s, otherwise search engines will mistakenly think that they are all valid pages.
 
-:::example[📝 Example 1：Design multi-language hreflang]
+:::example[📝 Example 1: Design multi-language hreflang]
 **Question:** A page has trilingual versions of `/zh-hant/about/`, `/zh-hans/about/`, and `/en/about/`. How to mark it?
 
 **Steps:**
@@ -121,7 +121,7 @@ Generate `sitemap.xml` and `robots.txt` for your site, submit the sitemap to Sea
 **Answer:** The three pages annotated each other bidirectionally, and each set itself as canonical.
 :::
 
-:::example[📝 Example 2：Diagnostic software 404]
+:::example[📝 Example 2: Diagnostic software 404]
 **Question:** Enter `/no-such-page`, which does not exist, but HTTP 200 is returned and "page not found" is displayed. What's the impact?
 
 **Steps:**
@@ -138,7 +138,7 @@ Check whether the HTTP status code of the non-existent path on your website is 4
 :::
 
 :::key[🔑 Key Terms]
-**Canonical URL **: A preferred URL that represents a group of similar pages.** hreflang **: Attributes that mark different language/regional versions of the same content.** Soft 404 **: Returns 200 but displays an error setting of content not found.
+**Canonical URL**: A preferred URL that represents a group of similar pages.** hreflang**: Attributes that mark different language/regional versions of the same content.** Soft 404**: Returns 200 but displays an error setting of content not found.
 :::
 
 :::quiz[🧠 Quick Quiz 8-2]
@@ -196,7 +196,7 @@ Check whether the HTTP status code of the non-existent path on your website is 4
 JSON-LD content must be consistent with the actual visible content on the page; marking non-existent data in order to grab rich snippets may violate search engine specifications. Use Rich Results Test to verify the syntax after going online.
 :::
 
-:::example[📝 Example 1：Add Open Graph to the article]
+:::example[📝 Example 1: Add Open Graph to the article]
 **Question:** When an article is shared to the community, only the URL is displayed without a thumbnail. What meta tags should be added?
 
 **Steps:**
@@ -208,7 +208,7 @@ JSON-LD content must be consistent with the actual visible content on the page; 
 **Answer:** Complete the above OG tag and verify the cache using community debugging tools.
 :::
 
-:::example[📝 Example 2：Added Book structured data]
+:::example[📝 Example 2: Added Book structured data]
 **Question:** How should an e-book page want search engines to understand the title, author and language?
 
 **Steps:**
@@ -225,7 +225,7 @@ Add an Open Graph tag and a set of JSON-LD to an article on your website, and ve
 :::
 
 :::key[🔑 Key Terms]
-**JSON-LD **: Structured data placed in `<script type="application/ld+json">` in JSON format.** Schema.org **: A universal vocabulary for structured data.** Open Graph **: Meta protocol that controls social sharing preview cards.
+**JSON-LD**: Structured data placed in `<script type="application/ld+json">` in JSON format.** Schema.org**: A universal vocabulary for structured data.** Open Graph**: Meta protocol that controls social sharing preview cards.
 :::
 
 :::quiz[🧠 Quick Quiz 8-3]

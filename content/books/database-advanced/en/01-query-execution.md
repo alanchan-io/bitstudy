@@ -7,7 +7,7 @@ summary: 'Disassemble the four stages of database execution of SQL, understand t
 ---
 
 :::note[📌 Chapter Focus]
-The same SQL may change from 20 milliseconds to 20 seconds if written differently. To adjust performance, you must first know how the database turns text into results.
+The same SQL can take 20 milliseconds or 20 seconds depending on how it is written. To tune performance, you first need to know how the database turns text into results.
 :::
 
 ## 1-1 From SQL string to result: four stages
@@ -29,7 +29,7 @@ EXPLAIN QUERY PLAN
 SELECT title FROM books WHERE isbn = '978-000-000-001';
 ```
 
-:::example[📝 Example 1：Distinguish between parsing errors and execution errors]
+:::example[📝 Example 1: Distinguish between parsing errors and execution errors]
 **Question:** At which stage will the execution of `SELECT titel FROM books;` (misspelled title) and `SELEC * FROM books;` fail?
 
 **Steps:**
@@ -41,7 +41,7 @@ SELECT title FROM books WHERE isbn = '978-000-000-001';
 **Answer:** The former fails in parsing, the latter fails in binding/parsing.
 :::
 
-:::example[📝 Example 2：Why is the speed of the same statement so different?]
+:::example[📝 Example 2: Why is the speed of the same statement so different?]
 **Question:** The same `WHERE member_id = 42` is very fast when `orders` has only 50 columns, but slows down after it grows to 5 million columns. At which stage does the change occur?
 
 **Steps:**
@@ -58,7 +58,7 @@ On a small table with 10 data and a large table with 100,000 data, execute `EXPL
 :::
 
 :::key[🔑 Key Terms]
-**Query Planner **: A component responsible for comparing multiple execution paths and selecting a low-cost plan.** Parsing **: Check whether the SQL syntax is legal.** Binding **: Verify tables, fields, types and permissions.
+**Query Planner**: A component responsible for comparing multiple execution paths and selecting a low-cost plan.** Parsing**: Check whether the SQL syntax is legal.** Binding**: Verify tables, fields, types and permissions.
 :::
 
 :::quiz[🧠 Quick Quiz 1-1]
@@ -91,9 +91,9 @@ On a small table with 10 data and a large table with 100,000 data, execute `EXPL
 
 The planner cannot really run every plan. It relies on **statistics** for evaluation: how many columns the data table has, how many different values (selectivity) there are in a certain column, the distribution range of values, and the selectivity of the index.
 
--**Selectivity **: The proportion of columns that meet the conditions. The primary key `id = 1` has extremely high selectivity (up to 1 column); `gender = 'F'` has about half that and low selectivity.
--**Cost unit **: PostgreSQL uses "sequential read page = 1.0" as the benchmark; SQLite estimates based on "read page"; MySQL also has weighted costs.
--**Statistics expired **: If the statistics are not updated after importing a large amount of data, the planner may mistakenly think that the table is very small and select a full table scan.
+-**Selectivity**: The proportion of columns that meet the conditions. The primary key `id = 1` has extremely high selectivity (up to 1 column); `gender = 'F'` has about half that and low selectivity.
+-**Cost unit**: PostgreSQL uses "sequential read page = 1.0" as the benchmark; SQLite estimates based on "read page"; MySQL also has weighted costs.
+-**Statistics expired**: If the statistics are not updated after importing a large amount of data, the planner may mistakenly think that the table is very small and select a full table scan.
 
 ```sql
 -- PostgreSQL：更新統計資訊
@@ -111,7 +111,7 @@ ANALYZE TABLE orders;
 After inserting 100,000 columns in a transaction, I immediately feel that "the index is not effective". It is often not that the index is broken, but that the statistics have not been updated. First `ANALYZE` and then look at the execution plan.
 :::
 
-:::example[📝 Example 1：Determine field selectivity]
+:::example[📝 Example 1: Determine field selectivity]
 **Question:** `orders` has 1 million columns: `id` is unique, `status` has only 5 values, and `created_at` is spread over three years. Which field has the best chance of quickly locating a single column using an index?
 
 **Steps:**
@@ -123,7 +123,7 @@ After inserting 100,000 columns in a transaction, I immediately feel that "the i
 **Answer:** `id`;Highly selective fields are best for indexing for quick targeting.
 :::
 
-:::example[📝 Example 2：Misjudgments caused by expired statistics]
+:::example[📝 Example 2: Misjudgments caused by expired statistics]
 **Question:** `orders`, which originally had 10,000 columns, imported 2 million columns at a time. The query suddenly slowed down, and the execution plan showed that indexes were used in the past but now the entire table is scanned. What’s the first step?
 
 **Steps:**
@@ -140,7 +140,7 @@ Execute `ANALYZE` on PostgreSQL or SQLite on a table that has newly imported a l
 :::
 
 :::key[🔑 Key Terms]
-**Statistics **: Metadata about the number of data table columns, value distribution, and index selectivity.** Selectivity **: The proportion of columns that meet the conditions. The higher the number, the more suitable it is for the index.** ANALYZE **: A command to re-gather statistical information.
+**Statistics**: Metadata about the number of data table columns, value distribution, and index selectivity.** Selectivity**: The proportion of columns that meet the conditions. The higher the number, the more suitable it is for the index.** ANALYZE**: A command to re-gather statistical information.
 :::
 
 :::quiz[🧠 Quick Quiz 1-2]
@@ -186,7 +186,7 @@ SELECT * FROM orders WHERE member_id = 42 AND status = 'paid';
 
 When reading the plan, ask three things first:**① Have you scanned the whole table? ② How many columns were scanned (how different is the estimate from the actual one)? ③ Is there any additional Sort/Temp or Nested Loop amplification?** If the estimate differs by more than an order of magnitude from the reality, it is usually a problem of statistics or conditions.
 
-:::example[📝 Example 1：Understand SQLite’s SEARCH and SCAN]
+:::example[📝 Example 1: Understand SQLite’s SEARCH and SCAN]
 **Question:** Compare the two lines of output: `SCAN orders` and `SEARCH orders USING INDEX idx_orders_member (member_id=?)`. Which one reads less data?
 
 **Steps:**
@@ -198,7 +198,7 @@ When reading the plan, ask three things first:**① Have you scanned the whole t
 **Answer:** `SEARCH` usually reads less; `SCAN` is a column-by-column full table scan.
 :::
 
-:::example[📝 Example 2：Compare estimates to actuals]
+:::example[📝 Example 2: Compare estimates to actuals]
 **Question:** `EXPLAIN (ANALYZE)` shows an estimated 10 columns, actual 500,000 columns, followed by `Sort` which takes a long time. What does this reveal?
 
 **Steps:**
@@ -215,7 +215,7 @@ Write at least three `EXPLAIN QUERY PLAN`s for the `orders` table used later in 
 :::
 
 :::key[🔑 Key Terms]
-**Execution plan **: The operation tree of the database that actually executes the query.** SCAN **: Scan the entire table or index column by column.** SEARCH **: Use index to locate some columns.** EXPLAIN ANALYZE **: Actual execution and return the actual time consumption and number of columns.
+**Execution plan**: The operation tree of the database that actually executes the query.** SCAN**: Scan the entire table or index column by column.** SEARCH**: Use index to locate some columns.** EXPLAIN ANALYZE**: Actual execution and return the actual time consumption and number of columns.
 :::
 
 :::quiz[🧠 Quick Quiz 1-3]
@@ -227,7 +227,7 @@ Write at least three `EXPLAIN QUERY PLAN`s for the `orders` table used later in 
 
 > Explanation: `SEARCH` means using the index to narrow the read range.
 
-**2. What does ZZI47​​ZZ have compared to the simple `EXPLAIN`?**
+**2. What does ZZI47ZZ have compared to the simple `EXPLAIN`?**
 - [ ] Show only syntax
 - [x] Actual execution and return of the actual number of columns, time consumption and buffered reading
 - [ ] Automatic indexing

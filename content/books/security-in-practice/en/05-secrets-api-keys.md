@@ -7,12 +7,12 @@ summary: 'Stop writing keys into program code, learn about environment variables
 ---
 
 :::note[📌 Chapter Focus]
-An API key accidentally pushed to GitHub can be abused by automated crawlers within minutes. Key management is a basic skill that must be done correctly from personal projects to enterprise systems.
+An API key accidentally pushed to GitHub can be abused by automated crawlers within minutes. Secrets management is a basic discipline every project—personal or enterprise—must get right.
 :::
 
 ## 5-1 Why can't the key be written into program code?
 
-Hardcoding the key in the source code will spread to every clone, CI log, cache and backup along the repository; even if the line is deleted later, it can still be found in **Git history **.
+Hardcoding the key in the source code will spread to every clone, CI log, cache and backup along the repository; even if the line is deleted later, it can still be found in **Git history**.
 
 ```python
 # 絕對不要這樣做
@@ -23,12 +23,12 @@ The degree of automation of the attack is far beyond imagination: prefixes such 
 
 Correct principles:
 
-1. **Separation of keys from code **: Injection via environment variables or key files.
-2. **Do not put into the repository **: `.gitignore` excludes `.env`, `*.pem`, and `credentials.json`.
-3. **Scan before submission **: Use `gitleaks`, `trufflehog` or GitHub secret scanning.
-4. **Once leaked, it is considered compromised **: undo/rotate first, then clean up the history.
+1. **Separation of keys from code**: Injection via environment variables or key files.
+2. **Do not put into the repository**: `.gitignore` excludes `.env`, `*.pem`, and `credentials.json`.
+3. **Scan before submission**: Use `gitleaks`, `trufflehog` or GitHub secret scanning.
+4. **Once leaked, it is considered compromised**: undo/rotate first, then clean up the history.
 
-:::example[📝 Example 1：Estimated leakage window]
+:::example[📝 Example 1: Estimated leakage window]
 **Question:** The developer mistakenly pushed the Stripe test key to the public repo, only to discover it five minutes later. Even if files are deleted immediately, why do they still have to be rotated?
 
 **Steps:**
@@ -40,7 +40,7 @@ Correct principles:
 **Answer:** Deleting a file does not mean revoking it; bills and logs must be rotated and checked immediately.
 :::
 
-:::example[📝 Example 2：Decide whether to enter the repository]
+:::example[📝 Example 2: Decide whether to enter the repository]
 **Question:** What content can be entered into Git, and what must be excluded: `.env.example`, `.env`, `config/schema.sql`, `service-account.json`?
 
 **Steps:**
@@ -57,7 +57,7 @@ In a personal project, change the hardcoded API key to an environment variable, 
 :::
 
 :::key[🔑 Key Terms]
-**Hard-coded key **: Write the credentials directly into the source code.** Secret scanning **: Automatically scan the repository for mis-submitted credentials.** Rotation **: Invalidate the old voucher and issue a new one.
+**Hard-coded key**: Write the credentials directly into the source code.** Secret scanning**: Automatically scan the repository for mis-submitted credentials.** Rotation**: Invalidate the old voucher and issue a new one.
 :::
 
 :::quiz[🧠 Quick Quiz 5-1]
@@ -106,7 +106,7 @@ api_key = os.environ["API_KEY"]   # 未設定時直接報錯，避免靜默使�
 Add a **purpose and environment prefix** to each key (such as `STRIPE_LIVE_KEY`, `MAIL_DEV_TOKEN`), and avoid printing the entire `os.environ` to the log in the code. Use different credentials for the official and test environments to reduce the risk of misoperation.
 :::
 
-:::example[📝 Example 1：Select key scheme]
+:::example[📝 Example 1: Select key scheme]
 **Question:** The static website developed by the two requires a set of deployment tokens, and another more important API service requires a database password. Which solution is suitable for each?
 
 **Steps:**
@@ -118,7 +118,7 @@ Add a **purpose and environment prefix** to each key (such as `STRIPE_LIVE_KEY`,
 **Answer:** Platform Secrets are used to deploy Token; cloud key services + minimum permissions are used for formal service secrets.
 :::
 
-:::example[📝 Example 2：Avoid log leaks]
+:::example[📝 Example 2: Avoid log leaks]
 **Question:** The error handler directly uses `print(os.environ)` to debug the error. Why is it dangerous?
 
 **Steps:**
@@ -135,7 +135,7 @@ Change all hardcoded secrets in a project to environment variables, create `.env
 :::
 
 :::key[🔑 Key Terms]
-**Environment variables **: Setting values injected by the execution environment, suitable for separating programs and secrets.** SOPS/age **: A tool for encrypting key files, which can include the encrypted key files into the version library.** Key management service **: A service for centralized control, auditing and rotation of certificates.
+**Environment variables**: Setting values injected by the execution environment, suitable for separating programs and secrets.** SOPS/age**: A tool for encrypting key files, which can include the encrypted key files into the version library.** Key management service**: A service for centralized control, auditing and rotation of certificates.
 :::
 
 :::quiz[🧠 Quick Quiz 5-2]
@@ -168,9 +168,9 @@ Change all hardcoded secrets in a project to environment variables, create `.env
 
 The key is not set once and for all. Establish rotation discipline:
 
--**Periodic rotation **: High-privilege credentials are replaced every 90 days or as required by compliance; short-lived credentials (such as OIDC workload identities) automatically expire and preferably do not exist at all.
--**Revoke immediately when leaving the company/changing devices **: The old Token and personal access rights will expire on the same day.
--**Minimum validity period **: If you can set it to 1 hour, don’t set it to never expire.
+-**Periodic rotation**: High-privilege credentials are replaced every 90 days or as required by compliance; short-lived credentials (such as OIDC workload identities) automatically expire and preferably do not exist at all.
+-**Revoke immediately when leaving the company/changing devices**: The old Token and personal access rights will expire on the same day.
+-**Minimum validity period**: If you can set it to 1 hour, don’t set it to never expire.
 
 Leakage should be dealt with in four steps:**① First cancel/rotate** (stop loss) →**② Inventory the impact** (logs, bills, data access scope) →**③ Notify relevant parties** (service providers, users, and competent authorities will depend on regulations) →**④ Fix the root cause** (join the scanning and adjustment process).
 
@@ -178,7 +178,7 @@ Leakage should be dealt with in four steps:**① First cancel/rotate** (stop los
 察覺外洩 → 立即 revoke/rotate → 查 audit log 確認有無濫用 → 通報 → 事後檢討
 ```
 
-:::example[📝 Example 1：Plan the sequence of response to a breach]
+:::example[📝 Example 1: Plan the sequence of response to a breach]
 **Question:** CI logs were found to contain official database passwords, and the logs were once publicly readable. Please arrange the order of disposal.
 
 **Steps:**
@@ -191,7 +191,7 @@ Leakage should be dealt with in four steps:**① First cancel/rotate** (stop los
 **Answer:** Stop the loss first and then check the impact, report and correct the root cause.
 :::
 
-:::example[📝 Example 2：Compare long-term keys vs. short-term certificates]
+:::example[📝 Example 2: Compare long-term keys vs. short-term certificates]
 **Question:** Rather than manually rotating a set of long-term AWS keys every 90 days, what are the benefits of using OIDC short-term credentials?
 
 **Steps:**
@@ -208,7 +208,7 @@ List the five groups of API Tokens you currently hold, mark the destination, val
 :::
 
 :::key[🔑 Key Terms]
-**Rotation **: Periodically invalidate old vouchers and issue new ones.** Revoke **: Immediately invalidate a certificate.** Short-lived Credentials **: Dynamic credentials that are valid for a very short period of time and expire automatically, such as OIDC workload identities.
+**Rotation**: Periodically invalidate old vouchers and issue new ones.** Revoke**: Immediately invalidate a certificate.** Short-lived Credentials**: Dynamic credentials that are valid for a very short period of time and expire automatically, such as OIDC workload identities.
 :::
 
 :::quiz[🧠 Quick Quiz 5-3]

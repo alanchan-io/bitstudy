@@ -7,7 +7,7 @@ summary: 'SELECT フィールドのプロジェクションから WHERE 条件�
 ---
 
 :::note[📌 この章の要点]
-クエリはデータベースで最もよく使用される機能です。この章では、`SELECT` を 4 つの構成要素 (どのフィールドを選択するか、どの列を選択するか、それらをどのように配置するか、および実行する回数) に分類します。
+検索はデータベース的最も基本的な役割です。SELECT を「どの列を／どの行を／どの順に／何件」という 4 つの部品に分けて理解します。
 :::
 
 ## 4-1 SELECT とフィールド射影
@@ -91,7 +91,7 @@ SELECT title AS 書名, price AS 定價 FROM books;
 | `AND` / `OR` / `NOT` |論理的な組み合わせ | `city = '臺北' AND price < 300` |
 | `IN (...)` |任意の値に属します | `city IN ('臺北', '臺中')` |
 | `BETWEEN a AND b` |両端間（端点を含む） | `price BETWEEN 100 AND 300` |
-| `LIKE` |あいまい比較 (`%` 任意の文字列、ZZI47​​ZZ 単一文字) | `title LIKE '%SQL%'` |
+| `LIKE` |あいまい比較 (`%` 任意の文字列、ZZI47ZZ 単一文字) | `title LIKE '%SQL%'` |
 | `IS NULL` | null値を判定 | `deleted_at IS NULL` |
 
 :::warning[⚠️ よくある間違い]

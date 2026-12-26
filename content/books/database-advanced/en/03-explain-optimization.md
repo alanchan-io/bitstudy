@@ -7,7 +7,7 @@ summary: 'Identify full table scans, index scans, sorting and merging bottleneck
 ---
 
 :::note[📌 Chapter Focus]
-After understanding the execution plan, the next step is to turn it into specific actions: rewrite conditions, correct indexes, and avoid unnecessary sorting.
+Once you can read an execution plan, turn it into concrete action: rewrite the condition, add the right index, and avoid unnecessary sorting.
 :::
 
 ## 3-1 EXPLAIN for SQLite and PostgreSQL
@@ -22,7 +22,7 @@ The output formats of the two common databases are different, but the ideas are 
 
 PostgreSQL's `actual time=0.031..12.450 rows=500 loops=1` represents "0.031 ms for the first column, 12.450 ms for completion, 500 columns returned, and 1 execution." When there are multiple `loops`, the total time must be multiplied by the number of times.
 
-:::example[📝 Example 1：Actual time to read PostgreSQL]
+:::example[📝 Example 1: Actual time to read PostgreSQL]
 **Question:** A certain node displays `actual time=0.02..3.50 rows=10 loops=200`. How much total time does this node take?
 
 **Steps:**
@@ -34,7 +34,7 @@ PostgreSQL's `actual time=0.031..12.450 rows=500 loops=1` represents "0.031 ms f
 **Answer:** About 700 ms; when you see high loops be sure to multiply by the count to find the real bottleneck.
 :::
 
-:::example[📝 Example 2：Compare scan marks from three databases]
+:::example[📝 Example 2: Compare scan marks from three databases]
 **Question:** What do SQLite's `SCAN`, PostgreSQL's `Seq Scan`, and MySQL's `type=ALL` collectively represent?
 
 **Steps:**
@@ -51,7 +51,7 @@ Use the `EXPLAIN` syntax of SQLite and PostgreSQL on the same query, indicating 
 :::
 
 :::key[🔑 Key Terms]
-**Seq Scan **: PostgreSQL's full table sequential scan.** Index Scan **: Find the position through the index and then return to the table.** actual time/loops **: PostgreSQL actually measured single time consumption and execution times. The total cost is calculated by multiplying the two.
+**Seq Scan**: PostgreSQL's full table sequential scan.** Index Scan**: Find the position through the index and then return to the table.** actual time/loops**: PostgreSQL actually measured single time consumption and execution times. The total cost is calculated by multiplying the two.
 :::
 
 :::quiz[🧠 Quick Quiz 3-1]
@@ -95,7 +95,7 @@ The four most common bottleneck signals:
 `SELECT *` will force the return table to capture all fields, making the covering index invalid. Taking only the fields you really need will often turn `Index Scan` into `Index Only Scan`.
 :::
 
-:::example[📝 Example 1：Eliminate sorting bottlenecks]
+:::example[📝 Example 1: Eliminate sorting bottlenecks]
 **Question:** `SELECT id, total FROM orders WHERE member_id = 42 ORDER BY created_at DESC LIMIT 10;` appears `Sort`. How to build an index to avoid sorting?
 
 **Steps:**
@@ -104,10 +104,10 @@ The four most common bottleneck signals:
 2. Build `CREATE INDEX idx ON orders(member_id, created_at DESC);`.
 3. The index has been sorted by created_at within the same member_id, and the first 10 items can be fetched directly.
 
-**Answer:** ZZI47​​ZZ simultaneously serves filtering and sorting, eliminating `Sort`.
+**Answer:** ZZI47ZZ simultaneously serves filtering and sorting, eliminating `Sort`.
 :::
 
-:::example[📝 Example 2：Find nested loops with high loops]
+:::example[📝 Example 2: Find nested loops with high loops]
 **Question:** When `orders` JOIN `members`, the execution plan shows that `Seq Scan` is performed 50,000 times on `members`. What is most likely missing?
 
 **Steps:**
@@ -124,7 +124,7 @@ Deliberately download `SELECT * FROM orders WHERE status = 'paid' ORDER BY total
 :::
 
 :::key[🔑 Key Terms]
-**Sort／Temp B-Tree **: The temporary sorting created by the database for `ORDER BY`.** Nested Loop **: A merging method in which each column in the outer layer goes to the inner layer one by one to find matching columns.** Covering index **: Contains all required fields for the query to avoid table backing.
+**Sort／Temp B-Tree**: The temporary sorting created by the database for `ORDER BY`.** Nested Loop**: A merging method in which each column in the outer layer goes to the inner layer one by one to find matching columns.** Covering index**: Contains all required fields for the query to avoid table backing.
 :::
 
 :::quiz[🧠 Quick Quiz 3-2]
@@ -157,11 +157,11 @@ Deliberately download `SELECT * FROM orders WHERE status = 'paid' ORDER BY total
 
 Even if there is an index, the following writing may still make it invalid:
 
-1. **Apply function to field **: `WHERE YEAR(created_at) = 2026` → changed to `created_at >= '2026-01-01' AND created_at < '2027-01-01'`.
-2. **Perform operations on fields **: `WHERE price * 0.9 > 100` → changed to `WHERE price > 100 / 0.9`.
-3. **Prefix wildcard **: `LIKE '%SQL'` → If business permits, use full-text search indexing or `LIKE 'SQL%'` instead.
-4. **Implicit type conversion **: Comparing numeric fields with strings may invalidate the index; keep the types consistent.
-5. **OR across different columns **: `WHERE a = 1 OR b = 2` may not be able to use a single index; it can be split into `UNION` or create separate indexes for the planner to merge.
+1. **Apply function to field**: `WHERE YEAR(created_at) = 2026` → changed to `created_at >= '2026-01-01' AND created_at < '2027-01-01'`.
+2. **Perform operations on fields**: `WHERE price * 0.9 > 100` → changed to `WHERE price > 100 / 0.9`.
+3. **Prefix wildcard**: `LIKE '%SQL'` → If business permits, use full-text search indexing or `LIKE 'SQL%'` instead.
+4. **Implicit type conversion**: Comparing numeric fields with strings may invalidate the index; keep the types consistent.
+5. **OR across different columns**: `WHERE a = 1 OR b = 2` may not be able to use a single index; it can be split into `UNION` or create separate indexes for the planner to merge.
 
 ```sql
 -- 改寫前：對欄位套函式，索引失效
@@ -172,7 +172,7 @@ SELECT * FROM orders
 WHERE created_at >= '2026-01-01' AND created_at < '2026-02-01';
 ```
 
-:::example[📝 Example 1：Override date function]
+:::example[📝 Example 1: Override date function]
 **Question:** Rewrite `WHERE strftime('%Y', created_at) = '2026'` as a range condition for available indexes.
 
 **Steps:**
@@ -184,7 +184,7 @@ WHERE created_at >= '2026-01-01' AND created_at < '2026-02-01';
 **Answer:** For example, the range condition in the left column has the same semantics and can use the `created_at` index.
 :::
 
-:::example[📝 Example 2：Rewrite arithmetic conditions]
+:::example[📝 Example 2: Rewrite arithmetic conditions]
 **Question:** How to rewrite `WHERE price + 20 > 300` equivalently to make `price` index available?
 
 **Steps:**
@@ -201,7 +201,7 @@ Select any three `WHERE` conditions you have written to check whether a function
 :::
 
 :::key[🔑 Key Terms]
-**SARGable (searchable condition)**: A conditional form that can directly use the index, leaving bare fields on the left.** Implicit conversion **: The database automatically converts to compare different types, which may invalidate the index.
+**SARGable (searchable condition)**: A conditional form that can directly use the index, leaving bare fields on the left.** Implicit conversion**: The database automatically converts to compare different types, which may invalidate the index.
 :::
 
 :::quiz[🧠 Quick Quiz 3-3]

@@ -7,7 +7,7 @@ summary: 'Put the website into Git, connect it to automated deployment, and lear
 ---
 
 :::note[📌 Chapter Focus]
-Manual FTP upload is most likely to miss files and add the wrong version. Use Git to trigger automatic deployment. Every time you go online, it is recorded, reproducible, and reversible.
+Manual FTP uploads are the easiest way to miss a file or overwrite the wrong version. With Git-triggered deployment, every release is recorded, reproducible, and reversible.
 :::
 
 ## 4-1 Put the website into a Git repository
@@ -29,7 +29,7 @@ Used with `.gitignore` to exclude things that should not be uploaded: `node_modu
 Commit `.env` and the private key into the public warehouse, or upload `node_modules` to increase the warehouse size to hundreds of MB. Use `git status` to check the archive list before submitting.
 :::
 
-:::example[📝 Example 1：Create a secure .gitignore]
+:::example[📝 Example 1: Create a secure .gitignore]
 **Question:** For an Astro project to be pushed to public GitHub, write down at least five items that should be excluded.
 
 **Steps:**
@@ -42,7 +42,7 @@ Commit `.env` and the private key into the public warehouse, or upload `node_mod
 **Answer:** The above are excluded; only source code, configuration templates and content are submitted.
 :::
 
-:::example[📝 Example 2：Check upcoming submissions]
+:::example[📝 Example 2: Check upcoming submissions]
 **Question:** What should I do if I see `api-key.txt` and `.env` after executing `git status`?
 
 **Steps:**
@@ -59,7 +59,7 @@ Initialize an existing website folder as a Git repository, create `.gitignore` a
 :::
 
 :::key[🔑 Key Terms]
-**Git **: A decentralized version control system that records every change.**`.gitignore`**: Specify file rules that are not included in version control.** commit **: A snapshot with a single version of the message.
+**Git**: A decentralized version control system that records every change.**`.gitignore`**: Specify file rules that are not included in version control.** commit**: A snapshot with a single version of the message.
 :::
 
 :::quiz[🧠 Quick Quiz 4-1]
@@ -100,9 +100,9 @@ git push main
    → 上線完成（通常 30–120 秒）
 ```
 
-Taking GitHub Actions as an example, in the workflow, specify the Node version, cache dependent packages, perform construction and inspection, and then deploy. The advantage is that **no one (including you in the future) does not have to remember the manual steps **, and each release has a corresponding commit, so problems can be rolled back accurately.
+Taking GitHub Actions as an example, in the workflow, specify the Node version, cache dependent packages, perform construction and inspection, and then deploy. The advantage is that **no one (including you in the future) does not have to remember the manual steps**, and each release has a corresponding commit, so problems can be rolled back accurately.
 
-:::example[📝 Example 1：Design a deployment pipeline]
+:::example[📝 Example 1: Design a deployment pipeline]
 **Question:** An Astro static station, I hope to automatically perform content inspection and construction and publish it when pushing to main. List pipeline steps.
 
 **Steps:**
@@ -114,7 +114,7 @@ Taking GitHub Actions as an example, in the workflow, specify the Node version, 
 **Answer:** Check → Build → Release. If any step fails, it will stop. Bad versions will not be pushed online.
 :::
 
-:::example[📝 Example 2：Prevent bad versions from being launched online]
+:::example[📝 Example 2: Prevent bad versions from being launched online]
 **Question:** Someone submits a page of corrupted Markdown that causes the build to fail. What happens to the platform?
 
 **Steps:**
@@ -131,7 +131,7 @@ Set up the simplest automatic deployment process for your project, deliberately 
 :::
 
 :::key[🔑 Key Terms]
-**CI/CD **: Automated integration and deployment process.** Build **: The process of converting source code into a releasable file.** Reproducibility **: The ability of the same commit to produce the same results.
+**CI/CD**: Automated integration and deployment process.** Build**: The process of converting source code into a releasable file.** Reproducibility**: The ability of the same commit to produce the same results.
 :::
 
 :::quiz[🧠 Quick Quiz 4-2]
@@ -172,7 +172,7 @@ The official and test environments should be separated, relying on **environment
 
 **Rollback** needs to be designed in advance: Static hosting can usually choose the last successful deployment version to be restored with one click; if it involves changes to the database structure, it needs to be paired with forward-compatible Migration (see "Database Advanced").
 
-:::example[📝 Example 1：Use preview environment review]
+:::example[📝 Example 1: Use preview environment review]
 **Question:** The designer has modified the color of the homepage and opened a Pull Request. How to confirm it without affecting the official website?
 
 **Steps:**
@@ -184,7 +184,7 @@ The official and test environments should be separated, relying on **environment
 **Answer:** Pull Request → Preview environment → Review and approval → Merge → Officially launched.
 :::
 
-:::example[📝 Example 2：After going online, I find that the homepage is broken. How to roll back?]
+:::example[📝 Example 2: After going online, I find that the homepage is broken. How to roll back?]
 **Question:** The navigation bar of the new version just released overlaps on the mobile phone. How to restore it as quickly as possible?
 
 **Steps:**
@@ -201,7 +201,7 @@ Create a preview deployment on the hosting platform, and practice "reverting to 
 :::
 
 :::key[🔑 Key Terms]
-**Environment variables **: Injection values that differentiate between development and official settings.** Preview environment **: A temporary website built for each PR.** Rollback **: Restore a service to its last known good version.
+**Environment variables**: Injection values that differentiate between development and official settings.** Preview environment**: A temporary website built for each PR.** Rollback**: Restore a service to its last known good version.
 :::
 
 :::quiz[🧠 Quick Quiz 4-3]

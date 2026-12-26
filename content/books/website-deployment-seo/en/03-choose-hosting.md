@@ -7,7 +7,7 @@ summary: 'Compare the cost, maintenance and scalability of static hosting, platf
 ---
 
 :::note[📌 Chapter Focus]
-There is no "best" hosting, only "the most suitable for current traffic and maintenance capabilities". Choosing the right solution will save an order of magnitude in cost and effort.
+There is no 'best' hosting—only what best fits your traffic and maintenance capacity right now. The right choice can cut both cost and effort by an order of magnitude.
 :::
 
 ## 3-1 Static hosting, platform hosting and VPS comparison
@@ -19,9 +19,9 @@ There is no "best" hosting, only "the most suitable for current traffic and main
 | VPS (Linux + Nginx) | Requires complete control and self-built services | Highest flexibility, can install any software | Requires self-update, backup, protection and monitoring |
 | Shared hosting | Traditional PHP/WordPress | Cheap, cPanel is easy to use | Resources are shared with neighbors, flexibility is limited |
 
-Newbies are advised to start with **static hosting or platform hosting **: no need to touch SSH, system updates and firewalls, leaving time for content and products.
+Newbies are advised to start with **static hosting or platform hosting**: no need to touch SSH, system updates and firewalls, leaving time for content and products.
 
-:::example[📝 Example 1：Choose a plan based on your needs]
+:::example[📝 Example 1: Choose a plan based on your needs]
 **Question:** A personal technology blog (Astro static generation + full-text search) receives about 20,000 views per month. Which hosting should I choose?
 
 **Steps:**
@@ -33,7 +33,7 @@ Newbies are advised to start with **static hosting or platform hosting **: no ne
 **Answer:** Static hosting + CDN, the cost is almost zero and the maintenance is the most labor-saving.
 :::
 
-:::example[📝 Example 2：When is it time to upgrade to a VPS or Platform Functions]
+:::example[📝 Example 2: When is it time to upgrade to a VPS or Platform Functions]
 **Question:** The blog has added "reader comments" and "anonymous feedback", and the data needs to be saved in the database. what to do?
 
 **Steps:**
@@ -50,7 +50,7 @@ List the three technical requirements of your website (whether there is a backen
 :::
 
 :::key[🔑 Key Terms]
-**Static hosting **: Only provides file and CDN hosting methods.** Serverless function **: A short-lived backend execution environment triggered by events.** VPS **: Virtual Private Server, a virtual host that manages its own operating system.
+**Static hosting**: Only provides file and CDN hosting methods.** Serverless function**: A short-lived backend execution environment triggered by events.** VPS**: Virtual Private Server, a virtual host that manages its own operating system.
 :::
 
 :::quiz[🧠 Quick Quiz 3-1]
@@ -81,7 +81,7 @@ List the three technical requirements of your website (whether there is a backen
 
 ## 3-2 Cost, traffic and scalability assessment
 
-When estimating costs, don't just look at the monthly fee, but add up:**Domain name + hosting + bandwidth/excess requests + database + backup + monitoring + human maintenance **.
+When estimating costs, don't just look at the monthly fee, but add up:**Domain name + hosting + bandwidth/excess requests + database + backup + monitoring + human maintenance**.
 
 | Projects | Common billing dimensions |
 | --- | --- |
@@ -96,7 +96,7 @@ There are three things to ask about scalability: Will a sudden increase in traff
 Set "Billing Alarms" and "Usage Limits" on the day you go online. Many platforms default to automatic deductions when the free quota is used up. A crawler or traffic burst may cause you to receive an unexpected bill.
 :::
 
-:::example[📝 Example 1：Estimate one month’s cost]
+:::example[📝 Example 1: Estimate one month’s cost]
 **Question:** The domain name is 400 yuan per year, static hosting is free, image CDN is about 20 yuan per month, and monitoring is free. What is the approximate total cost per year?
 
 **Steps:**
@@ -108,7 +108,7 @@ Set "Billing Alarms" and "Usage Limits" on the day you go online. Many platforms
 **Answer:** About 640 yuan/year; remember to include renewal and excess usage.
 :::
 
-:::example[📝 Example 2：Prevent overbilling]
+:::example[📝 Example 2: Prevent overbilling]
 **Question:** An article was widely forwarded by the community, and the number of Functions requests increased dramatically. How to protect yourself in advance?
 
 **Steps:**
@@ -125,7 +125,7 @@ Make an annual cost spreadsheet for the plan you selected, and mark the free quo
 :::
 
 :::key[🔑 Key Terms]
-**Usage billing **: Charges are based on the number of requests, traffic or computing time.** Horizontal expansion **: Increase the number of instances to share traffic.** Budget Alert **: Proactively notify you when usage is close to the upper limit to avoid unexpected deductions.
+**Usage billing**: Charges are based on the number of requests, traffic or computing time.** Horizontal expansion**: Increase the number of instances to share traffic.** Budget Alert**: Proactively notify you when usage is close to the upper limit to avoid unexpected deductions.
 :::
 
 :::quiz[🧠 Quick Quiz 3-2]
@@ -158,9 +158,9 @@ Make an annual cost spreadsheet for the plan you selected, and mark the free quo
 
 Hosting is convenient, but don’t leave your “unique source code and data” on a single platform. Three basic rules:
 
-1. **The source code is in an independent Git repository **: It will not disappear due to the deactivation of the hosting platform account, and is regularly pushed to at least one remote site under your control.
-2. **Content can be exported **: Articles/data are in standard Markdown, SQL, JSON and other open formats, and you know how to `pg_dump` or export them.
-3. **Domain names and DNS accounts are independent and hardened **: Domain name registrars and hosts can be separated to avoid losing both if a single certificate is lost.
+1. **The source code is in an independent Git repository**: It will not disappear due to the deactivation of the hosting platform account, and is regularly pushed to at least one remote site under your control.
+2. **Content can be exported**: Articles/data are in standard Markdown, SQL, JSON and other open formats, and you know how to `pg_dump` or export them.
+3. **Domain names and DNS accounts are independent and hardened**: Domain name registrars and hosts can be separated to avoid losing both if a single certificate is lost.
 
 | Check items | Questions |
 | --- | --- |
@@ -168,7 +168,7 @@ Hosting is convenient, but don’t leave your “unique source code and data” 
 | Can I export all data and settings? | There should be a clear export path |
 | Do I alone control the account and have MFA enabled? | should be yes |
 
-:::example[📝 Example 1：Design portable content formats]
+:::example[📝 Example 1: Design portable content formats]
 **Question:** Some people only write all articles in the database of an online WYSIWYG platform, without an export function. What are the risks?
 
 **Steps:**
@@ -180,7 +180,7 @@ Hosting is convenient, but don’t leave your “unique source code and data” 
 **Answer:** Keep the local master copy in an open format, and the platform only serves as a release channel.
 :::
 
-:::example[📝 Example 2：Separate the two riskiest accounts]
+:::example[📝 Example 2: Separate the two riskiest accounts]
 **Question:** Both domain name registration and website hosting use the same service and the same set of credentials. What are the risks?
 
 **Steps:**
@@ -197,7 +197,7 @@ Make sure you have at least one exportable copy of your website's source code, c
 :::
 
 :::key[🔑 Key Terms]
-**Vendor lock-in **: Data and processes are highly dependent on a single service and difficult to migrate out.** Open formats **: Markdown, SQL, JSON and other universal formats that can be read by multiple parties.** Portability **: The ability to smoothly move a website and data to another platform.
+**Vendor lock-in**: Data and processes are highly dependent on a single service and difficult to migrate out.** Open formats**: Markdown, SQL, JSON and other universal formats that can be read by multiple parties.** Portability**: The ability to smoothly move a website and data to another platform.
 :::
 
 :::quiz[🧠 Quick Quiz 3-3]

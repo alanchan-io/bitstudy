@@ -7,7 +7,7 @@ summary: 'Understand the three-tier caching of browsers, CDNs and servers, optim
 ---
 
 :::note[📌 Chapter Focus]
-A second delay may result in the loss of a group of visitors, which may also affect search rankings. Speed ​​is not about showing off skills, but about removing unnecessary work.
+One extra second of loading can cost you a batch of visitors and hurt your search ranking. Speed is not about showing off—it is about removing work that does not need to happen.
 :::
 
 ## 6-1 Caching levels: browser, CDN, and server
@@ -25,9 +25,9 @@ The same file may go through three layers of cache, the closer it is to the visi
 | CDN | `s-maxage`, cache rules, purge | HTML, images, API read-only results |
 | Server/Application | Memory cache, query cache | Expensive database computing |
 
-**Cache-Busting **: Add content hash (such as `app.a1b2c3.js`) to the static file name. When the content changes, the file name will change accordingly, so you can safely set up a one-year cache. For HTML itself, set up a short cache or `no-cache` to ensure that updates can take effect immediately.
+**Cache-Busting**: Add content hash (such as `app.a1b2c3.js`) to the static file name. When the content changes, the file name will change accordingly, so you can safely set up a one-year cache. For HTML itself, set up a short cache or `no-cache` to ensure that updates can take effect immediately.
 
-:::example[📝 Example 1：Design cache strategy]
+:::example[📝 Example 1: Design cache strategy]
 **Question:** A blog has `app.css`, article HTML and user avatar. What cache should be set for each?
 
 **Steps:**
@@ -39,7 +39,7 @@ The same file may go through three layers of cache, the closer it is to the visi
 **Answer:** Static resource long cache + file name versioning, HTML short cache to facilitate updates.
 :::
 
-:::example[📝 Example 2：Why do visitors still see old CSS after updating?]
+:::example[📝 Example 2: Why do visitors still see old CSS after updating?]
 **Question:** After the new colors were launched, some returning visitors still saw the old styles. What is the most likely cause?
 
 **Steps:**
@@ -56,7 +56,7 @@ Use `curl -I` to check the `Cache-Control` of your website's JS/CSS/HTML and rec
 :::
 
 :::key[🔑 Key Terms]
-**CDN **: A globally distributed edge cache network that allows content to be served from nodes closest to visitors.** Cache-Control **: HTTP header that controls cache lifetime and behavior.** Cache-Busting **: Let the file URL change with the content to update the cache.
+**CDN**: A globally distributed edge cache network that allows content to be served from nodes closest to visitors.** Cache-Control**: HTTP header that controls cache lifetime and behavior.** Cache-Busting**: Let the file URL change with the content to update the cache.
 :::
 
 :::quiz[🧠 Quick Quiz 6-1]
@@ -103,7 +103,7 @@ Google's **Core Web Vitals** are three user experience metrics:
 -**INP** (Interaction to Next Paint): Interaction response delay, target ≤ 200 ms.
 -**CLS** (Cumulative Layout Shift): layout jumps during loading, target ≤ 0.1.
 
-:::example[📝 Example 1：Improve homepage LCP]
+:::example[📝 Example 1: Improve homepage LCP]
 **Question:** Lighthouse displays LCP in 4.8 seconds, and the largest element is a 3MB above-the-fold banner PNG. List specific improvements.
 
 **Steps:**
@@ -115,7 +115,7 @@ Google's **Core Web Vitals** are three user experience metrics:
 **Answer:** By thumbnailing the image first, changing the format, and using a CDN, you can usually compress the LCP to within 2.5 seconds.
 :::
 
-:::example[📝 Example 2：Eliminate CLS layout jitter]
+:::example[📝 Example 2: Eliminate CLS layout jitter]
 **Question:** The height of the image before loading is 0. After loading, the text below is pushed down, and the CLS exceeds the standard. How to fix it?
 
 **Steps:**
@@ -132,7 +132,7 @@ Use Lighthouse to test the homepage once, record LCP/INP/CLS and the largest ima
 :::
 
 :::key[🔑 Key Terms]
-**Core Web Vitals **: Three core metrics that measure loading, interaction and visual stability.** LCP **: Maximum content draw time.** CLS **: Cumulative layout displacement.
+**Core Web Vitals**: Three core metrics that measure loading, interaction and visual stability.** LCP**: Maximum content draw time.** CLS**: Cumulative layout displacement.
 :::
 
 :::quiz[🧠 Quick Quiz 6-2]
@@ -167,10 +167,10 @@ Use Lighthouse to test the homepage once, record LCP/INP/CLS and the largest ima
 
 Recommended measurement method:
 
-1. **Test both mobile and desktop versions **: Most visitors are on mobile phones, and mobile versions are usually slower and more critical.
-2. **Test in throttling mode **: Simulate real 4G and CPU to avoid being blinded by the high-speed environment of the machine.
-3. **Run at least three times and take the median **: A single result is greatly affected by background programs.
-4. **Change one item at a time and retest **: Confirm that each optimization really works.
+1. **Test both mobile and desktop versions**: Most visitors are on mobile phones, and mobile versions are usually slower and more critical.
+2. **Test in throttling mode**: Simulate real 4G and CPU to avoid being blinded by the high-speed environment of the machine.
+3. **Run at least three times and take the median**: A single result is greatly affected by background programs.
+4. **Change one item at a time and retest**: Confirm that each optimization really works.
 
 ```bash
 npx lighthouse https://example.com --only-categories=performance,seo,accessibility   --preset=desktop --output=html --output-path=./lh-report.html
@@ -180,7 +180,7 @@ npx lighthouse https://example.com --only-categories=performance,seo,accessibili
 The score is just a convenient meter for tracking, not the end point. What you should really look at is "Which resource blocks the first rendering", "Which image is the LCP element" and "Is there any unused JS"? It is more effective to deal with each item one by one than chasing scores.
 :::
 
-:::example[📝 Example 1：Read the Lighthouse report]
+:::example[📝 Example 1: Read the Lighthouse report]
 **Question:** The report points out "Remove unused JavaScript 180KB" and "Serve images in next-gen formats". Which one should be done first?
 
 **Steps:**
@@ -192,7 +192,7 @@ The score is just a convenient meter for tracking, not the end point. What you s
 **Answer:** Prioritize resources that block rendering and have the largest volume, and verify them with measurements.
 :::
 
-:::example[📝 Example 2：Avoid being misled by native scores]
+:::example[📝 Example 2: Avoid being misled by native scores]
 **Question:** The developers used high-speed fiber optics and a top-end CPU to achieve a score of 100, but mobile phone users complained of slowness after it went online. What went wrong?
 
 **Steps:**
@@ -209,7 +209,7 @@ Run the mobile version of Lighthouse on your website, write down LCP/INP/CLS, ma
 :::
 
 :::key[🔑 Key Terms]
-**Lighthouse **: Tool for automating reviews of performance, SEO, accessibility, and best practices.** Throttling **: Simulates slower networks and CPUs to approximate real devices.** Opportunities **: Specific suggestions for improvements listed in Lighthouse.
+**Lighthouse**: Tool for automating reviews of performance, SEO, accessibility, and best practices.** Throttling**: Simulates slower networks and CPUs to approximate real devices.** Opportunities**: Specific suggestions for improvements listed in Lighthouse.
 :::
 
 :::quiz[🧠 Quick Quiz 6-3]

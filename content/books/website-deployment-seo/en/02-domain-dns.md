@@ -7,12 +7,12 @@ summary: 'From the selection of top-level domains, registration and privacy sett
 ---
 
 :::note[📌 Chapter Focus]
-The domain name is the house number of the website, and the DNS is the phone book that points the house number to the house. If the setting is wrong, the website or mailbox may "not find this person".
+A domain is your site's street address, and DNS is the phone book that points that address to your house. One wrong record can make the site or mailbox unreachable.
 :::
 
 ## 2-1 Choosing and registering a domain: top-level domains, privacy and renewal
 
-When choosing a domain name, you should take into account the factors that are **easy to remember, easy to read, trustworthy and long-term **:
+When choosing a domain name, you should take into account the factors that are **easy to remember, easy to read, trustworthy and long-term**:
 
 | Considerations | Suggestions |
 | --- | --- |
@@ -26,7 +26,7 @@ When choosing a domain name, you should take into account the factors that are *
 They only paid attention to the $1 discount in the first year, but did not turn off automatic renewal or check the renewal price, and were suddenly charged a high fee in the second year; or tied the domain name and the domain administrator account to a single mailbox, and the domain name was transferred after the mailbox was lost.
 :::
 
-:::example[📝 Example 1：Compare two candidate domain names]
+:::example[📝 Example 1: Compare two candidate domain names]
 **Question:** Candidate A: `alan-design.com`; Candidate B: `a1an_d3sign.xyz`. Which one is more suitable as a personal brand?
 
 **Steps:**
@@ -38,7 +38,7 @@ They only paid attention to the $1 discount in the first year, but did not turn 
 **Answer:** Choose A; readability and trustworthiness are more important than saving a few characters.
 :::
 
-:::example[📝 Example 2：Protect domain name accounts]
+:::example[📝 Example 2: Protect domain name accounts]
 **Question:** The domain name registrar account only uses a long-term unorganized mailbox, and there is no MFA. How to reinforce it?
 
 **Steps:**
@@ -55,7 +55,7 @@ Come up with three candidate domain names, check each one for readability, trade
 :::
 
 :::key[🔑 Key Terms]
-**Domain name **: A website name that is easy to remember.** TLD **: Top-level domain, such as `.com`, `.tw`, `.dev`.** WHOIS Privacy **: A service that hides registrant contact information.** Registration Lock **: Protection against unauthorized transfer of domain names.
+**Domain name**: A website name that is easy to remember.** TLD**: Top-level domain, such as `.com`, `.tw`, `.dev`.** WHOIS Privacy**: A service that hides registrant contact information.** Registration Lock**: Protection against unauthorized transfer of domain names.
 :::
 
 :::quiz[🧠 Quick Quiz 2-1]
@@ -99,7 +99,7 @@ DNS translates domain names into IPs and handles email and authentication. Most 
 
 The root domain name (`example.com`) and `www.example.com` are two different names. Usually, `www` is set to `CNAME` to point to the root domain name, so that both can connect to the same website. Modifying the MX may affect mailbox sending and receiving. Be sure to back up the original records first.
 
-:::example[📝 Example 1：Plan basic DNS records]
+:::example[📝 Example 1: Plan basic DNS records]
 **Question:** There is already a domain name `example.com`, and the hosting platform has given it IP `203.0.113.10`, and hopes that `www.example.com` can also be opened, and the mailbox is given to Gmail. List records.
 
 **Steps:**
@@ -111,7 +111,7 @@ The root domain name (`example.com`) and `www.example.com` are two different nam
 **Answer:** A is responsible for the root URL, CNAME is responsible for www, MX and TXT are responsible for emails.
 :::
 
-:::example[📝 Example 2：Choice of CNAME and A]
+:::example[📝 Example 2: Choice of CNAME and A]
 **Question:** The hosting platform requires the root domain name to point to a platform URL such as `$NAME`, but the DNS standard does not allow a CNAME for the root domain name. what to do?
 
 **Steps:**
@@ -128,7 +128,7 @@ On the domain name you own or use for practice, add `A` and `CNAME`, and use `ns
 :::
 
 :::key[🔑 Key Terms]
-**A record **: Domain name points to an IPv4 address.** CNAME **: A domain name points to another domain name (alias).** MX **: Mail exchange records.** TXT **: Commonly used for domain ownership and email security verification.
+**A record**: Domain name points to an IPv4 address.** CNAME**: A domain name points to another domain name (alias).** MX**: Mail exchange records.** TXT**: Commonly used for domain ownership and email security verification.
 :::
 
 :::quiz[🧠 Quick Quiz 2-2]
@@ -172,9 +172,9 @@ Common mistakes:
 | Only one side of the root domain name and www | One kind of URL can be opened, the other 404 | Both sides are `nslookup` |
 | CNAME conflicts with other records | Some services are abnormal | Check that the same name cannot coexist CNAME and A/TXT |
 | Forgot to change NS | I changed the record at the registrar but it didn't take effect | Confirm that the authoritative NS points to the service that actually manages DNS |
-| Misspelled IP or target | Connected to wrong location or timed out | ZZI47​​ZZ Check |
+| Misspelled IP or target | Connected to wrong location or timed out | ZZI47ZZ Check |
 
-:::example[📝 Example 1：TTL when planning migration]
+:::example[📝 Example 1: TTL when planning migration]
 **Question:** I'm moving my website from Platform A to Platform B this week, how do I schedule the TTL to avoid visitors seeing a mix of New/Old?
 
 **Steps:**
@@ -186,7 +186,7 @@ Common mistakes:
 **Answer:** First lower TTL → switch → observe → call back to reduce the chaos caused by cache.
 :::
 
-:::example[📝 Example 2：Diagnosis "The record was changed but it did not take effect"]
+:::example[📝 Example 2: Diagnosis "The record was changed but it did not take effect"]
 **Question:** The user changed the A record in the DNS management background, but the browser still connects to the old site. How to investigate in an organized manner?
 
 **Steps:**
@@ -203,7 +203,7 @@ Use `nslookup` or `dig` to query the A, CNAME, MX, TXT record and TTL of a frequ
 :::
 
 :::key[🔑 Key Terms]
-**TTL **: The number of seconds the cache of DNS records remains alive.** Authoritative Name Server **: The official server responsible for answering the domain name record.** DNS propagation **: The process by which caches at all levels gradually update records.
+**TTL**: The number of seconds the cache of DNS records remains alive.** Authoritative Name Server**: The official server responsible for answering the domain name record.** DNS propagation**: The process by which caches at all levels gradually update records.
 :::
 
 :::quiz[🧠 Quick Quiz 2-3]

@@ -7,7 +7,7 @@ summary: 'Use twenty online checks to guard the first release, establish a rhyth
 ---
 
 :::note[📌 Chapter Focus]
-The first launch day is exciting, but the real test of the site is the next three years: content becomes outdated, the suite ages, and domain names expire. This chapter gives you a maintenance map that you can use over and over again.
+Launch day is exciting, but the real test is the next three years: content ages, dependencies grow stale, and domains expire. This chapter gives you a maintenance map you can reuse.
 :::
 
 ## 10-1 Twenty items to check before going online
@@ -26,7 +26,7 @@ Think of going online as a pre-flight inspection, ticking off items one by one i
 Make these twenty items into a CI check and a Markdown checklist, and rerun it every time there is a major revision. Automation can check links, status codes and headers; manual work only needs to focus on content quality and layout.
 :::
 
-:::example[📝 Example 1：Find the three most commonly missed items]
+:::example[📝 Example 1: Find the three most commonly missed items]
 **Question:** A developer confirmed that the page could be opened and HTTPS was working properly and then announced the launch. Three problems occurred a week later. Which tests were most likely not done?
 
 **Steps:**
@@ -38,7 +38,7 @@ Make these twenty items into a CI check and a Markdown checklist, and rerun it e
 **Answer:** Maintenance and SEO projects are most often ignored, but have the longest impact.
 :::
 
-:::example[📝 Example 2：Automate inspections]
+:::example[📝 Example 2: Automate inspections]
 **Question:** Among the twenty items, which ones are suitable for inclusion in CI and which ones require manual confirmation?
 
 **Steps:**
@@ -55,7 +55,7 @@ Save the above table as your go-live checklist, verify the current website item 
 :::
 
 :::key[🔑 Key Terms]
-**Go-live Checklist **: Standardized pre-launch verification process.** Release threshold **: The conditions that must be passed before being allowed to go online.** Manual review **: Content and experience items that require human judgment.
+**Go-live Checklist**: Standardized pre-launch verification process.** Release threshold**: The conditions that must be passed before being allowed to go online.** Manual review**: Content and experience items that require human judgment.
 :::
 
 :::quiz[🧠 Quick Quiz 10-1]
@@ -97,7 +97,7 @@ After the website is online, a sustainable **maintenance rhythm** is required (i
 
 **Dependency upgrade** Don’t upgrade all at once: read the changelog first, verify in the preview environment, and then go online; submit the lockfile to ensure reproducibility.** Backup** covers source code (Git remote), content and database (regular export + off-site version), and remember that this is an extension of the 3-2-1 principle of "Information Security Practice".
 
-:::example[📝 Example 1：Schedule monthly maintenance]
+:::example[📝 Example 1: Schedule monthly maintenance]
 **Question:** It only takes two hours per month for one person to maintain a personal website. How to allocate it to cover the most important things?
 
 **Steps:**
@@ -110,7 +110,7 @@ After the website is online, a sustainable **maintenance rhythm** is required (i
 **Answer:** Fixed rhythm + priority is more reliable than "I'll talk about it when I have time".
 :::
 
-:::example[📝 Example 2：Security upgrade kit]
+:::example[📝 Example 2: Security upgrade kit]
 **Question:** There is a security advisory (CVE) on the dependency, but a major version upgrade may damage the layout. How to handle it stably?
 
 **Steps:**
@@ -127,7 +127,7 @@ Establish a weekly/monthly/quarterly/yearly maintenance calendar for your websit
 :::
 
 :::key[🔑 Key Terms]
-**Maintenance rhythm **: Routine inspections and updates performed at fixed intervals.** Lockfile **: Records exact dependent versions of files to ensure reproducible builds.** Disaster Recovery Drill **: An exercise that actually verifies that a backup can be restored.
+**Maintenance rhythm**: Routine inspections and updates performed at fixed intervals.** Lockfile**: Records exact dependent versions of files to ensure reproducible builds.** Disaster Recovery Drill**: An exercise that actually verifies that a backup can be restored.
 :::
 
 :::quiz[🧠 Quick Quiz 10-2]
@@ -188,7 +188,7 @@ curl -I http://example.com          # 301 是否正確
 When the problem occurred, I changed three places at once (DNS, hosting settings, and program code). After fixing it, I didn’t know which one took effect, making it easier to make the same mistake again in the future. Move one item at a time and verify.
 :::
 
-:::example[📝 Example 1：Use a layered approach to locate "the website cannot be opened"]
+:::example[📝 Example 1: Use a layered approach to locate "the website cannot be opened"]
 **Question:** `curl -I https://example.com` returned `HTTP 200`, but my friend said it could not be opened. What to check next?
 
 **Steps:**
@@ -200,7 +200,7 @@ When the problem occurred, I changed three places at once (DNS, hosting settings
 **Answer:** Cross-compare from the local machine to the outside to distinguish "whole-site failure" and "local analysis problem".
 :::
 
-:::example[📝 Example 2：Safe rollback in case of failure]
+:::example[📝 Example 2: Safe rollback in case of failure]
 **Question:** Just after the new version was deployed, the homepage returned 500, and it was only five minutes before it went online. The fastest and most stable way?
 
 **Steps:**
@@ -217,7 +217,7 @@ Simulate a failure drill: deliberately create 500 in the preview environment, pr
 :::
 
 :::key[🔑 Key Terms]
-**Hierarchical positioning **: Check layer by layer according to DNS→Network→TLS→HTTP→Content.** Single-variable factor repair **: Only change one item at a time and verify it to avoid introducing new problems.** Timeline **: Record observations and actions according to time for subsequent review.
+**Hierarchical positioning**: Check layer by layer according to DNS→Network→TLS→HTTP→Content.** Single-variable factor repair**: Only change one item at a time and verify it to avoid introducing new problems.** Timeline**: Record observations and actions according to time for subsequent review.
 :::
 
 :::quiz[🧠 Quick Quiz 10-3]

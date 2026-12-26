@@ -7,7 +7,7 @@ summary: 'From SELECT field projection to WHERE conditions, sorting and paging, 
 ---
 
 :::note[📌 Chapter Focus]
-Query is the most commonly used function of the database. This chapter breaks down `SELECT` into four building blocks: which fields to choose, which columns to choose, how to arrange them, and how many moves to make.
+Querying is what databases do most. This chapter breaks SELECT into four building blocks: which columns, which rows, what order, and how many.
 :::
 
 ## 4-1 SELECT and field projection
@@ -24,7 +24,7 @@ SELECT title AS 書名, price AS 定價 FROM books;
 
 `DISTINCT` can remove duplicate results. For example, if you want to know which cities the members are located in: `SELECT DISTINCT city FROM members;`. The alias only affects the returned column names and does not change the data table itself.
 
-:::example[📝 Example 1：Get only the required fields]
+:::example[📝 Example 1: Get only the required fields]
 **Question:** `members` has `id, name, email, phone, city, joined_at`. How to make a "name + city" address book?
 
 **Steps:**
@@ -36,7 +36,7 @@ SELECT title AS 書名, price AS 定價 FROM books;
 **Answer:** `SELECT name, city FROM members;` (an alias can be added to make the report clearer).
 :::
 
-:::example[📝 Example 2：Cities with unique statistics]
+:::example[📝 Example 2: Cities with unique statistics]
 **Question:** There are 100 pieces of information in the membership table. I want to list "cities that have appeared" once each. Which keyword should I use?
 
 **Steps:**
@@ -53,7 +53,7 @@ Practice three queries on the `books` table: `SELECT *`, `SELECT title, price`, 
 :::
 
 :::key[🔑 Key Terms]
-**SELECT **: Instruction for querying data.** Projection **: The action of selecting only some fields.** DISTINCT **: Remove keywords from duplicate result columns.** AS **: Alias ​​the field or table.
+**SELECT**: Instruction for querying data.** Projection**: The action of selecting only some fields.** DISTINCT**: Remove keywords from duplicate result columns.** AS**: Alias the field or table.
 :::
 
 :::quiz[🧠 Quick Quiz 4-1]
@@ -91,14 +91,14 @@ Practice three queries on the `books` table: `SELECT *`, `SELECT title, price`, 
 | `AND` / `OR` / `NOT` | Logical combination | `city = '臺北' AND price < 300` |
 | `IN (...)` | Belongs to any value | `city IN ('臺北', '臺中')` |
 | `BETWEEN a AND b` | Between both ends (including endpoints) | `price BETWEEN 100 AND 300` |
-| `LIKE` | Fuzzy comparison (`%` any string, ZZI47​​ZZ single character) | `title LIKE '%SQL%'` |
+| `LIKE` | Fuzzy comparison (`%` any string, ZZI47ZZ single character) | `title LIKE '%SQL%'` |
 | `IS NULL` | Judge null value | `deleted_at IS NULL` |
 
 :::warning[⚠️ Common Mistake]
 Null values cannot be compared with `= NULL` and must be written as `IS NULL` or `IS NOT NULL`. Because `NULL` represents "unknown", the result of `NULL = NULL` is not true, but unknown.
 :::
 
-:::example[📝 Example 1：Combine multiple conditions]
+:::example[📝 Example 1: Combine multiple conditions]
 **Question:** How to find out the names of "Taipei members whose registration date is in 2026 and whose mailbox is not empty"? How should I set the conditions?
 
 **Steps:**
@@ -118,7 +118,7 @@ WHERE city = '臺北'
 ```
 :::
 
-:::example[📝 Example 2：Fuzzy search for book titles]
+:::example[📝 Example 2: Fuzzy search for book titles]
 **Question:** How to find all books whose titles contain "database" and avoid capitalization problems?
 
 **Steps:**
@@ -135,7 +135,7 @@ Write four queries in the `books` table: ① The price is greater than 300; ② 
 :::
 
 :::key[🔑 Key Terms]
-**WHERE **: Conditional clause for filtering rows.** LIKE **: Fuzzy comparison of `%` (any length) and `_` (single character).** IS NULL **: Special syntax for judging null values.
+**WHERE**: Conditional clause for filtering rows.** LIKE**: Fuzzy comparison of `%` (any length) and `_` (single character).** IS NULL**: Special syntax for judging null values.
 :::
 
 :::quiz[🧠 Quick Quiz 4-2]
@@ -177,10 +177,10 @@ LIMIT 5;
 The above will first be sorted by price from high to low, and if the prices are the same, then sorted by book title from low to high, and the top 5 books will be selected.**Paging** is `LIMIT 每頁筆數 OFFSET 跳過筆數`, for example, page 3, 10 strokes per page: `LIMIT 10 OFFSET 20`.
 
 :::tip[💡 Tip]
-`ORDER BY` When encountering `NULL`, the sorting positions of SQLite/PostgreSQL and MySQL are different. If the results are to be stable, it is best to handle null values ​​explicitly (e.g. `ORDER BY price IS NULL, price DESC`). Be sure to match the fixed `ORDER BY` when paginating, otherwise the same data may be repeated or missed.
+`ORDER BY` When encountering `NULL`, the sorting positions of SQLite/PostgreSQL and MySQL are different. If the results are to be stable, it is best to handle null values explicitly (e.g. `ORDER BY price IS NULL, price DESC`). Be sure to match the fixed `ORDER BY` when paginating, otherwise the same data may be repeated or missed.
 :::
 
-:::example[📝 Example 1：Ranking query]
+:::example[📝 Example 1: Ranking query]
 **Question:** To list the "three most expensive books", display the book titles and prices, sorting them from high to low.
 
 **Steps:**
@@ -198,7 +198,7 @@ LIMIT 3;
 ```
 :::
 
-:::example[📝 Example 2：Compute paging OFFSET]
+:::example[📝 Example 2: Compute paging OFFSET]
 **Question:** Each page displays 8 pens. When the user clicks to page 4, please write `LIMIT` and `OFFSET`.
 
 **Steps:**
@@ -215,7 +215,7 @@ Query for `books`: Arrange from low to high according to `price`, skip the first
 :::
 
 :::key[🔑 Key Terms]
-**ORDER BY **: Sorting clause, multiple columns and `ASC`/`DESC` can be specified.** LIMIT **: Limit the number of return transactions.** OFFSET **: Skip the previous number, often used with `LIMIT` for paging.
+**ORDER BY**: Sorting clause, multiple columns and `ASC`/`DESC` can be specified.** LIMIT**: Limit the number of return transactions.** OFFSET**: Skip the previous number, often used with `LIMIT` for paging.
 :::
 
 :::quiz[🧠 Quick Quiz 4-3]
