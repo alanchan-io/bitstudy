@@ -91,10 +91,10 @@ export const paths: LearningPath[] = [
       ja: 'バックエンドとデータベース',
     },
     description: {
-      'zh-hant': 'Python 入門到專案實戰，再到 SQL、資料庫與 GitHub 協作。',
-      'zh-hans': 'Python 入门到项目实战，再到 SQL、数据库与 GitHub 协作。',
-      en: 'Python from basics to real projects, then SQL, databases and GitHub collaboration.',
-      ja: 'Python 入門からプロジェクト実践、SQL、データベース、GitHub での協働まで。',
+      'zh-hant': 'Python 入門到專案實戰，再到 SQL、資料庫、GitHub 協作與開源貢獻。',
+      'zh-hans': 'Python 入门到项目实战，再到 SQL、数据库、GitHub 协作与开源贡献。',
+      en: 'Python from basics to real projects, then SQL, databases, GitHub collaboration and open-source contribution.',
+      ja: 'Python 入門からプロジェクト実践、SQL、データベース、GitHub での協働、オープンソースへの貢献まで。',
     },
     steps: [
       { title: { 'zh-hant': 'Python 入門', 'zh-hans': 'Python 入门', en: 'Python Basics', ja: 'Python 入門' }, book: 'python-intro' },
@@ -103,6 +103,8 @@ export const paths: LearningPath[] = [
       { title: { 'zh-hant': 'SQL 與關聯式資料庫', 'zh-hans': 'SQL 与关系型数据库', en: 'SQL & Relational Databases', ja: 'SQL とリレーショナルデータベース' }, book: 'sql-relational-databases' },
       { title: { 'zh-hant': 'GitHub 入門', 'zh-hans': 'GitHub 入门', en: 'Getting Started with GitHub', ja: 'GitHub 入門' }, book: 'github-intro' },
       { title: { 'zh-hant': 'GitHub 進階', 'zh-hans': 'GitHub 进阶', en: 'Advanced GitHub', ja: 'GitHub 上級' }, book: 'github-advanced' },
+      { title: { 'zh-hant': '開源參與實戰', 'zh-hans': '开源参与实战', en: 'Contributing to Open Source', ja: 'オープンソース貢献実戦' }, book: 'open-source-contribute' },
+      { title: { 'zh-hant': '開源維護', 'zh-hans': '开源维护', en: 'Maintaining Open Source', ja: 'オープンソースの維持管理' }, book: 'open-source-maintain' },
     ],
   },
   {
@@ -137,15 +139,17 @@ export const paths: LearningPath[] = [
       ja: 'AI リテラシーと活用',
     },
     description: {
-      'zh-hant': '看懂 AI、學會用工具、認識大型語言模型。',
-      'zh-hans': '看懂 AI、学会用工具、认识大语言模型。',
-      en: 'Understand AI, use the tools, and get to know LLMs.',
-      ja: 'AI を理解し、ツールを使いこなし、大規模言語モデルを知る。',
+      'zh-hant': '看懂 AI、學會用工具、認識大型語言模型，再學會與 AI 協作並打造 AI Agent。',
+      'zh-hans': '看懂 AI、学会用工具、认识大语言模型，再学会与 AI 协作并打造 AI Agent。',
+      en: 'Understand AI, use the tools, get to know LLMs, then learn to collaborate with AI and build agents.',
+      ja: 'AI を理解し、ツールを使いこなし、大規模言語モデルを知り、AI との協働とエージェント作りへ。',
     },
     steps: [
       { title: { 'zh-hant': 'AI 是什麼', 'zh-hans': 'AI 是什么', en: 'What Is AI?', ja: 'AI とは何か' }, book: 'what-is-ai' },
       { title: { 'zh-hant': '用 AI 工具提升工作效率', 'zh-hans': '用 AI 工具提升工作效率', en: 'Boost Your Productivity with AI Tools', ja: 'AI ツールで仕事の効率を上げる' }, book: 'ai-tools-productivity' },
       { title: { 'zh-hant': '大型語言模型與生成式 AI', 'zh-hans': '大语言模型与生成式 AI', en: 'LLMs & Generative AI', ja: '大規模言語モデルと生成 AI' }, book: 'llm-generative-ai' },
+      { title: { 'zh-hant': '如何使用 AI：提問、驗證與協作', 'zh-hans': '如何使用 AI：提问、验证与协作', en: 'How to Use AI', ja: 'AI の使い方' }, book: 'ai-ask-verify-collaborate' },
+      { title: { 'zh-hant': 'AI Agent：從聊天機器人到自主工作', 'zh-hans': 'AI Agent：从聊天机器人到自主工作', en: 'AI Agents: From Chatbots to Autonomous Work', ja: 'AIエージェント：チャットボットから自律的な仕事へ' }, book: 'ai-agent' },
     ],
   },
 ];

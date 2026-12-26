@@ -11,6 +11,46 @@ export interface ChangelogEntry {
 /** 網站更新日誌（最新在前）。 */
 export const changelog: ChangelogEntry[] = [
   {
+    version: 'v3.30',
+    date: '2026-12-26',
+    title: {
+      'zh-hant': '新書《如何使用 AI》《AI Agent》《開源參與實戰》《開源維護》',
+      'zh-hans': '新书《如何使用 AI》《AI Agent》《开源参与实战》《开源维护》',
+      en: 'New books: How to Use AI, AI Agents, Contributing to Open Source & Maintaining Open Source',
+      ja: '新刊『AI の使い方』『AIエージェント』『オープンソース貢献実戦』『オープンソースの維持管理』',
+    },
+    items: {
+      'zh-hant': [
+        '新書《如何使用 AI：提問、驗證與協作的方法》上架（10 章 × 4 語，L2）：建立正確心態、把需求問清楚、追問與拆解迭代、辨識幻覺與風險分級、交叉查證，最後把 AI 放進人機分工的工作流程並守住責任與隱私。',
+        '新書《AI Agent：從聊天機器人到自主工作》上架（10 章 × 4 語，L2–L3）：Agent 的運作迴圈、工具呼叫與 MCP、記憶與上下文、系統提示與護欄、規劃與推理、多 Agent 協作、工作流整合、評測與安全，最後完成一個能自主完成任務的 Agent 專案。',
+        '新書《開源參與實戰：從第一個 Pull Request 開始》上架（10 章 × 4 語，L2）：從心態、尋找新手議題、Fork 與本地環境、讀懂程式碼與貢獻指南、第一個修復、測試與 CI、Pull Request、程式碼審查、文件與翻譯等非程式碼貢獻，到持續參與。',
+        '新書《開源維護：社群、版本與治理》上架（10 章 × 4 語，L3）：維護者的角色、專案文件與基礎建設、議題與 PR 分流、審查與品質把關、語意化版本與發布、CI/CD 自動化、安全與相依管理、社群經營、治理模型與可持續維護。',
+        '書架由 17 本增至 21 本；學習路徑「AI 素養與應用」接上兩本 AI 新書，「後端與資料庫」接上兩本開源新書；四本書均有四語封面。',
+      ],
+      'zh-hans': [
+        '新书《如何使用 AI：提问、验证与协作的方法》上架（10 章 × 4 语，L2）：建立正确心态、把需求问清楚、追问与拆解迭代、识别幻觉与风险分级、交叉查证，最后把 AI 放进人机分工的工作流程并守住责任与隐私。',
+        '新书《AI Agent：从聊天机器人到自主工作》上架（10 章 × 4 语，L2–L3）：Agent 的运作循环、工具调用与 MCP、记忆与上下文、系统提示与护栏、规划与推理、多 Agent 协作、工作流整合、评测与安全，最后完成一个能自主完成任务的 Agent 项目。',
+        '新书《开源参与实战：从第一个 Pull Request 开始》上架（10 章 × 4 语，L2）：从心态、寻找新手议题、Fork 与本地环境、读懂代码与贡献指南、第一个修复、测试与 CI、Pull Request、代码审查、文档与翻译等非代码贡献，到持续参与。',
+        '新书《开源维护：社群、版本与治理》上架（10 章 × 4 语，L3）：维护者的角色、项目文档与基础设施、议题与 PR 分流、审查与质量把关、语义化版本与发布、CI/CD 自动化、安全与依赖管理、社群经营、治理模型与可持续维护。',
+        '书架由 17 本增至 21 本；学习路径“AI 素养与应用”接上两本 AI 新书，“后端与数据库”接上两本开源新书；四本书均有四语封面。',
+      ],
+      en: [
+        'New book: How to Use AI: Methods for Asking, Verifying, and Collaborating (10 chapters × 4 languages, L2): build the right mindset, frame requests clearly, iterate with follow-ups and decomposition, spot hallucinations and grade risks, cross-check facts, and finally place AI in a human–AI workflow while protecting accountability and privacy.',
+        'New book: AI Agents: From Chatbots to Autonomous Work (10 chapters × 4 languages, L2–L3): the agent loop, tool calling and MCP, memory and context, system prompts and guardrails, planning and reasoning, multi-agent collaboration, workflow integration, evaluation and safety, ending with a capstone agent project.',
+        'New book: Contributing to Open Source: From Your First Pull Request (10 chapters × 4 languages, L2): mindset, finding beginner issues, Fork and local setup, reading code and contribution guides, your first fix, tests and CI, Pull Requests, code review, non-code contributions such as docs and translation, and sustaining participation.',
+        'New book: Maintaining Open Source: Community, Releases and Governance (10 chapters × 4 languages, L3): the maintainer role, project docs and foundation, issue and PR triage, review and quality gates, semantic versioning and releases, CI/CD automation, security and dependency management, community stewardship, governance models and sustainable maintenance.',
+        'The shelf grows from 17 to 21 books; the AI Literacy & Practice path now continues into two AI books, and Back-end & Databases into two open-source books; all four have per-language covers.',
+      ],
+      ja: [
+        '新刊『AI の使い方：質問・検証・協働の方法』を公開（10 章 × 4 言語、L2）：正しい心構え、要件を明確に伝える質問、追問と分解による反復、幻覚の見抜きとリスク分類、照合による検証、そして人間と AI の役割分担・責任・プライバシーまで。',
+        '新刊『AIエージェント：チャットボットから自律的な仕事へ』を公開（10 章 × 4 言語、L2–L3）：エージェントのループ、ツール呼び出しと MCP、記憶とコンテキスト、システムプロンプトとガードレール、計画と推論、マルチエージェント協働、ワークフロー統合、評価と安全、最後に自律タスクを完成させる実践プロジェクト。',
+        '新刊『オープンソース貢献実戦：最初の Pull Request から』を公開（10 章 × 4 言語、L2）：心構え、初心者向けイシューの探し方、Fork とローカル環境、コードと貢献ガイドの読み方、最初の修正、テストと CI、Pull Request、コードレビュー、ドキュメント・翻訳などの非コード貢献、継続的な参加まで。',
+        '新刊『オープンソースの維持管理：コミュニティ・リリース・ガバナンス』を公開（10 章 × 4 言語、L3）：メンテナーの役割、プロジェクト文書と基盤、イシューと PR のトリアージ、レビューと品質管理、セマンティックバージョニングとリリース、CI/CD 自動化、セキュリティと依存管理、コミュニティ運営、ガバナンスモデル、持続可能な保守。',
+        '書架は 17 冊から 21 冊へ。学習パス「AI リテラシーと活用」に AI 新刊 2 冊、「バックエンドとデータベース」にオープンソース新刊 2 冊を追加。4 冊とも 4 言語版カバー付き。',
+      ],
+    },
+  },
+  {
     version: 'v3.29',
     date: '2026-12-26',
     title: {

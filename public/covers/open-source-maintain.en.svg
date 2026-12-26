@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" role="img" aria-label="Maintaining Open Source: Community, Releases and Governance · Alan Chan">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3a2410"/>
+      <stop offset="0.55" stop-color="#241608"/>
+      <stop offset="1" stop-color="#140c05"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.76" cy="0.32" r="0.48">
+      <stop offset="0" stop-color="#f59e0b" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="600" height="800" fill="url(#bg)"/>
+  <rect width="600" height="800" fill="url(#glow)"/>
+
+  <text x="56" y="84" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" letter-spacing="4" fill="#f59e0b" opacity="0.9">BITSTUDY</text>
+  <text x="56" y="128" font-family="'Noto Serif TC', 'Songti TC', Georgia, serif" font-size="30" fill="#f4fbff">BitStudy</text>
+  <text x="56" y="190" font-family="'Noto Serif TC', 'Songti TC', Georgia, serif" font-size="22" fill="#f4fbff">Maintaining Open Source: Community, Releases and Governance</text>
+
+  <text x="48" y="352" font-family="Georgia, 'Times New Roman', serif" font-size="92" font-weight="700" fill="#fbfdff">Maintain</text>
+  <text x="48" y="438" font-family="Georgia, 'Times New Roman', serif" font-size="78" font-weight="700" fill="#fbfdff">&amp; Govern</text>
+  <text x="56" y="488" font-family="Georgia, 'Times New Roman', serif" font-size="26" font-style="italic" fill="#f59e0b">Built to last</text>
+
+  <g>
+    <rect x="330" y="236" width="222" height="118" rx="14" fill="#241608" stroke="#f59e0b" stroke-width="1.8" opacity="0.95"/>
+    <circle cx="356" cy="264" r="6" fill="#f59e0b"/>
+    <circle cx="376" cy="264" r="6" fill="#f4fbff" opacity="0.6"/>
+    <circle cx="396" cy="264" r="6" fill="#f4fbff" opacity="0.35"/>
+    <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16">
+      <rect x="346" y="284" width="190" height="9" rx="4.5" fill="#f59e0b" opacity="0.85"/>
+      <rect x="346" y="302" width="150" height="9" rx="4.5" fill="#f4fbff" opacity="0.5"/>
+      <rect x="346" y="320" width="172" height="9" rx="4.5" fill="#f59e0b" opacity="0.5"/>
+    </g>
+  </g>
+
+  <rect x="48" y="540" width="504" height="120" rx="16" fill="#140c05" stroke="#3a2410" stroke-width="2"/>
+  <circle cx="78" cy="570" r="6" fill="#f59e0b"/>
+  <circle cx="98" cy="570" r="6" fill="#f4fbff" opacity="0.7"/>
+  <circle cx="118" cy="570" r="6" fill="#f4fbff" opacity="0.4"/>
+  <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17">
+    <text x="78" y="612" fill="#f59e0b">&gt; git tag -a v1.0.0 -m 'Release 1.0.0'</text>
+    <text x="78" y="640" fill="#fbfdff">Code ages; community endures.</text>
+  </g>
+
+  <text x="56" y="712" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" fill="#dceeff">L3</text>
+  <text x="544" y="712" text-anchor="end" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" fill="#dceeff">10 chapters</text>
+  <rect x="48" y="744" width="504" height="4" rx="2" fill="#f59e0b" opacity="0.6"/>
+  <text x="56" y="772" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="15" fill="#dceeff">Alan Chan</text>
+</svg>

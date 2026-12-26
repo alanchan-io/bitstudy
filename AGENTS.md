@@ -1,7 +1,7 @@
 # AGENTS.md — 給任何 AI 接手者的說明
 
 > 這份文件是為了讓**任何 AI**（不只原來的 Claude）接手「位元書房 BitStudy」時，能立即知道：這是什麼、怎麼跑、怎麼改、有什麼規則。
-> 書架目前有 17 本書（v3.29，2026-12-26 新增《GitHub 入門》與《GitHub 進階》）。
+> 書架目前有 21 本書（v3.30，2026-12-26 新增《如何使用 AI》《AI Agent》《開源參與實戰》《開源維護》）。
 
 ---
 
@@ -316,7 +316,23 @@ summary: 一句話說明
   `06-css-basics`、`07-box-model`、`08-layout-flexbox-grid`、`09-responsive-design`、`10-portfolio-project`。
   方向 `web`（網頁與應用開發）；封面 `/covers/what-is-a-website.svg`；`appliesTo: 'HTML5／CSS3（現代瀏覽器：Chrome、Edge、Firefox、Safari）'`；先修：無；學習路徑「網頁前端工程師」第 1 步。
   每節 2 個例題＋小測 3 題、章末大測 10 題，每題附解析；第 10 章為完整專案（個人作品集首頁）。
-- 書架目前有 17 本書（v3.29 新增 GitHub 入門／進階兩本）。
+- 《如何使用 AI：提問、驗證與協作的方法》`ai-ask-verify-collaborate`，**10 章 × 4 語（40 章節檔 + 4 book.md；合計 210 分鐘）**，L2（2026-12-26 v3.30 上架）：
+  `01-mindset`、`02-ask-clearly`、`03-ask-iterate`、`04-verify-why`、`05-verify-how`、
+  `06-verify-high-risk`、`07-collaborate-workflow`、`08-collaborate-context`、`09-collaborate-responsibility`、`10-capstone`。
+  方向 `ai`；封面 `/covers/ai-ask-verify-collaborate.svg`（另有四語版）；先修：無；學習路徑「AI 素養與應用」第 4 步。每節 2 個例題＋小測 3 題、章末大測 10 題，每題附解析。
+- 《AI Agent：從聊天機器人到自主工作》`ai-agent`，**10 章 × 4 語（40 章節檔 + 4 book.md；合計 230 分鐘）**，L2–L3（2026-12-26 v3.30 上架）：
+  `01-from-chatbot-to-agent`、`02-agent-loop`、`03-tool-use`、`04-memory-context`、`05-prompts-guardrails`、
+  `06-planning-reasoning`、`07-multi-agent`、`08-workflows-integration`、`09-reliability-safety`、`10-capstone`。
+  方向 `ai`、`type: ai`；封面 `/covers/ai-agent.svg`（另有四語版）；先修：無（建議先讀《大型語言模型與生成式 AI》）；學習路徑「AI 素養與應用」第 5 步。
+- 《開源參與實戰：從第一個 Pull Request 開始》`open-source-contribute`，**10 章 × 4 語（40 章節檔 + 4 book.md；合計 200 分鐘）**，L2（2026-12-26 v3.30 上架）：
+  `01-why-contribute`、`02-find-issue`、`03-fork-setup`、`04-read-code`、`05-first-fix`、
+  `06-tests-ci`、`07-pull-request`、`08-code-review`、`09-non-code`、`10-sustain`。
+  方向 `programming`、`type: devdata`；封面 `/covers/open-source-contribute.svg`（另有四語版）；先修：無；學習路徑「後端與資料庫」第 7 步。每章含 1–3 個 bash／git／md 程式碼區塊，四語程式碼相同。
+- 《開源維護：社群、版本與治理》`open-source-maintain`，**10 章 × 4 語（40 章節檔 + 4 book.md；合計 210 分鐘）**，L3（2026-12-26 v3.30 上架）：
+  `01-maintainer-role`、`02-project-foundation`、`03-triage`、`04-review-quality`、`05-versioning`、
+  `06-automation`、`07-security`、`08-community`、`09-governance`、`10-sustainability`。
+  方向 `programming`、`type: devdata`；封面 `/covers/open-source-maintain.svg`（另有四語版）；先修：無；學習路徑「後端與資料庫」第 8 步。每章含 1–3 個 bash／md／yaml 程式碼區塊，四語程式碼相同。
+- 書架目前有 21 本書（v3.30 新增《如何使用 AI》《AI Agent》《開源參與實戰》《開源維護》四本）。
 
 ---
 
