@@ -1,7 +1,7 @@
 # AGENTS.md — 給任何 AI 接手者的說明
 
 > 這份文件是為了讓**任何 AI**（不只原來的 Claude）接手「位元書房 BitStudy」時，能立即知道：這是什麼、怎麼跑、怎麼改、有什麼規則。
-> 專案已於 2026-12-17（v3.28）收尾：書架就是現有的 15 本書，不再規劃新書；未來書單等規劃文件已移除。
+> 書架目前有 17 本書（v3.29，2026-12-26 新增《GitHub 入門》與《GitHub 進階》）。
 
 ---
 
@@ -316,7 +316,7 @@ summary: 一句話說明
   `06-css-basics`、`07-box-model`、`08-layout-flexbox-grid`、`09-responsive-design`、`10-portfolio-project`。
   方向 `web`（網頁與應用開發）；封面 `/covers/what-is-a-website.svg`；`appliesTo: 'HTML5／CSS3（現代瀏覽器：Chrome、Edge、Firefox、Safari）'`；先修：無；學習路徑「網頁前端工程師」第 1 步。
   每節 2 個例題＋小測 3 題、章末大測 10 題，每題附解析；第 10 章為完整專案（個人作品集首頁）。
-- 專案已收尾（v3.28）：書架就是以上 15 本書，不再規劃新書。
+- 書架目前有 17 本書（v3.29 新增 GitHub 入門／進階兩本）。
 
 ---
 

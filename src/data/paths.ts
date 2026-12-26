@@ -91,16 +91,18 @@ export const paths: LearningPath[] = [
       ja: 'バックエンドとデータベース',
     },
     description: {
-      'zh-hant': 'Python 入門到專案實戰，再到 SQL 與資料庫。',
-      'zh-hans': 'Python 入门到项目实战，再到 SQL 与数据库。',
-      en: 'Python from basics to real projects, then SQL and databases.',
-      ja: 'Python 入門からプロジェクト実践、SQL とデータベースまで。',
+      'zh-hant': 'Python 入門到專案實戰，再到 SQL、資料庫與 GitHub 協作。',
+      'zh-hans': 'Python 入门到项目实战，再到 SQL、数据库与 GitHub 协作。',
+      en: 'Python from basics to real projects, then SQL, databases and GitHub collaboration.',
+      ja: 'Python 入門からプロジェクト実践、SQL、データベース、GitHub での協働まで。',
     },
     steps: [
       { title: { 'zh-hant': 'Python 入門', 'zh-hans': 'Python 入门', en: 'Python Basics', ja: 'Python 入門' }, book: 'python-intro' },
       { title: { 'zh-hant': 'Python 進階', 'zh-hans': 'Python 进阶', en: 'Python Advanced', ja: 'Python 応用' }, book: 'python-advanced' },
       { title: { 'zh-hant': 'Python 專案實戰', 'zh-hans': 'Python 项目实战', en: 'Python in Practice', ja: 'Python プロジェクト実践' }, book: 'python-projects' },
       { title: { 'zh-hant': 'SQL 與關聯式資料庫', 'zh-hans': 'SQL 与关系型数据库', en: 'SQL & Relational Databases', ja: 'SQL とリレーショナルデータベース' }, book: 'sql-relational-databases' },
+      { title: { 'zh-hant': 'GitHub 入門', 'zh-hans': 'GitHub 入门', en: 'Getting Started with GitHub', ja: 'GitHub 入門' }, book: 'github-intro' },
+      { title: { 'zh-hant': 'GitHub 進階', 'zh-hans': 'GitHub 进阶', en: 'Advanced GitHub', ja: 'GitHub 上級' }, book: 'github-advanced' },
     ],
   },
   {

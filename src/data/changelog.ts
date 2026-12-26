@@ -11,6 +11,42 @@ export interface ChangelogEntry {
 /** 網站更新日誌（最新在前）。 */
 export const changelog: ChangelogEntry[] = [
   {
+    version: 'v3.29',
+    date: '2026-12-26',
+    title: {
+      'zh-hant': '新書《GitHub 入門》與《GitHub 進階》',
+      'zh-hans': '新书《GitHub 入门》与《GitHub 进阶》',
+      en: 'New books: Getting Started with GitHub & Advanced GitHub',
+      ja: '新刊『GitHub 入門』と『GitHub 上級』',
+    },
+    items: {
+      'zh-hant': [
+        '新書《GitHub 入門：從個人主頁到第一次 Pull Request》上架（10 章 × 4 語，L2）：平台與 Git 的分別、帳號與個人主頁、儲存庫、Issue 與討論、Pull Request、Code Review、GitHub Pages、GitHub Actions、開源禮儀與 AI 使用披露、由學生到貢獻者。先修：《版本控制與 Git》。',
+        '新書《GitHub 進階：自動化、協作與組織管理》上架（10 章 × 4 語，L3）：進階 Pull Request 與 Code Review、分支保護與 CODEOWNERS、Actions 深入、API 與自動化、Releases 與 Packages、Issues 與 Projects、安全、組織與團隊管理、Copilot 與 AI 輔助開發、維護開源社群。先修：《GitHub 入門》。',
+        '書架由 15 本增至 17 本；學習路徑「後端與資料庫」接上兩本新書；兩本書均有四語封面。',
+        '工具與網站指南擴充至 31 個工具並加入方向篩選；全部書本封面改為四語版本；首頁加入福澤諭吉名言。',
+      ],
+      'zh-hans': [
+        '新书《GitHub 入门：从个人主页到第一次 Pull Request》上架（10 章 × 4 语，L2）：平台与 Git 的区别、账号与个人主页、仓库、Issue 与讨论、Pull Request、Code Review、GitHub Pages、GitHub Actions、开源礼仪与 AI 使用披露、从学生到贡献者。先修：《版本控制与 Git》。',
+        '新书《GitHub 进阶：自动化、协作与组织管理》上架（10 章 × 4 语，L3）：进阶 Pull Request 与 Code Review、分支保护与 CODEOWNERS、Actions 深入、API 与自动化、Releases 与 Packages、Issues 与 Projects、安全、组织与团队管理、Copilot 与 AI 辅助开发、维护开源社区。先修：《GitHub 入门》。',
+        '书架由 15 本增至 17 本；学习路径“后端与数据库”接上两本新书；两本书均有四语封面。',
+        '工具与网站指南扩充至 31 个工具并加入方向筛选；全部书籍封面改为四语版本；首页加入福泽谕吉名言。',
+      ],
+      en: [
+        'New book: Getting Started with GitHub: From Your Profile to Your First Pull Request (10 chapters × 4 languages, L2): GitHub vs Git, accounts and profiles, repositories, Issues and Discussions, Pull Requests, Code Review, GitHub Pages, GitHub Actions, open-source etiquette and AI disclosure, and the path from student to contributor. Prerequisite: Version Control with Git.',
+        'New book: Advanced GitHub: Automation, Collaboration and Organization Management (10 chapters × 4 languages, L3): advanced Pull Requests and Code Review, branch protection and CODEOWNERS, GitHub Actions in depth, the GitHub API and automation, Releases and Packages, Issues and Projects, security, organization and team management, Copilot and AI-assisted development, and maintaining an open-source community. Prerequisite: Getting Started with GitHub.',
+        'The shelf grows from 15 to 17 books; the Back-end & Databases path now continues into both new books; both have per-language covers.',
+        'The tools guide now lists 31 tools with a track filter; every book cover now comes in four language versions; a Yukichi Fukuzawa quote joins the home page.',
+      ],
+      ja: [
+        '新刊『GitHub 入門：プロフィールから最初の Pull Request まで』を公開（10 章 × 4 言語、L2）：GitHub と Git の違い、アカウントとプロフィール、リポジトリ、Issue と Discussion、Pull Request、Code Review、GitHub Pages、GitHub Actions、オープンソースのマナーと AI 利用の開示、学生からコントリビューターへ。前提：『バージョン管理と Git』。',
+        '新刊『GitHub 上級：自動化・協働・組織管理』を公開（10 章 × 4 言語、L3）：応用 Pull Request と Code Review、ブランチ保護と CODEOWNERS、Actions 詳細、API と自動化、Releases と Packages、Issues と Projects、セキュリティ、組織とチーム管理、Copilot と AI 支援開発、オープンソースコミュニティの運営。前提：『GitHub 入門』。',
+        '書架は 15 冊から 17 冊へ。学習パス「バックエンドとデータベース」に新刊 2 冊を追加。どちらも 4 言語版カバー付き。',
+        'ツールガイドは 31 ツール＋分野フィルターに拡充。全書籍のカバーが 4 言語版になり、ホームに福沢諭吉の言葉を追加。',
+      ],
+    },
+  },
+  {
     version: 'v3.28',
     date: '2026-12-17',
     title: {
