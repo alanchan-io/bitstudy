@@ -1,15 +1,45 @@
-import type { Locale } from '../i18n/ui';
-
-export interface ChangelogEntry {
-  version: string;
-  /** YYYY-MM-DD */
-  date: string;
-  title: Record<Locale, string>;
-  items: Record<Locale, string[]>;
-}
-
 /** 網站更新日誌（最新在前）。 */
 export const changelog: ChangelogEntry[] = [
+  {
+    version: 'v3.31',
+    date: '2026-12-26',
+    title: {
+      'zh-hant': '新書四冊：資料庫入門／進階、資訊安全實務、做一個自己的網站',
+      'zh-hans': '新书四册：数据库入门／进阶、信息安全实务、做一个自己的网站',
+      en: 'Four new books: Database Basics & Advanced, Security in Practice, and Build Your Own Website',
+      ja: '新刊 4 冊：データベース入門／応用、情報セキュリティ実務、自分のサイトを作る',
+    },
+    items: {
+      'zh-hant': [
+        '新書《資料庫入門：表格、查詢與設計》上架（10 章 × 4 語，L1–L2）：資料表、型別與限制、INSERT／UPDATE／DELETE、SELECT、彙總分組、JOIN、子查詢與 CTE、ER 模型、正規化與圖書借閱專案。',
+        '新書《資料庫進階：索引、交易與效能》上架（10 章 × 4 語，L3–L4，先修：資料庫入門）：執行計畫、B-Tree 與複合索引、ACID 交易、隔離層級與 MVCC、鎖定與重試、零停機 Migration、N+1 與快取、備份還原、慢查詢實戰調校。',
+        '新書《資訊安全實務：保護帳號與資料》上架（10 章 × 4 語，L2–L3，先修：安全上網、密碼與防詐入門）：資產與威脅模型、密碼管理器、通行金鑰、Session 與 OIDC、密鑰管理、分層加密、3-2-1 備份、Web 防護與事故應變。',
+        '新書《做一個自己的網站：域名、部署與搜尋引擎》上架（10 章 × 4 語，L2–L3，先修：什麼是網站）：規劃與資訊架構、DNS、托管選型、Git 自動部署、HTTPS 與安全標頭、CDN 與 Core Web Vitals、SEO 與技術性 SEO、監控與長期維護。',
+        '書架由 21 本增至 25 本；「後端與資料庫」「資安入門到實務」「網頁前端工程師」三條學習路徑接上新書；四本皆附四語封面。',
+      ],
+      'zh-hans': [
+        '新书《数据库入门：表格、查询与设计》上架（10 章 × 4 语，L1–L2）：数据表、类型与限制、INSERT／UPDATE／DELETE、SELECT、汇总分组、JOIN、子查询与 CTE、ER 模型、规范化与图书借阅项目。',
+        '新书《数据库进阶：索引、事务与性能》上架（10 章 × 4 语，L3–L4，先修：数据库入门）：执行计划、B-Tree 与复合索引、ACID 事务、隔离级别与 MVCC、锁定与重试、零停机 Migration、N+1 与缓存、备份还原、慢查询实战调校。',
+        '新书《信息安全实务：保护账号与数据》上架（10 章 × 4 语，L2–L3，先修：安全上网、密码与防诈入门）：资产与威胁模型、密码管理器、通行密钥、Session 与 OIDC、密钥管理、分层加密、3-2-1 备份、Web 防护与事故应变。',
+        '新书《做一个自己的网站：域名、部署与搜索引擎》上架（10 章 × 4 语，L2–L3，先修：什么是网站）：规划与信息架构、DNS、托管选型、Git 自动部署、HTTPS 与安全标头、CDN 与 Core Web Vitals、SEO 与技术性 SEO、监控与长期维护。',
+        '书架由 21 本增至 25 本；“后端与数据库”“安全入门到实务”“网页前端工程师”三条学习路径接上新书；四本皆附四语封面。',
+      ],
+      en: [
+        'New book: Database Basics: Tables, Queries & Design (10 chapters × 4 languages, L1–L2): tables, types and constraints, INSERT/UPDATE/DELETE, SELECT, aggregates and grouping, JOIN, subqueries and CTEs, ER modelling, normalisation and a library-lending project.',
+        'New book: Database Advanced: Indexes, Transactions & Performance (10 chapters × 4 languages, L3–L4; prerequisite: Database Basics): execution plans, B-Tree and composite indexes, ACID transactions, isolation levels and MVCC, locks and retries, zero-downtime migrations, N+1 and caching, backup and recovery, and a slow-query tuning capstone.',
+        'New book: Security in Practice: Protecting Accounts & Data (10 chapters × 4 languages, L2–L3; prerequisite: Safe Browsing & Scam Basics): asset and threat modelling, password managers, passkeys, sessions and OIDC, secrets management, layered encryption, 3-2-1 backups, web defences and incident response.',
+        'New book: Build Your Own Website: Domain, Deployment & SEO (10 chapters × 4 languages, L2–L3; prerequisite: What Is a Website?): planning and information architecture, DNS, hosting choices, Git-based deployment, HTTPS and security headers, CDN and Core Web Vitals, SEO and technical SEO, monitoring and long-term maintenance.',
+        'The shelf grows from 21 to 25 books; the Back-end & Databases, Security and Front-end Web Developer paths now continue into the new books; all four have per-language covers.',
+      ],
+      ja: [
+        '新刊『データベース入門：テーブル・クエリ・設計』を公開（10 章 × 4 言語、L1–L2）：テーブル、型と制約、INSERT／UPDATE／DELETE、SELECT、集計とグループ化、JOIN、サブクエリと CTE、ER モデル、正規化、図書貸出プロジェクト。',
+        '新刊『データベース応用：インデックス・トランザクション・性能』を公開（10 章 × 4 言語、L3–L4、前提：データベース入門）：実行計画、B-Tree と複合インデックス、ACID トランザクション、隔離レベルと MVCC、ロックとリトライ、無停止マイグレーション、N+1 とキャッシュ、バックアップ、遅いクエリのチューニング。',
+        '新刊『情報セキュリティ実務：アカウントとデータの保護』を公開（10 章 × 4 言語、L2–L3、前提：安全なネット利用と詐欺対策）：資産と脅威モデル、パスワードマネージャー、パスキー、Session と OIDC、シークレット管理、層別暗号化、3-2-1 バックアップ、Web 防御、インシデント対応。',
+        '新刊『自分のサイトを作る：ドメイン・デプロイ・検索エンジン』を公開（10 章 × 4 言語、L2–L3、前提：Web サイトとは何か）：企画と情報設計、DNS、ホスティング選定、Git 自動デプロイ、HTTPS とセキュリティヘッダー、CDN と Core Web Vitals、SEO と技術的 SEO、監視と長期運用。',
+        '書架は 21 冊から 25 冊へ。学習パス「バックエンドとデータベース」「セキュリティ」「フロントエンドエンジニア」に新刊を追加。4 冊とも 4 言語版カバー付き。',
+      ],
+    },
+  },
   {
     version: 'v3.30',
     date: '2026-12-26',

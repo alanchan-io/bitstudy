@@ -78,6 +78,7 @@ export const paths: LearningPath[] = [
       { title: { 'zh-hant': '第一個 HTML/CSS 頁面', 'zh-hans': '第一个 HTML/CSS 页面', en: 'Your First HTML/CSS Page', ja: 'はじめての HTML/CSS ページ' }, book: 'what-is-a-website' },
       { title: { 'zh-hant': 'JavaScript 入門', 'zh-hans': 'JavaScript 入门', en: 'JavaScript Basics', ja: 'JavaScript 入門' }, book: 'javascript-intro' },
       { title: { 'zh-hant': '版本控制與 Git', 'zh-hans': '版本控制与 Git', en: 'Version Control with Git', ja: 'バージョン管理と Git' }, book: 'git-version-control' },
+      { title: { 'zh-hant': '做一個自己的網站：域名、部署與搜尋引擎', 'zh-hans': '做一个自己的网站：域名、部署与搜索引擎', en: 'Build Your Own Website: Domain, Deployment & SEO', ja: '自分のサイトを作る：ドメイン・デプロイ・検索エンジン' }, book: 'website-deployment-seo' },
     ],
   },
   {
@@ -100,7 +101,9 @@ export const paths: LearningPath[] = [
       { title: { 'zh-hant': 'Python 入門', 'zh-hans': 'Python 入门', en: 'Python Basics', ja: 'Python 入門' }, book: 'python-intro' },
       { title: { 'zh-hant': 'Python 進階', 'zh-hans': 'Python 进阶', en: 'Python Advanced', ja: 'Python 応用' }, book: 'python-advanced' },
       { title: { 'zh-hant': 'Python 專案實戰', 'zh-hans': 'Python 项目实战', en: 'Python in Practice', ja: 'Python プロジェクト実践' }, book: 'python-projects' },
+      { title: { 'zh-hant': '資料庫入門：表格、查詢與設計', 'zh-hans': '数据库入门：表格、查询与设计', en: 'Database Basics: Tables, Queries & Design', ja: 'データベース入門：テーブル・クエリ・設計' }, book: 'database-basics' },
       { title: { 'zh-hant': 'SQL 與關聯式資料庫', 'zh-hans': 'SQL 与关系型数据库', en: 'SQL & Relational Databases', ja: 'SQL とリレーショナルデータベース' }, book: 'sql-relational-databases' },
+      { title: { 'zh-hant': '資料庫進階：索引、交易與效能', 'zh-hans': '数据库进阶：索引、事务与性能', en: 'Database Advanced: Indexes, Transactions & Performance', ja: 'データベース応用：インデックス・トランザクション・性能' }, book: 'database-advanced' },
       { title: { 'zh-hant': 'GitHub 入門', 'zh-hans': 'GitHub 入门', en: 'Getting Started with GitHub', ja: 'GitHub 入門' }, book: 'github-intro' },
       { title: { 'zh-hant': 'GitHub 進階', 'zh-hans': 'GitHub 进阶', en: 'Advanced GitHub', ja: 'GitHub 上級' }, book: 'github-advanced' },
       { title: { 'zh-hant': '開源參與實戰', 'zh-hans': '开源参与实战', en: 'Contributing to Open Source', ja: 'オープンソース貢献実戦' }, book: 'open-source-contribute' },
@@ -125,6 +128,7 @@ export const paths: LearningPath[] = [
     },
     steps: [
       { title: { 'zh-hant': '密碼與帳號安全', 'zh-hans': '密码与账号安全', en: 'Passwords & Account Security', ja: 'パスワードとアカウントの安全' }, book: 'internet-safety-basics' },
+      { title: { 'zh-hant': '資訊安全實務：保護帳號與資料', 'zh-hans': '信息安全实务：保护账号与数据', en: 'Security in Practice: Protecting Accounts & Data', ja: '情報セキュリティ実務：アカウントとデータの保護' }, book: 'security-in-practice' },
       { title: { 'zh-hant': '加密與網路安全', 'zh-hans': '加密与网络安全', en: 'Cryptography & Network Security', ja: '暗号とネットワークセキュリティ' }, book: 'cryptography-network-security' },
     ],
   },

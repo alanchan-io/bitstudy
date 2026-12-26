@@ -9,8 +9,8 @@
 - 主站（Cloudflare Worker）：<https://bitstudy.plaid-seeker.workers.dev>；Worker 版本 **0.8.0**（v3.13）；`/api/health` 回 `version: 0.8.0`、`features.suggestPr`
 - 鏡像：<https://alanchan-io.github.io/bitstudy/>（每次 push 自動更新）
 - 建置：`npm run build` 通過；含 `404.html`、章節測驗頁 `/[lang]/books/<book>/<chapter>/quiz/`、書本測驗總覽 `/[lang]/books/<book>/quiz/`、`dist/_headers` CSP、`/<lang>/search-index/*.json`、`/<lang>/feed.xml`、`/sw.js`、`manifest.webmanifest`。
-- 內容：**15 本書 × 10 章 × 4 語**（zh-hant／zh-hans／en／ja），**7 個方向**、**6 條學習路徑**；書單見 `AGENTS.md` §4.5 或 `content/books/`。
-- **專案已收尾（v3.28）**：書架就是這 15 本書，不再規劃新書；未出版的書單、路線圖、功能待辦、規劃方案等文件已刪除（見 §四）。
+- 內容：**25 本書 × 10 章 × 4 語**（zh-hant／zh-hans／en／ja），**7 個方向**、**6 條學習路徑**；書單見 `AGENTS.md` §4.5 或 `content/books/`。v3.30（2026-12-26）新增 `database-basics`、`database-advanced`、`security-in-practice`、`website-deployment-seo` 四本。
+- **書架現況（v3.30）**：書架為 25 本書（v3.28 定案 15 本，v3.29 新增 GitHub 兩本，v3.30 新增 AI／開源四本，v3.31 新增資料庫／資安／網站部署四本）；未出版的書單、路線圖、功能待辦、規劃方案等文件已刪除（見 §四）。
 - **沒有讀者帳號**：v3.9 已整組移除讀者登入（帳號頁、Email OTP、D1 同步、`/api/auth/*`、`/api/me`、`/api/sync`）。匿名回饋＋本機收藏／進度為準；站長後台（`/admin/`，用 `ADMIN_TOKEN`）照舊。舊 D1 表 `otp_codes`／`user_data`／`signup_events` 只留歷史資料。
 
 ## 二、自動化（以後唔使手動）
