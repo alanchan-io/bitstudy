@@ -2,7 +2,8 @@
 
 ## 現在狀態
 
-- 主站 <https://bitstudy.plaid-seeker.workers.dev> 與鏡像 <https://alanchan-io.github.io/bitstudy/> 已是最新版本（v3.31；Worker 0.8.0）。- 書架就是目前的 **25 本書**（每本 10 章 × 4 語，zh-hant／zh-hans／en／ja）、**7 個方向**、**6 條學習路徑**。
+- 主站 <https://bitstudy.plaid-seeker.workers.dev> 與鏡像 <https://alanchan-io.github.io/bitstudy/> 已是最新版本（v3.31；Worker 0.8.0）。
+- 書架就是目前的 **29 本書**（每本 10 章 × 4 語，zh-hant／zh-hans／en／ja）、**7 個方向**、**7 條學習路徑**。
 - 方向頁只顯示已上線的書；學習路徑每一步都對應一本已上架的書。
 - 各項功能現況見 `README.md`；開發說明見 `AGENTS.md`；部署與帳號資料見 `HANDOFF.md`。
 

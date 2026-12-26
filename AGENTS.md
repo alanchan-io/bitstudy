@@ -1,7 +1,7 @@
 # AGENTS.md — 給任何 AI 接手者的說明
 
 > 這份文件是為了讓**任何 AI**（不只原來的 Claude）接手「位元書房 BitStudy」時，能立即知道：這是什麼、怎麼跑、怎麼改、有什麼規則。
-> 書架目前有 25 本書（v3.31，2026-12-26 新增《資料庫入門》《資料庫進階》《資訊安全實務》《做一個自己的網站》《如何使用 AI》《AI Agent》《開源參與實戰》《開源維護》八本）。
+> 書架目前有 29 本書（v3.31，2026-12-26 新增《資料庫入門》《資料庫進階》《資訊安全實務》《做一個自己的網站》《演算法》《網路原理》《網站開發》《WebGPU 進階》八本，加上 v3.30 的《如何使用 AI》《AI Agent》《開源參與實戰》《開源維護》四本）。
 ---
 
 ## 1. 這是什麼
@@ -118,7 +118,7 @@ bitstudy/
 │  ├─ components/  Header.astro / Footer.astro / LevelBadge.astro / BookCover.astro（無封面時自動文字封面）
 │  ├─ layouts/BaseLayout.astro   head、hreflang、全站 <script>（測驗、toast、PWA）
 │  ├─ data/tracks.ts            7 方向（四語名稱／描述、hue、icon）
-│  ├─ data/paths.ts             6 條學習路徑（四語）
+│  ├─ data/paths.ts             7 條學習路徑（四語）
 │  ├─ i18n/ui.ts                介面字串（四語）＋ LOCALES、LEVEL_NAMES…
 │  ├─ plugins/remark-callouts.mjs  :::tip / :::quiz 等外掛
 │  ├─ lib/content.ts            內容查詢工具（splitId、getChapterEntries…）
@@ -331,13 +331,29 @@ summary: 一句話說明
   `01-maintainer-role`、`02-project-foundation`、`03-triage`、`04-review-quality`、`05-versioning`、
   `06-automation`、`07-security`、`08-community`、`09-governance`、`10-sustainability`。
   方向 `programming`、`type: devdata`；封面 `/covers/open-source-maintain.svg`（另有四語版）；先修：無；學習路徑「後端與資料庫」第 8 步。每章含 1–3 個 bash／md／yaml 程式碼區塊，四語程式碼相同。
+- 《演算法：排序、搜尋與解題思維》`algorithms`，**10 章 × 4 語（40 章節檔 + 4 book.md；合計 225 分鐘）**，L2–L3（2026-12-26 v3.31 上架）：
+  `01-what-is-algorithm`、`02-complexity`、`03-sorting-basic`、`04-sorting-divide-conquer`、`05-searching`、
+  `06-recursion`、`07-hashing`、`08-data-structures`、`09-problem-solving`、`10-capstone`。
+  方向 `programming`、`type: language`；封面 `/covers/algorithms.svg`（另有四語版）；先修：無；學習路徑「電腦科學基本功」第 1 步。
+- 《網路原理：從瀏覽器到伺服器》`networking-basics`，**10 章 × 4 語（40 章節檔 + 4 book.md；合計 220 分鐘）**，L2–L3（2026-12-26 v3.31 上架）：
+  `01-journey-of-a-request`、`02-ip-dns`、`03-tcp-udp`、`04-http`、`05-https-tls`、
+  `06-browser`、`07-server`、`08-cache-cdn`、`09-troubleshooting`、`10-capstone`。
+  方向 `programming`、`type: systems`；封面 `/covers/networking-basics.svg`（另有四語版）；先修：無；學習路徑「電腦科學基本功」第 2 步。
+- 《網站開發：從零到上線》`web-development`，**10 章 × 4 語（40 章節檔 + 4 book.md；合計 230 分鐘）**，L2–L3（2026-12-26 v3.31 上架）：
+  `01-overview`、`02-html`、`03-css`、`04-javascript`、`05-backend-api`、
+  `06-database-integration`、`07-auth-security`、`08-testing`、`09-performance-deploy`、`10-capstone`。
+  方向 `web`、`type: devdata`；封面 `/covers/web-development.svg`（另有四語版）；先修：無；學習路徑「網頁前端工程師」第 3 步。
+- 《WebGPU 進階：著色器與運算》`webgpu-advanced`，**10 章 × 4 語（40 章節檔 + 4 book.md；合計 220 分鐘）**，L3（2026-12-26 v3.31 上架）：
+  `01-pipeline-revisited`、`02-wgsl-deep-dive`、`03-shader-geometry`、`04-lighting`、`05-texturing`、
+  `06-memory-layout`、`07-compute-intro`、`08-compute-practice`、`09-performance`、`10-capstone`。
+  方向 `web`、`type: devdata`；封面 `/covers/webgpu-advanced.svg`（另有四語版）；先修：無；學習路徑「網頁前端工程師」第 5 步。每章含 2–4 個 wgsl／js 程式碼區塊，四語程式碼完全相同。
 
 - 《資料庫入門：表格、查詢與設計》`database-basics`：**10 章 × 4 語，L1–L2**（2026-12-26 v3.30 上架）：`01-data-and-tables`、`02-create-tables`、`03-insert-update-delete`、`04-select-basics`、`05-functions-aggregates`、`06-joins`、`07-subqueries-cte`、`08-data-modeling`、`09-normalization`、`10-project-library`。`track: data`、`type: devdata`、`prereq: []`；封面 `/covers/database-basics.svg`（四語）；範例以 SQLite 為主；「後端與資料庫」路徑第 4 步。
 - 《資料庫進階：索引、交易與效能》`database-advanced`：**10 章 × 4 語，L3–L4**（2026-12-26 v3.30 上架）：`01-query-execution`、`02-indexes-btree`、`03-explain-optimization`、`04-transactions-acid`、`05-isolation-levels`、`06-locking-concurrency`、`07-schema-migration`、`08-performance-tuning`、`09-security-backup`、`10-capstone-tuning`。`track: data`、`type: devdata`、`prereq: [database-basics]`；封面 `/covers/database-advanced.svg`（四語）；「後端與資料庫」路徑第 7 步。
 - 《資訊安全實務：保護帳號與資料》`security-in-practice`：**10 章 × 4 語，L2–L3**（2026-12-26 v3.30 上架）：`01-threat-model-assets`、`02-account-hygiene`、`03-mfa-passkeys`、`04-oauth-sessions`、`05-secrets-api-keys`、`06-data-encryption`、`07-backup-recovery`、`08-web-app-defenses`、`09-device-cloud-privacy`、`10-incident-response`。`track: security`、`type: security`、`prereq: [internet-safety-basics]`；封面 `/covers/security-in-practice.svg`（四語）；「資安入門到實務」路徑第 2 步。
 - 《做一個自己的網站：域名、部署與搜尋引擎》`website-deployment-seo`：**10 章 × 4 語，L2–L3**（2026-12-26 v3.30 上架）：`01-plan-your-site`、`02-domain-dns`、`03-choose-hosting`、`04-first-deploy`、`05-https-security`、`06-performance-cdn`、`07-seo-basics`、`08-seo-technical`、`09-analytics-monitoring`、`10-launch-maintain`。`track: web`、`type: devdata`、`prereq: [what-is-a-website]`；封面 `/covers/website-deployment-seo.svg`（四語）；「網頁前端工程師」路徑第 4 步。
 
-- 書架目前有 25 本書（v3.31）。
+- 書架目前有 29 本書（v3.31）。
 ---
 
 ## 5. 前端行為（改 UI 時要知道）
@@ -478,7 +494,7 @@ summary: 一句話說明
 - `astro build` 157 頁通過；`scripts/validate-*.py` 通過；Worker 邏輯以 Node 模擬 D1 測試通過。
 
 **專案收尾（2026-12-17，v3.28）**
-- 專案已收尾：書架為現有的 25 本書（10 章 × 4 語）、7 個方向、6 條學習路徑；未出版的書單、路線圖、功能待辦、規劃方案等文件已刪除。
+- 專案已收尾：書架為現有的 29 本書（10 章 × 4 語）、7 個方向、7 條學習路徑；未出版的書單、路線圖、功能待辦、規劃方案等文件已刪除。
 - 以下功能未實作，也不在計劃內：Turnstile、線上編輯書（GitHub commit）、即時按讚（Durable Objects）、PDF 下載。
 
 **使用者第三輪回饋（已全部處理）**

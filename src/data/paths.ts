@@ -69,16 +69,18 @@ export const paths: LearningPath[] = [
       ja: 'フロントエンドエンジニア',
     },
     description: {
-      'zh-hant': '從第一個 HTML/CSS 頁面到 JavaScript 與 Git。',
-      'zh-hans': '从第一个 HTML/CSS 页面到 JavaScript 与 Git。',
-      en: 'From your first HTML/CSS page to JavaScript and Git.',
-      ja: '最初の HTML/CSS ページから JavaScript、Git まで。',
+      'zh-hant': '從第一個 HTML/CSS 頁面到 JavaScript、完整網站開發，再到 Git 與 WebGPU。',
+      'zh-hans': '从第一个 HTML/CSS 页面到 JavaScript、完整网站开发，再到 Git 与 WebGPU。',
+      en: 'From your first HTML/CSS page to JavaScript, full web development, Git and WebGPU.',
+      ja: '最初の HTML/CSS ページから JavaScript、Web 開発、Git、WebGPU まで。',
     },
     steps: [
       { title: { 'zh-hant': '第一個 HTML/CSS 頁面', 'zh-hans': '第一个 HTML/CSS 页面', en: 'Your First HTML/CSS Page', ja: 'はじめての HTML/CSS ページ' }, book: 'what-is-a-website' },
       { title: { 'zh-hant': 'JavaScript 入門', 'zh-hans': 'JavaScript 入门', en: 'JavaScript Basics', ja: 'JavaScript 入門' }, book: 'javascript-intro' },
+      { title: { 'zh-hant': '網站開發：從零到上線', 'zh-hans': '网站开发：从零到上线', en: 'Web Development: From Zero to Launch', ja: 'Web 開発：ゼロから公開まで' }, book: 'web-development' },
       { title: { 'zh-hant': '版本控制與 Git', 'zh-hans': '版本控制与 Git', en: 'Version Control with Git', ja: 'バージョン管理と Git' }, book: 'git-version-control' },
       { title: { 'zh-hant': '做一個自己的網站：域名、部署與搜尋引擎', 'zh-hans': '做一个自己的网站：域名、部署与搜索引擎', en: 'Build Your Own Website: Domain, Deployment & SEO', ja: '自分のサイトを作る：ドメイン・デプロイ・検索エンジン' }, book: 'website-deployment-seo' },
+      { title: { 'zh-hant': 'WebGPU 進階：著色器與運算', 'zh-hans': 'WebGPU 进阶：着色器与运算', en: 'WebGPU Advanced: Shaders and Compute', ja: 'WebGPU 応用：シェーダーと計算処理' }, book: 'webgpu-advanced' },
     ],
   },
   {
@@ -154,6 +156,27 @@ export const paths: LearningPath[] = [
       { title: { 'zh-hant': '大型語言模型與生成式 AI', 'zh-hans': '大语言模型与生成式 AI', en: 'LLMs & Generative AI', ja: '大規模言語モデルと生成 AI' }, book: 'llm-generative-ai' },
       { title: { 'zh-hant': '如何使用 AI：提問、驗證與協作', 'zh-hans': '如何使用 AI：提问、验证与协作', en: 'How to Use AI', ja: 'AI の使い方' }, book: 'ai-ask-verify-collaborate' },
       { title: { 'zh-hant': 'AI Agent：從聊天機器人到自主工作', 'zh-hans': 'AI Agent：从聊天机器人到自主工作', en: 'AI Agents: From Chatbots to Autonomous Work', ja: 'AIエージェント：チャットボットから自律的な仕事へ' }, book: 'ai-agent' },
+    ],
+  },
+  {
+    id: 'cs-foundations',
+    track: 'programming',
+    icon: '🧮',
+    name: {
+      'zh-hant': '電腦科學基本功',
+      'zh-hans': '计算机科学基本功',
+      en: 'Computer Science Foundations',
+      ja: 'コンピュータサイエンスの基礎',
+    },
+    description: {
+      'zh-hant': '建立解題思維，再看懂資料如何在網路裡流動。',
+      'zh-hans': '建立解题思维，再看懂数据如何在网络里流动。',
+      en: 'Build problem-solving thinking, then understand how data moves across networks.',
+      ja: '問題解決の考え方を身につけ、データがネットワークを流れる仕組みを理解する。',
+    },
+    steps: [
+      { title: { 'zh-hant': '演算法：排序、搜尋與解題思維', 'zh-hans': '算法：排序、搜索与解题思维', en: 'Algorithms: Sorting, Searching & Problem Solving', ja: 'アルゴリズム：ソート・探索・問題解決' }, book: 'algorithms' },
+      { title: { 'zh-hant': '網路原理：從瀏覽器到伺服器', 'zh-hans': '网络原理：从浏览器到服务器', en: 'Networking Fundamentals: From Browser to Server', ja: 'ネットワークの仕組み：ブラウザからサーバーへ' }, book: 'networking-basics' },
     ],
   },
 ];

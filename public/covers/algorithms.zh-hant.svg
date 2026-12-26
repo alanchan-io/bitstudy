@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" role="img" aria-label="演算法：排序、搜尋與解題思維 · Alan Chan">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12304a"/>
+      <stop offset="0.55" stop-color="#0b1d33"/>
+      <stop offset="1" stop-color="#06101f"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.78" cy="0.3" r="0.5">
+      <stop offset="0" stop-color="#38bdf8" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg)"/>
+  <rect width="600" height="800" fill="url(#glow)"/>
+  <text x="56" y="84" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" letter-spacing="4" fill="#7dd3fc">BITSTUDY</text>
+  <text x="56" y="128" font-family="'Noto Serif TC', 'Songti TC', Georgia, serif" font-size="30" fill="#f4fbff">位元書房</text>
+  <text x="56" y="190" font-family="'Noto Serif TC', 'Songti TC', Georgia, serif" font-size="30" fill="#f4fbff">演算法：排序、搜尋與解題思維</text>
+  <text x="48" y="356" font-family="Georgia, serif" font-size="76" font-weight="700" fill="#f4fbff">把問題</text>
+  <text x="48" y="450" font-family="Georgia, serif" font-size="76" font-weight="700" fill="#38bdf8">想清楚。</text>
+  <text x="56" y="498" font-family="Georgia, serif" font-size="25" font-style="italic" fill="#7dd3fc">排序、搜尋與解題思維</text>
+  <rect x="48" y="540" width="504" height="120" rx="16" fill="#0a1018" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="2"/>
+  <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="18" fill="#eaf6ff">
+    <text x="78" y="586">拆解 → 建模 → 分析 → 優化</text>
+    <text x="78" y="622" fill="#38bdf8">> 目標：用更少步驟解題</text>
+    <text x="78" y="646">大 O 衡量，遞迴拆解</text>
+  </g>
+  <text x="56" y="712" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" fill="#eaf6ff">L2–L3</text>
+  <text x="544" y="712" text-anchor="end" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" fill="#eaf6ff">10 章</text>
+  <text x="56" y="758" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" fill="#7dd3fc">Alan Chan</text>
+</svg>
